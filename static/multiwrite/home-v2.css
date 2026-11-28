@@ -1,6 +1,6 @@
 /* DORÉ 多寫 — publication-first homepage corrections */
 html{font-size:clamp(16px,.55vw,24px)}
-body{background-color:#CEBD74;background-image:radial-gradient(circle at 50% 18%,rgba(255,244,203,.28),transparent 36%),linear-gradient(180deg,rgba(228,208,133,.18),rgba(206,189,116,.08));background-attachment:fixed}
+body{background:var(--ws-papyrus-surface)}
 main{width:min(94vw,2200px)}
 .product-hero{min-height:clamp(760px,62vw,1280px);margin-top:0;padding:clamp(84px,7vw,150px) clamp(28px,7vw,160px);border:0;box-shadow:none;background:transparent;overflow:hidden;isolation:isolate}
 .product-hero:before,.product-hero:after{display:none!important;content:none!important;background:none!important}.hero-rules{display:none}.hero-copy,.product-intro,.hero-entry{z-index:2}.product-hero h1{font-size:clamp(5.2rem,8vw,11rem);text-shadow:0 1px rgba(255,248,220,.28)}.product-slogan{font-size:clamp(1.35rem,1.45vw,2.35rem)}.product-scripture{max-width:min(980px,58vw)}.product-scripture>p:first-child{font-size:clamp(.92rem,1vw,1.35rem);line-height:2.05}.product-intro{max-width:860px;font-size:clamp(.86rem,.9vw,1.2rem)}
