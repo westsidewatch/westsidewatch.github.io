@@ -159,3 +159,7 @@ Editorial Manual §9.19: R153 interweave geometry rejected; derive stage 03 from
 
 
 Editorial Manual §9.20 — User-directed mandatory change control (2026-11-27): read existing project records, Design OS, Editorial Manual and visual workchain before any design change. Preserve user-confirmed artwork and current comparison baselines; new geometric rationale does not authorize replacement. Develop alternatives separately, compare original and candidate in full editorial context, and require explicit user art approval before replacing existing seals, textures, layout, masthead or icon. Technical tests do not constitute art approval. Daylight and Cinema remain at R154; do not redesign without explicit user direction. No unilateral substitution or removal of existing material.
+
+
+## R209 — 蒲草紙 / Papyrus material authority (2026-11-28)
+使用者指定 The Gate 已確認的淡金＋聖殿石為全站、工具中所有「蒲草紙色」的唯一材質權威，不等同紙白或任意暖米色。參照既有 2026-10-02 共用材質提交 [81c30a0](https://github.com/westsidewatch/westsidewatch.github.io/commit/81c30a0dd964ef399a3c266d86205c1fe5373649)：淡金 #CEBD74 76% 覆色，SITE-TEMPLE-STONE-LIGHT，520px auto。此為既有歷史共同配方；The Gate 現行獨立畫面尚未直接比對，須以實圖確認。原 #EEE4C9 保留為無圖 fallback / 色彩運算，不再代表完整紙面。OS 提供 --ws-papyrus-surface 與 --ws-papyrus-image，使用同一石紋來源與尺度。保留 repo 本地 temple-stone-light.png 作 API 不可用時的備援，尚需核對兩來源實際雜湊。紙白 #FAF9F5、使用者筆記及獨立印面、七版塊身份色、刻線及圖版原稿不可因統一而改色。已在隔離分支修正以馬忤斯、ONE、多寫、Join、多雷搜索、集字工作台及 P2 主要紙面13個來源檔；既有 OS guard 掃描 static/assets/layouts 的候選用法，餘下獨立紙面及藝術材質需逐項核對，不把所有金色或石紋強制替換。未完成全站實際畫面驗收，不宣稱全站已統一。
