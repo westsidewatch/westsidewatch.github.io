@@ -12,7 +12,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;color:var(--ink);font-family:var(--ws-type-display-zh);background-color:#CEBD74;background-image:linear-gradient(rgba(206,189,116,.80),rgba(206,189,116,.80)),url('/api/dore/assets/site-file?code=SITE-BACKGROUND');background-size:cover;background-position:center;background-attachment:fixed}
+body{margin:0;color:var(--ink);font-family:var(--ws-type-display-zh);background:var(--ws-papyrus-surface)}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 a{color:inherit}
