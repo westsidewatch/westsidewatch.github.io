@@ -79,19 +79,19 @@ function generic(b,c,rows,s){
   const axis=(band,i)=>mobile?(3+i*.8)/q:(band.matches(".relationships")?1:band.matches(".exposition")?2:0)+.009+i*.0046;
   const paths=[];
   for(let i=0;i<6;i++){
-   let x=mobile?axis(ex,i):2+.004+i*.0022;
-   let from=mobile?y(ex):bottom(study)-.04-i*.018;
+   const rail=window.EMMAUS_MOTHER.rail(i);let x=mobile?axis(ex,i):rail.x;
+   let from=mobile?y(ex):bottom(study)-.03-i*.018;
    let d="M"+x+" "+from;
    for(const band of bands.slice(1)){
     const next=axis(band,i),turn=y(band)+.025+i*.006;
     d+="V"+turn+"H"+next;x=next;
    }
    d+="V"+(bottom(bands.at(-1))-.02-i*.009);
-   paths.push('<path data-guide-role="'+(mobile?"mobile-reading":"chapter-continuation")+'" d="'+d+'" fill="none" stroke="'+(i===0?"var(--emmaus-guide)":"currentColor")+'" stroke-width="'+(mobile?(i===0?1:.45)/q:i===0?.0038:.0012)+'" opacity="'+(i===0?.78:.45-i*.045)+'"/>');
+   paths.push('<path data-guide-role="'+(mobile?"mobile-reading":"chapter-continuation")+'" d="'+d+'" fill="none" stroke="'+(i===0?"var(--emmaus-guide)":"currentColor")+'" stroke-width="'+(mobile?(i===0?1:.45)/q:rail.w)+'" opacity="'+rail.o+'"/>');
   }
   whole.innerHTML=paths.join("");
  }
- const draw=()=>{drawWhole();const q=ex.clientWidth/3,depth=ex.clientHeight/q;if(!q||!depth||ex.clientWidth<=850||!document.getElementById("extension").checked||document.getElementById("texture").value!=="candidate"){svg.replaceChildren();return}svg.setAttribute("viewBox","0 0 3 "+depth);const gap=parseFloat(getComputedStyle(ex).paddingTop)/q;svg.innerHTML=Array.from({length:34},(_,i)=>{const o=.018+i*.011,y=gap*(.12+.65*i/33),x=2+.004+i*.0022,end=i<6?depth-.04-i*.018:Math.min(depth,gap+.14+(33-i)*.014);return '<path data-role="study-boundary" d="M'+x+' 0V'+end+'" fill="none" stroke="currentColor" stroke-width="'+(i%6===0?.0022:.0012)+'" opacity="'+(.35-i*.007)+'"/>'+ (i<6?'<path data-role="boundary-accent" d="M'+x+' 0V'+end+'" fill="none" stroke="currentColor" stroke-width="'+(i===0?.0038:.0018)+'" opacity="'+(i===0?.95:.75)+'"/>':'')}).join("")};
+ const draw=()=>{window.EMMAUS_MOTHER.studyRails(ex,study,svg);drawWhole()};
  return {result,draw,ex};
 }
 let drawActive=null;
