@@ -125,7 +125,16 @@ body.sites-surface :where(.article-body,.reading-body,.longform,[data-reading="l
   /* Sacred / landscape anchors */
   --ws-water:#5b8fa8;--ws-olive:#738a5a;--ws-harvest:#b8944a;--ws-crimson:#a14d57;
   /* Bible material authority */
+  /* Papyrus is a composite surface, not its fallback swatch.
+     Gate/ONE common approved stone + pale gold recipe (81c30a0). */
   --ws-papyrus:#eee4c9;--ws-pale-gold:#cebd74;
+  --ws-papyrus-gold:var(--ws-pale-gold);
+  --ws-papyrus-gold-alpha:76%;
+  --ws-papyrus-stone:url("/images/temple-stone-light.png");
+  --ws-papyrus-veil:color-mix(in srgb,var(--ws-papyrus-gold) var(--ws-papyrus-gold-alpha),transparent);
+  --ws-papyrus-image:linear-gradient(var(--ws-papyrus-veil),var(--ws-papyrus-veil)),var(--ws-papyrus-stone);
+  --ws-papyrus-size:520px auto;
+  --ws-papyrus-surface:var(--ws-papyrus-image) 0 0 / var(--ws-papyrus-size) repeat var(--ws-papyrus);
   /* Life: Daylight Mauve — provisional chromatic-field anchor, not an arbitrary UI purple */
   --ws-daylight-mauve:oklch(67% .075 330);
   /* Default semantic roles */
@@ -1486,3 +1495,6 @@ body.home{
 .ws-scripture-reference :where([lang="zh"],[lang="zh-Hant"],[lang="zh-Hans"]){font-family:var(--ws-type-display-zh);font-weight:var(--ws-weight-zh-air);font-synthesis:none}
 .ws-scripture-reference [lang="en"]{font-family:var(--ws-type-display-en-sc);font-weight:400;font-synthesis:none}
 .ws-scripture-reference-divider{font-family:var(--ws-type-display-en);opacity:.55}
+
+/* Explicit material role, never applied to plain writing paper or identity fields. */
+.ws-papyrus-surface,[data-ws-material="papyrus"]{background:var(--ws-papyrus-surface)}
