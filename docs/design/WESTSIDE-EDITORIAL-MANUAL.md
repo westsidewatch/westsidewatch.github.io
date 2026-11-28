@@ -637,3 +637,7 @@ R204實圖審評：路加24、馬太17、約翰1史地幾何通過，圖說無�
 
 #### R206–R207｜無圖淡印與原畫資產恢復
 使用者同意同版淡印並要求補足多雷插圖。保留R205原版，候選分支R206以現有刻線反射至左上母方，無圖以淡金、載入原畫後退出；中央筆記提示及儲存說明淡化，實際書寫不淡化。R207查明切章只讀s.illustration，未使用ONE_COVER_POLICY；現復用唯一getCover分配器及既有Studio資產，新增可選唯讀resolver模式，不改既有預設applyAll。依Wikimedia Commons Doré's Bible Illustrations（https://commons.wikimedia.org/wiki/Dor%C3%A9%27s_Bible_Illustrations）及241庫內檔名，增加20卷86項精確事件映射候選；原canonical、歷史、平行及預表映射不被覆蓋。約21既有223恢復；出19原畫039對應Ex19:9–24（https://commons.wikimedia.org/wiki/File:038.The_Giving_of_the_Law_on_Mount_Sinai.jpg）。禁止通用輪播、模糊補圖或把Studio作品標成多雷原畫。新增1189章映射盤點及實際渲染驗收，區分已分配/未分配/載入失敗；映射並非圖像已載入。未取得新實圖，未合併主站。
+
+
+#### R208｜ONE 既有插圖補足成果優先（使用者要求避免重工）
+查核 ONE-ASSET-LIBRARIES-MASTER.md、ONE-CANONICAL-COVER-RUNTIME-AUDIT.md、ONE-COVER-ILLUSTRATION-MASTER.md、audit-output/one-cover-modes.md 及現有 ONE index 載入鏈。歷史驗收記錄已有209個批准插圖封面、1189章合法封面模式；無插圖之正典書封也是有效定稿，非待修錯誤。R207 的86項新映射候選未先對照完整既有工作，可能重複或與鎖定分配衝突，已全部撤回；分配器恢復至R205原規則，僅保留以馬忤斯唯讀調用入口。接入既有 revelation-dore-mapping.js、pentateuch-dore-originals-audit.js，復用既有各卷 canonicalDoreMapping、Studio 資產庫。禁止另立映射、重搜已批准原畫、重生成已完成Studio作品。後續先以完整既有分配器盤點1189章，核對實際圖像載入及歷史封面模式；只有證實尚未完成且具編輯需要者才進入補足，不把合法無圖章節當工程欠債。R206淡印保留。特殊Studio二進位資產接入、實際載入及完整盤點仍需驗證，不合併主站。
