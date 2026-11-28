@@ -126,7 +126,7 @@ const variants={
  spaced:{offset:[.004,.010,.016,.022,.028,.034],width:[.003,.001,.001,.0017,.001,.001],opacity:[.94,.40,.34,.48,.28,.22]},
  paired:{offset:[.004,.009,.019,.023,.027,.031],width:[.0032,.0015,.001,.001,.001,.001],opacity:[.94,.62,.38,.33,.28,.22]}
 };
-const rail=i=>{const v=variants[craft];return{x:2+(v?v.offset[i]:.004+i*.0022),w:v?v.width[i]:i===0?.0038:i===3?.0022:.0012,o:v?v.opacity[i]:i===0?.92:.54-i*.055,stroke:i===0?"var(--emmaus-guide)":"currentColor"}};
+const rail=i=>{const v=Object.hasOwn(variants,craft)?variants[craft]:null;return{x:2+(v?v.offset[i]:.004+i*.0022),w:v?v.width[i]:i===0?.0038:i===3?.0022:.0012,o:v?v.opacity[i]:i===0?.92:.54-i*.055,stroke:i===0?"var(--emmaus-guide)":"currentColor"}};
 
 function studyRails(band,study,svg){
  const q=band.clientWidth/3,depth=band.clientHeight/q;
