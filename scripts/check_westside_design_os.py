@@ -68,4 +68,32 @@ result=subprocess.run([sys.executable,str(root/"scripts/build_westside_design_os
 if result.returncode: sys.exit(result.returncode)
 if '/css/westside-design-tokens.css' not in runtime:
  print("Design OS guard failed: generated token runtime is not loaded");sys.exit(1)
+# R209 papyrus: inventory every source occurrence; validate known active base surfaces.
+# Do not mistake decorative gold or engraved artwork for a papyrus ground.
+papyrus_authority="static/css/westside-design-os.css"
+active_surfaces=[
+ "static/experiments/seven-realm-r124/r188-full-chapter.html",
+ "static/one/one.css","static/one/one-layout.css","static/one/one-book.css",
+ "static/join/index.html","static/dore/search/index.html",
+ "static/multiwrite/styles.css","static/multiwrite/home-v2.css",
+ "static/calligraphy/remote-probe.html","static/css/p2-0103-release.css",
+ "static/css/p2-emmaus-one-workbench.css","static/css/p2-emmaus-editorial-v5.css",
+ "static/css/p2-emmaus-scripture-v6.css"]
+if "--ws-papyrus-gold-alpha:76%" not in runtime or "--ws-papyrus-size:520px auto" not in runtime or "SITE-TEMPLE-STONE-LIGHT" not in runtime:
+ print("Design OS guard failed: Gate papyrus material recipe drift");sys.exit(1)
+for name in active_surfaces:
+ p=root/name
+ # Some integration branches do not yet contain the isolated full chapter.
+ if not p.exists() and "/experiments/" in name: continue
+ if not p.is_file() or "var(--ws-papyrus-surface)" not in p.read_text():
+  print("Design OS guard failed: known papyrus base lacks shared material",name);sys.exit(1)
+pattern=re.compile(r"papyrus|蒲草紙|莎草紙|SITE-TEMPLE-STONE-LIGHT|SITE-BACKGROUND|#(?:eee4c9|ded096)\\b",re.I)
+for folder in ("static","assets","layouts"):
+ for p in sorted((root/folder).rglob("*")):
+  if not p.is_file() or p.suffix.lower() not in (".css",".html",".js",".mjs"):continue
+  try: data=p.read_text()
+  except (UnicodeError,OSError):continue
+  matches=pattern.findall(data)
+  if matches: print("Papyrus review candidate:",p.relative_to(root),"references",len(matches))
+print("Papyrus known consumer guard: PASS; candidate inventory is not a visual acceptance")
 print("Westside Design OS guard: PASS")
