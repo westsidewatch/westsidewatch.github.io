@@ -52,8 +52,8 @@ function connect(core,prelude){
  // register to the six long study-edge rails in the next reading band.
  const exits=[0,3,6,9,12,16];
  s.innerHTML=exits.map((sourceIndex,i)=>{
-  const source=A[sourceIndex].x,x=f(2+.004+i*.0022),y=f(.105-i*.014);
-  return '<path data-prelude-route="'+i+'" data-source-route="a'+sourceIndex+'" d="M'+source+' 0V'+y+'H'+x+'V'+depth+'" fill="none" stroke="'+(i===0?'var(--emmaus-guide)':'currentColor')+'" stroke-width="'+(i===0?.0038:i===3?.0022:.0012)+'" opacity="'+(i===0?.92:.54-i*.055)+'"/>';
+  const source=A[sourceIndex].x,r=rail(i),x=f(r.x),y=f(.105-i*.014);
+  return '<path data-prelude-route="'+i+'" data-source-route="a'+sourceIndex+'" d="M'+source+' 0V'+y+'H'+x+'V'+depth+'" fill="none" stroke="'+r.stroke+'" stroke-width="'+r.w+'" opacity="'+r.o+'"/>';
  }).join("")};
  const observer=new ResizeObserver(()=>{if(!core.isConnected||!prelude.isConnected){observer.disconnect();return}draw()});observer.observe(core);observer.observe(prelude);
  for(const id of ["texture","extension"]){const control=document.getElementById(id);const onChange=()=>{if(!core.isConnected){control.removeEventListener("change",onChange);return}draw()};control?.addEventListener("change",onChange)}
@@ -120,7 +120,14 @@ function mount(core){
 }
 // R210 single source for the six study-edge rails. The prelude, study
 // and downstream guide share x, width and opacity; no accent overlays.
-const rail=i=>({x:2+.004+i*.0022,w:i===0?.0038:i===3?.0022:.0012,o:i===0?.92:.54-i*.055,stroke:i===0?"var(--emmaus-guide)":"currentColor"});
+// R211 parallel optical proofs, never silently replace the accepted R210 geometry.
+const craft=new URLSearchParams(location.search).get("craft");
+const variants={
+ spaced:{offset:[.004,.010,.016,.022,.028,.034],width:[.003,.001,.001,.0017,.001,.001],opacity:[.94,.40,.34,.48,.28,.22]},
+ paired:{offset:[.004,.009,.019,.023,.027,.031],width:[.0032,.0015,.001,.001,.001,.001],opacity:[.94,.62,.38,.33,.28,.22]}
+};
+const rail=i=>{const v=variants[craft];return{x:2+(v?v.offset[i]:.004+i*.0022),w:v?v.width[i]:i===0?.0038:i===3?.0022:.0012,o:v?v.opacity[i]:i===0?.92:.54-i*.055,stroke:i===0?"var(--emmaus-guide)":"currentColor"}};
+
 function studyRails(band,study,svg){
  const q=band.clientWidth/3,depth=band.clientHeight/q;
  if(!q||!depth||band.clientWidth<=850||!document.getElementById("extension").checked||document.getElementById("texture").value!=="candidate"){svg.replaceChildren();return}
