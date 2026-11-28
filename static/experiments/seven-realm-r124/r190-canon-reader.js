@@ -26,7 +26,7 @@ async function covers(){
  if(window.ONE_COVER_POLICY?.getCover)return window.ONE_COVER_POLICY;
  if(!coversPromise)coversPromise=(async()=>{
   await context().catch(()=>null);
-  for(const file of ["one-dore-round3-maps.js","one-studio-assets.js","one-cover-policy.js"]){
+  for(const file of ["one-dore-round3-maps.js","revelation-dore-mapping.js","pentateuch-dore-originals-audit.js","one-studio-assets.js","one-cover-policy.js"]){
    await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="/one/"+file;if(file==="one-cover-policy.js")script.dataset.coverResolverOnly="true";script.onload=resolve;script.onerror=()=>reject(Error(file));document.head.append(script)});
   }
   if(!window.ONE_COVER_POLICY?.getCover)throw Error("ONE cover resolver unavailable");
