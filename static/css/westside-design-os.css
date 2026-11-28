@@ -130,11 +130,12 @@ body.sites-surface :where(.article-body,.reading-body,.longform,[data-reading="l
   --ws-papyrus:#eee4c9;--ws-pale-gold:#cebd74;
   --ws-papyrus-gold:var(--ws-pale-gold);
   --ws-papyrus-gold-alpha:76%;
-  --ws-papyrus-stone:url("/api/dore/assets/site-file?code=SITE-TEMPLE-STONE-LIGHT"),url("/images/temple-stone-light.png");
+  --ws-papyrus-stone:url("/api/dore/assets/site-file?code=SITE-TEMPLE-STONE-LIGHT");
+  --ws-papyrus-stone-local:url("/images/temple-stone-light.png");
   --ws-papyrus-veil:color-mix(in srgb,var(--ws-papyrus-gold) var(--ws-papyrus-gold-alpha),transparent);
-  --ws-papyrus-image:linear-gradient(var(--ws-papyrus-veil),var(--ws-papyrus-veil)),var(--ws-papyrus-stone);
+  --ws-papyrus-image:linear-gradient(var(--ws-papyrus-veil),var(--ws-papyrus-veil)),var(--ws-papyrus-stone),var(--ws-papyrus-stone-local);
   --ws-papyrus-size:520px auto;
-  --ws-papyrus-surface:var(--ws-papyrus-image) 0 0 / var(--ws-papyrus-size) repeat var(--ws-papyrus);
+  --ws-papyrus-surface:linear-gradient(var(--ws-papyrus-veil),var(--ws-papyrus-veil)) 0 0 / 100% 100% no-repeat,var(--ws-papyrus-stone) 0 0 / var(--ws-papyrus-size) repeat,var(--ws-papyrus-stone-local) 0 0 / var(--ws-papyrus-size) repeat var(--ws-papyrus);
   /* Life: Daylight Mauve — provisional chromatic-field anchor, not an arbitrary UI purple */
   --ws-daylight-mauve:oklch(67% .075 330);
   /* Default semantic roles */
