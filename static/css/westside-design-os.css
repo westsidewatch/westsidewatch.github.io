@@ -130,7 +130,7 @@ body.sites-surface :where(.article-body,.reading-body,.longform,[data-reading="l
   --ws-papyrus:#eee4c9;--ws-pale-gold:#cebd74;
   --ws-papyrus-gold:var(--ws-pale-gold);
   --ws-papyrus-gold-alpha:76%;
-  --ws-papyrus-stone:url("/images/temple-stone-light.png");
+  --ws-papyrus-stone:url("/api/dore/assets/site-file?code=SITE-TEMPLE-STONE-LIGHT"),url("/images/temple-stone-light.png");
   --ws-papyrus-veil:color-mix(in srgb,var(--ws-papyrus-gold) var(--ws-papyrus-gold-alpha),transparent);
   --ws-papyrus-image:linear-gradient(var(--ws-papyrus-veil),var(--ws-papyrus-veil)),var(--ws-papyrus-stone);
   --ws-papyrus-size:520px auto;
