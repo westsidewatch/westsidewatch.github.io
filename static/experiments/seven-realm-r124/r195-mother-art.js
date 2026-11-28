@@ -118,5 +118,22 @@ function mount(core){
  core.classList.add("mother-art-available");open.disabled=true;img.addEventListener("load",ready,{once:true});img.addEventListener("error",fail,{once:true});
  if(img.complete){if(img.naturalWidth)requestAnimationFrame(ready);else fail()}
 }
-window.EMMAUS_MOTHER={mount,inkPaths,accentPaths};
+// R210 single source for the six study-edge rails. The prelude, study
+// and downstream guide share x, width and opacity; no accent overlays.
+const rail=i=>({x:2+.004+i*.0022,w:i===0?.0038:i===3?.0022:.0012,o:i===0?.92:.54-i*.055,stroke:i===0?"var(--emmaus-guide)":"currentColor"});
+function studyRails(band,study,svg){
+ const q=band.clientWidth/3,depth=band.clientHeight/q;
+ if(!q||!depth||band.clientWidth<=850||!document.getElementById("extension").checked||document.getElementById("texture").value!=="candidate"){svg.replaceChildren();return}
+ const origin=band.getBoundingClientRect(),end=(study.getBoundingClientRect().bottom-origin.top)/q;
+ svg.setAttribute("viewBox","0 0 3 "+depth);
+ const paths=[];
+ for(let i=0;i<6;i++){const r=rail(i);paths.push('<path data-role="study-boundary" data-rail="'+i+'" d="M'+r.x+' 0V'+Math.max(0,end-.03-i*.018)+'" fill="none" stroke="'+r.stroke+'" stroke-width="'+r.w+'" opacity="'+r.o+'"/>')}
+ for(const note of study.querySelectorAll(".study-note")){
+ const y=(note.getBoundingClientRect().top-origin.top)/q,right=2+Math.min(.075,(parseFloat(getComputedStyle(note).paddingLeft)-8)/q);
+ if(!Number.isFinite(right)||right<=rail(2).x)continue;
+ for(let i=0;i<3;i++){const r=rail(i);paths.push('<path data-role="verse-branch" data-start="'+note.dataset.start+'" d="M'+r.x+' '+(y+.012+i*.009)+'H'+Math.max(r.x,right-i*.009)+'" fill="none" stroke="'+r.stroke+'" stroke-width="'+r.w+'" opacity="'+r.o+'"/>')}
+ }
+ svg.innerHTML=paths.join("");
+}
+window.EMMAUS_MOTHER={mount,inkPaths,accentPaths,rail,studyRails};
 })();
