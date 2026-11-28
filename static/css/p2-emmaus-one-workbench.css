@@ -2,8 +2,7 @@
    The surrounding #p2-realm-background is the SOLE engraved field.
    Neither the original ONE app nor the approved Magazine is modified. */
 #emmaus > .emmaus__left{
-  background:var(--ws-one-paper,#ded096)!important;
-  background-image:none!important;
+  background:var(--ws-papyrus-surface)!important;
   color:var(--ws-night,#102a43);
   isolation:isolate;
   padding:clamp(14px,1.65vw,27px) clamp(15px,2vw,32px) clamp(12px,1.4vw,22px)!important;
@@ -100,7 +99,7 @@
 #emmaus .emmaus__one-workbench{
  position:absolute!important;inset:clamp(5px,.6vh,9px)!important;z-index:50!important;
  display:flex;flex-direction:column;overflow:hidden;
- background:var(--ws-one-paper,#ded096);border:1px solid var(--ws-night,#102a43);
+ background:var(--ws-papyrus-surface);border:1px solid var(--ws-night,#102a43);
  box-shadow:0 10px 26px #0c223026;
 }
 #emmaus .emmaus__one-workbench[hidden]{display:none!important}
@@ -296,7 +295,7 @@
 #emmaus .emmaus__book-drawer{
  position:absolute!important;z-index:21!important;
  inset:clamp(60px,10%,110px) clamp(8px,1vw,15px) clamp(44px,6%,68px)!important;
- background:var(--ws-one-paper,#ded096);border:1px solid var(--ws-night,#102a43);
+ background:var(--ws-papyrus-surface);border:1px solid var(--ws-night,#102a43);
  box-shadow:0 12px 28px #102a433d;padding:clamp(12px,1.4vw,22px);
  display:flex;flex-direction:column;gap:9px;
 }
@@ -376,8 +375,7 @@
  align-content:stretch!important;
  overflow:hidden;
  padding:clamp(19px,1.7vw,30px) clamp(21px,2vw,34px) clamp(18px,1.5vw,28px)!important;
- background:var(--ws-one-paper,#ded096)!important;
- background-image:none!important;
+ background:var(--ws-papyrus-surface)!important;
 }
 #emmaus > .emmaus__left::before,
 #emmaus > .emmaus__left::after{display:none!important;content:none!important}
