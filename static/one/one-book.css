@@ -12,15 +12,8 @@
   --one-gilt-dark:#76551f;
   --one-ink:#102a43;
   --one-leaf-shadow:0 1.4rem 4rem rgba(72,49,18,.16),0 .18rem .5rem rgba(72,49,18,.16);
-  --one-paper-surface:
-    radial-gradient(circle at 17% 7%,rgba(255,246,187,.24),transparent 28%),
-    radial-gradient(circle at 84% 91%,rgba(146,104,32,.07),transparent 34%),
-    linear-gradient(rgba(226,211,151,.28),rgba(212,194,125,.34)),
-    url('/api/dore/assets/site-file?code=SITE-TEMPLE-STONE-LIGHT') center/560px auto;
-  --one-page-surface:
-    radial-gradient(ellipse at 30% 10%,rgba(255,248,204,.25),transparent 38%),
-    linear-gradient(rgba(231,218,168,.34),rgba(218,201,139,.42)),
-    url('/api/dore/assets/site-file?code=SITE-TEMPLE-STONE-LIGHT') center/520px auto;
+  --one-paper-surface:var(--ws-papyrus-surface);
+  --one-page-surface:var(--ws-papyrus-surface);
   --one-chapter-engraving:url('https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/The_Birth_of_Jesus.jpg/960px-The_Birth_of_Jesus.jpg');
   --one-chapter-number:"01";
   --one-book-running:"MATTHEW";
@@ -953,7 +946,7 @@ main,.views{background:transparent}
 @media print{
   @page{size:A4 portrait;margin:12mm}
   *,*:before,*:after{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  html,body{background:#ded096!important}
+  html,body{background:var(--ws-papyrus-surface)!important}
   body:before,
   #one-cover,
   .app-return,
