@@ -247,3 +247,7 @@
 .art222 .r218-heading .r218-chapter-en{min-width:0}
 .art222 #history .r218-heading,.art222 #prayer .r218-heading{grid-column:2;grid-row:1}
 @media(prefers-contrast:more){.art222 .r218-water::after{opacity:.48}.art222 .r218-inner::after{content:none}}
+
+@media(max-width:540px){
+ .art222 body.church-visit .r218-leaf[data-r218-leaf] .r218-heading h2{font-size:var(--ws-type-scale-ui)!important;line-height:1.35}
+}
