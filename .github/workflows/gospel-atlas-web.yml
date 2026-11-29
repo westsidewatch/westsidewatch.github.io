@@ -198,6 +198,10 @@ jobs:
           python3 -m pip install Pillow
           python3 -m py_compile research/gospel-atlas-tools/acquire_thumbnails.py
           python3 research/gospel-atlas-tools/acquire_thumbnails.py atlas-public/index.html
+      - name: Add complete nine-category index
+        run: |
+          python3 -m py_compile research/gospel-atlas-tools/add_category_index.py
+          python3 research/gospel-atlas-tools/add_category_index.py atlas-public/index.html
       - name: Preserve full thumbnail audit and source inventory
         uses: actions/upload-artifact@v4
         with:
@@ -215,7 +219,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V024 curated thumbnail repair"
+          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V025 category index"
       - name: Verify fixed live URL serves exact file
         run: |
           for i in $(seq 1 12); do
@@ -250,6 +254,19 @@ jobs:
           const report=await reportResponse.json();
           if(report.total!==318||report.with_local_thumbnail!==visualCount)throw Error('Actual thumbnail coverage differs from catalogue');
           await p.selectOption('#visual','');
+          const expectedCategories={"手繪媒介":42,"版畫與印刷":40,"手工與立體":33,"古典繪畫":41,"地域與歷史":38,"基督教藝術與工藝":22,"現代藝術與編輯":42,"動畫與漫畫":31,"程序與數位":29};
+          await p.locator('#atlasCategoryIndex').waitFor({state:'visible'});
+          if(await p.locator('#atlasCategoryIndex button[data-index-category]').count()!==10)throw Error('Incomplete category index');
+          for(const [category,n] of Object.entries(expectedCategories)){
+            const b=p.locator('#atlasCategoryIndex button[data-index-category="'+category+'"]');
+            await b.click();
+            if(await p.locator('#category').inputValue()!==category)throw Error('Category not selected '+category);
+            if(!(await p.locator('#count').innerText()).startsWith(n+' 種風格'))throw Error('Wrong category count '+category);
+            if(await b.getAttribute('aria-pressed')!=='true')throw Error('Selection state not synced');
+          }
+          await p.locator('#atlasCategoryIndex button[data-index-category=""]').click();
+          if(!(await p.locator('#count').innerText()).startsWith('318 種風格'))throw Error('All styles unavailable');
+          console.log('CATEGORY INDEX PASS: 3 domains, 9 categories, all 318 styles');
           const allIDs=new Set();
           for(let i=0;i<14;i++){
             const ids=await p.locator('#cards [data-act="select"]').evaluateAll(xs=>xs.map(x=>x.dataset.id));
