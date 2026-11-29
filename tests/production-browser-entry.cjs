@@ -25,8 +25,17 @@ const report=[];
     await living.locator('.showcase').waitFor({state:'attached',timeout:60000});
     await page.evaluate(()=>{
       const h=document.querySelector('.ws-p2-sevenfold-host');
-      scrollTo({top:h.getBoundingClientRect().top+scrollY+innerHeight*2.9,behavior:'instant'});
+      scrollTo({top:h.getBoundingClientRect().top+scrollY+innerHeight*4.25,behavior:'instant'});
     });
+    // Homepage scroll clock maps 4.25vh to the fully open Church (3.25
+    // on the inner clock), before Magazine starts at inner 3.36.
+    await page.waitForFunction(()=>{
+      const dawn=document.querySelector('.ws-p2-sevenfold-host>iframe')?.contentDocument;
+      const olive=dawn?.getElementById('p205-prior')?.contentDocument;
+      const release=olive?.getElementById('p2-0103-original')?.contentDocument;
+      const stage=release?.getElementById('proof-original')?.contentDocument?.querySelector('.showcase');
+      return stage?.dataset.p2Phase==='church'&&Number(stage.dataset.p2Progress)>=2.37;
+    },null,{timeout:60000});
     await living.locator('.church-folio__identity-link').waitFor({state:'visible',timeout:60000});
     await page.screenshot({path:out+'/'+device+'-homepage-p2.png'});
     await Promise.all([page.waitForURL(u=>u.pathname==='/p2/church-tour.html',{timeout:60000}),living.locator('.church-folio__identity-link').click({timeout:45000})]);
