@@ -204,3 +204,6 @@
 .art229 body.church-visit main>#invitation.r218-leaf[data-r218-leaf]{margin-top:clamp(28px,5vw,76px)!important}
 .art229 .r225-joins{z-index:0}
 .art229 body.church-visit .r218-leaf,.art229 .r218-hinge{position:relative;z-index:1}
+
+/* R229: reduced motion is a visual guarantee even before media events arrive. */
+@media(prefers-reduced-motion:reduce){.art225 .r225-joins [data-r228-fronts]{display:none!important}}

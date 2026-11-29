@@ -34,8 +34,9 @@ const first=await snapshot(),frames=[];
 for(let i=0;i<4;i++){frames.push(PNG.sync.read(await page.screenshot({path:dir+'/spring-'+i+'.png',clip})));await page.waitForTimeout(420)}
 const second=await snapshot();let changed=0;for(let i=1;i<frames.length;i++){let n=0;for(let p=0;p<frames[0].data.length;p+=4)if(Math.abs(frames[i].data[p]-frames[0].data[p])+Math.abs(frames[i].data[p+1]-frames[0].data[p+1])+Math.abs(frames[i].data[p+2]-frames[0].data[p+2])>12)n++;changed=Math.max(changed,n)}
 assert.equal(first.scroll,second.scroll);assert.equal(first.base,second.base);assert.notEqual(first.front,second.front);assert.ok(changed>30,'actual seam pixels changed: '+changed);
-await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(150);
-assert.ok(await page.evaluate(()=>[...document.querySelectorAll('[data-r228-front]')].every(p=>Number(p.getAttribute('stroke-opacity'))===0)));
+await page.emulateMedia({reducedMotion:'reduce'});
+await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches&&getComputedStyle(document.querySelector('[data-r228-fronts]')).display==='none'&&[...document.querySelectorAll('[data-r228-front]')].every(p=>Number(p.getAttribute('stroke-opacity'))===0),{},{timeout:10000});
+const stopped=await snapshot();await page.waitForTimeout(450);const still=await snapshot();assert.equal(stopped.front,still.front,'growth must cease under reduced motion');assert.equal(stopped.base,still.base);
 report.push({motion:'stationary-scroll-independent-growth',baseStable:true,frontChanged:true,pixelChanged:changed,reducedMotion:true});await page.close();
 // All four response pages, three sizes; network intake remains fail-closed.
 for(const [name,width,height] of [['desktop',1648,928],['tablet',768,1024],['mobile',390,844]])for(const type of ['newcomer','join','decision','prayer']){

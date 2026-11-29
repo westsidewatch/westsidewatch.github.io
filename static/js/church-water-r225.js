@@ -176,9 +176,10 @@
   main.dataset.r228FrontCount=String(fronts.length);
   if(!reduced.matches&&!document.hidden)wake();
  }
+ function stopFronts(){cancelAnimationFrame(paintRAF);paintRAF=0;previous=0;for(const s of fronts){s.front.setAttribute('stroke-opacity','0');}}
  function paintFronts(now){
   paintRAF=0;
-  if(reduced.matches||document.hidden){previous=0;return}
+  if(reduced.matches||document.hidden){stopFronts();return}
   const dt=previous?Math.min(.065,(now-previous)/1000):0;
   if(previous&&now-previous<31){paintRAF=requestAnimationFrame(paintFronts);return}
   previous=now;clock+=dt;
@@ -200,8 +201,8 @@
  function wake(){if(!paintRAF&&!reduced.matches&&!document.hidden)paintRAF=requestAnimationFrame(paintFronts)}
  if(visit&&spring){
   addEventListener('scroll',wake,{passive:true});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(paintRAF);paintRAF=0;previous=0}else wake()});
-  reduced.addEventListener('change',()=>{if(reduced.matches){cancelAnimationFrame(paintRAF);paintRAF=0;previous=0;for(const s of fronts)s.front.setAttribute('stroke-opacity','0')}else wake()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopFronts()}else wake()});
+  reduced.addEventListener('change',()=>{if(reduced.matches){stopFronts()}else wake()});
  }
 
  function draw(){
