@@ -1,4 +1,6 @@
 ---
+layout: "current-church-section"
+church_destination: "gatherings"
 title: "Bible Study"
 subtitle: "西區的夜晚"
 description: "教會查經聚會與以馬忤斯共用同一套聖經、地圖、背景、串珠、ONE 與 Doré Folio。"

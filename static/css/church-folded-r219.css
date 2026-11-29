@@ -1,0 +1,78 @@
+/* R219 | same folded structure, one continuous water-ink impression on paper.
+   Retain the V10 path geometry and OS palette. No filled blue panels. */
+.art219 body.church-visit{--fold-texture:url('/experiments/assets/living-water-contour-engraving-v10-r219-ink.svg');--fold-inset:18%;--fold-core:64%;--fold-rule:var(--ws-water)}
+.art219 body.church-visit main{isolation:isolate}
+.art219 body.church-visit main>section.r218-leaf[data-r218-leaf]{display:block!important;grid-template:none!important;width:var(--fold-width)!important;max-width:100%!important;min-width:0!important;padding:0!important;margin:0 auto!important;background:transparent!important;color:var(--ws-ink)!important;overflow:visible!important}
+.art219 .r218-board{display:grid;grid-template-columns:var(--fold-inset) var(--fold-core) var(--fold-inset);grid-template-rows:var(--fold-inset) var(--fold-core) var(--fold-inset);width:100%;height:var(--fold-width);min-height:0;aspect-ratio:1;place-items:stretch;isolation:isolate;background:var(--ws-paper);border:0;outline:1px solid var(--ws-water);outline-offset:-1px}
+.art219 .r218-leaf[data-r218-leaf] .r218-water{background:transparent;z-index:-1}
+.art219 .r218-leaf[data-r218-leaf] .r218-water::after{background:var(--ws-water);mask:var(--fold-texture) 0 0/100% 100% no-repeat;opacity:1}
+.art219 .r218-inner{grid-column:2;grid-row:2;width:100%;height:100%;aspect-ratio:1;min-height:0;padding:clamp(14px,3vw,48px);margin:0!important;outline:1px solid var(--ws-water);outline-offset:-1px;justify-content:safe center;align-items:stretch;gap:clamp(8px,1vw,16px);background:var(--ws-paper)}
+.art219 .r218-inner>*{flex:none;min-width:0;max-width:100%}
+.art219 .r218-inner p{overflow-wrap:break-word}
+.art219 .r218-leaf[data-r218-leaf] .r218-heading{position:relative!important;inset:auto;grid-column:2;grid-row:1;align-self:center;justify-self:start;display:flex!important;flex-direction:column;justify-content:center;width:fit-content;max-width:100%!important;min-width:0;height:auto!important;padding:.65rem clamp(10px,1.5vw,24px)!important;margin:0 0 0 0!important;gap:.3rem;background:var(--ws-paper)!important;color:var(--ws-ink)!important;clip-path:none!important}
+.art219 .r218-register{gap:clamp(7px,1vw,16px);align-items:center;min-width:0}
+.art219 .r218-register .r218-seal{width:clamp(28px,3.2vw,44px)}
+.art219 .r218-chapter-en{font-size:clamp(22px,3vw,44px)!important;line-height:1.04;overflow-wrap:normal}
+.art219 .r218-leaf[data-r218-leaf] .r218-heading h2{font-size:var(--ws-type-scale-title-sm)!important;margin:0 0 0 calc(clamp(28px,3.2vw,44px) + .7em)!important}
+.art219 .r218-board>.r218-opening-note{position:relative;inset:auto;grid-column:2;grid-row:3;align-self:center;height:auto;width:fit-content;max-width:100%;padding:.7rem 1rem;background:var(--ws-paper);gap:.35rem 1rem}
+.art219 .r218-board>.r218-opening-note .church-visit__intro{font-size:var(--ws-type-scale-ui);line-height:1.45}
+.art219 .r218-board>.r218-opening-note .church-visit__hero-links{gap:.5rem 1rem}
+.art219 .r218-extension{margin-inline:var(--fold-inset);padding:clamp(24px,4vw,64px) 0;border:0;min-width:0}
+.art219 .r218-extension::before{content:none}
+.art219 .r218-extension>*{min-width:0;max-width:100%}
+.art219 .r218-extension>.r219-intro{margin:0 0 1.5rem;padding:0 0 1rem;border-bottom:1px solid var(--ws-water);font:200 var(--ws-type-scale-reading)/1.65 var(--ws-type-display-zh)}
+.art219 .r218-hinge{min-height:0;padding:clamp(24px,4vw,56px) 0;z-index:1;background:transparent}
+.art219 .r218-hinge-axis{display:none}
+.art219 .r218-plate{width:clamp(160px,32%,320px);outline:1px solid var(--ws-water);outline-offset:-1px;z-index:2}
+.art219 .r218-hinge>.church-visit__scripture-translation{right:var(--fold-inset);width:calc(var(--fold-core)/2 - 17%);padding:.5rem 0 .5rem 1rem;font-size:var(--ws-type-scale-meta);min-width:0}
+.art219 .r219-flow{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:-1;color:var(--ws-water)}
+.art219 .r218-leaf[data-r218-leaf="cover"] .r218-inner{padding:clamp(16px,3vw,48px)}
+.art219 .r218-index-title{margin-bottom:1rem}
+.art219 .r218-index-link{padding:.8rem 0}
+.art219 .r218-leaf[data-r218-leaf="history"] .r218-inner>div+div{padding-top:1.1rem;border-top:1px solid var(--ws-water)}
+.art219 .r218-leaf[data-r218-leaf="sunday"] .r218-inner .ws-sunday-source-status{border-bottom:1px solid var(--ws-water);padding-bottom:1.25rem;margin-bottom:1rem}
+.art219 .r218-leaf[data-r218-leaf="sunday"] .r218-inner h3{font-size:clamp(24px,4vw,56px)!important}
+.art219 .r218-leaf[data-r218-leaf="gatherings"] .r218-inner .church-visit__gathering{padding:0;display:flex;flex-direction:column;gap:.65rem}
+.art219 .r218-leaf[data-r218-leaf="gatherings"] .r218-inner .church-visit__gathering>span{border-bottom:1px solid var(--ws-water);padding-bottom:1rem}
+.art219 .r218-leaf[data-r218-leaf="ministries"] .r218-worship-mark{width:clamp(36px,5vw,72px);margin-bottom:1rem}
+.art219 .r218-leaf[data-r218-leaf="prayer"] .r218-inner{background:color-mix(in srgb,var(--ws-paper) 97%,var(--ws-water));backdrop-filter:blur(22px)}
+.art219 #prayer.r218-leaf .r218-extension .church-visit__about-grid{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;grid-template:none!important;padding:0!important;margin:0!important}
+.art219 #prayer.r218-leaf .r218-extension .church-visit__about-grid>div{width:100%;min-width:0;padding:0;border:0}
+.art219 .r218-leaf[data-r218-leaf="invitation"] .r218-inner>article{gap:.6rem}
+.art219 .r218-leaf[data-r218-leaf="invitation"] .r218-inner>article>.church-visit__qr{width:clamp(76px,12vw,132px)}
+.art219 .r218-leaf[data-r218-leaf="contact"] .r218-inner{background:var(--ws-ink);color:var(--ws-paper)}
+.art219 .r218-leaf[data-r218-leaf="contact"] .r218-inner a{color:var(--ws-paper)}
+.art219 .r218-leaf[data-r218-leaf="contact"] .r218-water::after{background:var(--ws-water)}
+.art219 .r218-board[data-r218-expanded="true"]{height:auto;min-height:var(--fold-width);aspect-ratio:auto;grid-template-rows:auto minmax(0,auto) auto;padding:var(--fold-pad) 0}
+.art219 .r218-board[data-r218-expanded="true"] .r218-inner{height:auto;min-height:calc(var(--fold-width) * .64);aspect-ratio:auto}
+.art219 .r218-board[data-r218-expanded="true"] .r218-water{clip-path:none;background:transparent}
+@media(max-width:900px){
+ .art219 body.church-visit{--fold-inset:12%;--fold-core:76%}
+ .art219 .r218-leaf[data-r218-leaf]>.r218-heading{width:var(--fold-core);max-width:100%;margin:0 auto!important;padding:1rem 0!important;background:transparent!important}
+ .art219 .r218-inner{padding:clamp(12px,3vw,26px)}
+ .art219 .r218-chapter-en{font-size:clamp(22px,4.2vw,36px)!important}
+ .art219 .r218-hinge>.church-visit__scripture-translation{width:var(--fold-core);position:relative;inset:auto;transform:none;padding:.8rem 0;margin:.7rem auto 0;background:var(--ws-paper);border:0}
+ .art219 .r218-index-link{padding:.5rem 0}
+ .art219 .r218-extension{padding-block:1.4rem}
+}
+@media(max-width:540px){
+ .art219 body.church-visit{--fold-inset:8%;--fold-core:84%}
+ .art219 .r218-inner{padding:12px;gap:.35rem}
+ .art219 .r218-leaf[data-r218-leaf="cover"] .r218-inner{padding:12px}
+ .art219 .r218-index-title{margin-bottom:.35rem}
+ .art219 .r218-index-link{padding:.3rem 0}
+ .art219 .r218-leaf[data-r218-leaf="sunday"] .r218-inner h3{font-size:clamp(23px,6vw,32px)!important}
+ .art219 .r218-leaf[data-r218-leaf="invitation"] .r218-inner>article{gap:.3rem}
+ .art219 .r218-leaf[data-r218-leaf="invitation"] .r218-inner>article>.church-visit__qr{width:72px}
+}
+
+
+/* Keep the old ID-based contact/prayer rules from colouring the extension,
+   and ensure the two lines never pass through the actual reading column. */
+.art219 #contact.r218-leaf .r218-extension,.art219 #contact.r218-leaf .r218-extension a{color:var(--ws-ink)}
+.art219 #prayer.r218-leaf .r218-inner>div{width:100%;min-width:0}
+.art219 .r218-inner .church-visit__qr canvas{width:100%;height:100%;display:block}
+.art219 .r218-inner .church-visit__qr{background:white}
+.art219 .r218-board[data-r218-expanded="true"] .r218-inner{min-height:calc(var(--fold-width) * .84)}
+@media(min-width:541px){.art219 .r218-board[data-r218-expanded="true"] .r218-inner{min-height:calc(var(--fold-width) * .76)}}
+@media(min-width:901px){.art219 .r218-board[data-r218-expanded="true"] .r218-inner{min-height:calc(var(--fold-width) * .64)}}

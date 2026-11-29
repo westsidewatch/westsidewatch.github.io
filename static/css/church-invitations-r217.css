@@ -1,0 +1,45 @@
+/* R217 — repair native layout, restore hierarchy. No generic chapter-card wrapper.
+   The original V10 water texture and water identity assets remain authoritative. */
+.art217 body.church-visit{--folio-crop:url('/experiments/assets/living-water-contour-engraving-v10.svg');--folio-rule:var(--ws-water)}
+.art217 .church-visit__section-head>span .r217-chapter-seal{position:relative;display:block;flex:0 0 auto;inline-size:clamp(30px,3vw,48px);aspect-ratio:1;margin:.1em .7rem 0 0;align-self:flex-start}
+.art217 .church-visit__section-head>span{gap:0;align-items:flex-start}
+.art217 .church-visit__section-head>span>b{min-width:0;max-width:100%;word-break:normal;overflow-wrap:normal;text-wrap:balance}
+.art217 .church-visit__section-head>span i{flex:0 0 auto}
+.art217 #history .folio-history-spread{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0;align-items:stretch}
+.art217 #history .folio-history-spread .church-visit__section-head{position:relative;isolation:isolate;grid-column:1;grid-row:1;aspect-ratio:1;min-height:min-content;display:flex;flex-direction:column;justify-content:flex-end;padding:var(--inner-space)!important;background:color-mix(in srgb,var(--ws-water) 12%,var(--ws-paper));border-bottom:1px solid var(--ws-water)}
+.art217 #history .folio-history-spread .church-visit__section-head::before{content:"";position:absolute;inset:0;z-index:-1;mask:var(--folio-crop) center/cover no-repeat;background:var(--ws-water);clip-path:inset(0 0 54% 0);pointer-events:none}
+.art217 #history .church-visit__section-head>span{flex-direction:column;gap:.55rem}
+.art217 #history .church-visit__section-head>span i{position:static}
+.art217 #history .church-visit__section-head>span b{font-size:var(--ws-type-scale-title-lg)!important}
+.art217 #history .folio-history-spread .church-visit__about-grid{grid-column:2;grid-row:1;align-content:center;grid-template-columns:1fr 1fr;padding:var(--inner-space);border-top:1px solid var(--ws-water);border-left:1px solid var(--ws-water);gap:var(--inner-space)}
+/* Keep the full service programme and seven-day axis, not narrow cards. */
+.art217 #sunday .folio-programme-title{align-self:stretch}
+.art217 #gatherings .church-visit__gathering[data-weekday]{background:color-mix(in srgb,var(--ws-water) 5%,var(--ws-paper))}
+.art217 #gatherings .church-visit__gathering[data-weekday="Sunday"]{background:var(--ws-paper)}
+/* The original worship aperture is the large invitation, surrounded by quieter ministries. */
+.art217 #ministries .folio-worship-window{width:min(100%,300px)}
+.art217 #ministries .church-visit__ministry:nth-child(3){min-height:0}
+.art217 #ministries .church-visit__ministry:not(:nth-child(3)){border-bottom:1px solid color-mix(in srgb,var(--ws-water) 45%,var(--ws-paper))}
+ /* Preserve the original full-width water courtyard and glass reading plane. */
+.art217 #prayer .church-visit__section-head>span{align-items:flex-start}
+.art217 #prayer .church-visit__section-head>span b{font-size:var(--ws-type-scale-display-md)!important}
+.art217 #prayer .church-visit__section-head .r217-chapter-seal{margin-top:.2em}
+ /* Four response invitations remain a paired spread, with real QR quiet zones. */
+.art217 #invitation .church-visit__intake-grid{background:var(--ws-water);gap:0}
+.art217 #invitation .church-visit__intake-grid article{min-height:min-content}
+.art217 #invitation .church-visit__intake-grid article:nth-child(2){background:color-mix(in srgb,var(--ws-water) 8%,var(--ws-paper))}
+.art217 #contact .r217-chapter-seal{background:var(--ws-water)}
+@media(max-width:900px){
+ .art217 #history .folio-history-spread{grid-template-columns:minmax(0,1fr)}
+ .art217 #history .folio-history-spread .church-visit__section-head{grid-column:1;grid-row:1;width:min(100%,460px);justify-self:start}
+ .art217 #history .folio-history-spread .church-visit__about-grid{grid-column:1;grid-row:2;grid-template-columns:1fr;border-left:0;padding:var(--inner-space) 0}
+ .art217 .church-visit__section-head>span>b{font-size:var(--ws-type-scale-title-lg)!important}
+ .art217 .church-visit__section-head>span .r217-chapter-seal{inline-size:32px}
+}
+@media(max-width:540px){
+ .art217 .church-visit__section-head>span{gap:.4rem;flex-wrap:wrap}
+ .art217 .church-visit__section-head>span>b{flex-basis:100%;font-size:var(--ws-type-scale-title-lg)!important}
+ .art217 .church-visit__section-head>span i{position:static}
+ .art217 #history .folio-history-spread .church-visit__section-head{aspect-ratio:1}
+ .art217 #prayer .church-visit__section-head>span>b{font-size:var(--ws-type-scale-title-lg)!important}
+}

@@ -1,4 +1,6 @@
 ---
+layout: "current-church-section"
+church_destination: "prayer"
 title: "Prayer Meeting"
 description: "The regular prayer gathering of the local church."
 weight: 4
