@@ -134,3 +134,23 @@ const ro=new ResizeObserver(schedule);[prayer,head,glass,response,...response.qu
 (()=>{if(!document.documentElement.classList.contains('art116'))return;const $=s=>document.querySelector(s);const seal=(cut)=>{const e=document.createElement('div');e.className='ws-name-seal';e.dataset.wsSeal='water';e.dataset.cut=cut;e.setAttribute('aria-hidden','true');return e};const index=$('.folio-index'),caption=$('.folio-index-caption');if(index&&caption){const opening=document.createElement('div');opening.className='folio-index-opening';opening.dataset.wsSeal='water';caption.before(opening);opening.append(seal('fine'),caption)}const footer=$('.church-visit__footer');footer.append(seal('small'));const list=$('#church-ministry-list');const aperture=()=>{const w=$('.folio-worship-window');if(w){w.dataset.wsSeal='water';w.dataset.wsWindow='square';}};new MutationObserver(aperture).observe(list,{childList:true,subtree:true});aperture();})();
 ;
 (()=>{if(!document.documentElement.classList.contains('art117'))return;const decision=document.querySelector('#invitation a[href="/church/forms/?type=decision"]');if(decision)decision.dataset.crestRole='decision';const live=document.querySelector('#church-sunday-live');const bind=()=>{const address=live.querySelector('.ws-church-muted');if(address)address.dataset.crestRole='sunday-address'};new MutationObserver(bind).observe(live,{childList:true,subtree:true});bind();})();
+
+/* R214: two nested squares from the church's own courtyard grammar.
+   Preserve both original live letterpress impressions; only their carrier changes. */
+;(()=>{
+ if(!document.documentElement.classList.contains('art214'))return;
+ const hero=document.querySelector('.church-visit__scripture-group'),history=document.querySelector('.folio-history-spread');
+ const zh=hero?.querySelector('.folio-impression--zh'),en=history?.querySelector('.folio-impression--en');
+ if(!hero||!history||!zh||!en)return;
+ function nest(plate){
+  const outer=document.createElement('div');outer.className='folio-nested-square';outer.dataset.wsGeometry='nested-square';outer.dataset.wsMaterial='water';
+  const water=document.createElement('div');water.className='folio-nested-water';water.setAttribute('aria-hidden','true');
+  plate.before(outer);outer.append(water,plate);return outer;
+ }
+ nest(zh);
+ const second=nest(en);second.classList.add('folio-nested-history');
+ // A functional continuation of the outer boundary, aligned with the reading column.
+ // No independent line family is introduced: the original V10 remains inside the actual square ring.
+ document.querySelector('.church-visit__hero').dataset.wsGrammar='nested';
+ document.querySelector('#history').dataset.wsGrammar='nested';
+})();
