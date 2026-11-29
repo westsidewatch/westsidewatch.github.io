@@ -44,8 +44,8 @@ async function waitReady(chapters){
   for(let i=0;i<135;i++){
     await sleep(190);
     const s=await evaluate(`({
-      ready:document.body.classList.contains("ready"),
-      failed:document.body.classList.contains("failed"),
+      ready:!!document.body?.classList.contains("ready"),
+      failed:!!document.body?.classList.contains("failed"),
       chapterCount:document.querySelectorAll(".ws-ministry-story__chapter").length,
       guide:!!window.__churchGuide?.status
     })`);

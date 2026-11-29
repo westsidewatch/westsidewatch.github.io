@@ -15,7 +15,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: "westside-production-pages"
   cancel-in-progress: false
 
 jobs:
@@ -28,8 +28,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          submodules: recursive
-          fetch-depth: 0
+          fetch-depth: 1
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
+          persist-credentials: false
       - name: Restore Vol.00 producer output
         uses: actions/cache/restore@v4
         with:
@@ -73,6 +74,30 @@ jobs:
           fi
           test -s static/one/index.html
           test -s static/one/one-app.js
+      - name: Restore Dawn build cache
+        id: dawn-cache
+        uses: actions/cache@v4
+        with:
+          path: .dore-build
+          key: dawn-build-v1-${{ hashFiles('scripts/reconcile_dawn_source_identity.py', 'scripts/build_dawn_source_capability_map.py', 'scripts/dawn_materialization_gate.py', 'scripts/build_dawn_cover_registry.py', 'scripts/validate_dawn_cover_registry.py', 'dawn-library/**', 'data/**') }}
+      - name: Admit Dawn source identity claims
+        if: steps.dawn-cache.outputs.cache-hit != 'true'
+        run: python scripts/reconcile_dawn_source_identity.py
+      - name: Admit Dawn source capabilities
+        if: steps.dawn-cache.outputs.cache-hit != 'true'
+        run: python scripts/build_dawn_source_capability_map.py
+      - name: Admit Dawn materialization sources
+        if: steps.dawn-cache.outputs.cache-hit != 'true'
+        run: python scripts/dawn_materialization_gate.py --minimum-admitted 1
+      - name: Reconcile Dawn canonical cover assets
+        if: steps.dawn-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 12
+        run: |
+          python -m pip install --disable-pip-version-check --no-cache-dir "Pillow>=10,<12"
+          python scripts/build_dawn_cover_registry.py --identity-map .dore-build/dawn-materialization-identity-map.json --minimum-resolved 1
+          python scripts/validate_dawn_cover_registry.py
+      - name: Normalize Hugo front matter compatibility
+        run: python3 scripts/normalize_hugo_frontmatter.py
       - name: Build site
         env:
           HUGO_ENVIRONMENT: production
@@ -195,6 +220,25 @@ jobs:
           assert 'location.replace' in legacy and '/shupian/' in legacy, 'Legacy cinema still serves old catalog'
           print('Shupian Pages artifact verified: catalog, player, styles and historical episodes')
           PY
+      - name: Publish Fond static publication and manuscripts
+        run: |
+          test -f fond/index.html
+          mkdir -p public/fond/manuscripts/kingdom-language public/fond/manuscripts/city-building public/fond/manuscripts/cross-shadow
+          cp -a fond/. public/fond/
+          cp -a static/multiwrite/books/kingdom-language/. public/fond/manuscripts/kingdom-language/
+          cp -a docs/projects/watch-city-vol00/manuscripts/carmel/. public/fond/manuscripts/city-building/
+          cp -a data/publishing/. public/fond/manuscripts/cross-shadow/
+          test -f public/fond/index.html
+          test -f public/fond/manuscripts/kingdom-language/chapter-01.md
+          test -f "public/fond/manuscripts/city-building/一萬年的建城禮.md"
+          test -f public/fond/manuscripts/cross-shadow/cross-shadow.current-edited-manuscript.v1.md
+      - name: Stage and validate production release fingerprint
+        run: python3 scripts/verify_production_release.py stage --root public --sha "$(git rev-parse HEAD)"
+      - name: Upload release fingerprint for post-deploy verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-release-fingerprint
+          path: public/release-proof.json
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -210,6 +254,18 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Checkout verification script
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Download exact release fingerprint
+        uses: actions/download-artifact@v4
+        with:
+          name: production-release-fingerprint
+          path: release-verification
+      - name: Verify exact production route bytes
+        run: python3 scripts/verify_production_release.py live --manifest release-verification/release-proof.json --base https://westsidewatch.github.io
       - name: Verify published Shupian cinema archive
         shell: bash
         run: |
