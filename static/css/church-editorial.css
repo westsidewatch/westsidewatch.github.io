@@ -296,7 +296,7 @@ body.church-visit{font-size:var(--ws-type-scale-reading);line-height:1.85}.churc
 .art215 .church-visit__hero-grid{position:relative;isolation:isolate;display:grid;width:calc(100% - 2 * var(--gutter));max-width:1320px;margin-inline:auto;padding:0;gap:0;align-items:stretch;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,3fr);grid-template-rows:minmax(0,3fr) minmax(0,5fr) minmax(0,3fr);aspect-ratio:1}
 .art215 .court-water{position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--ws-water);clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,27.272727% 27.272727%,27.272727% 72.727273%,72.727273% 72.727273%,72.727273% 27.272727%,27.272727% 27.272727%,0 0)}
 .art215 .court-water::after{content:"";position:absolute;inset:0;background:var(--ws-paper);mask:url("/experiments/assets/living-water-contour-engraving-v10.svg") center/cover no-repeat}
-.art215 .church-visit__hero-copy{grid-column:1/4;grid-row:1;padding:clamp(18px,3vw,44px);display:flex;flex-direction:column;justify-content:center;align-items:center;background:color-mix(in srgb,var(--ws-paper) 88%,transparent)}
+.art215 .church-visit__hero-copy{grid-column:1/4;grid-row:1;padding:clamp(18px,3vw,44px);display:flex;flex-direction:column;justify-content:center;align-items:center;background:color-mix(in srgb,var(--ws-paper) 65%,transparent)}
 .art215 .church-visit__identity-lockup{max-width:min(100%,52rem);width:100%;align-items:center;text-align:center}
 .art215 .church-visit__identity-lockup .church-visit__english{font-size:var(--ws-type-scale-display-md)!important;max-width:100%}
 .art215 .church-visit__name{width:min(100%,36rem)}
@@ -307,7 +307,7 @@ body.church-visit{font-size:var(--ws-type-scale-reading);line-height:1.85}.churc
 .art215 .folio-impression--zh,.art215 .folio-impression--en{grid-row:2;align-self:center;justify-self:center;width:88%;margin:0;max-width:none}
 .art215 .folio-impression--zh{grid-column:1}
 .art215 .folio-impression--en{grid-column:3}
-.art215 .court-south{grid-column:1/4;grid-row:3;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:.55rem var(--inner-space);padding:clamp(18px,3vw,44px);background:color-mix(in srgb,var(--ws-paper) 88%,transparent);min-width:0}
+.art215 .court-south{grid-column:1/4;grid-row:3;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:.55rem var(--inner-space);padding:clamp(18px,3vw,44px);background:color-mix(in srgb,var(--ws-paper) 65%,transparent);min-width:0}
 .art215 .court-south .church-visit__intro{grid-column:1;grid-row:1;max-width:none;margin:0!important}
 .art215 .court-south .church-visit__hero-links{grid-column:1;grid-row:2;margin:0}
 .art215 .court-south .church-visit__scripture-translation{grid-column:2;grid-row:1;max-width:none;font:var(--ws-weight-standard) var(--ws-type-scale-reading)/1.5 var(--ws-type-display-en);font-style:italic}
