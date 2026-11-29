@@ -154,3 +154,20 @@ const ro=new ResizeObserver(schedule);[prayer,head,glass,response,...response.qu
  document.querySelector('.church-visit__hero').dataset.wsGrammar='nested';
  document.querySelector('#history').dataset.wsGrammar='nested';
 })();
+
+
+/* R215: a single inhabited outer square and a functional central court.
+   All content is moved, never duplicated; the two original impressions are
+   wings of the same spatial composition, not two framed editorial halves. */
+;(()=>{
+ if(!document.documentElement.classList.contains('art215'))return;
+ const $=s=>document.querySelector(s),grid=$('.church-visit__hero-grid'),copy=$('.church-visit__hero-copy'),index=$('.folio-index'),group=$('.church-visit__scripture-group'),zh=$('.folio-impression--zh'),en=$('.folio-impression--en'),translation=$('.church-visit__scripture-translation'),intro=$('.church-visit__intro'),links=$('.church-visit__hero-links'),caption=$('.folio-plate-caption');
+ if(![grid,copy,index,group,zh,en,translation,intro,links,caption].every(Boolean))return;
+ const field=document.createElement('div');field.className='court-water';field.setAttribute('aria-hidden','true');
+ const south=document.createElement('div');south.className='court-south';south.append(intro,links,translation,caption);
+ grid.append(field,index,zh,en,south);
+ group.remove();
+ grid.dataset.wsGrammar='inhabited-courtyard';
+ index.dataset.wsGeometry='inner-square';
+ grid.dataset.wsGeometry='outer-square';
+})();
