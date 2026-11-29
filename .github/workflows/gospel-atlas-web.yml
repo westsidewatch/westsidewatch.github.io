@@ -191,7 +191,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .atlas-reference-cache
-          key: atlas-all-references-v2-${{ github.run_id }}
+          key: atlas-all-references-v3-${{ github.run_id }}
           restore-keys: atlas-all-references-v2-
       - name: Download and decode all missing reference thumbnails
         run: |
@@ -207,7 +207,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V021 all style thumbnails"
+          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V022 targeted gap repair"
       - name: Verify fixed live URL serves exact file
         run: |
           for i in $(seq 1 12); do
