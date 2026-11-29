@@ -11,7 +11,9 @@ const result=await page.evaluate(()=>({verses:[...document.querySelectorAll('.ws
 report.push({name,...result});
 await page.locator('.ws-church-scriptures').screenshot({path:dir+'/'+name+'-scriptures.png'});
 await page.locator('[data-r218-hinge="en"]').screenshot({path:dir+'/'+name+'-hinge.png'});
-await page.screenshot({path:dir+'/'+name+'-full.png',fullPage:true});
+// Capture viewport-sized proofs, avoiding massive full-page glass composites.
+const positions=await page.evaluate(()=>[...document.querySelectorAll('.r218-board')].map(e=>{const r=e.getBoundingClientRect();return {top:r.top+scrollY,bottom:r.bottom+scrollY}}));
+for(let i=0;i<7;i++){const mid=(positions[i].bottom+positions[i+1].top)/2;await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),Math.max(0,mid-height/2));await page.screenshot({path:dir+'/'+name+'-join-'+(i+1)+'.png',timeout:60000});}
 assert.equal(new Set(result.seams.map(s=>s.gesture)).size,7);assert.ok(result.seams.length>=250);assert.ok(result.seams.every(s=>s.mask&&s.d&&!/NaN|Infinity/.test(s.d)));
 assert.equal(result.duplicate,0);assert.equal(result.plates,2);assert.equal(result.fields,1152);assert.ok(result.glass.includes('22px'));
 assert.equal(result.verses.length,3);assert.ok(result.verses.every(v=>v.background==='rgba(0, 0, 0, 0)'&&v.radius==='0px'&&v.visible&&v.text.trim().length>0));
@@ -20,7 +22,7 @@ await page.close();
 const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
 await page.goto('http://127.0.0.1:4173/church/visit/?art=folded-full');
 await page.waitForFunction(()=>Number(document.querySelector('main')?.dataset.r228FrontCount)>50);
-await page.locator('[data-r218-hinge="en"]').scrollIntoViewIfNeeded();
+await page.locator('[data-r218-hinge="en"]').scrollIntoViewIfNeeded();await page.waitForTimeout(250);
 await page.waitForFunction(()=>[...document.querySelectorAll('[data-r228-front]')].some(p=>p.getAttribute('d')&&Number(p.getAttribute('stroke-opacity'))>0));
 const snapshot=()=>page.evaluate(()=>({scroll:scrollY,base:[...document.querySelectorAll('[data-r227-current]')].map(p=>p.getAttribute('d')).join('|'),front:[...document.querySelectorAll('[data-r228-front]')].map(p=>p.getAttribute('d')).join('|')}));
 const first=await snapshot();await page.screenshot({path:dir+'/live-a.png'});await page.waitForTimeout(800);const second=await snapshot();await page.screenshot({path:dir+'/live-b.png'});

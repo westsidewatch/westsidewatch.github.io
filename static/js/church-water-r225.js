@@ -90,7 +90,7 @@
  const ridge=(Math.cos(z*5+s.phase)+1)/2,accent=j%9===0;
  const weight=(accent?1.65:j%3===0?1.15:.66)*Math.max(.60,Math.min(1.15,w/650))*(.82+ridge*.45);
  const alpha=Math.min(.86,(accent?.78:.46+ridge*.20)*(branch?.76:1));
- joins.append(svg('path',{d:curve(points,[m1,m2]),stroke:'currentColor','stroke-width':weight,'stroke-opacity':alpha,fill:'none','stroke-linecap':'round','data-seam':i,'data-gesture':s.name,'data-branch':branch?'tributary':'main','data-r227-current':'1'}));
+ const line=svg('path',{d:curve(points,[m1,m2]),stroke:'currentColor','stroke-width':weight,'stroke-opacity':alpha,fill:'none','stroke-linecap':'round','data-seam':i,'data-gesture':s.name,'data-branch':branch?'tributary':'main','data-r227-current':'1'});joins.append(line);if(spring)cacheArc(line,points,[m1,m2]);
  }
  }
 
@@ -99,11 +99,18 @@
  // Cache arc-length samples once per layout, not once per frame.
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let fronts=[],clock=0,previous=0,paintRAF=0,geometryTop=0;
- function sampleArc(path){
-  const length=path.getTotalLength(),count=Math.max(28,Math.min(220,Math.ceil(length/12)));
-  if(!Number.isFinite(length)||length<4)return null;
-  const pts=Array.from({length:count+1},(_,i)=>{const q=path.getPointAtLength(length*i/count);return [q.x,q.y]});
-  return {length,pts,count};
+ // Use the same cubic segments as the static SVG. Cache geometry at creation,
+ // rather than repeatedly forcing native SVG length queries on long paths.
+ const arcCache=new WeakMap();
+ function sampleArc(path){return arcCache.get(path)||null}
+ function cacheArc(path,points,ends){
+ const dense=[points[0]],slope=i=>{if(i===0)return ends[0];if(i===points.length-1)return ends[1];const a=points[i-1],b=points[i+1];return (b[0]-a[0])/(b[1]-a[1]||1)};
+ for(let j=1;j<points.length;j++){const a=points[j-1],b=points[j],h=(b[1]-a[1])/3,c1=[a[0]+h*slope(j-1),a[1]+h],c2=[b[0]-h*slope(j),b[1]-h];for(let k=1;k<=4;k++){const t=k/4,u=1-t;dense.push([0,1].map(i=>u*u*u*a[i]+3*u*u*t*c1[i]+3*u*t*t*c2[i]+t*t*t*b[i]))}}
+ const distances=[0];for(let i=1;i<dense.length;i++)distances.push(distances[i-1]+Math.hypot(dense[i][0]-dense[i-1][0],dense[i][1]-dense[i-1][1]));
+ const length=distances.at(-1);if(!Number.isFinite(length)||length<4)return;
+ const count=Math.max(28,Math.min(220,Math.ceil(length/12))),pts=[];let j=1;
+ for(let k=0;k<=count;k++){const v=length*k/count;while(j<distances.length-1&&distances[j]<v)j++;const t=(v-distances[j-1])/(distances[j]-distances[j-1]||1);pts.push([lerp(dense[j-1][0],dense[j][0],t),lerp(dense[j-1][1],dense[j][1],t)])}
+ arcCache.set(path,{length,pts,count});
  }
  function atArc(s,t){const q=clamp(t,0,1)*s.count,i=Math.min(s.count-1,Math.floor(q)),a=s.pts[i],b=s.pts[i+1];return [lerp(a[0],b[0],q-i),lerp(a[1],b[1],q-i)]}
  function inkSegment(s,from,to){if(to<=from)return '';const pts=[atArc(s,from)];for(let k=Math.floor(from*s.count)+1;k<to*s.count;k++)pts.push(s.pts[k]);pts.push(atArc(s,to));return pts.map((p,i)=>(i?'L ':'M ')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' ')}
