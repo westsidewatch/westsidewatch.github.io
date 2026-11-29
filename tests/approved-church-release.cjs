@@ -1,10 +1,11 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs');
+const base=(process.env.RELEASE_TEST_BASE||'http://127.0.0.1:4173').replace(/\/$/,'');
 (async()=>{const browser=await chromium.launch({args:['--no-sandbox']});
 const dir='artifacts/approved-church';fs.mkdirSync(dir,{recursive:true});const report=[];
 try{for(const [name,width,height] of [['desktop',1648,928],['tablet',768,1024],['mobile',390,844]]){
 const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
-await page.goto('http://127.0.0.1:4173/church/visit/');
+await page.goto(base+'/church/visit/');
 await page.waitForFunction(()=>document.querySelector('main')?.dataset.r229Ready==='1'&&document.querySelectorAll('.ws-church-scriptures p').length===3);
 await page.evaluate(()=>document.fonts.ready);
 const result=await page.evaluate(()=>({verses:[...document.querySelectorAll('.ws-church-scriptures p')].map(e=>({background:getComputedStyle(e).backgroundColor,radius:getComputedStyle(e).borderRadius,text:e.textContent,visible:e.getBoundingClientRect().height>0})),seams:[...document.querySelectorAll('.r225-joins path[data-r227-current]')].map(e=>({seam:e.dataset.seam,branch:e.dataset.branch,gesture:e.dataset.gesture,d:e.getAttribute('d'),mask:e.getAttribute('mask'),spacing:Number(e.dataset.r229MinSpacing),count:Number(e.dataset.r229LaneCount)})),duplicate:document.querySelectorAll('[data-r218-hinge="en"] .church-visit__scripture-translation').length,plates:document.querySelectorAll('.r218-hinge iframe').length,fields:document.querySelectorAll('.r225-field path').length,glass:getComputedStyle(document.body,'::after').backdropFilter}));
@@ -44,7 +45,7 @@ report.push({name,navigation:'actual Sunday ministry click retained edition and 
 await page.close();
 }
 const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
-await page.goto('http://127.0.0.1:4173/church/visit/');
+await page.goto(base+'/church/visit/');
 await page.waitForFunction(()=>Number(document.querySelector('main')?.dataset.r228FrontCount)>20);
 // Camera targets a free, short seam, not the opaque letterpress plate.
 const region=await page.evaluate(()=>{const b=[...document.querySelectorAll('.r218-board')].map(e=>e.getBoundingClientRect()),a=b[5],c=b[6];const top=a.bottom+scrollY,bottom=c.top+scrollY;window.scrollTo({top:(top+bottom)/2-innerHeight/2,behavior:'instant'});return {top,bottom,x:a.left,w:a.width}});
@@ -66,7 +67,7 @@ report.push({motion:'stationary-scroll-independent-growth',baseStable:true,front
 for(const [name,width,height] of [['desktop',1648,928],['tablet',768,1024],['mobile',390,844]])for(const type of ['newcomer','join','decision','prayer']){
 const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
 try{await p.route('**/api/church-intake',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ready:false})}));
-await p.goto('http://127.0.0.1:4173/church/forms/?type='+type+'');
+await p.goto(base+'/church/forms/?type='+type+'');
 await p.waitForFunction(()=>document.body.dataset.r222Ready==='1'&&document.querySelectorAll('.r225-field path').length>0);
 await p.evaluate(()=>document.fonts.ready);
 const f=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,disabled:document.querySelector('#church-submit').disabled,consent:!!document.querySelector('[name="consent"]'),boards:[...document.querySelectorAll('.r222-form-board')].map(e=>e.querySelectorAll('.r225-field path').length)}));

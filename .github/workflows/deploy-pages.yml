@@ -22,6 +22,8 @@ jobs:
   build:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    outputs:
+      source_sha: ${{ steps.release-source.outputs.sha }}
     env:
       HUGO_VERSION: "0.167.0"
     steps:
@@ -31,6 +33,9 @@ jobs:
           fetch-depth: 1
           ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
           persist-credentials: false
+      - name: Record immutable release source
+        id: release-source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Restore Vol.00 producer output
         uses: actions/cache/restore@v4
         with:
@@ -234,6 +239,32 @@ jobs:
           test -f public/fond/manuscripts/cross-shadow/cross-shadow.current-edited-manuscript.v1.md
       - name: Stage and validate production release fingerprint
         run: python3 scripts/verify_production_release.py stage --root public --sha "$(git rev-parse HEAD)"
+      - name: Install Chromium release test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright pngjs
+          npx playwright install --with-deps chromium
+      - name: Browser gate on exact staged production artifact
+        timeout-minutes: 20
+        env:
+          RELEASE_TEST_BASE: http://127.0.0.1:4173
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory public > /tmp/release-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do curl -fsS "$RELEASE_TEST_BASE/release-proof.json" >/dev/null && break; sleep 1; done
+          node tests/approved-church-emmaus-release.cjs
+          node tests/approved-church-release.cjs
+          node tests/production-browser-entry.cjs
+      - name: Preserve staged browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-staged-browser
+          path: |
+            artifacts/approved-*/
+            artifacts/production-browser-entry/
+          if-no-files-found: warn
       - name: Upload release fingerprint for post-deploy verification
         uses: actions/upload-artifact@v4
         with:
@@ -251,12 +282,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-      - name: Checkout verification script
+      - name: Checkout exact source and verification scripts
         uses: actions/checkout@v4
         with:
+          ref: ${{ needs.build.outputs.source_sha }}
           fetch-depth: 1
           persist-credentials: false
       - name: Download exact release fingerprint
@@ -264,6 +293,21 @@ jobs:
         with:
           name: production-release-fingerprint
           path: release-verification
+      - name: Reject superseded production artifacts
+        env:
+          SOURCE_SHA: ${{ needs.build.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(python3 -c 'import json; print(json.load(open("release-verification/release-proof.json"))["commit"])')" = "$SOURCE_SHA"
+          latest="$(git ls-remote https://github.com/${GITHUB_REPOSITORY}.git refs/heads/main | cut -f1)"
+          if [ "$latest" != "$SOURCE_SHA" ]; then
+            echo "::error::Refusing superseded production artifact: source=$SOURCE_SHA main=$latest"
+            exit 1
+          fi
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
       - name: Verify exact production route bytes
         run: python3 scripts/verify_production_release.py live --manifest release-verification/release-proof.json --base https://westsidewatch.github.io
       - name: Verify published Shupian cinema archive
@@ -342,3 +386,24 @@ jobs:
           done
           echo "::error::Editorial candidate absent from published Pages site"
           exit 1
+      - name: Install live Chromium dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright pngjs
+          npx playwright install --with-deps chromium
+      - name: Browser acceptance on canonical public domain
+        timeout-minutes: 12
+        env:
+          RELEASE_TEST_BASE: https://westsidewatch.github.io
+        run: |
+          node tests/approved-church-emmaus-release.cjs
+          node tests/production-browser-entry.cjs
+          python3 scripts/verify_production_release.py live --manifest release-verification/release-proof.json --base "$RELEASE_TEST_BASE"
+      - name: Preserve live browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-live-browser
+          path: |
+            artifacts/approved-release/
+            artifacts/production-browser-entry/
+          if-no-files-found: warn

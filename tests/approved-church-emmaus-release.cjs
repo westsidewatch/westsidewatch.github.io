@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
-(async()=>{const b=await chromium.launch({args:['--no-sandbox']});const base='http://127.0.0.1:4173',dir='artifacts/approved-release';fs.mkdirSync(dir,{recursive:true});const report=[];
+(async()=>{const b=await chromium.launch({args:['--no-sandbox']});const base=(process.env.RELEASE_TEST_BASE||'http://127.0.0.1:4173').replace(/\/$/,''),dir='artifacts/approved-release';fs.mkdirSync(dir,{recursive:true});const report=[];
 try{for(const [label,width,height] of [['desktop',1440,900],['mobile',390,844]]){
  const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});
  await p.goto(base+'/emmaus/');await p.waitForFunction(()=>window.EMMAUS_CANON_READER?.selected.join(',')==='42,24'&&document.querySelectorAll('.chapter-verse').length>=53);
