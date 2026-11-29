@@ -162,3 +162,23 @@
  .art224 .r224-mark .r218-number{font-size:27px!important}
 }
 @media(prefers-contrast:more){.art224 body.church-visit::before,.art224 body.church-visit::after,.art224-form body[data-ws-scope="church"]::before,.art224-form body[data-ws-scope="church"]::after{display:none}.art224 .r218-inner:not([data-ws-material="glass"]){background:var(--ws-paper)}}
+
+
+/* R225: the full square is engraved. The existing central reading square
+   itself is the negative space; no additional empty strips are imposed. */
+.art225 .r223-water-field,.art225 .r223-current,.art225 .r219-flow{display:none!important}
+.art225 .r225-field,.art225-form .r225-field{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;color:var(--ws-water);z-index:0;overflow:hidden}
+.art225 .r225-joins{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;z-index:-1;color:var(--ws-water);overflow:hidden}
+.art225 .r218-board{outline-color:color-mix(in srgb,var(--ws-water) 78%,transparent)}
+.art225 .r218-inner{z-index:1}
+.art225 .r218-inner:not([data-ws-material="glass"]){background:var(--ws-paper)}
+.art225 body.church-visit #contact.r218-leaf .r218-inner{background:var(--ws-ink)}
+.art225 body.church-visit .r218-leaf[data-r218-leaf] .r224-type{position:relative;min-width:0;width:100%;align-self:start;justify-self:start;gap:.35rem}
+.art225 body.church-visit .r218-leaf[data-r218-leaf] .r224-type .r218-chapter-en,
+.art225 body.church-visit .r218-leaf[data-r218-leaf] .r224-type h2{position:static!important;transform:none!important;inset:auto!important;float:none!important;max-width:100%!important;min-width:0;word-break:normal!important;overflow-wrap:normal!important;hyphens:none;text-align:left!important}
+.art225 body.church-visit .r218-leaf[data-r218-leaf] .r224-type .r218-chapter-en{text-wrap:wrap!important;line-height:1.08!important}
+.art225 .r224-mark{align-self:start;justify-self:start;position:static!important;transform:none!important}
+.art225-form .r222-form-board::before{display:none}
+.art225-form .r222-form-board>.r222-form-inner{position:relative;z-index:1}
+.art225-form .r222-form-board{background:transparent}
+@media(prefers-contrast:more){.art225 .r225-field,.art225-form .r225-field,.art225 .r225-joins{opacity:.6}}
