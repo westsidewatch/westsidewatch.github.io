@@ -207,3 +207,9 @@
 
 /* R229: reduced motion is a visual guarantee even before media events arrive. */
 @media(prefers-reduced-motion:reduce){.art225 .r225-joins [data-r228-fronts]{display:none!important}}
+
+/* R230: optical masthead axis and keyboard affordance; no geometry rewrite. */
+.art225 .r218-mast .church-visit__identity-lockup{align-items:center;justify-content:center;text-align:center}
+.art225 .r218-mast .church-visit__identity-lockup>:is(h1,.church-visit__english,.church-visit__formal){align-self:center;margin-inline:auto;text-align:center;max-width:100%}
+.art225 body.church-visit :is(a,button):focus-visible{outline:2px solid var(--ws-ink);outline-offset:4px}
+.art225 body.church-visit #contact :is(a,button):focus-visible{outline-color:var(--ws-paper)}

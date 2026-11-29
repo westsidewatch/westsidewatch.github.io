@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{const browser=await chromium.launch({args:['--no-sandbox']});
-const dir='artifacts/church-r229';fs.mkdirSync(dir,{recursive:true});const report=[];
+const dir='artifacts/church-r230';fs.mkdirSync(dir,{recursive:true});const report=[];
 try{for(const [name,width,height] of [['desktop',1648,928],['tablet',768,1024],['mobile',390,844]]){
 const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
 await page.goto('http://127.0.0.1:4173/church/visit/?art=folded-full');
@@ -17,6 +17,12 @@ for(let i=0;i<7;i++){const mid=(positions[i].bottom+positions[i+1].top)/2;await 
 assert.equal(new Set(result.seams.map(s=>s.gesture)).size,7);assert.ok(result.seams.length>=49);assert.ok(result.seams.every(s=>s.spacing>0&&s.count>=7),'ordered current spacing');assert.ok(result.seams.every(s=>s.mask&&s.d&&!/NaN|Infinity/.test(s.d)));
 assert.equal(result.duplicate,0);assert.equal(result.plates,2);assert.equal(result.fields,1152);assert.ok(result.glass.includes('22px'));
 assert.equal(result.verses.length,3);assert.ok(result.verses.every(v=>v.background==='rgba(0, 0, 0, 0)'&&v.radius==='0px'&&v.visible&&v.text.trim().length>0));
+const alignment=await page.evaluate(()=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,c:r.x+r.width/2,right:r.right,bottom:r.bottom}};const mast=document.querySelector('.r218-mast .church-visit__identity-lockup');return {mast:rect(mast),brand:[...mast.children].map(rect),boards:[...document.querySelectorAll('.r218-board')].map(b=>({outer:rect(b),inner:rect(b.querySelector('.r218-inner'))})),type:[...document.querySelectorAll('.r224-type')].map(t=>{const en=t.querySelector('.r218-chapter-en'),zh=t.querySelector('h2');return {en:rect(en),zh:rect(zh),fontEn:getComputedStyle(en).fontFamily,fontZh:getComputedStyle(zh).fontFamily,weight:getComputedStyle(zh).fontWeight}}),overflow:document.documentElement.scrollWidth-innerWidth}});
+report.push({name,alignment});
+assert.ok(alignment.overflow<=2);assert.ok(alignment.brand.every(b=>Math.abs(b.c-alignment.mast.c)<=2),JSON.stringify(alignment.brand));
+assert.ok(alignment.boards.every(b=>Math.abs(b.outer.c-b.inner.c)<=2),JSON.stringify(alignment.boards));
+assert.ok(alignment.type.every(t=>Math.abs(t.en.x-t.zh.x)<=2&&t.en.bottom<=t.zh.y+2&&t.weight==='900'),JSON.stringify(alignment.type));
+for(const id of ['cover','history','sunday','gatherings','ministries','prayer','invitation','contact']){await page.locator('[data-r218-leaf="'+id+'"]').evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await page.screenshot({path:dir+'/'+name+'-chapter-'+id+'.png'});}
 const sundayLink=page.locator('.church-visit__ministry a').filter({hasText:'查看主日'});
 await sundayLink.waitFor();assert.equal(await sundayLink.getAttribute('href'),'#sunday');
 const initial=page.url();let navigations=0;page.on('framenavigated',f=>{if(f===page.mainFrame()&&new URL(f.url()).search!==new URL(initial).search)navigations++});
@@ -54,8 +60,15 @@ await p.goto('http://127.0.0.1:4173/church/forms/?type='+type+'&art=folded-full'
 await p.waitForFunction(()=>document.body.dataset.r222Ready==='1'&&document.querySelectorAll('.r225-field path').length>0);
 await p.evaluate(()=>document.fonts.ready);
 const f=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,disabled:document.querySelector('#church-submit').disabled,consent:!!document.querySelector('[name="consent"]'),boards:[...document.querySelectorAll('.r222-form-board')].map(e=>e.querySelectorAll('.r225-field path').length)}));
-report.push({name,type,...f});await p.screenshot({path:dir+'/'+name+'-form-'+type+'.png'});
+const align=await p.evaluate(()=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,c:r.x+r.width/2,bottom:r.bottom}};const brand=document.querySelector('.church-form__brand'),intro=document.querySelector('.church-form__intro'),board=intro.querySelector('.r222-form-board'),pair=intro.querySelector('.church-form__scripture-pair'),inner=board.querySelector('.r222-form-inner'),area=document.querySelector('.church-form__formarea');return {viewport:innerWidth,brand:rect(brand),parts:[...brand.children].map(rect),board:rect(board),inner:rect(inner),pair:rect(pair),area:rect(area),type:[...inner.querySelectorAll('.church-form__eyebrow,h1,#form-description')].map(rect),scriptures:[...pair.querySelectorAll('figure')].filter(e=>e.getClientRects().length).map(rect)}});
+report.push({name,type,...f,align});
+const delta=e=>Math.abs(e.c-align.board.c);
+assert.ok([align.brand,align.inner,align.pair,align.area,...align.parts].every(e=>delta(e)<=2),JSON.stringify(align));
+assert.ok(align.type.every(e=>Math.abs(e.x-align.type[0].x)<=2),JSON.stringify(align.type));
+if(type==='decision'&&width>780)assert.ok(Math.abs(align.scriptures[0].y-align.scriptures[1].y)<=2&&Math.abs(align.scriptures[0].bottom-align.scriptures[1].bottom)<=2,JSON.stringify(align.scriptures));
+await p.screenshot({path:dir+'/'+name+'-form-'+type+'.png'});
 assert.ok(f.overflow<=2&&f.disabled&&f.consent&&f.boards.length>0&&f.boards.every(n=>n===144),JSON.stringify(f));
+await p.locator('.church-form__formarea').evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await p.screenshot({path:dir+'/'+name+'-intake-'+type+'.png'});
 }finally{await p.close()}}
 }finally{fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2));await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
