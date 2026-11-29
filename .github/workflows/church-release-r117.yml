@@ -1,5 +1,7 @@
 name: Church Complete Release R117
 on:
+  push:
+    branches: [design/church-nested-r213-20261128]
   pull_request:
     branches: [main]
     paths:
@@ -30,6 +32,7 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 4173 --directory public >/tmp/church-release-http.log 2>&1 &
+          if [ "${{ github.ref }}" = "refs/heads/design/church-nested-r213-20261128" ]; then node tests/church-release-nested-r214.cjs; fi
           node tests/church-release-visitor.cjs
           node tests/church-release-routes.cjs
       - uses: actions/upload-artifact@v4
