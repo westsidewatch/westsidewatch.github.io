@@ -1,0 +1,13 @@
+const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({headless:true,args:['--no-sandbox']});const dir='artifacts/church-release';fs.mkdirSync(dir,{recursive:true});const report=[];
+try{for(const [name,width,height] of [['desktop',1648,928],['tablet',768,1024],['mobile',390,844]]){
+for(const mode of ['original','nested']){
+const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});
+try{await p.goto('http://127.0.0.1:4173/church/visit/'+(mode==='nested'?'?art=nested':''),{waitUntil:'domcontentloaded'});
+await p.waitForFunction(()=>document.querySelectorAll('.folio-impression iframe').length===2&&document.querySelectorAll('.folio-order').length===7);
+await p.evaluate(()=>document.fonts.ready);
+const data=await p.evaluate(()=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}};const squares=[...document.querySelectorAll('.folio-nested-square')].map(e=>{const a=rect(e),b=rect(e.querySelector('.folio-impression'));return {outer:a,inner:b,ratio:b.w/a.w,offsetX:(b.x-a.x)/a.w,offsetY:(b.y-a.y)/a.h,clip:getComputedStyle(e.querySelector('.folio-nested-water')).clipPath,water:getComputedStyle(e.querySelector('.folio-nested-water')).backgroundColor,texture:getComputedStyle(e.querySelector('.folio-nested-water'),'::after').maskImage}});return {squares,overflow:document.documentElement.scrollWidth-innerWidth,impressions:[...document.querySelectorAll('.folio-impression iframe')].map(e=>e.getAttribute('src')),sections:document.querySelectorAll('main>section').length,rows:document.querySelectorAll('.folio-order').length}});
+report.push({name,mode,...data});for(const id of ['.church-visit__hero','#history'])await p.locator(id).screenshot({path:dir+'/r214-'+name+'-'+mode+'-'+(id==='#history'?'history':'hero')+'.png',timeout:45000});
+if(mode==='nested'){assert.equal(data.squares.length,2);for(const q of data.squares){assert.ok(Math.abs(q.outer.w-q.outer.h)<2&&Math.abs(q.inner.w-q.inner.h)<2);assert.ok(Math.abs(q.ratio-5/7)<.01&&Math.abs(q.offsetX-1/7)<.01&&Math.abs(q.offsetY-1/7)<.01);assert.ok(q.clip.includes('evenodd')&&q.texture.includes('living-water-contour-engraving-v10.svg'));assert.equal(q.water,'rgb(91, 143, 168)')}}else assert.equal(data.squares.length,0);
+assert.ok(data.overflow<=2);assert.equal(data.rows,7);
+}finally{await p.close()}}const [a,c]=report.slice(-2);assert.deepEqual(a.impressions,c.impressions);assert.equal(a.sections,c.sections)}}finally{fs.writeFileSync(dir+'/r214-nested-report.json',JSON.stringify(report,null,2));await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
