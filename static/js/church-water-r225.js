@@ -228,7 +228,8 @@
  const obstacles=[ex,plate,head].filter(x=>x&&x.h>1&&x.y<b.y&&x.b>a.b);
  const compose=refined?orderedCurrent:broadCurrent;
  compose(a,b,i,spec,obstacles,false);
- if(spec.secondary&&a.w>600)compose(a,b,i,{...spec.secondary,name:spec.name},obstacles,true);
+ // R234: remove only the right-hand tributary beside the first scripture plate.
+ if(i!==0&&spec.secondary&&a.w>600)compose(a,b,i,{...spec.secondary,name:spec.name},obstacles,true);
  }
  // Cut only the actual reading footprints in the inter-board connections.
  const defs=svg('defs'),mask=svg('mask',{id:'r225-seam-reading-mask',maskUnits:'userSpaceOnUse',x:0,y:0,width:main.clientWidth,height:main.scrollHeight});mask.append(svg('rect',{x:0,y:0,width:main.clientWidth,height:main.scrollHeight,fill:'white'}));

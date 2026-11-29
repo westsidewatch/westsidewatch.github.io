@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{const browser=await chromium.launch({args:['--no-sandbox']});
-const dir='artifacts/church-r233';fs.mkdirSync(dir,{recursive:true});const report=[];
+const dir='artifacts/church-r234';fs.mkdirSync(dir,{recursive:true});const report=[];
 try{for(const [name,width,height] of [['desktop',1648,928],['tablet',768,1024],['mobile',390,844]]){
 const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
 await page.goto('http://127.0.0.1:4173/church/visit/?art=folded-full');
@@ -14,7 +14,7 @@ await page.locator('[data-r218-hinge="en"]').screenshot({path:dir+'/'+name+'-hin
 // Capture viewport-sized proofs, avoiding massive full-page glass composites.
 const positions=await page.evaluate(()=>[...document.querySelectorAll('.r218-board')].map(e=>{const r=e.getBoundingClientRect();return {top:r.top+scrollY,bottom:r.bottom+scrollY}}));
 for(let i=0;i<7;i++){const mid=(positions[i].bottom+positions[i+1].top)/2;await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),Math.max(0,mid-height/2));await page.screenshot({path:dir+'/'+name+'-join-'+(i+1)+'.png',timeout:60000});}
-assert.equal(new Set(result.seams.map(s=>s.gesture)).size,7);assert.ok(result.seams.length>=49);assert.ok(result.seams.every(s=>s.spacing>0&&s.count>=7),'ordered current spacing');assert.ok(result.seams.every(s=>s.mask&&s.d&&!/NaN|Infinity/.test(s.d)));
+assert.equal(new Set(result.seams.map(s=>s.gesture)).size,7);assert.equal(result.seams.filter(s=>s.seam==='0'&&s.branch==='tributary').length,0);assert.ok(result.seams.some(s=>s.seam==='0'&&s.branch==='main'));assert.ok(result.seams.length>=49);assert.ok(result.seams.every(s=>s.spacing>0&&s.count>=7),'ordered current spacing');assert.ok(result.seams.every(s=>s.mask&&s.d&&!/NaN|Infinity/.test(s.d)));
 const masks=await page.evaluate(()=>{
  const rr=document.querySelector('main').getBoundingClientRect(),old=[...document.querySelectorAll('main .r218-extension p,main .r218-extension h3,main .r218-extension h4,main .r218-extension a,main .r218-extension time,main .r218-extension small,main .r218-extension strong,main .r218-extension .church-visit__qr,main .r218-plate,main .church-visit__scripture-translation')].filter(e=>e.getClientRects().length).map(e=>{const q=e.getBoundingClientRect();return{x:q.left-rr.left-5,y:q.top-rr.top-4,w:q.width+10,h:q.height+8}});
  const read=e=>({x:+e.getAttribute('x'),y:+e.getAttribute('y'),w:+e.getAttribute('width'),h:+e.getAttribute('height')});
