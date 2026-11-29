@@ -42,3 +42,12 @@
 - 禱告玻璃提高CSS specificity以落實59%紙色、10px背景模糊（手機8px），原完整縱向水紋仍在玻璃背後；減少玻璃內文區過多襯墊、兩讀區距離，保留足量正文空間。修正章頭舊ID grid-column衝突，目標恢復640×640桌面內方。QR、時間軸、印面、原鏈接及聯絡保留。
 - 既有glass-fold驗收增加七current種類、實際glass alpha、實際computed中英文family/weight/size/位置與原全部幾何及內容檢查。尚未完成R221瀏覽器實圖評審，不能據源碼宣稱獲獎級或最終給分。
 - 獲獎自評以dore-design/knowledge-lab/skills/new-westside-editorial-web/references/visual-grammar.md原10項0–2制：New Westside meaning, subject, composition distinction, typography, two-ink discipline, hierarchy, interaction meaning, mobile, accessibility, editability；低於15/20或meaning/distinction/accessibility/editability任一0即拒。Red Dot-level or reject僅為內部目標，不是獎項認證。R221須先看真實頁及原版對照，再完成10項評審。
+
+
+## R222｜八葉水紋變奏、黎明金與第三層回應頁
+使用者指出R221七幅章頭白色矩形粗暴遮蓋底紋、割裂套嵌構成；各方塊不應重複同一底紋；指定大英文、大數字採活水OS黎明金，並提醒第三層尚未升級。R221獨立瀏覽器報告僅剩desktop七種接縫姿態未全部呈現（無間距接縫造成），不能宣稱驗收通過。
+- 新隔離候選 ?art=folded-dawn，保留R219、R220、R221比較。黎明金依OS --ws-first-light #A2872A，水色仍--ws-water、中文標題及內文仍--ws-ink。大英文與章號共同以金墨定位，無新增色盤。
+- 原V10母本不改；八份縱向印面各自選取同一620條原始path，保留8條已知接縫錨點、原路徑幾何與旋轉方向。按各章左/中/右水勢差異取樣及調節線重、濃淡，實際路徑數：cover536/history341/sunday515/gatherings376/ministries457/prayer430/invitation456/contact299。這是原母紋的選印變奏，非八個新母本；路徑選取及比例仍須實圖評審。內方各有不同邊緣刻線留白；禱告保留底紋透玻璃，QR及正文保留閱讀靜區。
+- 章頭背景透明，無白矩形覆蓋；桌面在刻線遮罩本身施局部漸疏，保護外方輪廓。英文章頭、數字、中文、小章改為緊密光學配對；保留原P2正式名稱。補足沒有延伸區的折頁接縫間距，使七種水勢均有實際空間。
+- 第三層 /church/forms/?type=newcomer|join|decision|prayer&art=folded-dawn：四頁採正式中文名稱、英文名稱、地址及活水小章的開篇套嵌；決志頁原羅10:9/鴻1:7經文完整呈現、福音三章及禱告採原水紋套嵌，禱告用玻璃；所有回應欄位、驗證、私隱、郵箱及收件API保持原樣。原收件未開放時仍fail closed，不發送任何測試資料。QR矩陣仍指原正式入口，獨立候選文字鏈接可通達新版、各表單切換與返回保留art參數；未修改生產入口、P2或3D。
+- 複用既有glass-fold CI，新增8份印面、透明章頭、大英文與章號色、七水勢、四表單三尺寸的完整性與fail-closed測試，保存實圖。未取得R222渲染前不給獲獎評分或稱定稿。
