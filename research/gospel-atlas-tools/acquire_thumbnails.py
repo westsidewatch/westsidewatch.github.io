@@ -158,6 +158,8 @@ def find_options(s):
     if sid in direct:search.append(lambda:commons(q,sid,True))
     search += [lambda:commons(q,sid),lambda:aic(q),lambda:commons(q,sid,phrase=False),lambda:openverse(q)]
     if norm(base)!=norm(q):search.append(lambda:commons(base,sid))
+    for term in extra.get(sid,[]):
+        search.extend([lambda term=term:commons(term,sid,phrase=False),lambda term=term:aic(term),lambda term=term:openverse(term)])
     used=set()
     for run in search:
         try:
@@ -174,6 +176,21 @@ def find_options(s):
         if len(results)>=2:break
     if results:cp.write_text(json.dumps(results,ensure_ascii=False),encoding="utf-8")
     return sid,results
+
+# Retain the exact previously deployed, decoded reference assets before searching gaps.
+try:
+    prior=request("https://5efd48e1.westsidewatch-github-io.pages.dev/",24_000_000).decode("utf-8")
+    old,_=json.JSONDecoder().raw_decode(prior[prior.index("const data=")+len("const data="):])
+    oldby={x["id"]:x for x in old["styles"]}
+    for st in styles:
+        prev=oldby.get(st["id"],{})
+        if not has_image(st) and prev.get("name_en")==st.get("name_en"):
+            assets=[a for a in prev.get("assets",[]) if valid_asset(a)]
+            if assets:st.setdefault("assets",[]).extend(assets)
+    print("Retained previous deployed coverage",sum(map(has_image,styles)),flush=True)
+except Exception as e:
+    raise RuntimeError("Cannot preserve previous deployed reference images") from e
+extra=json.loads("{\"100\":[\"screentone\",\"manga halftone\"],\"124\":[\"Conté crayon\",\"conte crayon\"],\"140\":[\"chromolithograph\"],\"147\":[\"Mannerism\",\"Pontormo\",\"Parmigianino\"],\"148\":[\"tenebrism\",\"Jusepe de Ribera\"],\"150\":[\"history painting\",\"Jacques-Louis David\"],\"151\":[\"Nazarene movement\",\"Friedrich Overbeck\"],\"154\":[\"Tonalism\",\"George Inness\"],\"160\":[\"Les Nabis\",\"Paul Sérusier\"],\"161\":[\"Synthetism\",\"Émile Bernard\"],\"166\":[\"hard-edge painting\"],\"171\":[\"yamato-e\",\"Tosa school\"],\"172\":[\"Rinpa\",\"Ogata Kōrin\"],\"173\":[\"shin-hanga\",\"Hasui Kawase\"],\"174\":[\"sōsaku-hanga\",\"Kanae Yamamoto\"],\"175\":[\"haboku\",\"Sesshū Tōyō\"],\"177\":[\"jiehua\",\"Chinese architectural painting\"],\"189\":[\"Frans Masereel woodcut\",\"Lynd Ward woodcut\"],\"197\":[\"pressed flowers\",\"pressed flower collage\"],\"216\":[\"tempera hatching\"],\"221\":[\"graphite powder drawing\"],\"222\":[\"stippling pen drawing\"],\"224\":[\"black line woodcut\"],\"226\":[\"à la poupée\",\"a la poupee\"],\"229\":[\"transfer lithograph\"],\"232\":[\"blind embossing intaglio\"],\"236\":[\"Northern Renaissance\",\"Jan van Eyck\"],\"238\":[\"Ferrara school painting\",\"Cosmè Tura\"],\"239\":[\"Bolognese school\",\"Annibale Carracci\"],\"241\":[\"topographical watercolor\",\"Paul Sandby\"],\"243\":[\"Düsseldorf school\",\"Andreas Achenbach\"],\"244\":[\"Hague School\",\"Jozef Israëls\"],\"245\":[\"French Naturalism\",\"Jules Bastien-Lepage\"],\"246\":[\"Precisionism\",\"Charles Demuth\"],\"247\":[\"Neue Sachlichkeit\",\"New Objectivity\"],\"248\":[\"magic realism\",\"Franz Radziwill\"],\"254\":[\"lyrical abstraction\",\"Tachisme\"],\"258\":[\"shaded relief map\",\"relief shading\"],\"261\":[\"Kalighat painting\",\"Kalighat pat\"],\"264\":[\"Thai mural painting\",\"Wat Phra Kaew mural\"],\"265\":[\"Jeong Seon\",\"true view landscape\"],\"266\":[\"Nanga\",\"Ike no Taiga\"],\"304\":[\"manuscript marginalia\",\"Gothic marginalia\"],\"306\":[\"reverse perspective icon\",\"inverse perspective icon\"],\"308\":[\"polychrome altarpiece\",\"carved altarpiece\"],\"317\":[\"maki-e\",\"makie lacquer\"],\"074\":[\"European folk painting\",\"Swedish bonad painting\"],\"077\":[\"wayang kulit\",\"Javanese shadow puppet\"],\"082\":[\"catacomb fresco\",\"early Christian wall painting\"],\"089\":[\"patchwork quilt\",\"American patchwork quilt\"]}")
 missing=[s for s in styles if not has_image(s)]
 print("Initial missing",len(missing),"of",len(styles),flush=True)
 found={}
@@ -201,9 +218,9 @@ for s in missing:
 unresolved=[{"id":s["id"],"name":s["name_en"]} for s in styles if not has_image(s)]
 report={"total":318,"with_local_thumbnail":318-len(unresolved),"missing":len(unresolved),"added":len(added),"added_ids":added,"unresolved":unresolved}
 data["reference_thumbnail_summary"]=report
-data["version"]="021"
+data["version"]="022"
 source=source[:start]+json.dumps(data,ensure_ascii=False,separators=(",",":"))+source[start+end:]
-source=source.replace("VOL. 014","VOL. 021",1)
+source=source.replace("VOL. 014","VOL. 022",1)
 page.write_text(source,encoding="utf-8")
 page.with_name("reference-thumbnail-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=False),flush=True)
