@@ -68,3 +68,24 @@
    finally{button.disabled=!online;}
  });
 })();
+
+
+/* R222 opt-in presentation only, no changes to intake validation or API. */
+;(()=>{
+ if(!document.documentElement.classList.contains('art222-form'))return;
+ const $=s=>document.querySelector(s),create=(tag,cls)=>{const e=document.createElement(tag);e.className=cls;return e};
+ const kind=document.body.dataset.intakeType||'newcomer',intro=$('.church-form__intro'),brand=$('.church-form__brand'),eyebrow=$('.church-form__intro>.church-form__eyebrow'),title=$('#form-title'),description=$('#form-description');
+ if(![intro,brand,eyebrow,title,description].every(Boolean))return;
+ const names={newcomer:'Welcome',join:'Life Together',decision:'Faith & Response',prayer:'Prayer & Care'};
+ const address=create('span','r222-form-address');address.lang='en';address.textContent='205 Wilmington Ave., North York, ON M3H 6B3';brand.append(address);intro.prepend(brand);
+ const board=create('div','r222-form-board'),inner=create('div','r222-form-inner'),seal=create('span','r222-form-seal');seal.setAttribute('aria-hidden','true');board.dataset.formKind=kind;eyebrow.textContent=names[kind];inner.append(seal,eyebrow,title,description);board.append(inner);brand.after(board);
+ if(kind==='decision'){
+  for(const element of document.querySelectorAll('.church-form__gospel-step,.church-form__prayer-guide')){
+   const leaf=create('div','r222-form-board');element.before(leaf);element.classList.add('r222-form-inner');leaf.append(element);
+  }
+ }
+ for(const a of document.querySelectorAll('.church-form__formarea nav a,.church-form__top a,.church-form__footer a[href^="/church/visit/"]')){
+  const u=new URL(a.href);u.searchParams.set('art','folded-dawn');a.href=u.pathname+u.search+u.hash;
+ }
+ document.body.dataset.r222Ready='1';
+})();
