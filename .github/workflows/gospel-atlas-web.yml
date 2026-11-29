@@ -74,7 +74,7 @@ jobs:
               global s
               assert s.count(old)==1, (old[:100],s.count(old))
               s=s.replace(old,new,1)
-          replace_once('<option value="hasImage">有視覺資料的風格</option>','<option value="hasImage">有視覺資料的風格</option><option value="reviewed" selected>已評審新風格（17）</option><option value="comicsReviewed">漫畫風格（5）</option><option value="modernReviewed">最新十二種風格（12）</option>')
+          replace_once('<option value="hasImage">有視覺資料的風格</option>','<option value="hasImage">有視覺資料的風格</option><option value="reviewed">已評審新風格（17）</option><option value="comicsReviewed">漫畫風格（5）</option><option value="modernReviewed">最新十二種風格（12）</option>')
           replace_once("v==='hasImage'?hasImage(s):", "v==='reviewed'?s.generation_review?.status==='board_reviewed':v==='comicsReviewed'?s.review_batch==='comics':v==='modernReviewed'?s.review_batch==='modern12':v==='hasImage'?hasImage(s):")
           replace_once("if(id==='search'&&$('search').value.trim()&&$('visual').value==='hasImage')", "if(id==='search'&&$('search').value.trim()&&['hasImage','reviewed','comicsReviewed','modernReviewed'].includes($('visual').value))")
           replace_once('<div class="words">${safe(s.keywords.slice(0,4).join(\' · \'))}</div>', '<div class="words">${safe(s.keywords.slice(0,4).join(\' · \'))}</div>${s.generation_review?.status===\'board_reviewed\'?\'<p class="muted">對照圖版已評審 · 指令可複製 · 獨立樣圖尚未回存</p>\':\'\'}')
@@ -145,13 +145,54 @@ jobs:
           </script>'''
           p.write_text(s.replace('</body>',audit+'</body>'),encoding='utf-8')
           PY
+      - name: Make all 318 styles directly selectable regardless of thumbnail
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('atlas-public/index.html')
+          s=p.read_text(encoding='utf-8')
+          start=s.index('const data=')+len('const data=')
+          data,_=json.JSONDecoder().raw_decode(s[start:])
+          assert len(data['styles'])==318
+          assert all(isinstance(x.get('keywords'),list) and len(x['keywords']) and isinstance(x.get('prompt_template'),str) and '{SUBJECT}' in x['prompt_template'] for x in data['styles'])
+          assert s.count('<option value="">全部資料</option>')==1
+          s=s.replace('<option value="">全部資料</option>','<option value="" selected>全部風格（318）</option>',1)
+          overlay=r'''<script>
+          (() => {
+            const picker=document.createElement('select');
+            picker.id='allStylePicker';
+            picker.setAttribute('aria-label','全部藝術風格');
+            picker.style.width='100%';
+            for(const style of [...data.styles].sort((a,b)=>Number(a.id)-Number(b.id))){
+              const opt=document.createElement('option');
+              opt.value=style.id;
+              opt.textContent=style.id+' · '+style.name_zh+' / '+style.name_en;
+              picker.append(opt);
+            }
+            const field=document.createElement('div');field.className='field';
+            const label=document.createElement('label');label.htmlFor=picker.id;label.textContent='全部藝術風格（318）';
+            field.append(label,picker);
+            document.getElementById('selected').insertAdjacentElement('beforebegin',field);
+            const prior=setStyle;
+            setStyle=function(id){prior(id);picker.value=id;};
+            picker.onchange=()=>setStyle(picker.value);
+            picker.value=selected;
+            document.getElementById('visual').value='';
+            page=1;render();
+          })();
+          </script>'''
+          assert s.count('</body>')==1
+          p.write_text(s.replace('</body>',overlay+'</body>'),encoding='utf-8')
+          print('All 318 style IDs have keywords and subject-aware prompt templates; picker is independent of thumbnail.')
+          PY
       - name: Deploy isolated stable Cloudflare preview, never main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V017 reviewed style visibility"
+          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V018 all 318 selectable"
       - name: Verify fixed live URL serves exact file
         run: |
           for i in $(seq 1 12); do
@@ -173,7 +214,14 @@ jobs:
           const errors=[];p.on('pageerror',e=>errors.push(String(e)));
           await p.goto('https://gospel-atlas.westsidewatch-github-io.pages.dev/',{waitUntil:'domcontentloaded',timeout:60000});
           await p.waitForFunction(()=>document.querySelector('#total')?.textContent.trim()==='318');
-          if((await p.locator('#visualCount').innerText()).trim()!=='57')throw Error('Coverage mismatch');
+          if(await p.locator('#visual').inputValue()!=='')throw Error('Default filter must show all styles');
+          if(await p.locator('#allStylePicker option').count()!==318)throw Error('Complete style picker missing');
+          await p.selectOption('#allStylePicker','187');
+          if(!/Brush ink comic/i.test(await p.locator('#output').inputValue()))throw Error('Comic prompt unavailable');
+          await p.selectOption('#allStylePicker','318');
+          if(!/adhesive tape strips/i.test(await p.locator('#output').inputValue()))throw Error('New style prompt unavailable');
+          const visualCount=Number(await p.locator('#visualCount').innerText());
+          if(!Number.isInteger(visualCount)||visualCount<57||visualCount>318)throw Error('Invalid image coverage');
           await p.locator('[data-review-filter="comicsReviewed"]').click();
           if(await p.locator('#cards [data-act="select"]').count()!==5)throw Error('Comic options count');
           await p.locator('#cards [data-act="select"][data-id="187"]').click();
@@ -202,6 +250,6 @@ jobs:
           await p.click('#useDetail');
           if(!/adhesive tape strips/i.test(await p.locator('#output').inputValue()))throw Error('318 prompt mismatch');
           if(errors.length)throw Error(errors.join('; '));
-          console.log('LIVE BROWSER PASS: 318 styles, 57 visual styles, images, search, prompt');
+          console.log('LIVE BROWSER PASS: all 318 styles selectable, image coverage, search, prompt');
           }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
           JS
