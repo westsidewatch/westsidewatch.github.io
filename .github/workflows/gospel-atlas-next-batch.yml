@@ -1,0 +1,99 @@
+name: Gospel Atlas - next reviewed batch
+on:
+  push:
+    branches: ['research/gospel-atlas-v011-acquisition']
+    paths: ['research/gospel-atlas/next-acquisition-plan.json']
+permissions:
+  contents: read
+concurrency:
+  group: gospel-atlas-next-batch
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'Pillow>=11,<13'
+      - name: Collect missing-style candidates with live rights and medium checks
+        run: |
+          python - <<'PY'
+          import json, urllib.request, urllib.parse, time, hashlib, io, re
+          from pathlib import Path
+          from PIL import Image, ImageOps
+          ROOT=Path('atlas-v012')
+          ROOT.mkdir(exist_ok=True)
+          plan=json.loads(Path('research/gospel-atlas/next-acquisition-plan.json').read_text())
+          RULES=[(r['style_id'],r['query'],r['medium_pattern']) for r in plan['next_batch'][:24]]
+          if not RULES or len({s for s,_,_ in RULES})!=len(RULES): raise ValueError('Empty or repeated plan')
+          for sid,q,p in RULES:
+              if not re.fullmatch(r'\d{3,6}',sid) or not q or not p: raise ValueError('Invalid plan entry')
+          HOSTS={'api.artic.edu','www.artic.edu','artic.edu','lakeimagesweb.artic.edu'}
+          FIELDS='id,title,artist_display,date_display,medium_display,is_public_domain,image_id,artwork_type_title'
+          def fetch(url,maxbytes):
+              for n in range(2):
+                  try:
+                      p=urllib.parse.urlsplit(url)
+                      if p.scheme!='https' or p.hostname not in HOSTS: raise ValueError('unexpected host')
+                      req=urllib.request.Request(url,headers={'User-Agent':'GospelIllustrationAtlas/1.2 educational research'})
+                      with urllib.request.urlopen(req,timeout=12) as r:
+                          if urllib.parse.urlsplit(r.geturl()).hostname not in HOSTS: raise ValueError('unexpected redirect')
+                          data=r.read(maxbytes+1)
+                      if len(data)>maxbytes: raise ValueError('oversized')
+                      return data
+                  except Exception:
+                      if n==1:raise
+                      time.sleep(1)
+          def get(url):return json.loads(fetch(url,5_000_000))
+          def dhash(im):
+              px=list(im.convert('L').resize((9,8),Image.Resampling.LANCZOS).getdata())
+              return sum((px[y*9+x]>px[y*9+x+1])<<(y*8+x) for y in range(8) for x in range(8))
+          manifest=[];results=[];seen=set();hashes=[]
+          for sid,q,pattern in RULES:
+              entry={'style_id':sid,'query':q,'status':'no match'}
+              try:
+                  params={'q':q,'query[term][is_public_domain]':'true','fields':FIELDS,'limit':30}
+                  search=get('https://api.artic.edu/api/v1/artworks/search?'+urllib.parse.urlencode(params))
+                  for row in search.get('data',[]):
+                      oid=row['id']
+                      if oid in seen or not re.search(pattern,row.get('medium_display') or '',re.I):continue
+                      try:
+                          obj=get(f'https://api.artic.edu/api/v1/artworks/{oid}?fields={FIELDS}')
+                          a=obj['data']
+                          if a['id']!=oid or a.get('is_public_domain') is not True or not a.get('image_id') or not re.search(pattern,a.get('medium_display') or '',re.I):continue
+                          url=f"https://www.artic.edu/iiif/2/{a['image_id']}/full/843,/0/default.jpg"
+                          blob=fetch(url,15_000_000)
+                          with Image.open(io.BytesIO(blob)) as im:
+                              im=ImageOps.exif_transpose(im).convert('RGB')
+                              if min(im.size)<200:continue
+                              im.thumbnail((1100,1100))
+                              b=io.BytesIO();im.save(b,'JPEG',quality=90,optimize=True);data=b.getvalue()
+                              with Image.open(io.BytesIO(data)) as check:h=dhash(check);w,ht=check.size
+                          sha=hashlib.sha256(data).hexdigest()
+                          if any(sha==s or (h^d).bit_count()<=5 for s,d in hashes):continue
+                          rel=f'references/{sid}/aic-{oid}.jpg'
+                          p=ROOT/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+                          seen.add(oid);hashes.append((sha,h))
+                          manifest.append(dict(style_id=sid,provider='aic',object_id=oid,title=a.get('title',''),artist=a.get('artist_display',''),date=a.get('date_display',''),medium=a.get('medium_display',''),image=url,url=f'https://www.artic.edu/artworks/{oid}',rights='Public Domain (AIC API)',path=rel,sha256=sha,dhash=f'{h:016x}',width=w,height=ht,reviewed=False,match_rule=pattern,review_note='Museum medium matched; visual review required'))
+                          entry.update(status='downloaded',object_id=oid,bytes=len(data));break
+                      except Exception as e:entry['last_error']=str(e)
+                  time.sleep(.3)
+              except Exception as e:entry.update(status='error',reason=str(e))
+              results.append(entry)
+          report=dict(mode='live',attempted=len(RULES),downloaded=len(manifest),covered_styles=len({x['style_id'] for x in manifest}),results=results)
+          (ROOT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
+          (ROOT/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gospel-atlas-v012-live
+          path: atlas-v012/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Verify actual acquisition
+        run: python -c "import json; assert json.load(open('atlas-v012/report.json'))['downloaded']>0"
