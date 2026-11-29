@@ -239,32 +239,6 @@ jobs:
           test -f public/fond/manuscripts/cross-shadow/cross-shadow.current-edited-manuscript.v1.md
       - name: Stage and validate production release fingerprint
         run: python3 scripts/verify_production_release.py stage --root public --sha "$(git rev-parse HEAD)"
-      - name: Install Chromium release test dependencies
-        run: |
-          npm install --no-save --no-package-lock playwright pngjs
-          npx playwright install --with-deps chromium
-      - name: Browser gate on exact staged production artifact
-        timeout-minutes: 20
-        env:
-          RELEASE_TEST_BASE: http://127.0.0.1:4173
-        run: |
-          set -euo pipefail
-          python3 -m http.server 4173 --bind 127.0.0.1 --directory public > /tmp/release-http.log 2>&1 &
-          server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
-          for i in $(seq 1 20); do curl -fsS "$RELEASE_TEST_BASE/release-proof.json" >/dev/null && break; sleep 1; done
-          node tests/approved-church-emmaus-release.cjs
-          node tests/approved-church-release.cjs
-          node tests/production-browser-entry.cjs
-      - name: Preserve staged browser evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: production-staged-browser
-          path: |
-            artifacts/approved-*/
-            artifacts/production-browser-entry/
-          if-no-files-found: warn
       - name: Upload release fingerprint for post-deploy verification
         uses: actions/upload-artifact@v4
         with:
@@ -275,12 +249,92 @@ jobs:
         with:
           path: ./public
 
+      - name: Upload immutable browser test kit
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-browser-kit
+          path: |
+            tests/approved-church-emmaus-release.cjs
+            tests/approved-church-release.cjs
+            tests/production-browser-entry.cjs
+            scripts/verify_production_release.py
+          if-no-files-found: error
+
+  staged-browser:
+    name: Staged browser / ${{ matrix.suite }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: approved-release
+            script: approved-church-emmaus-release.cjs
+          - suite: approved-church
+            script: approved-church-release.cjs
+          - suite: production-browser-entry
+            script: production-browser-entry.cjs
+    steps:
+      - name: Download immutable browser test kit
+        uses: actions/download-artifact@v4
+        with:
+          name: production-browser-kit
+      - name: Download exact Pages artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: staged-pages
+      - name: Unpack and verify the staged artifact
+        env:
+          SOURCE_SHA: ${{ needs.build.outputs.source_sha }}
+        run: |
+          mkdir public
+          tar -xf staged-pages/artifact.tar -C public
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          manifest = json.loads(Path('public/release-proof.json').read_text())
+          assert manifest['commit'] == os.environ['SOURCE_SHA'], 'Artifact source mismatch'
+          PY
+      - name: Install browser test packages
+        id: playwright
+        run: |
+          npm install --no-save --no-package-lock playwright pngjs
+          echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Restore Chromium browser cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: release-playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+      - name: Install Chromium system and browser dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Browser gate on exact staged production artifact
+        env:
+          RELEASE_TEST_BASE: http://127.0.0.1:4173
+          RELEASE_SUITE: ${{ matrix.script }}
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory public >/tmp/release-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do curl -fsS "$RELEASE_TEST_BASE/release-proof.json" >/dev/null && break; sleep 1; done
+          curl -fsS "$RELEASE_TEST_BASE/release-proof.json" >/dev/null
+          time node "tests/$RELEASE_SUITE"
+      - name: Preserve staged browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-staged-browser-${{ matrix.suite }}
+          path: artifacts/${{ matrix.suite }}/
+          if-no-files-found: warn
+
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build, staged-browser]
     steps:
       - name: Checkout exact source and verification scripts
         uses: actions/checkout@v4
@@ -386,24 +440,54 @@ jobs:
           done
           echo "::error::Editorial candidate absent from published Pages site"
           exit 1
-      - name: Install live Chromium dependencies
+
+  live-browser:
+    name: Live browser / ${{ matrix.suite }}
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: approved-release
+            script: approved-church-emmaus-release.cjs
+          - suite: production-browser-entry
+            script: production-browser-entry.cjs
+    steps:
+      - name: Download immutable browser test kit
+        uses: actions/download-artifact@v4
+        with:
+          name: production-browser-kit
+      - name: Download exact release fingerprint
+        uses: actions/download-artifact@v4
+        with:
+          name: production-release-fingerprint
+          path: release-verification
+      - name: Install browser test packages
+        id: playwright
         run: |
           npm install --no-save --no-package-lock playwright pngjs
-          npx playwright install --with-deps chromium
+          echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Restore Chromium browser cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: release-playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+      - name: Install Chromium system and browser dependencies
+        run: npx playwright install --with-deps chromium
       - name: Browser acceptance on canonical public domain
-        timeout-minutes: 12
         env:
           RELEASE_TEST_BASE: https://westsidewatch.github.io
+          RELEASE_SUITE: ${{ matrix.script }}
         run: |
-          node tests/approved-church-emmaus-release.cjs
-          node tests/production-browser-entry.cjs
+          set -euo pipefail
+          time node "tests/$RELEASE_SUITE"
           python3 scripts/verify_production_release.py live --manifest release-verification/release-proof.json --base "$RELEASE_TEST_BASE"
       - name: Preserve live browser evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: production-live-browser
-          path: |
-            artifacts/approved-release/
-            artifacts/production-browser-entry/
+          name: production-live-browser-${{ matrix.suite }}
+          path: artifacts/${{ matrix.suite }}/
           if-no-files-found: warn
