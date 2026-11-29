@@ -1,0 +1,86 @@
+name: Gospel Atlas V011 - museum acquisition
+on:
+  push:
+    branches: ['research/gospel-atlas-v011-acquisition']
+    paths: ['.github/workflows/gospel-atlas-v011-acquisition.yml']
+permissions:
+  contents: read
+concurrency:
+  group: gospel-atlas-v011
+  cancel-in-progress: true
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'Pillow>=11,<13'
+      - name: Fetch and verify previously reviewed museum objects
+        shell: bash
+        run: |
+          mkdir -p atlas-v011/references
+          python - <<'PY'
+          import json, urllib.request, urllib.parse, time, hashlib, io
+          from pathlib import Path
+          from PIL import Image, ImageOps
+          seeds=[('004',11143),('013',459569),('079',466368),('067',45434),('132',363929),('037',291605),('027',388039),('033',372707),('030',681448),('004',7596),('048',436535)]
+          root=Path('atlas-v011')
+          allowed={'collectionapi.metmuseum.org','images.metmuseum.org'}
+          def fetch(url,limit):
+              for attempt in range(3):
+                  try:
+                      u=urllib.parse.urlsplit(url)
+                      if u.scheme!='https' or u.hostname not in allowed: raise ValueError('Unapproved image host')
+                      req=urllib.request.Request(url,headers={'User-Agent':'GospelIllustrationAtlas/1.1 educational open-access research'})
+                      with urllib.request.urlopen(req,timeout=15) as r:
+                          if urllib.parse.urlsplit(r.geturl()).hostname not in allowed: raise ValueError('Unapproved redirect')
+                          data=r.read(limit+1)
+                          if len(data)>limit: raise ValueError('Oversized response')
+                          return data
+                  except Exception:
+                      if attempt==2: raise
+                      time.sleep(1+attempt)
+          def dhash(im):
+              p=list(im.convert('L').resize((9,8),Image.Resampling.LANCZOS).getdata())
+              return sum((p[y*9+x]>p[y*9+x+1])<<(y*8+x) for y in range(8) for x in range(8))
+          assets=[]; results=[]; hashes=[]
+          for sid,oid in seeds:
+              try:
+                  a=json.loads(fetch(f'https://collectionapi.metmuseum.org/public/collection/v1/objects/{oid}',5_000_000))
+                  if a.get('objectID')!=oid or a.get('isPublicDomain') is not True: raise ValueError('Public domain or object identity not verified')
+                  url=a.get('primaryImageSmall') or a.get('primaryImage')
+                  if not url: raise ValueError('No image')
+                  blob=fetch(url,20_000_000)
+                  with Image.open(io.BytesIO(blob)) as im:
+                      im=ImageOps.exif_transpose(im).convert('RGB')
+                      if min(im.size)<160: raise ValueError('Image too small')
+                      im.thumbnail((1400,1400))
+                      buf=io.BytesIO();im.save(buf,'JPEG',quality=90,optimize=True);data=buf.getvalue()
+                      w,h=im.size; dh=dhash(im)
+                  sha=hashlib.sha256(data).hexdigest()
+                  if any(sha==s or (dh^d).bit_count()<=5 for s,d in hashes): raise ValueError('Possible duplicate image')
+                  hashes.append((sha,dh))
+                  rel=f'references/{sid}/met-{oid}.jpg'
+                  p=root/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+                  assets.append(dict(style_id=sid,provider='met',object_id=oid,title=a.get('title',''),artist=a.get('artistDisplayName',''),date=a.get('objectDate',''),medium=a.get('medium',''),image=url,url=a.get('objectURL') or f'https://www.metmuseum.org/art/collection/search/{oid}',rights='Public Domain (Met API)',path=rel,sha256=sha,dhash=f'{dh:016x}',width=w,height=h,reviewed=True,review_note='V010 previously visually reviewed museum reference; V011 live rights check'))
+                  results.append(dict(style_id=sid,object_id=oid,status='downloaded',bytes=len(data)))
+              except Exception as e:
+                  results.append(dict(style_id=sid,object_id=oid,status='failed',reason=str(e)))
+              time.sleep(.3)
+          report=dict(mode='live',attempted=len(seeds),downloaded=len(assets),covered_styles=len({a['style_id'] for a in assets}),results=results)
+          (root/'manifest.json').write_text(json.dumps(assets,ensure_ascii=False,indent=2))
+          (root/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - name: Upload real acquisition results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gospel-atlas-v011-live
+          path: atlas-v011/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Require real downloaded images
+        run: python -c "import json; r=json.load(open('atlas-v011/report.json')); assert r['downloaded']>0, r"
