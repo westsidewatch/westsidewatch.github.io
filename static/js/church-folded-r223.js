@@ -12,7 +12,7 @@
  const place=()=>{for(const b of boards){const leaf=b.closest('[data-r218-leaf]'),inner=b.querySelector('.r218-inner'),h=leaf.querySelector('.r218-heading');if(h&&h.parentElement!==inner)inner.prepend(h);const note=leaf.querySelector('.r218-opening-note');if(note&&note.parentElement!==inner)inner.append(note)}};
  const wide=matchMedia('(min-width:901px)');wide.addEventListener('change',place);place();
  if(r224){for(const b of boards){const inner=b.querySelector('.r218-inner'),h=inner.querySelector('.r218-heading');if(h){const reg=h.querySelector('.r218-register'),seal=reg.querySelector('.r218-seal'),num=reg.querySelector('.r218-number'),en=reg.querySelector('.r218-chapter-en'),zh=h.querySelector('h2');const mark=document.createElement('div'),type=document.createElement('div');mark.className='r224-mark';type.className='r224-type';mark.append(seal,num);type.append(en,zh);h.replaceChildren(mark,type);}}
- const history=document.querySelector('#history'),hi=history.querySelector('.r218-inner'),ext=history.querySelector('.r218-extension'),grid=ext.querySelector('.church-visit__about-grid'),second=[...hi.children].filter(e=>e.tagName==='DIV').at(-1);if(second&&second!==grid){grid.append(second);ext.hidden=false;}
+ const history=document.querySelector('#history'),hi=history.querySelector('.r218-inner'),ext=history.querySelector('.r218-extension'),grid=ext.querySelector('.church-visit__about-grid'),second=wide.matches?[...hi.children].filter(e=>e.tagName==='DIV').at(-1):grid.firstElementChild;if(second&&second!==grid){grid.append(second);ext.hidden=false;}
  // Keep the longer historical account in the extension even when changing viewport.
  wide.addEventListener('change',()=>{if(second){grid.append(second);ext.hidden=false;}});
  }
