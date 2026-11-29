@@ -1,0 +1,51 @@
+name: Church R225 isolated preview
+on:
+  push:
+    branches: ['design/church-nested-r213-20261128']
+    paths: ['.github/workflows/church-r225-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: church-r225-isolated-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/design/church-nested-r213-20261128'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.167.0'
+          extended: true
+      - name: Build and check candidate assets
+        run: |
+          python3 scripts/normalize_hugo_frontmatter.py
+          hugo --minify --baseURL / --destination public
+          test -s public/church/visit/index.html
+          test -s public/js/church-water-r225.js
+          grep -q 'church-water-r225.js' public/church/visit/index.html
+          mkdir -p public/.well-known
+          printf '%s\n' "$GITHUB_SHA" > public/.well-known/church-r225-commit.txt
+      - name: Publish isolated Cloudflare branch
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=church-r225-preview --commit-hash="$GITHUB_SHA" --commit-message="R225 isolated design review"
+      - name: Verify exact deployed revision
+        run: |
+          base=https://church-r225-preview.westsidewatch-github-io.pages.dev
+          for attempt in $(seq 1 12); do
+            revision="$(curl -fsSL --max-time 20 "$base/.well-known/church-r225-commit.txt?sha=$GITHUB_SHA" || true)"
+            if [ "$revision" = "$GITHUB_SHA" ] && curl -fsSL "$base/church/visit/?art=folded-full" | grep -q 'church-water-r225.js' && curl -fsSL "$base/js/church-water-r225.js" | grep -q 'R225'; then
+              echo "$base/church/visit/?art=folded-full" >> "$GITHUB_STEP_SUMMARY"
+              echo "Verified $GITHUB_SHA at $base/church/visit/?art=folded-full"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
