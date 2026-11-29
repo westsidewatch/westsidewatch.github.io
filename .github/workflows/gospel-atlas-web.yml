@@ -21,13 +21,64 @@ jobs:
           mkdir -p atlas-public
           cat research/gospel-atlas-web/part-* > atlas-public/index.html
           echo '17596d1080fa398fb743d82e6dca56d0f08c2803e16fefdfec8e6e530eb4b57a  atlas-public/index.html' | sha256sum -c -
+      - name: Add V015 generation audit overlay without altering source atlas
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('atlas-public/index.html')
+          s=p.read_text(encoding='utf-8')
+          assert s.count('</body>') == 1
+          audit = r'''<script>
+          (() => {
+            const reviews = {
+              "010": {grade:"單次出圖：初步符合",note:"可見手塑指紋、塑泥衣紋、微縮場景及柔和實景光。需以不同經文複測。",gen:"739f6dc6-f098-44c1-b722-8b233a50cee8"},
+              "087": {grade:"單次出圖：初步符合",note:"可見羊毛纖維、圓潤氈塑造型及針氈肌理。需以不同經文複測。",gen:"f63d9d73-0d37-435c-b70e-be5e20fac943"},
+              "069": {grade:"單次出圖：風格偏移",note:"勾線及絹地可辨，但人物透視、明暗和水面反光仍偏西式敘事插圖；工筆技法不等於花鳥題材。新指令尚未複測。",gen:"1678fb8f-2e1b-4395-a0aa-e683ad14b2ac",source:"https://www.metmuseum.org/art/collection/search/36459",sourceLabel:"邊魯花鳥：絹本設色、精細造型（題材與技法參考）",candidate:"Traditional Chinese gongbi (工筆) ink-and-color painting on silk, fine controlled continuous ink contours and double-outline drawing where appropriate, meticulous graded mineral-pigment washes confined to forms, layered translucent color, precise botanical and animal observation, restrained color, deliberate areas of unpainted silk. Use Chinese pictorial spatial organization rather than Western perspective and optical modeling. For figures and animals, apply gongbi figure and animal techniques; do not introduce unrelated birds or flowers. No photographic reflections, digital airbrushing, Western oil-paint modeling, lettering or seals."},
+              "007": {grade:"單次出圖：風格偏移",note:"山霧、留白和淡墨有效，但牧者及水面仍偏西式淡彩水彩；需強化書寫性筆墨、皴法與紙面虛實。新指令尚未複測。",gen:"d51a5068-b732-44f6-af51-1b4734a0d6a3",source:"https://www.metmuseum.org/art/collection/search/39556",sourceLabel:"沈周《Joint Landscape》：紙本水墨、書寫性筆墨",candidate:"Traditional Chinese shui-mo (水墨) ink painting on xuan paper, predominantly monochrome carbon ink, calligraphic brushwork with varied pressure and speed, dry-brush texture, cun texture strokes for rocks, wet ink diffusion and broken ink, ink-tone gradations, reserved unpainted paper forming water and mist. Scale figures within the landscape when appropriate, use economical strokes for figures and animals, poetic spatial recession rather than optical perspective. No Western watercolor color washes, photographic reflections, modeled cinematic lighting, digital gradients, lettering or seals."},
+              "004": {grade:"單次出圖：初步符合",note:"透明水色、紙面肌理與柔邊可辨；濕畫法仍需在不同題材中確認。",gen:"968c585c-f8f1-4862-a3c9-0e1bcb9f43c6",source:"https://www.metmuseum.org/ja/perspectives/materials-and-techniques-drawing-watercolor",sourceLabel:"The Met：水彩媒材及濕紙技法"}
+            };
+            const ids=Object.keys(reviews);
+            if(!ids.every(id=>data.styles.some(s=>s.id===id)))throw Error("Audit style IDs missing");
+            const old=document.getElementById("atlasAudit");
+            if(old)old.remove();
+            const section=document.createElement("section");
+            section.id="atlasAudit";
+            section.style.cssText="border-top:1px solid currentColor;border-bottom:1px solid currentColor;padding:14px 0;margin:16px 0";
+            const selectedBox=document.getElementById("selected");
+            selectedBox.insertAdjacentElement("afterend",section);
+            const originalSetStyle=setStyle;
+            function drawAudit(){
+              const item=reviews[selected];
+              section.replaceChildren();
+              const h=document.createElement("h3");h.textContent="藝術生成有效性審查";section.append(h);
+              const tally=document.createElement("p");
+              tally.textContent=data.styles.length+" 種風格 · 5 種單次出圖觀察 · 3 種初步符合 · 2 種風格偏移 · 0 種跨題材驗收；其餘 "+(data.styles.length-ids.length)+" 種未納入本輪。";
+              section.append(tally);
+              const status=document.createElement("p");status.id="auditStatus";status.textContent=item?item.grade:"尚未納入本輪出圖審查（已有圖像不等於提示詞驗證）";section.append(status);
+              if(!item)return;
+              const note=document.createElement("p");note.textContent=item.note;section.append(note);
+              const info=document.createElement("p");info.textContent="詩篇23篇 · 4:5 · 2026-11-29 · 原始生成紀錄："+item.gen+"；樣圖檔尚未回存，非正式驗收。";section.append(info);
+              if(item.source){const a=document.createElement("a");a.href=item.source;a.target="_blank";a.rel="noopener noreferrer";a.textContent=item.sourceLabel;section.append(a);}
+              if(item.candidate){
+                const p=document.createElement("p");p.textContent="改良指令（候選，未出圖驗證）";section.append(p);
+                const b=document.createElement("button");b.type="button";b.id="auditCandidate";b.textContent="使用改良候選指令";
+                b.onclick=()=>{const subject=document.getElementById("subject").value.trim()||"[insert scripture or visual subject]";const comp=document.getElementById("composition").value;const places={top:"Reserve uncluttered negative space at the top for separately typeset scripture.",left:"Reserve uncluttered negative space on the left for separately typeset scripture.",right:"Reserve uncluttered negative space on the right for separately typeset scripture.",bottom:"Reserve uncluttered negative space at the bottom for separately typeset scripture.",no:"No visible lettering; illustration only."};const purpose=document.getElementById("kind").value.split(" / ").pop();const extra=document.getElementById("extra").value.trim();document.getElementById("output").value="Create an original biblical illustration of "+subject+". "+item.candidate+" Preserve scriptural context; do not invent details as historical facts. No lettering, watermark or logo. Purpose: "+purpose+". Aspect ratio: "+document.getElementById("ratio").value+". "+(places[comp]||"")+(extra?" Additional direction: "+extra:"");document.getElementById("copyStatus").textContent="已組裝改良候選指令；原指令未覆蓋。";};
+                section.append(b);
+              }
+            }
+            setStyle=function(id){originalSetStyle(id);drawAudit();};
+            drawAudit();
+          })();
+          </script>'''
+          p.write_text(s.replace('</body>',audit+'</body>'),encoding='utf-8')
+          PY
       - name: Deploy isolated stable Cloudflare preview, never main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas dedicated web V014"
+          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas dedicated web V015 audit"
       - name: Verify fixed live URL serves exact file
         run: |
           for i in $(seq 1 12); do
@@ -58,6 +109,12 @@ jobs:
           await p.click('#useDetail');
           const out=await p.locator('#output').inputValue();
           if(!/graphite/i.test(out))throw Error('Prompt mismatch');
+          await p.fill('#search','069');
+          await p.locator('[data-act=detail][data-id="069"]').first().click();
+          await p.click('#useDetail');
+          if(!(await p.locator('#auditStatus').innerText()).includes('風格偏移'))throw Error('Audit status mismatch');
+          await p.click('#auditCandidate');
+          if(!/gongbi.*ink-and-color/i.test(await p.locator('#output').inputValue()))throw Error('Candidate prompt mismatch');
           if(errors.length)throw Error(errors.join('; '));
           console.log('LIVE BROWSER PASS: 308 styles, 57 visual styles, images, search, prompt');
           }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
