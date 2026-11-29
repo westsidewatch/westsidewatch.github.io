@@ -27,21 +27,71 @@
  return clamp(u+edge*(drift+opening+deviation(u,t)*.35),0,1)}
  // Smooth cubic interpolation, including endpoint tangents (not repeated S
  // segments with forced stops). Points ordered vertically.
- function curve(points){let d='M '+points[0].map(x=>x.toFixed(2)).join(' ');const slope=i=>{const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)];return (b[0]-a[0])/(b[1]-a[1]||1)};
+ function curve(points,ends){let d='M '+points[0].map(x=>x.toFixed(2)).join(' ');const slope=i=>{if(ends&&i===0)return ends[0];if(ends&&i===points.length-1)return ends[1];const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)];return (b[0]-a[0])/(b[1]-a[1]||1)};
  for(let j=1;j<points.length;j++){const a=points[j-1],b=points[j],h=(b[1]-a[1])/3;d+=' C '+(a[0]+h*slope(j-1)).toFixed(2)+' '+(a[1]+h).toFixed(2)+' '+(b[0]-h*slope(j)).toFixed(2)+' '+(b[1]-h).toFixed(2)+' '+b.map(x=>x.toFixed(2)).join(' ')}return d}
  const rect=(e,r)=>{const q=e.getBoundingClientRect();return{x:q.left-r.left,y:q.top-r.top,w:q.width,h:q.height,b:q.bottom-r.top}};
- // Distinct seam registers: left gathering, right sweep, central opening,
- // alternating eddy, single right thread, left confluence, quiet central close.
- // A seam may select a small group of the full field; it never controls the field.
+ // R227: independent broad currents, with real field endpoints and continuously
+ // varying width, curvature and line pressure. No constant side rails.
  const seamSpec=[
- {name:'gather-left',a:.09,b:.23,side:.055,n:9},
- {name:'sweep-right',a:.72,b:.88,side:.945,n:11},
- {name:'open-centre',a:.38,b:.55,side:.055,n:8},
- {name:'diagonal',a:.16,b:.39,side:.055,n:7},
- {name:'single-right',a:.82,b:.75,side:.945,n:6},
- {name:'confluence-left',a:.23,b:.09,side:.055,n:10},
- {name:'quiet-close',a:.46,b:.63,side:.945,n:5}
+ {name:'spring-and-fan',a:.19,b:.24,side:-1,n:36,span:.29,phase:.45,secondary:{a:.79,b:.77,side:1,n:14,span:.15,phase:2.7}},
+ {name:'wide-sweep',a:.72,b:.70,side:1,n:43,span:.34,phase:1.7},
+ {name:'rolling-current',a:.24,b:.22,side:-1,n:39,span:.32,phase:3.0},
+ {name:'diagonal-eddy',a:.25,b:.33,side:-1,n:31,span:.28,phase:4.2},
+ {name:'surging-arc',a:.76,b:.75,side:1,n:46,span:.36,phase:5.1},
+ {name:'open-confluence',a:.45,b:.48,side:-1,n:48,span:.43,phase:2.1},
+ {name:'returning-tide',a:.76,b:.73,side:1,n:36,span:.30,phase:6.1}
  ];
+ const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+ // At either end select a real engraved lane and its actual tangent.
+ const fieldSlope=(u,t,i,a)=>{const e=.001,l=Math.max(0,t-e),h=Math.min(1,t+e);return (fieldX(u,h,i)-fieldX(u,l,i))/(h-l)*a.w/a.h};
+ function broadCurrent(a,b,i,s,obstacles,branch){
+ const dy=b.y-a.b,w=Math.min(a.w,b.w),short=dy<w*.24;
+ const n=s.n,steps=Math.max(16,Math.min(180,Math.ceil(dy/(w*.06))));
+ const margin=Math.min(10,w*.018),ramp=Math.min(w*.34,dy*.31);
+ for(let j=0;j<n;j++){
+ const z=j/(n-1)*2-1,spread=s.span/2;
+ const ua=Math.round(clamp(s.a+z*spread,0,1)*(N-1))/(N-1);
+ const ub=Math.round(clamp((short?s.a*.65+s.b*.35:s.b)+z*spread*(.78+.14*Math.sin(s.phase)),0,1)*(N-1))/(N-1);
+ const x1=a.x+a.w*fieldX(ua,1,i),x2=b.x+b.w*fieldX(ub,0,i+1);
+ const m1=fieldSlope(ua,1,i,a),m2=fieldSlope(ub,0,i+1,b);
+ const points=[];
+ for(let k=0;k<=steps;k++){
+ const t=k/steps,y=a.b+t*dy,e=Math.sin(Math.PI*t)**2;
+ // Hermite entrance and exit follow the source field; for long gaps limit
+ // tangent contribution to the opening/closing shoulders, not the entire gap.
+ const shoulder=Math.min(dy,w*.38);
+ let x=lerp(x1,x2,smooth(t))+m1*shoulder*t*(1-t)**2-m2*shoulder*t*t*(1-t);
+ const wave=Math.sin(t*Math.PI*2+s.phase)+.32*Math.sin(t*Math.PI*3.5+s.phase*.6);
+ x+=e*(Math.min(w*.11,dy*.28)*wave+z*w*.055*Math.sin(t*Math.PI*2+s.phase));
+ // Real obstacles create a softly expanding riverbed. The outer bank stays
+ // within the board width; the inner bank follows the actual content edge.
+ // Use overlapping smooth influence windows, not five identical waypoints.
+ let influence=0,lo=a.x+margin,hi=a.x+a.w-margin;
+ for(const o of obstacles){
+ const f=smooth((y-o.y+ramp)/Math.max(1,ramp))*smooth((o.b+ramp-y)/Math.max(1,ramp));
+ if(f<=0)continue;
+ influence=Math.max(influence,f);
+ if(s.side<0)hi=Math.min(hi,lerp(a.x+a.w-margin,o.x-margin,f));
+ else lo=Math.max(lo,lerp(a.x+margin,o.x+o.w+margin,f));
+ }
+ if(influence>0){
+ const available=Math.max(w*.022,hi-lo);
+ const pulse=.5+.22*Math.sin(t*5.8+s.phase)+.09*Math.sin(t*12+s.phase*.5);
+ const breadth=available*(.63+.21*Math.sin(t*5.2+s.phase)**2);
+ const centre=lo+breadth/2+Math.max(0,available-breadth)*pulse;
+ const asym=z*.5*breadth+Math.sin(z*2.5+t*7+s.phase)*breadth*.025;
+ const target=centre+asym;
+ x=lerp(x,target,influence* smooth(t/.09)*smooth((1-t)/.09));
+ }
+ points.push([x,y]);
+ }
+ // Line weights vary through the bundle rather than repeating a comb.
+ const ridge=(Math.cos(z*5+s.phase)+1)/2,accent=j%9===0;
+ const weight=(accent?1.65:j%3===0?1.15:.66)*Math.max(.60,Math.min(1.15,w/650))*(.82+ridge*.45);
+ const alpha=Math.min(.86,(accent?.78:.46+ridge*.20)*(branch?.76:1));
+ joins.append(svg('path',{d:curve(points,[m1,m2]),stroke:'currentColor','stroke-width':weight,'stroke-opacity':alpha,fill:'none','stroke-linecap':'round','data-seam':i,'data-gesture':s.name,'data-branch':branch?'tributary':'main','data-r227-current':'1'}));
+ }
+ }
  function draw(){
  const rr=main?.getBoundingClientRect()||document.body.getBoundingClientRect(),dims=boards.map(b=>rect(b,rr));
  for(let i=0;i<boards.length;i++){const a=dims[i],s=layers[i],k=index(boards[i],i);if(!a.w||!a.h||k<0)continue;s.setAttribute('viewBox','0 0 '+a.w+' '+a.h);s.replaceChildren();
@@ -61,25 +111,15 @@
  const ex=ext&&!ext.hidden&&ext.getBoundingClientRect().height>1?rect(ext,rr):null;
  const hinge=i<2?main.querySelector('[data-r218-hinge="'+(i===0?'zh':'en')+'"]'):null;
  const plate=hinge?rect(hinge.querySelector('.r218-plate'),rr):null;
- const translation=hinge?.querySelector('.church-visit__scripture-translation'),tr=translation?rect(translation,rr):null;
- let side=spec.side;if(tr&&side>.5)side=.055;
- const edgeX=a.x+a.w*side,head=nextHead?rect(nextHead,rr):null;
- const obstacles=[ex,plate,tr,head].filter(x=>x&&x.h>1&&x.y<b.y&&x.b>a.b);
- const first=obstacles.length?Math.min(...obstacles.map(x=>x.y)):a.b+dy*.4,last=obstacles.length?Math.max(...obstacles.map(x=>x.b)):a.b+dy*.6;
- for(let j=0;j<spec.n;j++){const shift=(j-(spec.n-1)/2)*.009,ua=clamp(spec.a+shift,0,1),ub=clamp(spec.b+shift,0,1);
- const x1=a.x+a.w*fieldX(Math.round(ua*(N-1))/(N-1),1,i),x2=b.x+b.w*fieldX(Math.round(ub*(N-1))/(N-1),0,i+1),sideX=edgeX+a.w*shift*.35;
- const safeFirst=clamp(first-8,a.b+dy*.08,a.b+dy*.45),safeLast=clamp(last+8,a.b+dy*.55,b.y-dy*.08);
- // Clear, short seams may traverse the centre. Long reading seams travel
- // through one measured gutter rather than laying two identical side rails.
- const mid=obstacles.length?sideX:(i===2||i===6?(x1+x2)/2:sideX);
- const points=[[x1,a.b],[mid,safeFirst],[mid+Math.sin(i*1.1)*a.w*.012,(safeFirst+safeLast)/2],[mid,safeLast],[x2,b.y]];
- joins.append(svg('path',{d:curve(points),stroke:'currentColor','stroke-width':j%4===0?1.2:.65,'stroke-opacity':.58,fill:'none','data-seam':i,'data-gesture':spec.name}));
- }
+ const head=nextHead?rect(nextHead,rr):null;
+ const obstacles=[ex,plate,head].filter(x=>x&&x.h>1&&x.y<b.y&&x.b>a.b);
+ broadCurrent(a,b,i,spec,obstacles,false);
+ if(spec.secondary&&a.w>600)broadCurrent(a,b,i,{...spec.secondary,name:spec.name},obstacles,true);
  }
  // Cut only the actual reading footprints in the inter-board connections.
  const defs=svg('defs'),mask=svg('mask',{id:'r225-seam-reading-mask',maskUnits:'userSpaceOnUse',x:0,y:0,width:main.clientWidth,height:main.scrollHeight});mask.append(svg('rect',{x:0,y:0,width:main.clientWidth,height:main.scrollHeight,fill:'white'}));
  for(const e of main.querySelectorAll('.r218-extension p,.r218-extension h3,.r218-extension h4,.r218-extension a,.r218-extension time,.r218-extension small,.r218-extension strong,.r218-extension .church-visit__qr,.r218-plate,.church-visit__scripture-translation')){if(!e.getClientRects().length)continue;const q=rect(e,rr);if(q.w>0&&q.h>0)mask.append(svg('rect',{x:q.x-5,y:q.y-4,width:q.w+10,height:q.h+8,fill:'black'}))}defs.append(mask);joins.prepend(defs);for(const p of joins.querySelectorAll('path'))p.setAttribute('mask','url(#r225-seam-reading-mask)');
- main.dataset.r225Ready='1';
+ main.dataset.r225Ready='1';main.dataset.r227Ready='1';
  }
  let raf=0;const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};const ro=new ResizeObserver(schedule);boards.forEach(b=>ro.observe(b));if(main)ro.observe(main);window.addEventListener('resize',schedule);document.fonts.ready.then(schedule);schedule();
 })();
