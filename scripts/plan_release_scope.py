@@ -6,6 +6,8 @@ def scopes(path):
     p = path.lower().lstrip("/")
     if p.startswith(("docs/design/", "docs/research/")) or p in {"readme.md", "license", "license.md"}:
         return set()
+    if p == ".github/workflows/one-matthew16-live-maps.yml":
+        return set()
     if p.startswith("tests/") and p != "tests/incremental-release.cjs":
         return set()
     if p.startswith(("static/church/", "content/church/", "layouts/church/", "static/css/church-", "static/js/church-", "static/p2/church-tour", "static/js/p2-church-", "static/css/p2-church-", "static/experiments/church-scripture-", "static/experiments/assets/living-water-")):
