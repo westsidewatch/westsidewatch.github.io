@@ -32,3 +32,13 @@
 - 禱告內方真正使用透光材料：撤除該方底紋中央裁切，完整縱向水紋在玻璃背後，64%紙色半透明玻璃+12px backdrop blur、微弱既有first-light邊光；閱讀文面有局部83%紙色靜區，確保水紋不壓文字。桌面將兩篇原禱告/查經文字共同置於同一玻璃內方，窄屏第二篇展開至正文；無重複或裁字。玻璃是教會特有材料，非每篇套玻璃卡片。
 - 聯絡頁恢復原地址、線上聚會的墨色對比；末方保留深墨，不增加藍實底；決志QR白色靜區、其餘事工聚會分區細線深化。保護P2、3D、表單與main。
 - R220獨立三尺寸驗收新增玻璃材質、真實backdrop-filter、底紋無裁切、兩篇內容、聯絡文字色及可見性，保留全部R219幾何/資料檢查。尚未取得R220實際截圖，不能宣稱通過。
+
+
+## R221｜水勢、雙語字法及玻璃精修
+使用者要求輔助線不能同姿態，要有水流變化；中英文的位置、高低、疏密逐章打磨，最後按OS、手冊及獲獎目標自評。R220實圖基線 run46223047263 artifact15293779536：唯一幾何失敗 desktop/prayer，外方1000×1000但內方640×712.42；玻璃宣稱64%紙色實際被舊CSS覆蓋至94%、blur22px，不能將材質驗收誤判為成功。原地址與線上聚會已可見。
+- 檢閱本分支 WESTSIDE-DESIGN-OS、WESTSIDE-EDITORIAL-MANUAL、realm-visual-materials、Doré award corpus及 visual-grammar 評分原文。遵守原母本、原兩印、P2刊頭及使用者批准縱向水勢。局部使用既有CSS/JS及R220 CI，無全域token修改、無新增工作流或新母紋。
+- ?art=folded-current 獨立候選。七接縫有不同兩段cubic控制點，分別rise/gather/measure/branch/confluence/quiet/settle；保存R219實際V10邊緣交點，不在正文範圍另畫水線。控制點限制於外側安全水道，兩經文接縫另作不同出入姿態。保留原path id、seam及current標記。
+- 章頭以小章、英文、篇章號、中文在兩欄兩行內光學配對；各章位置、字距、配對距離、英文級別不同。使用OS既有semantic scales、Bodoni Moda SC、Chiron Hei HK WS、中文篇章900/正文200。聚會與事工保留原資料而分離英文構成和中文註記；P2教會名正式排列不改。
+- 禱告玻璃提高CSS specificity以落實59%紙色、10px背景模糊（手機8px），原完整縱向水紋仍在玻璃背後；減少玻璃內文區過多襯墊、兩讀區距離，保留足量正文空間。修正章頭舊ID grid-column衝突，目標恢復640×640桌面內方。QR、時間軸、印面、原鏈接及聯絡保留。
+- 既有glass-fold驗收增加七current種類、實際glass alpha、實際computed中英文family/weight/size/位置與原全部幾何及內容檢查。尚未完成R221瀏覽器實圖評審，不能據源碼宣稱獲獎級或最終給分。
+- 獲獎自評以dore-design/knowledge-lab/skills/new-westside-editorial-web/references/visual-grammar.md原10項0–2制：New Westside meaning, subject, composition distinction, typography, two-ink discipline, hierarchy, interaction meaning, mobile, accessibility, editability；低於15/20或meaning/distinction/accessibility/editability任一0即拒。Red Dot-level or reject僅為內部目標，不是獎項認證。R221須先看真實頁及原版對照，再完成10項評審。
