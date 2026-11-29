@@ -159,3 +159,84 @@
 @media(max-width:540px){
  .art221 .r218-inner .church-visit__gathering>span .r221-en,.art221 .r218-inner .church-visit__ministry>small .r221-en{font-size:var(--ws-type-scale-title-md)}
 }
+
+
+/* R222 — one source, eight engraved impressions. No painted-over heading.
+   Each leaf has a separate selection from the existing V10 paths, while
+   maintaining the original vertical direction and the joining anchors. */
+.art222 .r218-leaf[data-r218-leaf="cover"]{--fold-texture:url('/experiments/assets/living-water-v10-r222-cover.svg')}
+.art222 .r218-leaf[data-r218-leaf="history"]{--fold-texture:url('/experiments/assets/living-water-v10-r222-history.svg')}
+.art222 .r218-leaf[data-r218-leaf="sunday"]{--fold-texture:url('/experiments/assets/living-water-v10-r222-sunday.svg')}
+.art222 .r218-leaf[data-r218-leaf="gatherings"]{--fold-texture:url('/experiments/assets/living-water-v10-r222-gatherings.svg')}
+.art222 .r218-leaf[data-r218-leaf="ministries"]{--fold-texture:url('/experiments/assets/living-water-v10-r222-ministries.svg')}
+.art222 .r218-leaf[data-r218-leaf="prayer"]{--fold-texture:url('/experiments/assets/living-water-v10-r222-prayer.svg')}
+.art222 .r218-leaf[data-r218-leaf="invitation"]{--fold-texture:url('/experiments/assets/living-water-v10-r222-invitation.svg')}
+.art222 .r218-leaf[data-r218-leaf="contact"]{--fold-texture:url('/experiments/assets/living-water-v10-r222-contact.svg')}
+.art222 .r218-leaf[data-r218-leaf] .r218-water::after{mask-image:var(--fold-texture);mask-size:100% 100%;mask-position:0 0;mask-repeat:no-repeat;opacity:1}
+.art222 body.church-visit .r218-leaf[data-r218-leaf] .r218-heading{
+ background:transparent!important;box-shadow:none!important;border:0!important;
+ width:100%;min-width:0;max-width:100%!important;height:auto!important;
+ grid-template-columns:clamp(34px,4.4vw,58px) minmax(0,1fr);align-items:center;
+ gap:.32rem clamp(12px,1.5vw,24px);padding:.2rem .55rem!important;
+ transform:none;align-self:center;justify-self:stretch;
+}
+.art222 .r218-heading .r218-register .r218-seal{width:clamp(28px,3.5vw,46px);justify-self:center}
+.art222 .r218-heading .r218-register .r218-number{
+ font:400 var(--ws-type-scale-title-lg)/.93 var(--ws-type-display-en-sc);
+ color:var(--ws-first-light)!important;font-variant-numeric:lining-nums tabular-nums;
+ letter-spacing:-.04em;justify-self:center;align-self:center;
+}
+.art222 .r218-heading .r218-chapter-en{
+ color:var(--ws-first-light)!important;font-family:var(--ws-type-display-en-sc)!important;
+ font-weight:400!important;font-size:var(--ws-type-scale-title-lg)!important;
+ line-height:.99;letter-spacing:-.025em;justify-self:start;align-self:center;
+ white-space:normal;overflow-wrap:normal;word-break:normal;
+}
+.art222 #history .r218-heading .r218-chapter-en,.art222 #prayer .r218-heading .r218-chapter-en,.art222 #contact .r218-heading .r218-chapter-en{font-size:var(--ws-type-scale-title-md)!important;letter-spacing:-.035em}
+.art222 #sunday .r218-heading .r218-chapter-en,.art222 #ministries .r218-heading .r218-chapter-en{font-size:var(--ws-type-scale-title-lg)!important;letter-spacing:-.028em}
+.art222 #gatherings .r218-heading .r218-chapter-en,.art222 #invitation .r218-heading .r218-chapter-en{font-size:var(--ws-type-scale-display-md)!important;letter-spacing:-.025em}
+.art222 body.church-visit .r218-leaf[data-r218-leaf] .r218-heading h2{font-family:var(--ws-type-display-zh)!important;font-weight:900!important;color:var(--ws-ink)!important;letter-spacing:.045em;justify-self:start;align-self:center}
+.art222 .r218-index-title b{color:var(--ws-first-light)}
+.art222 .r218-index-no{color:var(--ws-first-light);font-size:var(--ws-type-scale-title-sm);line-height:1.05;letter-spacing:-.035em}
+.art222 .r221-en{color:var(--ws-first-light)}
+/* On desktop, the upper fold's reading opening is a gradual attenuation
+   of the engraving itself, not a white overlay. Side banks and outer
+   boundary are uninterrupted; the inner board is the original square. */
+@media(min-width:901px){
+ .art222 .r218-leaf[data-r218-leaf]:not([data-r218-leaf="cover"]) .r218-water::after{
+  mask-image:var(--fold-texture),radial-gradient(ellipse 49% 15% at 50% 9%,transparent 0 69%,#000 96%);
+  mask-size:100% 100%,100% 100%;mask-position:0 0,0 0;mask-repeat:no-repeat;mask-composite:intersect;
+ }
+ .art222 #history .r218-heading{padding-top:.1rem!important;align-self:start;margin-top:1.3rem!important}
+ .art222 #sunday .r218-heading{align-self:end;margin-bottom:.75rem!important}
+ .art222 #ministries .r218-heading{align-self:center;gap:.6rem 1rem}
+ .art222 #invitation .r218-heading{align-self:center;gap:.45rem 1.25rem}
+}
+/* The different inner-square impressions occupy deliberately small
+   peripheral fields; all real text/QR remain in the central reading area. */
+.art222 .r218-inner{isolation:isolate;position:relative}
+.art222 .r218-inner::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:var(--ws-water);mask-image:var(--fold-texture),var(--r222-inner-cut);mask-size:100% 100%,100% 100%;mask-repeat:no-repeat;mask-composite:intersect;opacity:.24}
+.art222 [data-r218-leaf="cover"] .r218-inner{--r222-inner-cut:linear-gradient(90deg,#000 0,transparent 6%,transparent 94%,#000 100%)}
+.art222 [data-r218-leaf="history"] .r218-inner{--r222-inner-cut:linear-gradient(90deg,transparent 0 95%,#000 100%)}
+.art222 [data-r218-leaf="sunday"] .r218-inner{--r222-inner-cut:linear-gradient(180deg,#000 0,transparent 7%,transparent 93%,#000 100%)}
+.art222 [data-r218-leaf="gatherings"] .r218-inner{--r222-inner-cut:linear-gradient(90deg,#000 0,transparent 9%,transparent 100%)}
+.art222 [data-r218-leaf="ministries"] .r218-inner{--r222-inner-cut:linear-gradient(90deg,#000 0,transparent 5%,transparent 92%,#000 100%)}
+.art222 [data-r218-leaf="prayer"] .r218-inner{--r222-inner-cut:linear-gradient(90deg,transparent,transparent);--r222-glass:1}
+.art222 [data-r218-leaf="invitation"] .r218-inner{--r222-inner-cut:linear-gradient(180deg,transparent 0 93%,#000 100%)}
+.art222 [data-r218-leaf="contact"] .r218-inner{--r222-inner-cut:linear-gradient(90deg,#000 0,transparent 8%,transparent 92%,#000 100%)}
+.art222 #prayer .r218-inner::after{content:none}
+.art222 #prayer .r218-board .r218-water{clip-path:none!important}
+.art222 #contact .r218-inner::after{background:var(--ws-first-light);opacity:.26}
+.art222 #contact .r218-inner p{color:var(--ws-paper)}
+@media(max-width:900px){
+ .art222 body.church-visit .r218-leaf[data-r218-leaf]>.r218-heading{width:var(--fold-core);padding:1rem 0!important;gap:.45rem .8rem}
+ .art222 .r218-heading .r218-register .r218-number{font-size:var(--ws-type-scale-title-md)}
+ .art222 #gatherings .r218-heading .r218-chapter-en,.art222 #invitation .r218-heading .r218-chapter-en{font-size:var(--ws-type-scale-title-lg)!important}
+}
+@media(max-width:540px){
+ .art222 .r218-heading .r218-chapter-en{font-size:var(--ws-type-scale-title-md)!important}
+ .art222 #history .r218-heading .r218-chapter-en,.art222 #prayer .r218-heading .r218-chapter-en,.art222 #contact .r218-heading .r218-chapter-en{font-size:var(--ws-type-scale-title-sm)!important}
+ .art222 #gatherings .r218-heading .r218-chapter-en,.art222 #invitation .r218-heading .r218-chapter-en{font-size:var(--ws-type-scale-title-md)!important}
+ .art222 .r218-index-no{font-size:var(--ws-type-scale-ui)}
+ .art222 .r218-inner::after{opacity:.15}
+}
