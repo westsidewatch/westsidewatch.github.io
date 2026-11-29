@@ -96,74 +96,95 @@
  }
 
 
- // R229: cross-sections define an ordered riverbed. Each cross-section is
- // monotone, so adjacent streamlines never fold through each other.
- // R231: design the river around the actual reading footprint before drawing.
- // The mask is only a last-resort safety net, not a visible riverbank.
+ // R232 | one continuous riverbed per passage. Merge nearby reading
+ // footprints before constructing a bank. No per-lane clipping or min/max
+ // switches in the interior of a curve. Quintic shoulders are C2.
+ const ease5=t=>{t=clamp(t,0,1);return t*t*t*(10+t*(-15+6*t))};
  function orderedCurrent(a,b,i,s,obstacles,branch){
- const dy=b.y-a.b,w=Math.min(a.w,b.w),short=dy<w*.25,small=w<500;
- const margin=Math.min(10,w*.025),edgeL=Math.max(3,a.x-margin),edgeR=Math.min(main.clientWidth-3,a.x+a.w+margin);
- const ramp=Math.min(w*.34,Math.max(16,dy*.43)),free=!obstacles.length;
- const clearance=side=>obstacles.reduce((min,o)=>Math.min(min,side<0?o.x-edgeL:edgeR-(o.x+o.w)),edgeR-edgeL);
+ const dy=b.y-a.b,w=Math.min(a.w,b.w),small=w<500,short=dy<w*.25;
+ const edgeL=Math.max(2,a.x-Math.min(10,w*.025)),edgeR=Math.min(main.clientWidth-2,a.x+a.w+Math.min(10,w*.025));
+ const clearance=side=>obstacles.reduce((v,o)=>Math.min(v,side<0?o.x-edgeL:edgeR-o.x-o.w),edgeR-edgeL);
  const preferred=clearance(s.side),other=clearance(-s.side);
- const side=free||preferred>=Math.max(small?12:28,other*.8)?s.side:-s.side;
- // Avoid painting an extra tributary into the same narrow corridor.
+ const side=!obstacles.length||preferred>=Math.max(small?12:28,other*.8)?s.side:-s.side;
  if(branch&&side!==s.side)return;
+ const ramp=Math.min(w*.42,Math.max(36,dy*.32));
+ // A reading chapter is a single bank, not a set of individual notches.
+ // Join nearby obstacles into one long, naturally rounded shore.
+ const zones=[];
+ for(const o of [...obstacles].sort((x,y)=>x.y-y.y)){
+  const bound=side<0?o.x:o.x+o.w,prev=zones.at(-1);
+  if(prev&&o.y-prev.b<2.4*ramp){prev.b=Math.max(prev.b,o.b);prev.bound=side<0?Math.min(prev.bound,bound):Math.max(prev.bound,bound)}
+  else zones.push({y:o.y,b:o.b,bound});
+ }
+ for(const z of zones){
+  if(z.y-a.b<ramp*1.4)z.y=a.b-ramp;
+  if(b.y-z.b<ramp*1.4)z.b=b.y+ramp;
+ }
+ function bank(y){
+  let lo=edgeL,hi=edgeR;
+  for(const z of zones){
+   const f=ease5((y-z.y+ramp)/ramp)*ease5((z.b+ramp-y)/ramp);
+   if(f>0){if(side<0)hi=lerp(edgeR,z.bound,f);else lo=lerp(edgeL,z.bound,f);break}
+  }
+  return {lo:lo+1.5,hi:hi-1.5};
+ }
+ const first=bank(a.b),last=bank(b.y),minWidth=Math.min(first.hi-first.lo,last.hi-last.lo,clearance(side)-3);
  const endSpan=short?Math.min(.22,s.span*.66,Math.max(.085,dy/w*1.65)):s.span;
- const bounds=y=>{
- let lo=edgeL,hi=edgeR,influence=0;
- for(const o of obstacles){
- const f=smooth((y-o.y+ramp)/ramp)*smooth((o.b+ramp-y)/ramp);if(!f)continue;
- influence=Math.max(influence,f);
- if(side<0)hi=Math.min(hi,lerp(edgeR,o.x,f));else lo=Math.max(lo,lerp(edgeL,o.x+o.w,f));
+ const cap=Math.max(3,Math.floor(Math.min(w*endSpan,small?w*.13:w*.26,Math.max(9,minWidth*.72))/(small?2.8:4.4)));
+ function pool(board,k,t,c,lim){
+  const all=Array.from({length:N},(_,j)=>{
+   const u=j/(N-1),x=board.x+board.w*fieldX(u,t,k),v=t===1?1-1/steps:1/steps;
+   const slope=(fieldX(u,t,k)-fieldX(u,v,k))/(t-v)*board.w/board.h;return {x,slope};
+  }).sort((x,y)=>x.x-y.x);
+  const pad=Math.min(8,Math.max(1.2,(lim.hi-lim.lo)*.10));
+  let safe=all.filter(p=>p.x>=lim.lo+pad&&p.x<=lim.hi-pad);
+  if(safe.length<3)safe=all.filter(p=>p.x>=lim.lo+.3&&p.x<=lim.hi-.3);
+  const mid=clamp(board.x+board.w*c,safe[0]?.x??0,safe.at(-1)?.x??0);
+  let j=safe.findIndex(p=>p.x>=mid);if(j<0)j=safe.length-1;
+  const n=Math.min(safe.length,Math.max(cap,Math.round(N*endSpan)));
+  const off=clamp(j-Math.floor(n/2),0,safe.length-n);
+  return safe.slice(off,off+n);
  }
- return {lo,hi,influence};
- };
- const left=bounds(a.b),right=bounds(b.y),safeMin=Math.min(left.hi-left.lo,right.hi-right.lo,clearance(side));
- const count=Math.max(3,Math.min(s.n,Math.floor((short?Math.min(w*endSpan,dy*1.25):Math.min(w*endSpan,small?w*.13:w*.26,Math.max(10,safeMin*.7)))/(small?2.8:4.4))));
- const endpoint=(board,k,t,c,lim)=>{
- const all=Array.from({length:N},(_,j)=>board.x+board.w*fieldX(j/(N-1),t,k)).sort((x,y)=>x-y);
- const safe=all.filter(x=>x>=lim.lo+1&&x<=lim.hi-1);
- const pool=safe.length>=count?safe:all;
- const mid=clamp(board.x+board.w*c,pool[0],pool.at(-1));
- let j=pool.findIndex(x=>x>=mid);if(j<0)j=pool.length-1;
- const desired=Math.max(count,Math.round(N*endSpan)),n=Math.min(pool.length,desired);
- const off=clamp(j-Math.floor(n/2),0,pool.length-n),sub=pool.slice(off,off+n);
- return Array.from({length:count},(_,j)=>sub[Math.round(j*(sub.length-1)/(count-1))]);
- };
- const centre0=free?(i===5?.49:s.a*.65+s.b*.35):s.a,centre1=free?centre0:s.b;
- const start=endpoint(a,i,1,centre0,left),end=endpoint(b,i+1,0,centre1,right);
- const rows=Math.max(24,Math.min(600,Math.ceil(dy/(small?2.5:4))));
- const ys=Array.from({length:rows+1},(_,k)=>a.b+dy*k/rows);
- for(const o of obstacles)for(const y of [o.y,o.b,o.y-ramp,o.b+ramp])if(y>a.b&&y<b.y)ys.push(y);
- ys.sort((a,b)=>a-b);
+ const free=!zones.length,centre0=free&&short?(i===5?.49:s.a*.65+s.b*.35):s.a,centre1=free&&short?centre0:s.b;
+ const p0=pool(a,i,1,centre0,first),p1=pool(b,i+1,0,centre1,last);
+ const count=Math.min(s.n,cap,p0.length,p1.length);
+ if(count<3){main.dataset.r232Narrow=String(i);return}
+ const choose=p=>Array.from({length:count},(_,j)=>p[Math.round(j*(p.length-1)/(count-1))]);
+ const start=choose(p0),end=choose(p1),w0=first.hi-first.lo,w1=last.hi-last.lo;
+ const q0=start.map(p=>(p.x-first.lo)/w0),q1=end.map(p=>(p.x-last.lo)/w1);
+ const maxSlope=Math.max(.05,...start.map(p=>Math.abs(p.slope)),...end.map(p=>Math.abs(p.slope)));
+ const minRoom=Math.min(...q0.map(q=>Math.min(q,1-q)*w0),...q1.map(q=>Math.min(q,1-q)*w1));
+ // Continue the actual square-field tangent through a gentle shoulder.
+ // The correction is compact, with zero first/second derivatives at its end.
+ const shoulder=Math.max(.1,Math.min(dy*.24,w*.13,minRoom*3/maxSlope));
+ const opening=Math.min(dy*.47,Math.max(shoulder*2,Math.min(w*.42,dy*.32)));
+ const rows=Math.max(28,Math.min(500,Math.ceil(dy/7)));
  const lanes=Array.from({length:count},()=>[]);let minSpacing=Infinity,collisions=0;
- for(const y of [...new Set(ys)]){
- const t=(y-a.b)/dy,e=Math.sin(Math.PI*t)**2,{lo,hi,influence}=bounds(y);
- const usable=Math.max(.1,hi-lo-2),width=usable*(.48+.27*Math.sin(t*Math.PI*1.6+s.phase)**2);
- const centre=lo+1+width/2+Math.max(0,usable-width)*(.50+.22*Math.sin(t*Math.PI*2.2+s.phase));
- const drift=Math.min(w*(short?.055:.15),dy*(short?.24:.18))*e*Math.sin(Math.PI*t+s.phase);
- const dilation=1+e*(short?.10:.28)*Math.cos(t*Math.PI*1.3+s.phase);
- const centerLine=lerp((start[0]+start.at(-1))/2,(end[0]+end.at(-1))/2,smooth(t));
- const raw=Array.from({length:count},(_,j)=>centerLine+(lerp(start[j],end[j],smooth(t))-centerLine)*dilation+drift);
- const rawWidth=raw.at(-1)-raw[0],fit=Math.min(1,usable/Math.max(.01,rawWidth));
- const fittedWidth=rawWidth*fit,fittedLeft=clamp(raw[0],lo+1,Math.max(lo+1,hi-1-fittedWidth));
- const blend=influence*smooth(t/.13)*smooth((1-t)/.13);
- let prev=-Infinity;
- for(let j=0;j<count;j++){
- const u=j/(count-1),spacing=u+.13*Math.sin(Math.PI*u)*Math.sin(t*Math.PI+s.phase),target=centre+(spacing-.5)*width;
- const base=fittedLeft+(raw[j]-raw[0])*fit;
- const x=kEndpoint(t)?(t<.5?start[j]:end[j]):lerp(base,target,blend);
- if(j)minSpacing=Math.min(minSpacing,x-prev);prev=x;lanes[j].push([x,y]);
- if(obstacles.some(o=>y>o.y+2&&y<o.b-2&&x>o.x+2&&x<o.x+o.w-2))collisions++;
+ const tangent=(distance,m,width)=>{const v=distance/shoulder;return v>=1?0:m*shoulder/width*v*(1-v)**3};
+ for(let k=0;k<=rows;k++){
+  const t=k/rows,y=a.b+dy*t,{lo,hi}=bank(y),width=hi-lo;
+  const pulse=.63+.15*Math.cos(t*Math.PI*2+s.phase);
+  const maxSpread=w*(short?.24:.31),frac=maxSpread*Math.tanh(width*pulse/maxSpread)/width;
+  const centre=.5+(1-frac)*(.10*side+.13*Math.sin(t*Math.PI*2+s.phase));
+  const e0=1-ease5((y-a.b)/opening),e1=1-ease5((b.y-y)/opening);
+  let prev=-Infinity;
+  for(let j=0;j<count;j++){
+   const u=j/(count-1),spacing=u+.08*Math.sin(Math.PI*u)*Math.sin(t*Math.PI+s.phase);
+   const target=centre+(spacing-.5)*frac;
+   let q=e0*q0[j]+e1*q1[j]+(1-e0-e1)*target;
+   if(free&&short)q=lerp(q0[j],q1[j],ease5(t))+.045*Math.sin(Math.PI*t)**2*Math.sin(s.phase+t*Math.PI);
+   q+=tangent(y-a.b,start[j].slope,w0)-tangent(b.y-y,end[j].slope,w1);
+   const x=k===0?start[j].x:k===rows?end[j].x:lo+q*width;
+   if(j)minSpacing=Math.min(minSpacing,x-prev);prev=x;
+   lanes[j].push([x,y]);
+   if(obstacles.some(o=>y>o.y+2&&y<o.b-2&&x>o.x+2&&x<o.x+o.w-2))collisions++;
+  }
  }
- }
- function kEndpoint(t){return t<1e-8||t>1-1e-8}
  for(let j=0;j<count;j++){
- const points=lanes[j],z=j/(count-1),ridge=.5+.5*Math.cos(z*8+s.phase),major=j%5===0;
- const weight=(major?1.85:j%2?.68:1.05)*Math.max(.64,Math.min(1.05,w/650))*(.8+.35*ridge);
- const line=svg('path',{d:points.map((p,k)=>(k?'L ':'M ')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' '),stroke:'currentColor','stroke-width':weight,'stroke-opacity':major?.84:.48+ridge*.21,fill:'none','stroke-linecap':'round','stroke-linejoin':'round','data-seam':i,'data-gesture':s.name,'data-branch':branch?'tributary':'main','data-r227-current':'1','data-r229-min-spacing':minSpacing.toFixed(4),'data-r229-lane-count':count,'data-r231-collisions':collisions});
- joins.append(line);cacheArc(line,points,null);
+  const points=lanes[j],ends=[start[j].slope,end[j].slope],ridge=.5+.5*Math.cos(j/(count-1)*8+s.phase),major=j%5===0;
+  const weight=(major?1.85:j%2?.68:1.05)*Math.max(.64,Math.min(1.05,w/650))*(.8+.35*ridge);
+  const line=svg('path',{d:curve(points,ends),stroke:'currentColor','stroke-width':weight,'stroke-opacity':major?.84:.48+ridge*.21,fill:'none','stroke-linecap':'round','stroke-linejoin':'round','data-seam':i,'data-gesture':s.name,'data-branch':branch?'tributary':'main','data-r227-current':'1','data-r229-min-spacing':minSpacing.toFixed(4),'data-r229-lane-count':count,'data-r231-collisions':collisions,'data-r232-smooth':'1'});
+  joins.append(line);cacheArc(line,points,ends);
  }
  }
  // R228: SVG-002 true growing tips + SVG-014 retained engraving. The
@@ -180,7 +201,7 @@
  for(let j=1;j<points.length;j++){const a=points[j-1],b=points[j];if(!ends){dense.push(b);continue}const h=(b[1]-a[1])/3,c1=[a[0]+h*slope(j-1),a[1]+h],c2=[b[0]-h*slope(j),b[1]-h];for(let k=1;k<=4;k++){const t=k/4,u=1-t;dense.push([0,1].map(i=>u*u*u*a[i]+3*u*u*t*c1[i]+3*u*t*t*c2[i]+t*t*t*b[i]))}}
  const distances=[0];for(let i=1;i<dense.length;i++)distances.push(distances[i-1]+Math.hypot(dense[i][0]-dense[i-1][0],dense[i][1]-dense[i-1][1]));
  const length=distances.at(-1);if(!Number.isFinite(length)||length<4)return;
- const count=Math.max(28,Math.min(220,Math.ceil(length/12))),pts=[];let j=1;
+ const count=refined?Math.max(40,Math.min(900,Math.ceil(length/3.5))):Math.max(28,Math.min(220,Math.ceil(length/12))),pts=[];let j=1;
  for(let k=0;k<=count;k++){const v=length*k/count;while(j<distances.length-1&&distances[j]<v)j++;const t=(v-distances[j-1])/(distances[j]-distances[j-1]||1);pts.push([lerp(dense[j-1][0],dense[j][0],t),lerp(dense[j-1][1],dense[j][1],t)])}
  arcCache.set(path,{length,pts,count});
  }
@@ -262,7 +283,7 @@
  // Cut only the actual reading footprints in the inter-board connections.
  const defs=svg('defs'),mask=svg('mask',{id:'r225-seam-reading-mask',maskUnits:'userSpaceOnUse',x:0,y:0,width:main.clientWidth,height:main.scrollHeight});mask.append(svg('rect',{x:0,y:0,width:main.clientWidth,height:main.scrollHeight,fill:'white'}));
  for(const q of footprints)mask.append(svg('rect',{x:q.x-5,y:q.y-4,width:q.w+10,height:q.h+8,fill:'black'}));defs.append(mask);joins.prepend(defs);for(const p of joins.querySelectorAll('path'))p.setAttribute('mask','url(#r225-seam-reading-mask)');
- main.dataset.r225Ready='1';main.dataset.r227Ready='1';installFronts(dims);if(spring)main.dataset.r228Ready='1';if(refined){main.dataset.r229Ready='1';main.dataset.r231Ready='1';}
+ main.dataset.r225Ready='1';main.dataset.r227Ready='1';installFronts(dims);if(spring)main.dataset.r228Ready='1';if(refined){main.dataset.r229Ready='1';main.dataset.r231Ready='1';main.dataset.r232Ready='1';}
  }
  let raf=0;const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};const ro=new ResizeObserver(schedule);boards.forEach(b=>ro.observe(b));if(main)ro.observe(main);window.addEventListener('resize',schedule);document.fonts.ready.then(schedule);schedule();
 })();
