@@ -41,12 +41,13 @@
     const points=q.v.map((deviation,k)=>{
       const t=k/24,y=t*a.h;let width=interpolate(profile,t);
       let cap=glass?.49:(t>=inset&&t<=1-inset?inset*.94:.49);
-      if(k===0||k===24){width=sections[i+(k===24?1:0)][bank];cap=.49}
+      if(k===0||k===24){width=sections[i+(k===24?1:0)][bank];cap=inset*.95}
       const w=Math.min(width,cap),density=key[i]==='gatherings'?.84:key[i]==='contact'?1.38:key[i]==='ministries'?.76:1;
       const f=Math.pow(u,(k===0||k===24)?1:density),shift=(k===0||k===24)?0:deviation*.22;
       const x=(bank===0?0:a.w)+sign*a.w*Math.max(.004,Math.min(cap*.99,w*f+shift));return [x,y];
     });
     const stroke=Math.max(.4,Math.min(1.55,q.w*(j%7===0?1.7:1.1))),opacity=Math.min(.78,.30+q.o*1.45);
+    if(glass&&j%6===0){s.prepend(svg('path',{d:curve(points),stroke:'currentColor','stroke-width':Math.max(10,a.w*.036),'stroke-opacity':.095,fill:'none','data-glass-light':q.id}));}
     s.append(svg('path',{d:curve(points),stroke:'currentColor','stroke-width':stroke,'stroke-opacity':opacity,fill:'none','data-source-path':q.id,'data-current-lane':lane}));
     segments.push({start:[a.x+points[0][0],a.y],end:[a.x+points.at(-1)[0],a.b]});
    }
