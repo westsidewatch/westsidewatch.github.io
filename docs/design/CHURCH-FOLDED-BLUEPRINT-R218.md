@@ -76,3 +76,9 @@
 
 ## R227｜強健、自然、奔放的方間湧流
 依R226整頁實圖及使用者評審：原接縫過窄且近似管線。保留八個原144線流場、中央白方、全頁玻璃、字法及R226透明正文和去重。只重構七接縫：主流31–48條，桌面第一接縫另14條支流；依真實方內線端與切線接續，以曲率、寬度呼吸、不同線重及實際內容邊界生成流束。閱讀遮罩、原印與QR保留。三尺寸逐接縫實圖與原R226保護驗收，藝術定稿仍需實圖評審。
+
+## R228｜多雷探索：方間活水源泉與真實成長刻線
+遵循編輯手冊§9及 MASTER_SITE_ARCHITECTURE §9、§11。R227部署阻塞是逐接縫截圖clip越界，非已證實渲染失敗；修正為完整頁面及視窗截圖，保留藝術比較證據。
+- 外部參考：Tyler Hobbs 2020 Flow Fields https://www.tylerxhobbs.com/words/flow-fields （藝術流線的方向及疏密）；https://github.com/anvaka/streamlines MIT（成熟任意向量場流線、均距算法，若更換母本可離線評估；不引入執行時依賴）；https://github.com/msurguy/flow-lines MIT（SVG輸出，離線採樣候選）；https://github.com/evoluteur/flow-fields MIT（curl noise 粒子示範，無依賴但採Canvas/PNG且社群規模小，不採用為本站引擎）；Met Hokusai公版《Ono Waterfall》https://www.metmuseum.org/art/collection/search/56140 與《Wave》https://www.metmuseum.org/art/collection/search/56186 （參照水勢構圖，不替換既有母紋、不冒稱原生SVG）。各候選未作第三方套件負載基準實測。
+- 內部復用：SVG-002 static/experiments/p2-stroke-growth-prototype.html 的真實線端幾何生成，SVG-014 static/experiments/p2-v10-living-strokes.html 的完整刻線始終可見與各線獨立前緣，既有V10採樣、OS及P2水紋原稿不動。以R227接縫為骨架微調水勢寬度及非同步曲率；按真實SVG弧長取樣，生成移動的實際子路徑，不用虛線或整頁揭罩。基線完整可見、前緣低對比、種子錯時；可見範圍內約30fps，離屏/隱藏/減少動效停止，零外部依賴。獨立環境 ?art=folded-full&current=r227 可比較無生長前緣的R227幾何。
+- 三尺寸保護原R226透明正文、兩鉛印、去重、八完整方、七流束；另測停手後水勢仍動而版面不動、減少動效。未完成實圖評審不得宣布獲獎或定稿。
