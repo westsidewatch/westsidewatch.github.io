@@ -4,10 +4,11 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const base=(process.env.RELEASE_TEST_BASE||'http://127.0.0.1:4173').replace(/\/$/,'');
 const out='artifacts/incremental-release';
+const captureSuccess=process.env.RELEASE_CAPTURE_SUCCESS!=='false';
 const plan=JSON.parse(fs.readFileSync(process.env.RELEASE_PLAN||'release-scope.json','utf8'));
 const scopes=new Set(plan.scopes);
 const church=scopes.has('church'),emmaus=scopes.has('emmaus');
-async function capture(page,path){for(let i=0;i<3;i++){try{await page.evaluate(()=>document.fonts.ready);await page.screenshot({path,timeout:45000});return}catch(e){if(!/captureScreenshot|Unable to capture screenshot/.test(String(e))||i===2)throw e;await page.waitForTimeout(600*(i+1))}}}
+async function capture(page,path){if(!captureSuccess)return;for(let i=0;i<3;i++){try{await page.evaluate(()=>document.fonts.ready);await page.screenshot({path,timeout:45000});return}catch(e){if(!/captureScreenshot|Unable to capture screenshot/.test(String(e))||i===2)throw e;await page.waitForTimeout(600*(i+1))}}}
 async function navigate(page,path){const response=await page.goto(base+path,{waitUntil:'domcontentloaded',timeout:60000});assert.ok(response?.ok(),path+' HTTP '+response?.status());}
 
 fs.mkdirSync(out,{recursive:true});
@@ -16,7 +17,9 @@ const report=[];
  if(!scopes.size){fs.writeFileSync(out+'/report.json',JSON.stringify({plan,checks:'fingerprint-only'},null,2));return}
  const browser=await chromium.launch({args:['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try {
-  for(const [device,width,height] of [['desktop',1440,900],['mobile',390,844]]) {
+  const devices=[['desktop',1440,900],['mobile',390,844]];
+  const results=await Promise.allSettled(devices.map(async ([device,width,height])=>{
+   const started=Date.now();
    const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block'});
    const page=await context.newPage();
    const errors=[];
@@ -115,8 +118,13 @@ const report=[];
       assert.ok((await page.locator('body').innerText()).trim().length>0,path+' empty page');
       report.push({device,scope,path,smoke:true});
     }
-   }catch(e){await page.screenshot({path:out+'/'+device+'-failure.png'}).catch(()=>{});report.push({device,error:String(e),errors});throw e}
-   finally{await context.close()}
-  }
+   }catch(e){await page.screenshot({path:out+'/'+device+'-failure.png',timeout:5000}).catch(()=>{});report.push({device,error:String(e),errors});throw e}
+   finally{
+    await context.close();
+    console.log('RELEASE_BROWSER_DEVICE',device,`${((Date.now()-started)/1000).toFixed(1)}s`);
+   }
+  }));
+  const failures=results.filter(result=>result.status==='rejected');
+  if(failures.length)throw new AggregateError(failures.map(result=>result.reason),'Release browser acceptance failed');
  }finally{fs.writeFileSync(out+'/report.json',JSON.stringify({plan,report},null,2));await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
