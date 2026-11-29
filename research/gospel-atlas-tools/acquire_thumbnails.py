@@ -211,7 +211,65 @@ except Exception as e:
     raise RuntimeError("Cannot preserve previous deployed reference images") from e
 extra=json.loads("{\"100\":[\"screentone\",\"manga halftone\"],\"124\":[\"Conté crayon\",\"conte crayon\"],\"140\":[\"chromolithograph\"],\"147\":[\"Mannerism\",\"Pontormo\",\"Parmigianino\"],\"148\":[\"tenebrism\",\"Jusepe de Ribera\"],\"150\":[\"history painting\",\"Jacques-Louis David\"],\"151\":[\"Nazarene movement\",\"Friedrich Overbeck\"],\"154\":[\"Tonalism\",\"George Inness\"],\"160\":[\"Les Nabis\",\"Paul Sérusier\"],\"161\":[\"Synthetism\",\"Émile Bernard\"],\"166\":[\"hard-edge painting\"],\"171\":[\"yamato-e\",\"Tosa school\"],\"172\":[\"Rinpa\",\"Ogata Kōrin\"],\"173\":[\"shin-hanga\",\"Hasui Kawase\"],\"174\":[\"sōsaku-hanga\",\"Kanae Yamamoto\"],\"175\":[\"haboku\",\"Sesshū Tōyō\"],\"177\":[\"jiehua\",\"Chinese architectural painting\"],\"189\":[\"Frans Masereel woodcut\",\"Lynd Ward woodcut\"],\"197\":[\"pressed flowers\",\"pressed flower collage\"],\"216\":[\"tempera hatching\"],\"221\":[\"graphite powder drawing\"],\"222\":[\"stippling pen drawing\"],\"224\":[\"black line woodcut\"],\"226\":[\"à la poupée\",\"a la poupee\"],\"229\":[\"transfer lithograph\"],\"232\":[\"blind embossing intaglio\"],\"236\":[\"Northern Renaissance\",\"Jan van Eyck\"],\"238\":[\"Ferrara school painting\",\"Cosmè Tura\"],\"239\":[\"Bolognese school\",\"Annibale Carracci\"],\"241\":[\"topographical watercolor\",\"Paul Sandby\"],\"243\":[\"Düsseldorf school\",\"Andreas Achenbach\"],\"244\":[\"Hague School\",\"Jozef Israëls\"],\"245\":[\"French Naturalism\",\"Jules Bastien-Lepage\"],\"246\":[\"Precisionism\",\"Charles Demuth\"],\"247\":[\"Neue Sachlichkeit\",\"New Objectivity\"],\"248\":[\"magic realism\",\"Franz Radziwill\"],\"254\":[\"lyrical abstraction\",\"Tachisme\"],\"258\":[\"shaded relief map\",\"relief shading\"],\"261\":[\"Kalighat painting\",\"Kalighat pat\"],\"264\":[\"Thai mural painting\",\"Wat Phra Kaew mural\"],\"265\":[\"Jeong Seon\",\"true view landscape\"],\"266\":[\"Nanga\",\"Ike no Taiga\"],\"304\":[\"manuscript marginalia\",\"Gothic marginalia\"],\"306\":[\"reverse perspective icon\",\"inverse perspective icon\"],\"308\":[\"polychrome altarpiece\",\"carved altarpiece\"],\"317\":[\"maki-e\",\"makie lacquer\"],\"074\":[\"European folk painting\",\"Swedish bonad painting\"],\"077\":[\"wayang kulit\",\"Javanese shadow puppet\"],\"082\":[\"catacomb fresco\",\"early Christian wall painting\"],\"089\":[\"patchwork quilt\",\"American patchwork quilt\"]}")
 extra.update(json.loads("{\"100\":[\"screentone\",\"halftone comic\",\"comic halftone dots\"],\"109\":[\"single line drawing\",\"continuous line drawing\",\"pen plotter art\"],\"116\":[\"procedural terrain\",\"fractal landscape\",\"computer generated landscape\"],\"120\":[\"masking fluid watercolor\",\"watercolour masking fluid\",\"watercolor resist\"],\"144\":[\"duotone\",\"two color lithograph\",\"two color print\"],\"166\":[\"hard-edge art\",\"hard edge abstraction\",\"Ellsworth Kelly\",\"geometric abstraction\"],\"181\":[\"Scandinavian paper cutting\",\"Danish paper cutting\",\"Hans Christian Andersen paper cut\"],\"182\":[\"animation key drawing\",\"animation pencil test\",\"animation model sheet\",\"animation storyboard pencil\"],\"183\":[\"watercolor background painting\",\"watercolor landscape illustration\",\"animation background painting\"],\"184\":[\"gouache landscape\",\"gouache illustration\",\"animation background painting\"],\"189\":[\"Frans Masereel\",\"Lynd Ward\",\"wordless novel\",\"woodcut narrative\"],\"190\":[\"limited animation\",\"animation cel\",\"cutout animation\"],\"199\":[\"streamline visualization\",\"vector field streamlines\"],\"204\":[\"procedural terrain\",\"fractal terrain\",\"heightmap\"],\"211\":[\"watercolor lifting\",\"watercolour lifting\",\"watercolor wash technique\"],\"213\":[\"hard edge watercolor\",\"watercolor flat wash\",\"watercolour wash\"],\"216\":[\"egg tempera\",\"tempera on panel\",\"early Renaissance tempera\"],\"222\":[\"pen and ink stipple\",\"stipple drawing\",\"stippling illustration\"],\"224\":[\"woodcut black line\",\"woodcut print\",\"Albrecht Dürer woodcut\"],\"229\":[\"transfer lithograph\",\"transfer lithography\",\"lithograph transfer paper\"],\"232\":[\"blind embossing print\",\"embossed paper print\",\"intaglio embossing\"],\"258\":[\"shaded relief map\",\"hillshade\",\"terrain relief shading\"],\"261\":[\"Kalighat\",\"Kalighat pat\",\"Kalighat school\"],\"282\":[\"paint on glass animation\",\"Aleksandr Petrov\",\"glass painting animation\"],\"285\":[\"silhouette animation\",\"Lotte Reiniger\",\"cut paper silhouette\"],\"287\":[\"needle felt puppet\",\"needle felt animation\",\"felted animal\"],\"288\":[\"stop motion puppet\",\"puppet animation\",\"stop motion model\"],\"289\":[\"ink splash\",\"splash ink painting\",\"splattered ink\"],\"291\":[\"flow field art\",\"streamline visualization\"],\"292\":[\"contour map\",\"contour hatching\"],\"297\":[\"curvilinear grid\",\"curvilinear mesh\"],\"298\":[\"domain warping\",\"noise texture\"],\"299\":[\"triangulation art\",\"triangular mesh\"],\"300\":[\"woven textile pattern\",\"plain weave diagram\"],\"306\":[\"Byzantine icon\",\"Russian icon\",\"Orthodox icon painting\"],\"308\":[\"polychrome wood altarpiece\",\"carved altarpiece\",\"Gothic carved altarpiece\"],\"317\":[\"maki-e\",\"makie\",\"Japanese lacquer gold decoration\",\"lacquer maki e\"],\"074\":[\"Swedish folk art bonad\",\"Dalarna folk painting\",\"kurbit painting\",\"Dala painting\"]}"))
-missing=[s for s in styles if not has_image(s)]
+# Reject confirmed mismatches, then use exact object records, not artist-name search.
+from urllib.parse import quote
+fixed_ids={"173","174","243","244","245"}
+fixed={}
+audit=[]
+byid={x["id"]:x for x in styles}
+for sid in fixed_ids:
+    st=byid[sid]
+    audit.append({"id":sid,"reason":"confirmed wrong thumbnail","removed":[{"author":a.get("author"),"url":a.get("url")} for a in st.get("assets",[])]})
+    st.pop("assets",None); st.pop("preview_data",None); st["visual_status"]="pending"
+def met_exact(oid,artist,medium):
+    root="https://collectionapi.metmuseum.org/public/collection/v1/objects/"
+    o=json.loads(request(root+str(oid),2_000_000))
+    assert o.get("isPublicDomain") is True
+    assert artist.lower() in o.get("artistDisplayName","").lower()
+    assert medium.lower() in o.get("medium","").lower()
+    u=o.get("primaryImageSmall") or o.get("primaryImage")
+    return {"type":"reference","author":o["title"]+" · "+o["artistDisplayName"],"rights":"Public Domain / The Met Open Access","url":o["objectURL"],"image":checked_image(u),"source_image":u,"provider":"met","object_id":oid}
+def cma_exact(oid,artist,technique):
+    o=json.loads(request("https://openaccess-api.clevelandart.org/api/artworks/"+str(oid),2_000_000))["data"]
+    assert o["share_license_status"]=="CC0"
+    makers=" ".join(str(x.get("description","")) for x in o.get("creators",[]))
+    assert artist.lower() in makers.lower() and technique.lower() in str(o.get("technique","")).lower()
+    u=o["images"]["web"]["url"]
+    return {"type":"reference","author":o["title"]+" · "+makers,"rights":"CC0 / Cleveland Museum of Art","url":o["url"],"image":checked_image(u),"source_image":u,"provider":"cleveland","object_id":oid}
+def commons_exact(filename,author):
+    q=query("https://commons.wikimedia.org/w/api.php",action="query",format="json",formatversion=2,titles="File:"+filename,prop="imageinfo",iiprop="url|extmetadata",iiurlwidth=400)
+    info=q["query"]["pages"][0]["imageinfo"][0]
+    m=info["extmetadata"]; licence=plain(m.get("LicenseShortName",{}).get("value",""))
+    assert "public domain" in licence.lower() or licence.lower() in {"pd","pdm","cc0","cc0 1.0"}
+    u=info.get("thumburl") or info["url"]
+    return {"type":"reference","author":author+" · "+filename,"rights":licence+" / Wikimedia Commons","url":info["descriptionurl"],"image":checked_image(u),"source_image":u,"provider":"commons"}
+curated={
+    "173":lambda:commons_exact("Tōkyō jūnidai, Yuki no Shirahige by Kawase Hasui.jpg","Kawase Hasui — Snow at Shirahige Bridge, 1920, woodblock print"),
+    "174":lambda:cma_exact(136225,"Yamamoto Kanae","woodcut"),
+    "243":lambda:met_exact(437975,"Andreas Achenbach","oil"),
+    "244":lambda:met_exact(436724,"Jozef Israëls","oil"),
+    "245":lambda:met_exact(435621,"Jules Bastien-Lepage","oil"),
+}
+for sid,load in curated.items():
+    try:
+        a=load()
+        byid[sid]["assets"]=[a];byid[sid]["visual_status"]="reference";fixed[sid]=a["url"]
+    except Exception as ex:
+        print("Curated correction failed",sid,repr(ex),flush=True)
+# Full inventory: retain accepted existing assets, flag suspicious metadata for visual review.
+# Do not treat a metadata pass as a visual approval.
+bad_pattern=re.compile(r"\b(school (team|sports|students|group)|group photo|class photo|headshot|passport photo|artist portrait|portrait of the artist|photograph of the artist|dog agility|school event|graduation|conference photo|selfie|press photo|logo|flag)\b",re.I)
+for st in styles:
+    if st["id"] in fixed_ids:continue
+    assets=st.get("assets",[])
+    if not assets:continue
+    first=assets[0]
+    hay=" ".join(str(first.get(k,"")) for k in ("author","url","source_image"))
+    if bad_pattern.search(hay.replace("_"," ")):
+        audit.append({"id":st["id"],"reason":"suspect non-art metadata; requires visual review","author":first.get("author"),"url":first.get("url")})
+print("CURATED_REPLACEMENTS",json.dumps(fixed,ensure_ascii=False),flush=True)
+print("SUSPECT_REFERENCES",json.dumps(audit,ensure_ascii=False),flush=True)
+missing=[s for s in styles if not has_image(s) and s['id'] not in fixed_ids]
 print("Initial missing",len(missing),"of",len(styles),flush=True)
 found={}
 with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
@@ -238,9 +296,17 @@ for s in missing:
 unresolved=[{"id":s["id"],"name":s["name_en"]} for s in styles if not has_image(s)]
 report={"total":318,"with_local_thumbnail":318-len(unresolved),"missing":len(unresolved),"added":len(added),"added_ids":added,"unresolved":unresolved}
 data["reference_thumbnail_summary"]=report
-data["version"]="023"
+data["version"]="024"
 source=source[:start]+json.dumps(data,ensure_ascii=False,separators=(",",":"))+source[start+end:]
-source=source.replace("VOL. 014","VOL. 023",1)
+source=source.replace("VOL. 014","VOL. 024",1)
 page.write_text(source,encoding="utf-8")
 page.with_name("reference-thumbnail-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+inventory=[]
+for st in styles:
+    a=next(iter(st.get("assets",[])),{})
+    inventory.append({"id":st["id"],"name":st["name_en"],"category":st["category"],"image_present":has_image(st),"asset_type":a.get("type"),"provider":a.get("provider"),"author":a.get("author"),"url":a.get("url"),"sha256":hashlib.sha256((a.get("image") or st.get("preview_data") or "").encode()).hexdigest()})
+quality={"total":len(styles),"confirmed_wrong_ids":sorted(fixed_ids),"corrected_ids":sorted(fixed),"not_corrected":sorted(fixed_ids-set(fixed)),"suspects":audit,"inventory":inventory,"visual_review_complete":False}
+page.with_name("thumbnail-quality-audit.json").write_text(json.dumps(quality,ensure_ascii=False,indent=2),encoding="utf-8")
+for row in inventory:
+    print("AUDIT",json.dumps(row,ensure_ascii=False),flush=True)
 print(json.dumps(report,ensure_ascii=False),flush=True)
