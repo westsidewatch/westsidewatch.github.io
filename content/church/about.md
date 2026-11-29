@@ -1,5 +1,7 @@
 ---
-layout: "current-church-section"
+build:
+  render: never
+  list: never
 church_destination: "history"
 title: "About"
 subtitle: "Living Water Assembly West"

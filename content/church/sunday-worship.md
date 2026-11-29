@@ -1,5 +1,7 @@
 ---
-layout: "current-church-section"
+build:
+  render: never
+  list: never
 church_destination: "sunday"
 title: "主日崇拜"
 subtitle: "Sunday Worship"

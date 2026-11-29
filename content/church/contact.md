@@ -1,5 +1,7 @@
 ---
-layout: "current-church-section"
+build:
+  render: never
+  list: never
 church_destination: "contact"
 title: "聚會與聯絡"
 subtitle: "Visit & Contact"
