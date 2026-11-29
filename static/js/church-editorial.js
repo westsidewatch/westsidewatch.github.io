@@ -190,3 +190,16 @@ const ro=new ResizeObserver(schedule);[prayer,head,glass,response,...response.qu
   section.dataset.invitationChapter=id;
  }
 })();
+
+
+/* R217: restore native chapter layouts; attach the small seal to the title's
+   own register, never to a new generic chapter wrapper. */
+;(()=>{
+ if(!document.documentElement.classList.contains('art217'))return;
+ for(const id of ['history','sunday','gatherings','ministries','prayer','invitation','contact']){
+  const section=document.getElementById(id),head=section?.querySelector('.church-visit__section-head'),register=head?.querySelector(':scope > span'),title=register?.querySelector('b');
+  if(!title)continue;
+  const seal=document.createElement('span');seal.className='ws-name-seal r217-chapter-seal';seal.dataset.wsSeal='water';seal.dataset.cut='small';seal.setAttribute('aria-hidden','true');
+  title.before(seal);section.dataset.invitationFolio=id;
+ }
+})();
