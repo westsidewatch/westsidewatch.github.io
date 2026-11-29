@@ -1,0 +1,11 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+(async()=>{const b=await chromium.launch({args:['--no-sandbox']});const base='http://127.0.0.1:4173',dir='artifacts/approved-release';fs.mkdirSync(dir,{recursive:true});const report=[];
+try{for(const [label,width,height] of [['desktop',1440,900],['mobile',390,844]]){
+ const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});
+ await p.goto(base+'/emmaus/');await p.waitForFunction(()=>window.EMMAUS_CANON_READER?.selected.join(',')==='42,24'&&document.querySelectorAll('.chapter-verse').length>=53);
+ assert.equal(await p.locator('.chapter-verse').count(),53);assert.equal(await p.locator('.controls').isVisible(),false);assert.equal(await p.locator('a[href="r187-reading-guidance.html"]').count(),0);
+ await p.screenshot({path:dir+'/'+label+'-emmaus.png'});await p.goto(base+'/emmaus/?book=40&chapter=17');await p.waitForFunction(()=>window.EMMAUS_CANON_READER?.selected.join(',')==='40,17',{},{timeout:60000});assert.ok(await p.locator('.chapter-verse:visible').count()>0);
+ await p.goto(base+'/church/visit/?art=folded&current=r227');await p.waitForFunction(()=>document.querySelector('main')?.dataset.r229Ready==='1');assert.equal(new URL(p.url()).searchParams.get('art'),'folded-full');assert.equal(await p.locator('[data-seam="0"][data-branch="tributary"]').count(),0);
+ await p.goto(base+'/church/about/');await p.waitForURL('**/church/visit/**#history');await p.waitForFunction(()=>document.querySelector('main')?.dataset.r229Ready==='1');
+ await p.goto(base+'/p2/church-tour.html?entry=p2');assert.equal(new URL(p.url()).searchParams.get('art'),'folded-full');await p.screenshot({path:dir+'/'+label+'-tour.png'});report.push({label,emmaus53:true,selectedChapter:true,churchCanonical:true,legacyAbout:true,tourRoute:true});await p.close();
+} }finally{fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2));await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

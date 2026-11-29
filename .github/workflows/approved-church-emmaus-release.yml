@@ -1,0 +1,54 @@
+name: Approved Church and Emmaus scoped release
+on:
+  push:
+    branches: ['release/church-r234-emmaus-r210-20261129']
+  pull_request:
+    branches: [main]
+    paths: ['tests/approved-church-emmaus-release.cjs']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.167.0'
+          extended: true
+      - name: Build production route tree
+        run: |
+          python3 scripts/normalize_hugo_frontmatter.py
+          hugo --minify --baseURL / --destination public
+          grep -q 'EMMAUS_CANON_READER' public/emmaus/index.html
+          test -s public/one/index.html
+          test -s public/p2/church-tour.html
+          test -s public/church/visit/index.html
+          test -s public/church/forms/index.html
+          test -s public/one/scripture-text/66.json
+      - name: Browser release verification
+        run: |
+          npm install --no-save --no-package-lock playwright pngjs
+          npx playwright install --with-deps chromium
+          python3 -m http.server 4173 --directory public >/tmp/release-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          node tests/approved-church-emmaus-release.cjs
+          node tests/approved-church-release.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: approved-church-emmaus
+          path: artifacts/approved-*/
+      - name: Publish isolated release candidate
+        if: github.event_name == 'push'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          mkdir -p public/.well-known
+          printf '%s\n' "$GITHUB_SHA" > public/.well-known/church-emmaus-release.txt
+          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=church-emmaus-approved --commit-hash="$GITHUB_SHA"
