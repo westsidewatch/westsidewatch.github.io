@@ -37,7 +37,7 @@
  for(const section of sections){const head=$('.church-visit__section-head',section);const children=[...section.children].filter(e=>e!==head);const item=leaf(section,section.id,head);item.extension.append(...children);parts[section.id]=item}
  parts.history.section.after(h2);
  // Keep the verse itself and all original content, with no cloned text.
- const history=parts.history,about=$('.church-visit__about-grid',history.extension);history.inner.append(about.firstElementChild);history.extension.classList.add('r218-history-extension');h2.append(translation);const historySecond=about.firstElementChild;const wide=matchMedia('(min-width:901px)');const placeHistory=()=>{if(wide.matches)history.inner.append(historySecond);else about.append(historySecond);history.extension.hidden=wide.matches};wide.addEventListener('change',placeHistory);placeHistory();
+ const history=parts.history,about=$('.church-visit__about-grid',history.extension);history.inner.append(about.firstElementChild);history.extension.classList.add('r218-history-extension');h2.append(translation);const historySecond=about.firstElementChild;const wide=matchMedia('(min-width:901px)');const placeHistory=()=>{if(wide.matches){history.inner.append(historySecond);cover.board.append(opening)}else{about.append(historySecond);cover.extension.append(opening)}history.extension.hidden=wide.matches;cover.extension.hidden=wide.matches};wide.addEventListener('change',placeHistory);placeHistory();
  // The dynamic mounts keep their original IDs and native data; only selected
  // focal nodes are moved into the next inner square after the data arrives.
  function watch(owner,ready,apply){const bind=()=>{if(owner.dataset.r218Ready||!ready())return;owner.dataset.r218Ready='1';apply();observer.disconnect()};const observer=new MutationObserver(bind);observer.observe(owner,{childList:true,subtree:true});bind()}
@@ -56,7 +56,7 @@
  const invitation=parts.invitation,respond=$('.church-visit__intake-grid',invitation.extension),decision=[...respond.querySelectorAll('article')].find(a=>a.querySelector('[data-church-qr="decision"]'));if(decision){invitation.inner.append(decision);crest($('a',decision))}
  const contact=parts.contact,contactGrid=$('.church-visit__contact-grid',contact.extension);contact.inner.append(contactGrid.firstElementChild);crest($('a',contact.inner));
  // Reader-facing historical wording is retained from the existing R117 folio.
- const hist=$('.church-visit__about-grid p',history.extension);if(hist)hist.textContent='我們珍惜每一代會眾的信仰腳蹤，以及牧養、聚會與傳福音的歷程。若希望深入了解教會的歷史與見證，歡迎直接與我們聯繫。';
+ const hist=$('p',historySecond);if(hist)hist.textContent='我們珍惜每一代會眾的信仰腳蹤，以及牧養、聚會與傳福音的歷程。若希望深入了解教會的歷史與見證，歡迎直接與我們聯繫。';
  const gate=$('.church-visit__gate p',invitation.extension);if(gate)gate.textContent='歡迎透過西區的夜晚認識教會的團契與讀經生活。參加社群聚會前，可向教會確認最新邀請方式。';
  const gateLink=$('.church-visit__gate-link',invitation.extension);if(gateLink)gateLink.textContent='西區的夜晚';
  const note=$('.church-visit__muted',invitation.extension);if(note)note.textContent='個人資料不會公開展示。目前若需聯繫同工，請使用下方教會信箱。';
