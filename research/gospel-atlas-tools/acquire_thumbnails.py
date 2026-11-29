@@ -128,7 +128,7 @@ def aic(q):
     r=query("https://api.artic.edu/api/v1/artworks/search",q=q,limit=15,fields="id,title,artist_display,medium_display,style_title,classification_title,is_public_domain,image_id")
     for o in r.get("data",[]):
         if o.get("is_public_domain") is not True or not o.get("image_id"):continue
-        hay=" ".join(str(o.get(k) or "") for k in ("title","medium_display","style_title","classification_title"))
+        hay=" ".join(str(o.get(k) or "") for k in ("title","artist_display","medium_display","style_title","classification_title"))
         score=match_score(q,hay)
         if score<4.9:continue
         id=o["id"]; im=o["image_id"]
@@ -146,6 +146,20 @@ def openverse(q):
         landing=x.get("foreign_landing_url","")
         if not u.startswith("https://") or not landing.startswith("https://"):continue
         yield {"score":score,"type":"reference","author":str(x.get("title",""))+" · "+str(x.get("creator") or "Unknown"),"rights":lic.upper()+" · "+str(x.get("license_url") or "")+" · Openverse；縮小轉為JPEG","url":landing,"source_image":u,"provider":"openverse"}
+def met(q):
+    root="https://collectionapi.metmuseum.org/public/collection/v1"
+    r=query(root+"/search",q=q,hasImages="true",isPublicDomain="true")
+    for oid in (r.get("objectIDs") or [])[:5]:
+        try:
+            o=json.loads(request(root+"/objects/"+str(oid),2_000_000))
+            if o.get("isPublicDomain") is not True:continue
+            u=o.get("primaryImageSmall") or o.get("primaryImage")
+            if not u or not u.startswith("https://"):continue
+            hay=" ".join(str(o.get(k) or "") for k in ("title","artistDisplayName","medium","culture","classification","objectName"))
+            if match_score(q,hay)<4.9:continue
+            yield {"score":5,"type":"reference","author":str(o.get("title"))+" · "+str(o.get("artistDisplayName") or o.get("culture") or "Unknown"),"rights":"Public Domain / Metropolitan Museum of Art Open Access；縮小轉為JPEG","url":o.get("objectURL") or ("https://www.metmuseum.org/art/collection/search/"+str(oid)),"source_image":u,"provider":"met","object_id":oid}
+        except Exception:continue
+
 def find_options(s):
     sid=s["id"]; q=alias.get(sid,s["name_en"]); base=s["name_en"]
     cp=cache/(sid+".json"); results=[]
@@ -159,7 +173,8 @@ def find_options(s):
     search += [lambda:commons(q,sid),lambda:aic(q),lambda:commons(q,sid,phrase=False),lambda:openverse(q)]
     if norm(base)!=norm(q):search.append(lambda:commons(base,sid))
     for term in extra.get(sid,[]):
-        search.extend([lambda term=term:commons(term,sid,phrase=False),lambda term=term:aic(term),lambda term=term:openverse(term)])
+        search.extend([lambda term=term:aic(term),lambda term=term:commons(term,sid,phrase=False),lambda term=term:openverse(term)])
+        if sid in {"074","144","166","181","189","216","224","229","232","261","306","308","317"}:search.append(lambda term=term:met(term))
     used=set()
     for run in search:
         try:
@@ -179,18 +194,23 @@ def find_options(s):
 
 # Retain the exact previously deployed, decoded reference assets before searching gaps.
 try:
-    prior=request("https://5efd48e1.westsidewatch-github-io.pages.dev/",24_000_000).decode("utf-8")
+    prior=request("https://72929650.westsidewatch-github-io.pages.dev/",24_000_000).decode("utf-8")
     old,_=json.JSONDecoder().raw_decode(prior[prior.index("const data=")+len("const data="):])
     oldby={x["id"]:x for x in old["styles"]}
     for st in styles:
         prev=oldby.get(st["id"],{})
         if not has_image(st) and prev.get("name_en")==st.get("name_en"):
             assets=[a for a in prev.get("assets",[]) if valid_asset(a)]
-            if assets:st.setdefault("assets",[]).extend(assets)
-    print("Retained previous deployed coverage",sum(map(has_image,styles)),flush=True)
+            if assets:
+                st.setdefault("assets",[])[0:0]=assets
+                st["visual_status"]=prev.get("visual_status","reference")
+    retained=sum(map(has_image,styles))
+    assert retained>=280, "Previous 280 thumbnails must be retained"
+    print("Retained previous deployed coverage",retained,flush=True)
 except Exception as e:
     raise RuntimeError("Cannot preserve previous deployed reference images") from e
 extra=json.loads("{\"100\":[\"screentone\",\"manga halftone\"],\"124\":[\"Conté crayon\",\"conte crayon\"],\"140\":[\"chromolithograph\"],\"147\":[\"Mannerism\",\"Pontormo\",\"Parmigianino\"],\"148\":[\"tenebrism\",\"Jusepe de Ribera\"],\"150\":[\"history painting\",\"Jacques-Louis David\"],\"151\":[\"Nazarene movement\",\"Friedrich Overbeck\"],\"154\":[\"Tonalism\",\"George Inness\"],\"160\":[\"Les Nabis\",\"Paul Sérusier\"],\"161\":[\"Synthetism\",\"Émile Bernard\"],\"166\":[\"hard-edge painting\"],\"171\":[\"yamato-e\",\"Tosa school\"],\"172\":[\"Rinpa\",\"Ogata Kōrin\"],\"173\":[\"shin-hanga\",\"Hasui Kawase\"],\"174\":[\"sōsaku-hanga\",\"Kanae Yamamoto\"],\"175\":[\"haboku\",\"Sesshū Tōyō\"],\"177\":[\"jiehua\",\"Chinese architectural painting\"],\"189\":[\"Frans Masereel woodcut\",\"Lynd Ward woodcut\"],\"197\":[\"pressed flowers\",\"pressed flower collage\"],\"216\":[\"tempera hatching\"],\"221\":[\"graphite powder drawing\"],\"222\":[\"stippling pen drawing\"],\"224\":[\"black line woodcut\"],\"226\":[\"à la poupée\",\"a la poupee\"],\"229\":[\"transfer lithograph\"],\"232\":[\"blind embossing intaglio\"],\"236\":[\"Northern Renaissance\",\"Jan van Eyck\"],\"238\":[\"Ferrara school painting\",\"Cosmè Tura\"],\"239\":[\"Bolognese school\",\"Annibale Carracci\"],\"241\":[\"topographical watercolor\",\"Paul Sandby\"],\"243\":[\"Düsseldorf school\",\"Andreas Achenbach\"],\"244\":[\"Hague School\",\"Jozef Israëls\"],\"245\":[\"French Naturalism\",\"Jules Bastien-Lepage\"],\"246\":[\"Precisionism\",\"Charles Demuth\"],\"247\":[\"Neue Sachlichkeit\",\"New Objectivity\"],\"248\":[\"magic realism\",\"Franz Radziwill\"],\"254\":[\"lyrical abstraction\",\"Tachisme\"],\"258\":[\"shaded relief map\",\"relief shading\"],\"261\":[\"Kalighat painting\",\"Kalighat pat\"],\"264\":[\"Thai mural painting\",\"Wat Phra Kaew mural\"],\"265\":[\"Jeong Seon\",\"true view landscape\"],\"266\":[\"Nanga\",\"Ike no Taiga\"],\"304\":[\"manuscript marginalia\",\"Gothic marginalia\"],\"306\":[\"reverse perspective icon\",\"inverse perspective icon\"],\"308\":[\"polychrome altarpiece\",\"carved altarpiece\"],\"317\":[\"maki-e\",\"makie lacquer\"],\"074\":[\"European folk painting\",\"Swedish bonad painting\"],\"077\":[\"wayang kulit\",\"Javanese shadow puppet\"],\"082\":[\"catacomb fresco\",\"early Christian wall painting\"],\"089\":[\"patchwork quilt\",\"American patchwork quilt\"]}")
+extra.update(json.loads("{\"100\":[\"screentone\",\"halftone comic\",\"comic halftone dots\"],\"109\":[\"single line drawing\",\"continuous line drawing\",\"pen plotter art\"],\"116\":[\"procedural terrain\",\"fractal landscape\",\"computer generated landscape\"],\"120\":[\"masking fluid watercolor\",\"watercolour masking fluid\",\"watercolor resist\"],\"144\":[\"duotone\",\"two color lithograph\",\"two color print\"],\"166\":[\"hard-edge art\",\"hard edge abstraction\",\"Ellsworth Kelly\",\"geometric abstraction\"],\"181\":[\"Scandinavian paper cutting\",\"Danish paper cutting\",\"Hans Christian Andersen paper cut\"],\"182\":[\"animation key drawing\",\"animation pencil test\",\"animation model sheet\",\"animation storyboard pencil\"],\"183\":[\"watercolor background painting\",\"watercolor landscape illustration\",\"animation background painting\"],\"184\":[\"gouache landscape\",\"gouache illustration\",\"animation background painting\"],\"189\":[\"Frans Masereel\",\"Lynd Ward\",\"wordless novel\",\"woodcut narrative\"],\"190\":[\"limited animation\",\"animation cel\",\"cutout animation\"],\"199\":[\"streamline visualization\",\"vector field streamlines\"],\"204\":[\"procedural terrain\",\"fractal terrain\",\"heightmap\"],\"211\":[\"watercolor lifting\",\"watercolour lifting\",\"watercolor wash technique\"],\"213\":[\"hard edge watercolor\",\"watercolor flat wash\",\"watercolour wash\"],\"216\":[\"egg tempera\",\"tempera on panel\",\"early Renaissance tempera\"],\"222\":[\"pen and ink stipple\",\"stipple drawing\",\"stippling illustration\"],\"224\":[\"woodcut black line\",\"woodcut print\",\"Albrecht Dürer woodcut\"],\"229\":[\"transfer lithograph\",\"transfer lithography\",\"lithograph transfer paper\"],\"232\":[\"blind embossing print\",\"embossed paper print\",\"intaglio embossing\"],\"258\":[\"shaded relief map\",\"hillshade\",\"terrain relief shading\"],\"261\":[\"Kalighat\",\"Kalighat pat\",\"Kalighat school\"],\"282\":[\"paint on glass animation\",\"Aleksandr Petrov\",\"glass painting animation\"],\"285\":[\"silhouette animation\",\"Lotte Reiniger\",\"cut paper silhouette\"],\"287\":[\"needle felt puppet\",\"needle felt animation\",\"felted animal\"],\"288\":[\"stop motion puppet\",\"puppet animation\",\"stop motion model\"],\"289\":[\"ink splash\",\"splash ink painting\",\"splattered ink\"],\"291\":[\"flow field art\",\"streamline visualization\"],\"292\":[\"contour map\",\"contour hatching\"],\"297\":[\"curvilinear grid\",\"curvilinear mesh\"],\"298\":[\"domain warping\",\"noise texture\"],\"299\":[\"triangulation art\",\"triangular mesh\"],\"300\":[\"woven textile pattern\",\"plain weave diagram\"],\"306\":[\"Byzantine icon\",\"Russian icon\",\"Orthodox icon painting\"],\"308\":[\"polychrome wood altarpiece\",\"carved altarpiece\",\"Gothic carved altarpiece\"],\"317\":[\"maki-e\",\"makie\",\"Japanese lacquer gold decoration\",\"lacquer maki e\"],\"074\":[\"Swedish folk art bonad\",\"Dalarna folk painting\",\"kurbit painting\",\"Dala painting\"]}"))
 missing=[s for s in styles if not has_image(s)]
 print("Initial missing",len(missing),"of",len(styles),flush=True)
 found={}
@@ -218,9 +238,9 @@ for s in missing:
 unresolved=[{"id":s["id"],"name":s["name_en"]} for s in styles if not has_image(s)]
 report={"total":318,"with_local_thumbnail":318-len(unresolved),"missing":len(unresolved),"added":len(added),"added_ids":added,"unresolved":unresolved}
 data["reference_thumbnail_summary"]=report
-data["version"]="022"
+data["version"]="023"
 source=source[:start]+json.dumps(data,ensure_ascii=False,separators=(",",":"))+source[start+end:]
-source=source.replace("VOL. 014","VOL. 022",1)
+source=source.replace("VOL. 014","VOL. 023",1)
 page.write_text(source,encoding="utf-8")
 page.with_name("reference-thumbnail-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=False),flush=True)
