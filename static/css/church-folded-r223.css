@@ -182,3 +182,19 @@
 .art225-form .r222-form-board>.r222-form-inner{position:relative;z-index:1}
 .art225-form .r222-form-board{background:transparent}
 @media(prefers-contrast:more){.art225 .r225-field,.art225-form .r225-field,.art225 .r225-joins{opacity:.6}}
+
+/* R226: editorial reading extensions belong to the continuous page glass.
+   Keep the real nested square, ink impressions and QR quiet zones intact. */
+.art225 body.church-visit .r218-extension .ws-church-scriptures,
+.art225 body.church-visit .r218-extension .ws-church-scriptures p,
+.art225 body.church-visit .r218-extension .ws-church-scriptures small{
+ background:transparent!important;box-shadow:none!important;border-radius:0!important;
+}
+.art225 body.church-visit .r218-extension .ws-church-scriptures p{
+ padding:clamp(1rem,2.2vw,2rem) 0;
+ border-bottom:1px solid color-mix(in srgb,var(--ws-water) 45%,transparent);
+ color:var(--ws-ink);
+}
+.art225 body.church-visit .r218-extension .ws-church-scriptures p:last-child{border-bottom:0}
+.art225 body.church-visit .r218-extension .ws-church-scriptures small{margin-top:.8em}
+.art225 body.church-visit .r218-extension :is(.folio-programme-reading,.folio-programme,.ws-church-sunday-list,.ws-church-sunday-row,.church-visit__contact-grid,.church-visit__contact-grid>div,.church-visit__about-grid>div){background:transparent!important;box-shadow:none!important;border-radius:0!important}

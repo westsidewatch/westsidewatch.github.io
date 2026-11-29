@@ -2,7 +2,7 @@ name: Church R225 isolated preview
 on:
   push:
     branches: ['design/church-nested-r213-20261128']
-    paths: ['.github/workflows/church-r225-preview.yml']
+    paths: ['.github/workflows/church-r225-preview.yml', 'static/css/church-folded-r223.css', 'static/js/church-folded-r218.js', 'static/church/visit/index.html', 'tests/church-r226-reading.cjs']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +29,19 @@ jobs:
           grep -q 'church-water-r225.js' public/church/visit/index.html
           mkdir -p public/.well-known
           printf '%s\n' "$GITHUB_SHA" > public/.well-known/church-r225-commit.txt
+      - name: Verify refined reading surfaces in Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install chromium
+          python3 -m http.server 4173 --directory public >/tmp/church-r226-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          node tests/church-r226-reading.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: church-r226-reading
+          path: artifacts/church-r226/
       - name: Publish isolated Cloudflare branch
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
