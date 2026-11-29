@@ -87,3 +87,78 @@
  .art223 .r218-board[data-r218-expanded="true"] .r218-inner{min-height:calc(var(--fold-width) * .84)}
 }
 @media(prefers-contrast:more){.art223 body.church-visit :is(#prayer,#sunday).r218-leaf .r218-inner{background:var(--ws-paper)!important;backdrop-filter:none!important}.art223 .r223-water-field{opacity:.6}}
+
+
+/* R224 — the entire page is a light-well glass surface, not a white paper
+   page with isolated frosted cards. Native tour optical recipe is retained. */
+.art224 body.church-visit,.art224-form body[data-ws-scope="church"]{
+ --r224-glass:linear-gradient(133deg,rgba(255,255,255,.73) 0%,rgba(255,255,255,.32) 22%,transparent 49%),linear-gradient(158deg,color-mix(in srgb,var(--ws-water) 23%,transparent),rgba(237,246,247,.56) 49%,rgba(249,245,231,.68) 100%);
+ background:var(--ws-paper);isolation:isolate;
+}
+.art224 body.church-visit::before,.art224-form body[data-ws-scope="church"]::before{
+ content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+ background:radial-gradient(ellipse 85% 70% at 0% 25%,color-mix(in srgb,var(--ws-water) 45%,transparent),transparent 78%),radial-gradient(ellipse 80% 60% at 100% 85%,color-mix(in srgb,var(--ws-first-light) 22%,transparent),transparent 80%),var(--ws-paper)
+}
+.art224 body.church-visit::after,.art224-form body[data-ws-scope="church"]::after{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--r224-glass);
+ -webkit-backdrop-filter:blur(22px) saturate(1.35);backdrop-filter:blur(22px) saturate(1.35);
+ box-shadow:inset 0 2px 0 color-mix(in srgb,var(--ws-first-light) 45%,transparent),inset 1px 0 0 rgba(255,255,255,.72)
+}
+.art224 body.church-visit main,.art224 .r218-mast,.art224 .church-visit__footer{background:transparent!important}
+.art224 .r218-board{background:transparent!important}
+.art224 .r223-water-field{opacity:.92}
+.art224 .r223-water-field [data-glass-light]{stroke-opacity:.065}
+.art224 .r218-inner:not([data-ws-material="glass"]){background:color-mix(in srgb,var(--ws-paper) 92%,transparent)}
+.art224 body.church-visit #contact.r218-leaf .r218-inner{background:var(--ws-ink)}
+/* Independent real DOM registers bypass the earlier grid rules that placed
+   Sunday/Life Together at opposite ends. Both languages share a text axis. */
+.art224 body.church-visit .r218-leaf[data-r218-leaf] .r218-inner>.r218-heading{
+ display:grid!important;grid-template-columns:clamp(36px,4.2vw,58px) minmax(0,1fr)!important;grid-template-rows:auto!important;
+ gap:clamp(10px,1.4vw,20px)!important;align-items:start!important;justify-items:stretch!important;
+ text-align:left!important;padding:0 0 clamp(8px,1.2vw,16px)!important;margin:0 0 clamp(4px,.7vw,12px)!important;
+}
+.art224 .r224-mark{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;min-width:0}
+.art224 .r224-type{display:flex;flex-direction:column;align-items:flex-start;gap:.42rem;min-width:0;text-align:left!important}
+.art224 body.church-visit .r218-leaf[data-r218-leaf] .r224-type .r218-chapter-en{
+ display:block!important;position:static!important;align-self:stretch!important;float:none!important;width:100%!important;min-width:0;max-width:100%!important;
+ text-align:left!important;font:400 clamp(28px,3.7vw,52px)/1.05 var(--ws-type-display-en-sc)!important;letter-spacing:-.025em;text-wrap:balance;white-space:normal!important;
+ color:var(--ws-first-light)!important;margin:0!important;padding:0!important;
+}
+.art224 body.church-visit :is(#history,#prayer,#contact).r218-leaf .r224-type .r218-chapter-en{font-size:clamp(25px,3vw,43px)!important}
+.art224 body.church-visit .r218-leaf[data-r218-leaf] .r224-type h2{
+ position:static!important;display:block!important;align-self:stretch!important;width:100%;min-width:0;
+ text-align:left!important;font:900 var(--ws-type-scale-title-sm)/1.3 var(--ws-type-display-zh)!important;
+ letter-spacing:.025em;margin:0!important;padding:0!important;color:var(--ws-ink)!important;
+}
+.art224 .r224-mark .r218-number{font:400 clamp(27px,3.5vw,46px)/1 var(--ws-type-display-en-sc)!important;color:var(--ws-first-light)!important;margin:0!important;letter-spacing:-.035em}
+.art224 .r224-mark .r218-seal{width:clamp(30px,3.2vw,44px);margin:0!important}
+.art224 body.church-visit #contact.r218-leaf .r224-type h2{color:var(--ws-paper)!important}
+.art224 body.church-visit #contact.r218-leaf .r224-type .r218-chapter-en,.art224 body.church-visit #contact.r218-leaf .r224-mark .r218-number{color:var(--ws-morning-gold,var(--ws-first-light))!important}
+.art224 .r218-inner{gap:clamp(8px,1vw,14px);padding:clamp(16px,2.7vw,38px)}
+.art224 #history .r218-inner{gap:clamp(10px,1.3vw,18px)}
+.art224 #history .r218-extension .church-visit__about-grid{width:100%;margin:0;padding:0}
+.art224 #ministries .r218-inner .church-visit__ministry{margin:0;gap:.35rem}
+.art224 #ministries .r218-worship-mark{width:clamp(30px,4vw,54px);margin:0 0 .25rem}
+.art224 #ministries .r218-inner .church-visit__ministry>small{margin:0 0 .35rem}
+.art224 #ministries .r218-inner .church-visit__ministry>small .r221-en{font-size:var(--ws-type-scale-title-md)}
+.art224 #invitation .r218-inner>article{margin:0;gap:.35rem;min-width:0}
+.art224 #invitation .r218-inner>article>.church-visit__qr{width:clamp(68px,9vw,106px);outline-offset:3px}
+.art224 #invitation .r218-inner>article p{margin:0 0 .25rem}
+.art224 .r218-inner p{line-height:1.6}
+.art224 .r218-hinge>.church-visit__scripture-translation{background:transparent!important}
+@media(min-width:901px){
+ .art224 body.church-visit main>.r218-leaf[data-r218-leaf]{--fold-width:min(calc(100vw - 2 * var(--gutter)),1100px)}
+ .art224 .r218-inner{justify-content:safe center}
+}
+@media(max-width:900px){
+ .art224 .r218-inner{padding:clamp(14px,2.6vw,24px)}
+ .art224 body.church-visit .r218-leaf[data-r218-leaf] .r224-type .r218-chapter-en{font-size:clamp(25px,4.5vw,40px)!important}
+}
+@media(max-width:540px){
+ .art224 .r218-inner,.art224 body.church-visit :is(#prayer,#sunday).r218-leaf .r218-inner{padding:12px;gap:.4rem}
+ .art224 body.church-visit .r218-leaf[data-r218-leaf] .r218-inner>.r218-heading{grid-template-columns:32px minmax(0,1fr)!important;gap:.55rem!important}
+ .art224 body.church-visit .r218-leaf[data-r218-leaf] .r224-type .r218-chapter-en{font-size:clamp(23px,6.4vw,32px)!important}
+ .art224 body.church-visit .r218-leaf[data-r218-leaf] .r224-type h2{font-size:var(--ws-type-scale-ui)!important}
+ .art224 .r224-mark .r218-number{font-size:27px!important}
+}
+@media(prefers-contrast:more){.art224 body.church-visit::before,.art224 body.church-visit::after,.art224-form body[data-ws-scope="church"]::before,.art224-form body[data-ws-scope="church"]::after{display:none}.art224 .r218-inner:not([data-ws-material="glass"]){background:var(--ws-paper)}}
