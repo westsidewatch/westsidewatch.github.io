@@ -36,3 +36,13 @@
  };
  const ro=new MutationObserver(update);ro.observe(main,{childList:true,subtree:true});update();
 })();
+
+
+/* R222 — the four deeper response routes keep the isolated art mode.
+   Existing printed QR matrices remain canonical, untouched. */
+;(()=>{
+ if(!document.documentElement.classList.contains('art222'))return;
+ for(const a of document.querySelectorAll('a[href^="/church/forms/"]')){
+  const u=new URL(a.href);u.searchParams.set('art','folded-dawn');a.href=u.pathname+u.search+u.hash;
+ }
+})();
