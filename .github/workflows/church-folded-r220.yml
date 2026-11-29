@@ -11,6 +11,7 @@ on:
       - 'static/js/church-folded-r219.js'
       - 'static/js/church-folded-r220.js'
       - 'static/js/church-folded-r223.js'
+      - 'static/js/church-water-r225.js'
       - 'static/css/church-folded-r223.css'
       - 'static/css/church-folded-r220.css'
       - 'tests/church-folded-r220.cjs'
@@ -30,9 +31,9 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 4173 --directory static >/tmp/church-r220-http.log 2>&1 &
-          CHURCH_ART=folded-light node tests/church-folded-r220.cjs
+          CHURCH_ART=folded-full node tests/church-folded-r220.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: church-fold-r224
+          name: church-fold-r225
           path: artifacts/church-fold-r220/
