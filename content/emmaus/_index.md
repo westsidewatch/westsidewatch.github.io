@@ -6,7 +6,7 @@ subtitle: "以馬忤斯"
 description: "經文、查經工具與聖經世界的共同入口。"
 layout: "surface-carrier"
 build:
-  render: always
+  render: never
   list: always
 ---
 
