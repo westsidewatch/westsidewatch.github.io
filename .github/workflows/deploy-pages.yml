@@ -449,7 +449,7 @@ jobs:
         timeout-minutes: 12
         env:
           RELEASE_TEST_BASE: https://westsidewatch.github.io
-          RELEASE_CAPTURE_SUCCESS: 'false'
+          RELEASE_TEST_PHASE: live
         run: |
           set -euo pipefail
           if [ "${{ steps.scope.outputs.browser }}" = true ]; then
