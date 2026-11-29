@@ -198,6 +198,14 @@ jobs:
           python3 -m pip install Pillow
           python3 -m py_compile research/gospel-atlas-tools/acquire_thumbnails.py
           python3 research/gospel-atlas-tools/acquire_thumbnails.py atlas-public/index.html
+      - name: Preserve full thumbnail audit and source inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-thumbnail-audit-v024
+          path: |
+            atlas-public/thumbnail-quality-audit.json
+            atlas-public/reference-thumbnail-report.json
+          retention-days: 14
       - name: Record actual local coverage
         run: |
           python3 -c 'import json; d=json.load(open("atlas-public/reference-thumbnail-report.json")); assert d["total"]==318; print("ACTUAL LOCAL THUMBNAILS", d["with_local_thumbnail"], "/ 318"); print("UNRESOLVED", d["unresolved"])'
@@ -207,7 +215,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V022 targeted gap repair"
+          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V024 curated thumbnail repair"
       - name: Verify fixed live URL serves exact file
         run: |
           for i in $(seq 1 12); do
@@ -285,6 +293,11 @@ jobs:
           await p.click('#useDetail');
           if(!/adhesive tape strips/i.test(await p.locator('#output').inputValue()))throw Error('318 prompt mismatch');
           if(errors.length)throw Error(errors.join('; '));
+          const auditResponse=await p.request.get('https://gospel-atlas.westsidewatch-github-io.pages.dev/thumbnail-quality-audit.json');
+          if(!auditResponse.ok())throw Error('Thumbnail audit unavailable');
+          const quality=await auditResponse.json();
+          if(quality.inventory.length!==318)throw Error('Incomplete audit inventory');
+          if(quality.not_corrected.length)throw Error('Confirmed wrong thumbnails not corrected: '+quality.not_corrected.join(','));
           if(report.missing!==0)throw Error('Thumbnail completion not achieved: '+report.with_local_thumbnail+'/318; '+JSON.stringify(report.unresolved));
           console.log('LIVE BROWSER PASS: 318/318 local reference thumbnails and selectable styles');
           }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
