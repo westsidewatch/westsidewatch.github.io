@@ -2,7 +2,7 @@
    Retain the V10 path geometry and OS palette. No filled blue panels. */
 .art219 body.church-visit{--fold-texture:url('/experiments/assets/living-water-contour-engraving-v10-r219-ink.svg');--fold-inset:18%;--fold-core:64%;--fold-rule:var(--ws-water)}
 .art219 body.church-visit main{isolation:isolate}
-.art219 body.church-visit main>section.r218-leaf[data-r218-leaf]{display:block!important;grid-template:none!important;width:var(--fold-width)!important;max-width:100%!important;min-width:0!important;padding:0!important;margin:0 auto!important;background:transparent!important;color:var(--ws-ink);overflow:visible!important}
+.art219 body.church-visit main>section.r218-leaf[data-r218-leaf]{display:block!important;grid-template:none!important;width:var(--fold-width)!important;max-width:100%!important;min-width:0!important;padding:0!important;margin:0 auto!important;background:transparent!important;color:var(--ws-ink)!important;overflow:visible!important}
 .art219 .r218-board{display:grid;grid-template-columns:var(--fold-inset) var(--fold-core) var(--fold-inset);grid-template-rows:var(--fold-inset) var(--fold-core) var(--fold-inset);width:100%;height:var(--fold-width);min-height:0;aspect-ratio:1;place-items:stretch;isolation:isolate;background:var(--ws-paper);border:0;outline:1px solid var(--ws-water);outline-offset:-1px}
 .art219 .r218-leaf[data-r218-leaf] .r218-water{background:transparent;z-index:-1}
 .art219 .r218-leaf[data-r218-leaf] .r218-water::after{background:var(--ws-water);mask:var(--fold-texture) 0 0/100% 100% no-repeat;opacity:1}
@@ -65,3 +65,14 @@
  .art219 .r218-leaf[data-r218-leaf="invitation"] .r218-inner>article{gap:.3rem}
  .art219 .r218-leaf[data-r218-leaf="invitation"] .r218-inner>article>.church-visit__qr{width:72px}
 }
+
+
+/* Keep the old ID-based contact/prayer rules from colouring the extension,
+   and ensure the two lines never pass through the actual reading column. */
+.art219 #contact.r218-leaf .r218-extension,.art219 #contact.r218-leaf .r218-extension a{color:var(--ws-ink)}
+.art219 #prayer.r218-leaf .r218-inner>div{width:100%;min-width:0}
+.art219 .r218-inner .church-visit__qr canvas{width:100%;height:100%;display:block}
+.art219 .r218-inner .church-visit__qr{background:white}
+.art219 .r218-board[data-r218-expanded="true"] .r218-inner{min-height:calc(var(--fold-width) * .84)}
+@media(min-width:541px){.art219 .r218-board[data-r218-expanded="true"] .r218-inner{min-height:calc(var(--fold-width) * .76)}}
+@media(min-width:901px){.art219 .r218-board[data-r218-expanded="true"] .r218-inner{min-height:calc(var(--fold-width) * .64)}}
