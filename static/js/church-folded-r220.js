@@ -11,5 +11,28 @@
  wide.addEventListener('change',place);place();
  // Flow weights vary by chapter without moving the original contour anchors.
  const main=document.querySelector('main'),flow=main.querySelector('.r219-flow');
- if(flow){const refine=()=>{let i=0;for(const p of flow.querySelectorAll('path')){const kind=p.dataset.flowKind;if(kind==='gutter'){const weight=Number(p.getAttribute('stroke-width'));const variation=[.8,.94,1.16,.96,.72,1.04][i++%6];p.style.strokeWidth=String(weight*variation);p.style.strokeOpacity=String([.65,.85,.95,.8,.56,.72][(i-1)%6])}}};new MutationObserver(refine).observe(flow,{childList:true});refine()}
+ if(flow&&!document.documentElement.classList.contains('art221')){const refine=()=>{let i=0;for(const p of flow.querySelectorAll('path')){const kind=p.dataset.flowKind;if(kind==='gutter'){const weight=Number(p.getAttribute('stroke-width'));const variation=[.8,.94,1.16,.96,.72,1.04][i++%6];p.style.strokeWidth=String(weight*variation);p.style.strokeOpacity=String([.65,.85,.95,.8,.56,.72][(i-1)%6])}}};new MutationObserver(refine).observe(flow,{childList:true});refine()}
+})();
+
+
+/* R221 — preserve original names, separate English structure from Chinese
+   metadata after asynchronous content mounts. No added meeting facts. */
+;(()=>{
+ if(!document.documentElement.classList.contains('art221'))return;
+ const days={'週日':'Sunday','週一':'Monday','週三':'Wednesday','週五':'Friday'};
+ const make=(tag,cls,txt,lang)=>{const el=document.createElement(tag);el.className=cls;el.textContent=txt;el.lang=lang;return el};
+ const main=document.querySelector('main');
+ const update=()=>{
+  for(const a of main.querySelectorAll('.church-visit__gathering')){
+   const label=a.querySelector(':scope > span');if(!label||label.dataset.r221Type)continue;
+   const original=label.textContent,day=original.split(' / ')[0].trim(),en=days[day];if(!en)continue;
+   label.dataset.r221Type='1';label.replaceChildren(make('b','r221-en',en,'en'),make('small','r221-meta',original,'zh-Hant'));
+  }
+  for(const a of main.querySelectorAll('.church-visit__ministry')){
+   const label=a.querySelector(':scope > small');if(!label||label.dataset.r221Type)continue;
+   const [no,...rest]=label.textContent.split(' / ');if(!rest.length)continue;
+   label.dataset.r221Type='1';label.replaceChildren(make('span','r221-meta',no,'en'),make('b','r221-en',rest.join(' / '),'en'));
+  }
+ };
+ const ro=new MutationObserver(update);ro.observe(main,{childList:true,subtree:true});update();
 })();
