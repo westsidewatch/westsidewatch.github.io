@@ -194,7 +194,7 @@ def find_options(s):
 
 # Retain the exact previously deployed, decoded reference assets before searching gaps.
 try:
-    prior=request("https://72929650.westsidewatch-github-io.pages.dev/",24_000_000).decode("utf-8")
+    prior=request("https://f5507291.westsidewatch-github-io.pages.dev/",24_000_000).decode("utf-8")
     old,_=json.JSONDecoder().raw_decode(prior[prior.index("const data=")+len("const data="):])
     oldby={x["id"]:x for x in old["styles"]}
     for st in styles:
@@ -205,7 +205,7 @@ try:
                 st.setdefault("assets",[])[0:0]=assets
                 st["visual_status"]=prev.get("visual_status","reference")
     retained=sum(map(has_image,styles))
-    assert retained>=280, "Previous 280 thumbnails must be retained"
+    assert retained>=312, "Previous 312 thumbnails must be retained"
     print("Retained previous deployed coverage",retained,flush=True)
 except Exception as e:
     raise RuntimeError("Cannot preserve previous deployed reference images") from e
