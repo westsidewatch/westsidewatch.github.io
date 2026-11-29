@@ -1,0 +1,64 @@
+name: Gospel Atlas dedicated web preview
+on:
+  push:
+    branches: ['research/gospel-atlas-web']
+    paths: ['research/gospel-atlas-web/**','.github/workflows/gospel-atlas-web.yml']
+permissions:
+  contents: read
+concurrency:
+  group: gospel-atlas-web
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: research/gospel-atlas-web
+      - name: Reassemble and verify unchanged V014 atlas
+        run: |
+          mkdir -p atlas-public
+          cat research/gospel-atlas-web/part-* > atlas-public/index.html
+          echo '17596d1080fa398fb743d82e6dca56d0f08c2803e16fefdfec8e6e530eb4b57a  atlas-public/index.html' | sha256sum -c -
+      - name: Deploy isolated stable Cloudflare preview, never main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas dedicated web V014"
+      - name: Verify fixed live URL serves exact file
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsSL --max-time 30 "https://gospel-atlas.westsidewatch-github-io.pages.dev/?verify=$GITHUB_SHA" -o /tmp/atlas-live.html && cmp atlas-public/index.html /tmp/atlas-live.html; then
+              echo "LIVE VERIFIED: https://gospel-atlas.westsidewatch-github-io.pages.dev/"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: Verify live browser search, images and prompt
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install chromium
+          node - <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{const b=await chromium.launch({headless:true});try{
+          const p=await b.newPage({viewport:{width:1440,height:1000}});
+          const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+          await p.goto('https://gospel-atlas.westsidewatch-github-io.pages.dev/',{waitUntil:'domcontentloaded',timeout:60000});
+          await p.waitForFunction(()=>document.querySelector('#total')?.textContent.trim()==='308');
+          if((await p.locator('#visualCount').innerText()).trim()!=='57')throw Error('Coverage mismatch');
+          await p.selectOption('#visual','museumLocal');
+          await p.locator('#cards img').evaluateAll(ims=>ims.forEach(i=>i.loading='eager'));
+          await p.waitForFunction(()=>Array.from(document.querySelectorAll('#cards img')).length>0&&Array.from(document.querySelectorAll('#cards img')).every(i=>i.complete&&i.naturalWidth>0));
+          await p.fill('#search','015');
+          await p.locator('[data-act=detail][data-id="015"]').first().click();
+          await p.click('#useDetail');
+          const out=await p.locator('#output').inputValue();
+          if(!/graphite/i.test(out))throw Error('Prompt mismatch');
+          if(errors.length)throw Error(errors.join('; '));
+          console.log('LIVE BROWSER PASS: 308 styles, 57 visual styles, images, search, prompt');
+          }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          JS
