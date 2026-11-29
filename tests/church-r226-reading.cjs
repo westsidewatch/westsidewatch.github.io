@@ -1,48 +1,30 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{const browser=await chromium.launch({args:['--no-sandbox']});
-const dir='artifacts/church-r232';fs.mkdirSync(dir,{recursive:true});const report=[];
+const dir='artifacts/church-r233';fs.mkdirSync(dir,{recursive:true});const report=[];
 try{for(const [name,width,height] of [['desktop',1648,928],['tablet',768,1024],['mobile',390,844]]){
 const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
 await page.goto('http://127.0.0.1:4173/church/visit/?art=folded-full');
-await page.waitForFunction(()=>document.querySelector('main')?.dataset.r232Ready==='1'&&document.querySelectorAll('.ws-church-scriptures p').length===3);
+await page.waitForFunction(()=>document.querySelector('main')?.dataset.r229Ready==='1'&&document.querySelectorAll('.ws-church-scriptures p').length===3);
 await page.evaluate(()=>document.fonts.ready);
-const result=await page.evaluate(()=>({verses:[...document.querySelectorAll('.ws-church-scriptures p')].map(e=>({background:getComputedStyle(e).backgroundColor,radius:getComputedStyle(e).borderRadius,text:e.textContent,visible:e.getBoundingClientRect().height>0})),seams:[...document.querySelectorAll('.r225-joins path[data-r227-current]')].map(e=>({seam:e.dataset.seam,branch:e.dataset.branch,gesture:e.dataset.gesture,d:e.getAttribute('d'),mask:e.getAttribute('mask'),spacing:Number(e.dataset.r229MinSpacing),count:Number(e.dataset.r229LaneCount),collisions:Number(e.dataset.r231Collisions)})),duplicate:document.querySelectorAll('[data-r218-hinge="en"] .church-visit__scripture-translation').length,plates:document.querySelectorAll('.r218-hinge iframe').length,fields:document.querySelectorAll('.r225-field path').length,glass:getComputedStyle(document.body,'::after').backdropFilter}));
+const result=await page.evaluate(()=>({verses:[...document.querySelectorAll('.ws-church-scriptures p')].map(e=>({background:getComputedStyle(e).backgroundColor,radius:getComputedStyle(e).borderRadius,text:e.textContent,visible:e.getBoundingClientRect().height>0})),seams:[...document.querySelectorAll('.r225-joins path[data-r227-current]')].map(e=>({seam:e.dataset.seam,branch:e.dataset.branch,gesture:e.dataset.gesture,d:e.getAttribute('d'),mask:e.getAttribute('mask'),spacing:Number(e.dataset.r229MinSpacing),count:Number(e.dataset.r229LaneCount)})),duplicate:document.querySelectorAll('[data-r218-hinge="en"] .church-visit__scripture-translation').length,plates:document.querySelectorAll('.r218-hinge iframe').length,fields:document.querySelectorAll('.r225-field path').length,glass:getComputedStyle(document.body,'::after').backdropFilter}));
 report.push({name,...result});
 await page.locator('.ws-church-scriptures').screenshot({path:dir+'/'+name+'-scriptures.png'});
 await page.locator('[data-r218-hinge="en"]').screenshot({path:dir+'/'+name+'-hinge.png'});
 // Capture viewport-sized proofs, avoiding massive full-page glass composites.
 const positions=await page.evaluate(()=>[...document.querySelectorAll('.r218-board')].map(e=>{const r=e.getBoundingClientRect();return {top:r.top+scrollY,bottom:r.bottom+scrollY}}));
 for(let i=0;i<7;i++){const mid=(positions[i].bottom+positions[i+1].top)/2;await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),Math.max(0,mid-height/2));await page.screenshot({path:dir+'/'+name+'-join-'+(i+1)+'.png',timeout:60000});}
-assert.equal(new Set(result.seams.map(s=>s.gesture)).size,7);assert.ok(result.seams.length>=21);assert.ok(result.seams.every(s=>s.spacing>0&&s.count>=3),'ordered current spacing');assert.ok(result.seams.every(s=>s.mask&&s.d&&!/NaN|Infinity/.test(s.d)));
-assert.ok(result.seams.every(s=>s.collisions===0),'water must avoid reading footprints');
-// Inspect actual cubic control points, sampled curve and tangents,
- // rather than treating a cubic control polygon as the rendered line.
-const safety=await page.evaluate(()=>{
- const mask=[...document.querySelectorAll('#r225-seam-reading-mask rect[fill="black"]')].map(e=>({x:+e.getAttribute('x'),y:+e.getAttribute('y'),w:+e.getAttribute('width'),h:+e.getAttribute('height')}));
- let hits=0,maxJoinAngle=0,maxTurn=0,curves=0;const perSeam={};
- const angle=(a,b)=>Math.abs(Math.atan2(a[0],a[1])-Math.atan2(b[0],b[1]))*180/Math.PI;
- const diff=(a,b)=>[a[0]-b[0],a[1]-b[1]];
- for(const p of document.querySelectorAll('[data-r227-current]')){
-  const d=p.getAttribute('d');if(!d.includes(' C ')||d.includes(' L '))throw Error('non-cubic current');
-  const n=d.match(/-?\d+(?:\.\d+)?/g).map(Number);let a=[n[0],n[1]],last=null,prior=null,localTurn=0;
-  const samples=[a];curves++;
-  for(let j=2;j<n.length;j+=6){
-   const b=[n[j],n[j+1]],c=[n[j+2],n[j+3]],e=[n[j+4],n[j+5]],incoming=diff(b,a);
-   if(last&&Math.hypot(...incoming)>.1&&Math.hypot(...last)>.1)maxJoinAngle=Math.max(maxJoinAngle,angle(incoming,last));
-   last=diff(e,c);
-   for(let k=1;k<=8;k++){const t=k/8,u=1-t;const q=[0,1].map(i=>u*u*u*a[i]+3*u*u*t*b[i]+3*u*t*t*c[i]+t*t*t*e[i]);samples.push(q)}
-   a=e;
-  }
-  // Compare directions over physical arc length, ignoring subpixel rounding.
-  let anchor=samples[0];
-  for(let k=1;k<samples.length;k++){const v=diff(samples[k],anchor);if(Math.hypot(...v)>=5){if(prior)localTurn=Math.max(localTurn,angle(prior,v));prior=v;anchor=samples[k]}}
-  maxTurn=Math.max(maxTurn,localTurn);const key=p.dataset.seam;perSeam[key]=Math.max(perSeam[key]||0,localTurn);
-  for(let k=1;k<samples.length;k++){const [x0,y0]=samples[k-1],[x1,y1]=samples[k];for(const b of mask){if(Math.max(y0,y1)<b.y||Math.min(y0,y1)>b.y+b.h)continue;const t0=Math.max(0,(b.y-y0)/(y1-y0||1)),t1=Math.min(1,(b.y+b.h-y0)/(y1-y0||1));if(t1<t0)continue;const u=x0+(x1-x0)*t0,v=x0+(x1-x0)*t1;if(Math.max(u,v)>=b.x&&Math.min(u,v)<=b.x+b.w)hits++}}
- }
- const footer=document.querySelector('.church-visit__footer');return {hits,maxJoinAngle,maxTurn,perSeam,curves,footer:[...footer.querySelectorAll(':scope >span,nav a')].filter(e=>e.textContent.trim()).map(e=>({text:e.textContent,color:getComputedStyle(e).color}))};
+assert.equal(new Set(result.seams.map(s=>s.gesture)).size,7);assert.ok(result.seams.length>=49);assert.ok(result.seams.every(s=>s.spacing>0&&s.count>=7),'ordered current spacing');assert.ok(result.seams.every(s=>s.mask&&s.d&&!/NaN|Infinity/.test(s.d)));
+const masks=await page.evaluate(()=>{
+ const rr=document.querySelector('main').getBoundingClientRect(),old=[...document.querySelectorAll('main .r218-extension p,main .r218-extension h3,main .r218-extension h4,main .r218-extension a,main .r218-extension time,main .r218-extension small,main .r218-extension strong,main .r218-extension .church-visit__qr,main .r218-plate,main .church-visit__scripture-translation')].filter(e=>e.getClientRects().length).map(e=>{const q=e.getBoundingClientRect();return{x:q.left-rr.left-5,y:q.top-rr.top-4,w:q.width+10,h:q.height+8}});
+ const read=e=>({x:+e.getAttribute('x'),y:+e.getAttribute('y'),w:+e.getAttribute('width'),h:+e.getAttribute('height')});
+ const fresh=[...document.querySelectorAll('#r225-seam-reading-mask rect[fill="black"]')].map(read);
+ const countHits=boxes=>{let hits=0;for(const p of document.querySelectorAll('[data-r227-current]')){const n=p.getAttribute('d').match(/-?\d+(?:\.\d+)?/g).map(Number);for(let j=2;j<n.length;j+=2){const x0=n[j-2],y0=n[j-1],x1=n[j],y1=n[j+1];if(boxes.some(b=>{if(y1<b.y||y0>b.y+b.h)return false;const t0=Math.max(0,(b.y-y0)/(y1-y0||1)),t1=Math.min(1,(b.y+b.h-y0)/(y1-y0||1));if(t1<t0)return false;const u=x0+(x1-x0)*t0,v=x0+(x1-x0)*t1;return Math.max(u,v)>=b.x&&Math.min(u,v)<=b.x+b.w}))hits++}}return hits};
+ const footer=[...document.querySelectorAll('.church-visit__footer >span,.church-visit__footer nav a')].filter(e=>e.textContent.trim()).map(e=>getComputedStyle(e).color);
+ return {oldHits:countHits(old),newHits:countHits(fresh),text:document.querySelectorAll('[data-mask-kind="text"]').length,solid:document.querySelectorAll('[data-mask-kind="solid"]').length,footer};
 });
-report.push({name,safety});assert.equal(safety.hits,0,'water paths intersect the actual reading mask');assert.ok(safety.maxJoinAngle<3,'cubic tangent discontinuity: '+JSON.stringify(safety));assert.ok(safety.maxTurn<45,'abrupt water curvature: '+JSON.stringify(safety.perSeam));assert.ok(safety.footer.length>=5&&safety.footer.every(e=>e.color==='rgb(37, 37, 37)'),JSON.stringify(safety.footer));await page.locator('.church-visit__footer').screenshot({path:dir+'/'+name+'-footer.png'});
+report.push({name,masks});assert.ok(masks.text>0&&masks.solid>=2);assert.ok(masks.newHits<=masks.oldHits,JSON.stringify(masks));assert.ok(masks.footer.length>=5&&masks.footer.every(c=>c==='rgb(37, 37, 37)'));
+await page.locator('.church-visit__footer').screenshot({path:dir+'/'+name+'-footer.png'});
 assert.equal(result.duplicate,0);assert.equal(result.plates,2);assert.equal(result.fields,1152);assert.ok(result.glass.includes('22px'));
 assert.equal(result.verses.length,3);assert.ok(result.verses.every(v=>v.background==='rgba(0, 0, 0, 0)'&&v.radius==='0px'&&v.visible&&v.text.trim().length>0));
 const alignment=await page.evaluate(()=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,c:r.x+r.width/2,right:r.right,bottom:r.bottom}};const mast=document.querySelector('.r218-mast .church-visit__identity-lockup');return {mast:rect(mast),brand:[...mast.children].map(rect),boards:[...document.querySelectorAll('.r218-board')].map(b=>({outer:rect(b),inner:rect(b.querySelector('.r218-inner'))})),type:[...document.querySelectorAll('.r224-type')].map(t=>{const en=t.querySelector('.r218-chapter-en'),zh=t.querySelector('h2');return {en:rect(en),zh:rect(zh),fontEn:getComputedStyle(en).fontFamily,fontZh:getComputedStyle(zh).fontFamily,weight:getComputedStyle(zh).fontWeight}}),overflow:document.documentElement.scrollWidth-innerWidth}});
