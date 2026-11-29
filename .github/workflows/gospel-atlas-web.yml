@@ -2,7 +2,7 @@ name: Gospel Atlas dedicated web preview
 on:
   push:
     branches: ['research/gospel-atlas-web']
-    paths: ['research/gospel-atlas-web/**','.github/workflows/gospel-atlas-web.yml']
+    paths: ['research/gospel-atlas-web/**','research/gospel-atlas-tools/**','.github/workflows/gospel-atlas-web.yml']
 permissions:
   contents: read
 concurrency:
