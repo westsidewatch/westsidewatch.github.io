@@ -1,0 +1,122 @@
+'use strict';
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const base=(process.env.RELEASE_TEST_BASE||'http://127.0.0.1:4173').replace(/\/$/,'');
+const out='artifacts/incremental-release';
+const plan=JSON.parse(fs.readFileSync(process.env.RELEASE_PLAN||'release-scope.json','utf8'));
+const scopes=new Set(plan.scopes);
+const church=scopes.has('church'),emmaus=scopes.has('emmaus');
+async function capture(page,path){for(let i=0;i<3;i++){try{await page.evaluate(()=>document.fonts.ready);await page.screenshot({path,timeout:45000});return}catch(e){if(!/captureScreenshot|Unable to capture screenshot/.test(String(e))||i===2)throw e;await page.waitForTimeout(600*(i+1))}}}
+async function navigate(page,path){const response=await page.goto(base+path,{waitUntil:'domcontentloaded',timeout:60000});assert.ok(response?.ok(),path+' HTTP '+response?.status());}
+
+fs.mkdirSync(out,{recursive:true});
+const report=[];
+(async()=>{
+ if(!scopes.size){fs.writeFileSync(out+'/report.json',JSON.stringify({plan,checks:'fingerprint-only'},null,2));return}
+ const browser=await chromium.launch({args:['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ try {
+  for(const [device,width,height] of [['desktop',1440,900],['mobile',390,844]]) {
+   const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block'});
+   const page=await context.newPage();
+   const errors=[];
+   const aliases=[];
+   if(church)aliases.push(['/church/','/church/visit/'],['/first-look-editorial/church.html','/church/visit/'],['/church/about/','/church/visit/']);
+   if(emmaus)aliases.push(['/first-look-editorial/bible.html','/emmaus/'],['/#first-look-bible','/emmaus/']);
+   for(const [old,dest] of aliases){
+    await page.goto(base+old,{waitUntil:'domcontentloaded'});
+    await page.waitForURL(u=>u.pathname===dest,{timeout:60000});
+   }
+   page.on('pageerror',e=>errors.push(e.message));
+   try {
+    const host=page.locator('.ws-p2-sevenfold-host');
+    const dawn=page.frameLocator('.ws-p2-sevenfold-host>iframe');
+    const olive=dawn.frameLocator('#p205-prior');
+    const release=olive.frameLocator('#p2-0103-original');
+    const living=release.frameLocator('#proof-original');
+    if(church){
+    await navigate(page,'/');
+    await host.waitFor({state:'attached'});
+    await living.locator('.showcase').waitFor({state:'attached',timeout:60000});
+    await page.evaluate(()=>{
+      const h=document.querySelector('.ws-p2-sevenfold-host');
+      scrollTo({top:h.getBoundingClientRect().top+scrollY+innerHeight*4.25,behavior:'instant'});
+    });
+    // Homepage scroll clock maps 4.25vh to the fully open Church (3.25
+    // on the inner clock), before Magazine starts at inner 3.36.
+    await page.waitForFunction(()=>{
+      const dawn=document.querySelector('.ws-p2-sevenfold-host>iframe')?.contentDocument;
+      const olive=dawn?.getElementById('p205-prior')?.contentDocument;
+      const release=olive?.getElementById('p2-0103-original')?.contentDocument;
+      const stage=release?.getElementById('proof-original')?.contentDocument?.querySelector('.showcase');
+      return stage?.dataset.p2Phase==='church'&&Number(stage.dataset.p2Progress)>=2.37;
+    },null,{timeout:60000});
+    await living.locator('.church-folio__identity-link').waitFor({state:'visible',timeout:60000});
+    await capture(page,out+'/'+device+'-homepage-p2.png');
+    await Promise.all([page.waitForURL(u=>u.pathname==='/p2/church-tour.html',{timeout:60000}),living.locator('.church-folio__identity-link').click({timeout:45000})]);
+    await page.waitForFunction(()=>document.body.classList.contains('ready')&&!!window.__churchGuide?.status&&window.__churchMinistryAudit?.().chapters===7,null,{timeout:90000});
+    assert.equal(new URL(page.url()).searchParams.get('art'),'folded-full');
+    await page.locator('[data-chapter="2"]').click();
+    await page.waitForFunction(()=>window.__churchMinistryAudit?.().selected===2&&Math.abs(window.__churchGuide.status().at-94)<.2);
+    await capture(page,out+'/'+device+'-tour.png');
+    await navigate(page,'/church/visit/?art=folded&current=r227');
+    await page.waitForFunction(()=>document.querySelector('main')?.dataset.r229Ready==='1'&&document.querySelectorAll('.ws-church-scriptures p').length===3);
+    assert.equal(new URL(page.url()).searchParams.get('art'),'folded-full');
+    const water=await page.evaluate(()=>({gestures:new Set([...document.querySelectorAll('.r225-joins path[data-r227-current]')].map(e=>e.dataset.gesture)).size,main:document.querySelectorAll('[data-seam="0"][data-branch="main"]').length,tributary:document.querySelectorAll('[data-seam="0"][data-branch="tributary"]').length,fields:document.querySelectorAll('.r225-field path').length,glass:getComputedStyle(document.body,'::after').backdropFilter}));
+    assert.equal(water.gestures,7);assert.ok(water.main>0);assert.equal(water.tributary,0);assert.equal(water.fields,1152);assert.ok(water.glass.includes('22px'));
+    await capture(page,out+'/'+device+'-church-r234.png');
+    await page.route('**/api/church-intake',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ready:false})}));
+    for(const type of ['newcomer','join','decision','prayer']){
+      await navigate(page,'/church/forms/?type='+type);
+      await page.waitForFunction(()=>document.body.dataset.r222Ready==='1'&&document.querySelectorAll('.r225-field path').length>0);
+      assert.equal(await page.locator('#church-submit').isDisabled(),true);
+      assert.equal(await page.locator('[name="consent"]').count(),1);
+    }
+    await page.unroute('**/api/church-intake');
+    report.push({device,churchActualClick:true,tourReady:true,worshipChapter:true,water,forms:4});
+    }
+    if(emmaus){
+    // Enter the actual live P2 Emmaus link rather than proving only a direct URL.
+    await page.goto(base+'/',{waitUntil:'domcontentloaded',timeout:60000});
+    await host.waitFor({state:'attached'});
+    await release.locator('#em-reader-open').waitFor({state:'attached',timeout:60000});
+    await page.evaluate(()=>{
+      const h=document.querySelector('.ws-p2-sevenfold-host');
+      scrollTo({top:h.getBoundingClientRect().top+scrollY+innerHeight*9.30,behavior:'instant'});
+    });
+    await release.locator('#em-reader-open').waitFor({state:'visible',timeout:60000});
+    await Promise.all([page.waitForURL(u=>u.pathname==='/emmaus/',{timeout:60000}),release.locator('#em-reader-open').click({timeout:45000})]);
+    await page.waitForFunction(()=>window.EMMAUS_CANON_READER?.selected.join(',')==='42,24'&&document.querySelectorAll('.chapter-verse').length===53&&window.EMMAUS_NOTES?.ready===true,null,{timeout:60000});
+    assert.equal(await page.locator('.controls').isVisible(),false);
+    assert.equal(await page.locator('.chapter-verse').count(),53);
+    await page.waitForFunction(()=>document.querySelectorAll('.composition:not([hidden]) .field-ink [data-weave-family="a"]').length===17&&document.querySelectorAll('.composition:not([hidden]) .field-ink [data-weave-family="b"]').length===17);
+    if(device==='desktop')await page.waitForFunction(()=>document.querySelectorAll('.composition:not([hidden]) [data-prelude-route]').length===6&&document.querySelectorAll('.composition:not([hidden]) [data-role="study-boundary"]').length===6);
+    const row=page.locator('.chapter-verse[data-verse="27"]').first();
+    await row.locator('.verse-note-trigger').click();
+    const editor=row.locator('.verse-note-editor');
+    await editor.fill('Production regression note — isolated browser');
+    await page.waitForFunction(()=>document.querySelector('.note-save-state')?.textContent.includes('已儲存於此瀏覽器'));
+    assert.equal(await page.locator('.summary-note-editor[data-note-verse="27"]').inputValue(),'Production regression note — isolated browser');
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>document.querySelector('.verse-note-editor[data-note-verse="27"]')?.value==='Production regression note — isolated browser',null,{timeout:60000});
+    await capture(page,out+'/'+device+'-emmaus-note.png');
+    const nav=page.locator('.booklist button[data-book="40"]:visible').first();
+    await nav.click();
+    await page.waitForFunction(()=>window.EMMAUS_CANON_READER?.selected.join(',')==='40,1',null,{timeout:60000});
+    assert.equal(new URL(page.url()).pathname,'/emmaus/');
+    assert.ok(await page.locator('.chapter-verse:visible').count()>0);
+    report.push({device,emmausActualClick:true,emmausNotePersisted:true,bookNavigationSamePage:true,verseCount:53,interwovenFamilies:[17,17]});
+    }
+    assert.deepEqual(errors,[],'Church/Emmaus browser exceptions: '+errors.join('; '));
+    const smoke=[['one','/one/','#cover-books'],['olive','/olive/','.olive-home-stage'],['dawn','/dawn-library/','#p205-prior'],['cinema','/shupian/','#grid'],['fond','/fond/','body']];
+    for(const [scope,path,selector] of smoke){
+      if(!scopes.has(scope))continue;
+      await navigate(page,path);await page.locator(selector).first().waitFor({state:'attached',timeout:30000});
+      assert.ok((await page.locator('body').innerText()).trim().length>0,path+' empty page');
+      report.push({device,scope,path,smoke:true});
+    }
+   }catch(e){await page.screenshot({path:out+'/'+device+'-failure.png'}).catch(()=>{});report.push({device,error:String(e),errors});throw e}
+   finally{await context.close()}
+  }
+ }finally{fs.writeFileSync(out+'/report.json',JSON.stringify({plan,report},null,2));await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
