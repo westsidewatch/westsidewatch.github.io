@@ -82,3 +82,6 @@
 - 外部參考：Tyler Hobbs 2020 Flow Fields https://www.tylerxhobbs.com/words/flow-fields （藝術流線的方向及疏密）；https://github.com/anvaka/streamlines MIT（成熟任意向量場流線、均距算法，若更換母本可離線評估；不引入執行時依賴）；https://github.com/msurguy/flow-lines MIT（SVG輸出，離線採樣候選）；https://github.com/evoluteur/flow-fields MIT（curl noise 粒子示範，無依賴但採Canvas/PNG且社群規模小，不採用為本站引擎）；Met Hokusai公版《Ono Waterfall》https://www.metmuseum.org/art/collection/search/56140 與《Wave》https://www.metmuseum.org/art/collection/search/56186 （參照水勢構圖，不替換既有母紋、不冒稱原生SVG）。各候選未作第三方套件負載基準實測。
 - 內部復用：SVG-002 static/experiments/p2-stroke-growth-prototype.html 的真實線端幾何生成，SVG-014 static/experiments/p2-v10-living-strokes.html 的完整刻線始終可見與各線獨立前緣，既有V10採樣、OS及P2水紋原稿不動。以R227接縫為骨架微調水勢寬度及非同步曲率；按真實SVG弧長取樣，生成移動的實際子路徑，不用虛線或整頁揭罩。基線完整可見、前緣低對比、種子錯時；可見範圍內約30fps，離屏/隱藏/減少動效停止，零外部依賴。獨立環境 ?art=folded-full&current=r227 可比較無生長前緣的R227幾何。
 - 三尺寸保護原R226透明正文、兩鉛印、去重、八完整方、七流束；另測停手後水勢仍動而版面不動、減少動效。未完成實圖評審不得宣布獲獎或定稿。
+
+## R229｜評審後深化
+依 CHURCH-VISUAL-REVIEW-R228.md 的 BLOCK 清單，保護R226/R228已認可資產與原V10。短接縫採有序橫截面、真實方內線端、按空間減量，長接縫依實際閱讀邊界舒展；第六接縫適量留空，取消高頻急轉。手機按可用寬度選線。成長前緣分散相位、獨立遮罩、可見層級；新增固定短接縫實際像素差驗收，四回應頁三尺寸實圖與fail-closed，修復舊full-field報告缺失欄位（實際讀取SVG端點）。保留R228獨立URL及 current=r228 對照。舊R117/R218歷史驗收、鍵盤、縮放、對比、無標誌及微中宏同源尚未完成；未取得實圖不評分、不發布正式main。

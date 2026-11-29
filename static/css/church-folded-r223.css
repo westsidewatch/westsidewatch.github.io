@@ -198,3 +198,9 @@
 .art225 body.church-visit .r218-extension .ws-church-scriptures p:last-child{border-bottom:0}
 .art225 body.church-visit .r218-extension .ws-church-scriptures small{margin-top:.8em}
 .art225 body.church-visit .r218-extension :is(.folio-programme-reading,.folio-programme,.ws-church-sunday-list,.ws-church-sunday-row,.church-visit__contact-grid,.church-visit__contact-grid>div,.church-visit__about-grid>div){background:transparent!important;box-shadow:none!important;border-radius:0!important}
+
+/* R229: breathing room for the short prayer-to-response fold. No change
+ to either square, its ink, or the glass page. */
+.art229 body.church-visit main>#invitation.r218-leaf[data-r218-leaf]{margin-top:clamp(28px,5vw,76px)!important}
+.art229 .r225-joins{z-index:0}
+.art229 body.church-visit .r218-leaf,.art229 .r218-hinge{position:relative;z-index:1}
