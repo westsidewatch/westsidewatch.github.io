@@ -132,6 +132,7 @@ jobs:
           await p.selectOption('#visual','museumLocal');
           await p.locator('#cards img').evaluateAll(ims=>ims.forEach(i=>i.loading='eager'));
           await p.waitForFunction(()=>Array.from(document.querySelectorAll('#cards img')).length>0&&Array.from(document.querySelectorAll('#cards img')).every(i=>i.complete&&i.naturalWidth>0));
+          await p.selectOption('#visual','');
           await p.fill('#search','015');
           await p.locator('[data-act=detail][data-id="015"]').first().click();
           await p.click('#useDetail');
