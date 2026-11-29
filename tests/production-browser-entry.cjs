@@ -35,8 +35,17 @@ const report=[];
     await page.locator('[data-chapter="2"]').click();
     await page.waitForFunction(()=>window.__churchMinistryAudit?.().selected===2&&Math.abs(window.__churchGuide.status().at-94)<.2);
     await page.screenshot({path:out+'/'+device+'-tour.png'});
-    await page.goto(base+'/emmaus/',{waitUntil:'domcontentloaded'});
-    await page.waitForFunction(()=>window.EMMAUS_CANON_READER?.selected.join(',')==='42,24'&&document.querySelectorAll('.chapter-verse').length===53&&document.querySelector('.note-content')?.dataset.noteState==='live',null,{timeout:60000});
+    // Enter the actual live P2 Emmaus link rather than proving only a direct URL.
+    await page.goto(base+'/',{waitUntil:'domcontentloaded',timeout:60000});
+    await host.waitFor({state:'attached'});
+    await release.locator('#em-reader-open').waitFor({state:'attached',timeout:60000});
+    await page.evaluate(()=>{
+      const h=document.querySelector('.ws-p2-sevenfold-host');
+      scrollTo({top:h.getBoundingClientRect().top+scrollY+innerHeight*9.30,behavior:'instant'});
+    });
+    await release.locator('#em-reader-open').waitFor({state:'visible',timeout:60000});
+    await Promise.all([page.waitForURL(u=>u.pathname==='/emmaus/',{timeout:60000}),release.locator('#em-reader-open').click({timeout:45000})]);
+    await page.waitForFunction(()=>window.EMMAUS_CANON_READER?.selected.join(',')==='42,24'&&document.querySelectorAll('.chapter-verse').length===53&&window.EMMAUS_NOTES?.ready===true,null,{timeout:60000});
     const row=page.locator('.chapter-verse[data-verse="27"]').first();
     await row.locator('.verse-note-trigger').click();
     const editor=row.locator('.verse-note-editor');
@@ -52,7 +61,7 @@ const report=[];
     assert.equal(new URL(page.url()).pathname,'/emmaus/');
     assert.ok(await page.locator('.chapter-verse:visible').count()>0);
     assert.deepEqual(errors,[],'Browser exceptions: '+errors.join('; '));
-    report.push({device,homeP2:true,churchActualClick:true,tourReady:true,worshipChapter:true,emmausNotePersisted:true,bookNavigationSamePage:true});
+    report.push({device,homeP2:true,churchActualClick:true,tourReady:true,worshipChapter:true,emmausActualClick:true,emmausNotePersisted:true,bookNavigationSamePage:true});
    }catch(e){await page.screenshot({path:out+'/'+device+'-failure.png'}).catch(()=>{});report.push({device,error:String(e),errors});throw e}
    finally{await context.close()}
   }
