@@ -1,1 +1,13 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="https://westsidewatch.github.io/emmaus/"><meta http-equiv="refresh" content="0;url=/emmaus/"><title>以馬忤斯</title></head><body><a href="/emmaus/">以馬忤斯</a></body></html>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="https://westsidewatch.github.io/emmaus/"><script>
+  (() => {
+    const source = new URL(location.href);
+    const target = new URL('/emmaus/', source.origin);
+    const book = source.searchParams.get('book');
+    const chapter = source.searchParams.get('chapter');
+    if (/^[1-9]\d*$/.test(book || '') && /^[1-9]\d*$/.test(chapter || '')) {
+      target.searchParams.set('book', book);
+      target.searchParams.set('chapter', chapter);
+    }
+    location.replace(target.href);
+  })();
+</script><noscript><meta http-equiv="refresh" content="0;url=/emmaus/"></noscript><title>以馬忤斯</title></head><body><a href="/emmaus/">以馬忤斯</a></body></html>
