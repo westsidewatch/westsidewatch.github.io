@@ -171,3 +171,22 @@ const ro=new ResizeObserver(schedule);[prayer,head,glass,response,...response.qu
  index.dataset.wsGeometry='inner-square';
  grid.dataset.wsGeometry='outer-square';
 })();
+
+
+/* R216 — original chapter content, one square invitation opening per chapter.
+   Existing live-data observers continue to own their original DOM nodes. */
+;(()=>{
+ if(!document.documentElement.classList.contains('art216'))return;
+ for(const id of ['history','sunday','gatherings','ministries','prayer','invitation','contact']){
+  const section=document.getElementById(id),head=section?.querySelector('.church-visit__section-head');
+  if(!head)continue;
+  const source=id==='history'?section.querySelector('.folio-history-spread'):section;
+  if(!source)continue;
+  const spread=document.createElement('div'),body=document.createElement('div'),seal=document.createElement('span');
+  spread.className='invitation-spread';body.className='invitation-body';
+  seal.className='ws-name-seal invitation-seal';seal.dataset.wsSeal='water';seal.dataset.cut='small';seal.setAttribute('aria-hidden','true');
+  const nodes=[...source.children].filter(e=>e!==head&&!e.matches('.folio-history-field,.folio-response-field'));
+  head.prepend(seal);body.append(...nodes);spread.append(head,body);source.append(spread);
+  section.dataset.invitationChapter=id;
+ }
+})();
