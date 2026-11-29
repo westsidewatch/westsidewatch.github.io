@@ -1,0 +1,209 @@
+"""Populate every missing atlas thumbnail from licensed artwork or technique references."""
+import base64, concurrent.futures, hashlib, html, io, json, re, sys, threading, time
+from pathlib import Path
+from urllib.parse import urlencode, urlparse
+from urllib.request import Request, urlopen
+from PIL import Image, ImageOps
+
+page=Path(sys.argv[1])
+source=page.read_text(encoding="utf-8")
+start=source.index("const data=")+len("const data=")
+data,end=json.JSONDecoder().raw_decode(source[start:])
+styles=data["styles"]
+assert len(styles)==318 and {s["id"] for s in styles}=={f"{i:03}" for i in range(1,319)}
+cache=Path(".atlas-reference-cache"); cache.mkdir(exist_ok=True)
+UA="WestsideWatch-GospelAtlas/2.0 (https://github.com/westsidewatch/westsidewatch.github.io)"
+lock=threading.Lock()
+last={}
+def request(url, maxbytes=12_000_000):
+    host=urlparse(url).hostname
+    if urlparse(url).scheme!="https": raise ValueError("HTTPS required")
+    with lock:
+        now=time.monotonic()
+        delay=max(0,last.get(host,0)+0.45-now)
+        last[host]=now+delay
+    if delay:time.sleep(delay)
+    with urlopen(Request(url,headers={"User-Agent":UA,"Accept":"*/*"}),timeout=12) as r:
+        b=r.read(maxbytes+1)
+    if len(b)>maxbytes:raise ValueError("response too large")
+    return b
+def query(url, **params):
+    return json.loads(request(url+"?"+urlencode(params),3_000_000))
+def plain(v):
+    return html.unescape(re.sub("<[^>]*>"," ",str(v or ""))).strip()[:700]
+def words(v):
+    return re.findall("[a-z0-9]+",v.lower())
+def norm(v):
+    return " ".join(words(v))
+def checked_image(url):
+    img=ImageOps.exif_transpose(Image.open(io.BytesIO(request(url))))
+    img.load()
+    if min(img.size)<85:raise ValueError("small image")
+    img.thumbnail((340,340),Image.Resampling.LANCZOS)
+    rgba=img.convert("RGBA")
+    bg=Image.new("RGBA",rgba.size,"white"); bg.alpha_composite(rgba)
+    b=io.BytesIO(); bg.convert("RGB").save(b,"JPEG",quality=82,optimize=True)
+    return "data:image/jpeg;base64,"+base64.b64encode(b.getvalue()).decode("ascii")
+def valid_asset(a):
+    try:
+        if not a.get("image","").startswith("data:image/"):return False
+        raw=base64.b64decode(a["image"].split(",",1)[1],validate=True)
+        im=Image.open(io.BytesIO(raw));im.load()
+        return min(im.size)>=85
+    except Exception:return False
+def has_image(s):
+    return valid_asset({"image":s.get("preview_data","")}) or any(valid_asset(a) for a in s.get("assets",[]))
+# Style-specific alternative terminology. Never replace a missing item with an unrelated picture.
+alias={
+"005":"paper cutting art","014":"doodle drawing","020":"urban sketching","024":"marker drawing","025":"dry brush painting",
+"036":"letterpress print","044":"Romanticism landscape","056":"constructivist poster","060":"surrealism painting","061":"color field painting",
+"063":"pop art","064":"conceptual illustration","065":"mid-century modern illustration","066":"Swiss style poster",
+"068":"Japanese ink painting sumi-e","070":"Chinese xieyi painting","071":"Dunhuang mural","077":"wayang kulit shadow puppet",
+"084":"Insular manuscript illumination","093":"miniature diorama","096":"animation cel","097":"cutout animation","098":"rubber hose animation",
+"099":"ligne claire","100":"manga screentone","101":"graphic novel","102":"wordless picture book","103":"chibi drawing",
+"106":"geometric abstract art","109":"continuous line plotter drawing","112":"isometric illustration","116":"procedural landscape",
+"119":"dry brush watercolor","120":"watercolor masking fluid","121":"wet on wet watercolor","122":"watercolor pencil",
+"125":"trois crayons drawing","130":"chalk drawing","134":"sugar lift aquatint","135":"white line woodcut","138":"collagraph print",
+"139":"blind embossing","143":"monochrome screenprint","144":"duotone printing","148":"tenebrism painting",
+"157":"alla prima painting","158":"oil painting glazing","164":"Futurism painting","165":"abstract expressionism painting",
+"168":"visual metaphor illustration","171":"Yamato-e painting","175":"haboku broken ink painting","176":"Chinese blue green landscape",
+"177":"jiehua Chinese architectural painting","182":"animation pencil drawing","183":"watercolor animation background",
+"184":"gouache animation background","185":"limited animation","186":"paper puppet","187":"brush ink comic",
+"188":"newspaper comic strip","189":"wordless woodcut novel","190":"limited animation","191":"fabric puppet","192":"clay relief",
+"193":"paper sculpture relief","194":"applique textile","195":"stone mosaic","196":"glass mosaic collage","197":"pressed flower art",
+"199":"streamline flow visualization","201":"Delaunay triangulation","203":"reaction diffusion pattern","204":"Perlin noise terrain",
+"205":"spiral drawing","206":"Coptic textile","207":"Armenian illuminated manuscript","208":"Ethiopian illuminated manuscript",
+"209":"medieval triptych altarpiece","210":"cloisonne enamel","211":"watercolor lifting technique","212":"salt watercolor texture",
+"213":"hard edge watercolor","214":"negative painting watercolor","215":"watercolor splatter","216":"tempera hatching",
+"218":"white chalk drawing toned paper","219":"sepia ink drawing","220":"metalpoint drawing","221":"powdered graphite drawing",
+"222":"pen stippling","223":"spit bite aquatint","224":"black line woodcut","225":"color intaglio print",
+"226":"a la poupee intaglio","227":"crayon lithograph","228":"tusche lithograph","229":"transfer lithograph",
+"230":"woodgrain rubbing","231":"ink rubbing","232":"embossed intaglio print","234":"hand colored collotype",
+"235":"International Gothic art","237":"Florentine Renaissance painting","239":"Bolognese school painting",
+"240":"neoclassical line drawing","241":"topographical watercolor","247":"Neue Sachlichkeit painting",
+"249":"metaphysical art painting","253":"automatic drawing surrealism","255":"land art diagram","257":"cutaway illustration",
+"258":"shaded relief map","265":"Korean true view landscape painting","266":"Nanga Japanese painting",
+"267":"Otsu-e painting","268":"haiga painting","269":"Dong Ho painting","272":"satin stitch embroidery","274":"French knot embroidery",
+"277":"amigurumi crochet","278":"tooled leather","279":"repousse metalwork","280":"paper diorama",
+"281":"charcoal animation","282":"paint on glass animation","283":"sand animation","285":"silhouette cutout animation",
+"286":"origami animation","287":"felt stop motion","288":"puppet stop motion","289":"ink splash animation","290":"vintage comic strip",
+"291":"flow field lines","292":"contour line hatching","293":"signed distance field","294":"medial axis transform",
+"295":"fractal mountain","296":"particle cloud rendering","297":"curvilinear mesh","298":"domain warping noise",
+"299":"triangular mesh hatching","300":"procedural weave pattern","301":"Ravenna Byzantine mosaic","302":"Carolingian illuminated manuscript",
+"303":"Ottonian illuminated manuscript","304":"Gothic manuscript marginalia","305":"Roman catacomb fresco",
+"306":"reverse perspective icon","307":"egg tempera icon","308":"polychrome carved altarpiece",
+"309":"photomontage","310":"black and white documentary photography","311":"ebru marbling","312":"reverse glass painting",
+"313":"paper quilling","314":"sgraffito ceramics","315":"wire sculpture","316":"anamorphosis art","317":"maki-e lacquer","318":"tape art"}
+direct={"099":"File:BeispielLigneClaireHannesNeubauer.jpg","100":"File:Manga screentone.svg"}
+generic=set("art illustration drawing painting graphics style aesthetic inspired technique print traditional rendering visual design image modern landscape background".split())
+def match_score(q, hay):
+    n=norm(hay); terms=[w for w in words(q) if w not in generic]
+    if norm(q) in n:return 10
+    return sum(1 for t in terms if re.search(r"\b"+re.escape(t)+r"(?:s|es|ing|ed)?\b",n))/max(1,len(terms))*5
+def commons(q,sid,exact=False,phrase=True):
+    p={"action":"query","format":"json","formatversion":2,"prop":"imageinfo|categories","iiprop":"url|mime|extmetadata","iiurlwidth":400,"iiextmetadatalanguage":"en","cllimit":20}
+    if exact:p["titles"]=direct[sid]
+    else:p.update(generator="search",gsrnamespace=6,gsrsearch='"'+q+'"' if phrase else q,gsrlimit=12)
+    r=query("https://commons.wikimedia.org/w/api.php",**p)
+    for x in r.get("query",{}).get("pages",[]):
+        info=(x.get("imageinfo") or [{}])[0]
+        m=info.get("extmetadata",{})
+        title=x.get("title","")
+        get=lambda k:plain(m.get(k,{}).get("value",""))
+        licence=get("LicenseShortName")
+        licence_url=m.get("LicenseUrl",{}).get("value","")
+        pd=licence.lower() in {"public domain","cc0","cc0 1.0","pdm","public domain mark"}
+        cc=bool(re.match(r"^CC BY(?:-SA)? [1234]\.[05]",licence,re.I)) and str(licence_url).startswith("https://creativecommons.org/")
+        if not (pd or cc):continue
+        author=get("Artist") or get("Credit")
+        if cc and not author:continue
+        if re.search(r"\b(logo|flag|museum exterior|portrait of the artist|book cover|title page)\b",title,re.I):continue
+        hay=title+" "+get("ImageDescription")+" "+" ".join(c["title"] for c in x.get("categories",[]))
+        score=15 if exact else match_score(q,hay)
+        if score<4.9:continue
+        u=info.get("thumburl") or info.get("url","")
+        if not u.startswith("https://upload.wikimedia.org/"):continue
+        yield {"score":score,"type":"reference","author":title.removeprefix("File:")+" · "+(author or "作者未詳"),"rights":licence+" · "+str(licence_url)+" · Wikimedia Commons；縮小轉為JPEG","url":info.get("descriptionurl",""),"source_image":u,"provider":"commons"}
+def aic(q):
+    r=query("https://api.artic.edu/api/v1/artworks/search",q=q,limit=15,fields="id,title,artist_display,medium_display,style_title,classification_title,is_public_domain,image_id")
+    for o in r.get("data",[]):
+        if o.get("is_public_domain") is not True or not o.get("image_id"):continue
+        hay=" ".join(str(o.get(k) or "") for k in ("title","medium_display","style_title","classification_title"))
+        score=match_score(q,hay)
+        if score<4.9:continue
+        id=o["id"]; im=o["image_id"]
+        yield {"score":score,"type":"reference","author":str(o.get("title"))+" · "+str(o.get("artist_display") or "Unknown"),"rights":"Public Domain / Art Institute of Chicago Open Access；縮小轉為JPEG","url":f"https://www.artic.edu/artworks/{id}","source_image":f"https://www.artic.edu/iiif/2/{im}/full/400,/0/default.jpg","provider":"aic"}
+def openverse(q):
+    r=query("https://api.openverse.org/v1/images/",q=q,page_size=15,license_type="commercial,modification")
+    for x in r.get("results",[]):
+        lic=x.get("license","").lower()
+        if lic not in {"cc0","pdm","by","by-sa"}:continue
+        if lic in {"by","by-sa"} and not x.get("creator"):continue
+        hay=str(x.get("title",""))+" "+" ".join(str(t.get("name","")) for t in x.get("tags",[]))
+        score=match_score(q,hay)
+        if score<4.9:continue
+        u=x.get("thumbnail") or x.get("url","")
+        landing=x.get("foreign_landing_url","")
+        if not u.startswith("https://") or not landing.startswith("https://"):continue
+        yield {"score":score,"type":"reference","author":str(x.get("title",""))+" · "+str(x.get("creator") or "Unknown"),"rights":lic.upper()+" · "+str(x.get("license_url") or "")+" · Openverse；縮小轉為JPEG","url":landing,"source_image":u,"provider":"openverse"}
+def find_options(s):
+    sid=s["id"]; q=alias.get(sid,s["name_en"]); base=s["name_en"]
+    cp=cache/(sid+".json"); results=[]
+    if cp.exists():
+        try:
+            results=[a for a in json.loads(cp.read_text()) if valid_asset(a)]
+            if results:return sid,results
+        except Exception:pass
+    search=[]
+    if sid in direct:search.append(lambda:commons(q,sid,True))
+    search += [lambda:commons(q,sid),lambda:aic(q),lambda:commons(q,sid,phrase=False),lambda:openverse(q)]
+    if norm(base)!=norm(q):search.append(lambda:commons(base,sid))
+    used=set()
+    for run in search:
+        try:
+            candidates=sorted(run(),key=lambda a:-a["score"])
+            for a in candidates[:6]:
+                if not a["url"].startswith("https://") or a["url"] in used:continue
+                used.add(a["url"])
+                try:
+                    a["image"]=checked_image(a["source_image"])
+                    results.append(a)
+                    if len(results)>=2:break
+                except Exception:continue
+        except Exception as ex:print(sid,type(ex).__name__,str(ex)[:90],flush=True)
+        if len(results)>=2:break
+    if results:cp.write_text(json.dumps(results,ensure_ascii=False),encoding="utf-8")
+    return sid,results
+missing=[s for s in styles if not has_image(s)]
+print("Initial missing",len(missing),"of",len(styles),flush=True)
+found={}
+with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
+    futures={ex.submit(find_options,s):s["id"] for s in missing}
+    for f in concurrent.futures.as_completed(futures):
+        sid=futures[f]
+        try:_,options=f.result()
+        except Exception:options=[]
+        found[sid]=options
+        print("Processed",len(found),"/",len(missing),sid,len(options),flush=True)
+used_urls={a.get("url") for s in styles for a in s.get("assets",[]) if a.get("url")}
+used_hash={hashlib.sha256(a["image"].encode()).hexdigest() for s in styles for a in s.get("assets",[]) if valid_asset(a)}
+added=[]
+for s in missing:
+    for a in found.get(s["id"],[]):
+        digest=hashlib.sha256(a["image"].encode()).hexdigest()
+        if a["url"] in used_urls or digest in used_hash:continue
+        if not valid_asset(a):continue
+        a.pop("score",None)
+        s.setdefault("assets",[]).insert(0,a)
+        s["visual_status"]="reference"
+        used_urls.add(a["url"]);used_hash.add(digest);added.append(s["id"])
+        break
+unresolved=[{"id":s["id"],"name":s["name_en"]} for s in styles if not has_image(s)]
+report={"total":318,"with_local_thumbnail":318-len(unresolved),"missing":len(unresolved),"added":len(added),"added_ids":added,"unresolved":unresolved}
+data["reference_thumbnail_summary"]=report
+data["version"]="021"
+source=source[:start]+json.dumps(data,ensure_ascii=False,separators=(",",":"))+source[start+end:]
+source=source.replace("VOL. 014","VOL. 021",1)
+page.write_text(source,encoding="utf-8")
+page.with_name("reference-thumbnail-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+print(json.dumps(report,ensure_ascii=False),flush=True)
