@@ -11,11 +11,13 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: research/gospel-atlas-web
+          sparse-checkout: |
+            research/gospel-atlas-web
+            research/gospel-atlas-tools
       - name: Reassemble and verify unchanged V014 atlas
         run: |
           mkdir -p atlas-public
@@ -186,43 +188,26 @@ jobs:
           p.write_text(s.replace('</body>',overlay+'</body>'),encoding='utf-8')
           print('All 318 style IDs have keywords and subject-aware prompt templates; picker is independent of thumbnail.')
           PY
-      - name: Add twelve attributed artwork references
+      - uses: actions/cache@v4
+        with:
+          path: .atlas-reference-cache
+          key: atlas-all-references-v2-${{ github.run_id }}
+          restore-keys: atlas-all-references-v2-
+      - name: Download and decode all missing reference thumbnails
         run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          p=Path('atlas-public/index.html')
-          s=p.read_text(encoding='utf-8')
-          start=s.index('const data=')+len('const data=')
-          d,end=json.JSONDecoder().raw_decode(s[start:])
-          assert len(d['styles'])==318
-          refs=json.loads("[{\"id\":\"099\",\"asset\":{\"type\":\"reference\",\"author\":\"John Allison · Scarygoround 20060922.png\",\"rights\":\"CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/ · 風格參考\",\"url\":\"https://commons.wikimedia.org/wiki/File:Scarygoround_20060922.png\",\"image\":\"https://commons.wikimedia.org/wiki/Special:FilePath/Scarygoround_20060922.png?width=330\",\"provider\":\"commons\"}},{\"id\":\"100\",\"asset\":{\"type\":\"reference\",\"author\":\"Neitram, Niabot, Ilmari Karonen · Manga screentone.svg\",\"rights\":\"CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/ · 風格參考\",\"url\":\"https://commons.wikimedia.org/wiki/File:Manga_screentone.svg\",\"image\":\"https://commons.wikimedia.org/wiki/Special:FilePath/Manga_screentone.svg?width=330\",\"provider\":\"commons\"}},{\"id\":\"101\",\"asset\":{\"type\":\"reference\",\"author\":\"Jessica Abel · What is a Graphic Novel page 1.jpg\",\"rights\":\"CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/ · 風格參考\",\"url\":\"https://commons.wikimedia.org/wiki/File:What_is_a_Graphic_Novel_page_1.jpg\",\"image\":\"https://commons.wikimedia.org/wiki/Special:FilePath/What_is_a_Graphic_Novel_page_1.jpg?width=330\",\"provider\":\"commons\"}},{\"id\":\"187\",\"asset\":{\"type\":\"reference\",\"author\":\"George Herriman · Krazy Kat panel.jpg\",\"rights\":\"Public domain · https://creativecommons.org/publicdomain/mark/1.0/ · 風格參考\",\"url\":\"https://commons.wikimedia.org/wiki/File:Krazy_Kat_panel.jpg\",\"image\":\"https://commons.wikimedia.org/wiki/Special:FilePath/Krazy_Kat_panel.jpg?width=330\",\"provider\":\"commons\"}},{\"id\":\"057\",\"asset\":{\"type\":\"reference\",\"author\":\"Juan Gris · Juan Gris - Cubist Still Life (1915).jpg\",\"rights\":\"Public domain · https://creativecommons.org/publicdomain/mark/1.0/ · 風格參考\",\"url\":\"https://commons.wikimedia.org/wiki/File:Juan_Gris_-_Cubist_Still_Life_(1915).jpg\",\"image\":\"https://commons.wikimedia.org/wiki/Special:FilePath/Juan_Gris_-_Cubist_Still_Life_(1915).jpg?width=330\",\"provider\":\"commons\"}},{\"id\":\"058\",\"asset\":{\"type\":\"reference\",\"author\":\"Henri Matisse · Henri Matisse - Landscape at Collioure - 1905.jpg\",\"rights\":\"Public domain · https://creativecommons.org/publicdomain/mark/1.0/ · 風格參考\",\"url\":\"https://commons.wikimedia.org/wiki/File:Henri_Matisse_-_Landscape_at_Collioure_-_1905.jpg\",\"image\":\"https://commons.wikimedia.org/wiki/Special:FilePath/Henri_Matisse_-_Landscape_at_Collioure_-_1905.jpg?width=330\",\"provider\":\"commons\"}},{\"id\":\"059\",\"asset\":{\"type\":\"reference\",\"author\":\"Ernst Ludwig Kirchner · Kirchner 209.jpg\",\"rights\":\"Public domain · https://creativecommons.org/publicdomain/mark/1.0/ · 風格參考\",\"url\":\"https://commons.wikimedia.org/wiki/File:Kirchner_209.jpg\",\"image\":\"https://commons.wikimedia.org/wiki/Special:FilePath/Kirchner_209.jpg?width=330\",\"provider\":\"commons\"}},{\"id\":\"063\",\"asset\":{\"type\":\"reference\",\"author\":\"Fulhen derk88 · Pop art.jpg\",\"rights\":\"CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ · 風格參考\",\"url\":\"https://commons.wikimedia.org/wiki/File:Pop_art.jpg\",\"image\":\"https://commons.wikimedia.org/wiki/Special:FilePath/Pop_art.jpg?width=330\",\"provider\":\"commons\"}},{\"id\":\"071\",\"asset\":{\"type\":\"reference\",\"author\":\"Unknown artist · Dunhuang Mogao mural repainted.jpg\",\"rights\":\"Public domain · https://creativecommons.org/publicdomain/mark/1.0/ · 風格參考\",\"url\":\"https://commons.wikimedia.org/wiki/File:Dunhuang_Mogao_mural_repainted.jpg\",\"image\":\"https://commons.wikimedia.org/wiki/Special:FilePath/Dunhuang_Mogao_mural_repainted.jpg?width=330\",\"provider\":\"commons\"}},{\"id\":\"072\",\"asset\":{\"type\":\"reference\",\"author\":\"Wellcome Library, London · Persian Miniature Paintings Wellcome L0069391.jpg\",\"rights\":\"CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · 風格參考\",\"url\":\"https://commons.wikimedia.org/wiki/File:Persian_Miniature_Paintings_Wellcome_L0069391.jpg\",\"image\":\"https://commons.wikimedia.org/wiki/Special:FilePath/Persian_Miniature_Paintings_Wellcome_L0069391.jpg?width=330\",\"provider\":\"commons\"}},{\"id\":\"075\",\"asset\":{\"type\":\"reference\",\"author\":\"Ameliebarajas · Papel Picado in Sayulita Mexico.jpg\",\"rights\":\"CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/ · 風格參考\",\"url\":\"https://commons.wikimedia.org/wiki/File:Papel_Picado_in_Sayulita_Mexico.jpg\",\"image\":\"https://commons.wikimedia.org/wiki/Special:FilePath/Papel_Picado_in_Sayulita_Mexico.jpg?width=330\",\"provider\":\"commons\"}},{\"id\":\"076\",\"asset\":{\"type\":\"reference\",\"author\":\"Aaronwarnerella · Madhubani folk art.jpg\",\"rights\":\"CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · 風格參考\",\"url\":\"https://commons.wikimedia.org/wiki/File:Madhubani_folk_art.jpg\",\"image\":\"https://commons.wikimedia.org/wiki/Special:FilePath/Madhubani_folk_art.jpg?width=330\",\"provider\":\"commons\"}}]")
-          byid={x['id']:x for x in d['styles']}
-          for r in refs:
-              st=byid[r['id']]
-              if not st.get('assets') and not st.get('preview_data'):
-                  st.setdefault('assets',[]).append(r['asset'])
-                  st['visual_status']='reference'
-              elif not any(a.get('url')==r['asset']['url'] for a in st.get('assets',[])):
-                  st.setdefault('assets',[]).append(r['asset'])
-          assert all(any(a.get('url')==r['asset']['url'] for a in byid[r['id']].get('assets',[])) for r in refs)
-          s=s[:start]+json.dumps(d,ensure_ascii=False,separators=(',',':'))+s[start+end:]
-          s=s.replace('const hasLocal=s=>!!img(s);const hasImage=s=>hasLocal(s)||remoteRefs(s).length>0;',"const hasLocal=s=>!!s.preview_data||(s.assets||[]).some(a=>String(a.image||'').startsWith('data:image/'));const hasImage=s=>!!img(s)||remoteRefs(s).length>0;",1)
-          s=s.replace("$('visualCount').textContent=data.styles.filter(hasLocal).length","$('visualCount').textContent=data.styles.filter(s=>!!img(s)).length")
-          s=s.replace("$('missingCount').textContent=data.styles.filter(s=>!hasLocal(s)).length","$('missingCount').textContent=data.styles.filter(s=>!img(s)).length")
-          s=s.replace('<span>本地視覺覆蓋</span>','<span>圖片或在線參考</span>',1).replace('<span>缺少本地圖片</span>','<span>尚缺圖片參考</span>',1)
-          s=s.replace('VOL. 014','VOL. 020',1)
-          p.write_text(s,encoding='utf-8')
-          Path('atlas-public/reference-thumbnail-report.json').write_text(json.dumps({'total':318,'reference_ids':[r['id'] for r in refs]},ensure_ascii=False),encoding='utf-8')
-          print('Concrete reference records:',len(refs))
-          PY
+          python3 -m pip install Pillow
+          python3 -m py_compile research/gospel-atlas-tools/acquire_thumbnails.py
+          python3 research/gospel-atlas-tools/acquire_thumbnails.py atlas-public/index.html
+      - name: Record actual local coverage
+        run: |
+          python3 -c 'import json; d=json.load(open("atlas-public/reference-thumbnail-report.json")); assert d["total"]==318; print("ACTUAL LOCAL THUMBNAILS", d["with_local_thumbnail"], "/ 318"); print("UNRESOLVED", d["unresolved"])'
       - name: Deploy isolated stable Cloudflare preview, never main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V020 art references"
+          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V021 all style thumbnails"
       - name: Verify fixed live URL serves exact file
         run: |
           for i in $(seq 1 12); do
@@ -252,6 +237,26 @@ jobs:
           if(!/adhesive tape strips/i.test(await p.locator('#output').inputValue()))throw Error('New style prompt unavailable');
           const visualCount=Number(await p.locator('#visualCount').innerText());
           if(!Number.isInteger(visualCount)||visualCount<57||visualCount>318)throw Error('Invalid image coverage');
+          const reportResponse=await p.request.get('https://gospel-atlas.westsidewatch-github-io.pages.dev/reference-thumbnail-report.json');
+          if(!reportResponse.ok())throw Error('Missing thumbnail report');
+          const report=await reportResponse.json();
+          if(report.total!==318||report.with_local_thumbnail!==visualCount)throw Error('Actual thumbnail coverage differs from catalogue');
+          await p.selectOption('#visual','');
+          const allIDs=new Set();
+          for(let i=0;i<14;i++){
+            const ids=await p.locator('#cards [data-act="select"]').evaluateAll(xs=>xs.map(x=>x.dataset.id));
+            ids.forEach(id=>allIDs.add(id));
+            if(report.missing===0){
+              const cards=p.locator('#cards .style');
+              await cards.locator('img').evaluateAll(xs=>xs.forEach(x=>x.loading='eager'));
+              if(await cards.locator('img').count()<ids.length)throw Error('Card without thumbnail');
+              await p.waitForFunction(()=>Array.from(document.querySelectorAll('#cards .style')).every(c=>c.querySelector('img')?.complete&&c.querySelector('img')?.naturalWidth>0));
+            }
+            if(i<13)await p.locator('#pager button').last().click();
+          }
+          if(allIDs.size!==318)throw Error('Incomplete visible catalogue '+allIDs.size);
+          await p.locator('[data-review-filter="comicsReviewed"]').click();
+          console.log('ACTUAL THUMBNAILS '+visualCount+'/318; unresolved '+report.missing);
           await p.locator('[data-review-filter="comicsReviewed"]').click();
           if(await p.locator('#cards [data-act="select"]').count()!==5)throw Error('Comic options count');
           await p.locator('#cards [data-act="select"][data-id="187"]').click();
@@ -280,6 +285,7 @@ jobs:
           await p.click('#useDetail');
           if(!/adhesive tape strips/i.test(await p.locator('#output').inputValue()))throw Error('318 prompt mismatch');
           if(errors.length)throw Error(errors.join('; '));
-          console.log('LIVE BROWSER PASS: all 318 styles selectable, image coverage, search, prompt');
+          if(report.missing!==0)throw Error('Thumbnail completion not achieved: '+report.with_local_thumbnail+'/318; '+JSON.stringify(report.unresolved));
+          console.log('LIVE BROWSER PASS: 318/318 local reference thumbnails and selectable styles');
           }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
           JS
