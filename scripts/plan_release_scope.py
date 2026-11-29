@@ -8,6 +8,24 @@ def scopes(path):
         return set()
     if p == ".github/workflows/one-matthew16-live-maps.yml":
         return set()
+    # Explicit non-published producer evidence. These exact report paths are
+    # outside Hugo mounts; publication data is classified separately below.
+    if p in {
+        "dore-core/memory/actions-probe-diagnostic.json",
+        "dore-core/memory/sensory-claim-step-diagnostic.json",
+        "dore-core/memory/sensory-heartbeat-diagnostic.json",
+        "dore-core/memory/sensory-seed-diagnostic.json",
+    }:
+        return set()
+    if p == "reports/shupian-browser-last-outcome.json":
+        return {"cinema"}
+    # Library discovery/selection data affects Dawn, not Church/Emmaus.
+    if p.startswith("reports/dawn-library-"):
+        return {"dawn"}
+    if p.startswith("static/dawn-library/") and p.endswith(".json"):
+        return {"dawn"}
+    if p == "scripts/test_plan_release_scope.py":
+        return set()
     if p.startswith("tests/") and p != "tests/incremental-release.cjs":
         return set()
     if p.startswith(("static/church/", "content/church/", "layouts/church/", "static/css/church-", "static/js/church-", "static/p2/church-tour", "static/js/p2-church-", "static/css/p2-church-", "static/experiments/church-scripture-", "static/experiments/assets/living-water-")):
