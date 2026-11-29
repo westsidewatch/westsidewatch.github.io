@@ -446,3 +446,8 @@ body[data-intake-type="decision"] .church-form__scripture-pair cite span{
 .art222-form .church-form__formarea input:not([type=checkbox]),.art222-form .church-form__formarea select,.art222-form .church-form__formarea textarea{background:var(--ws-paper)}
 @media(max-width:780px){.art222-form .r222-form-board{padding:8%;aspect-ratio:auto;min-height:min(92vw,820px)}.art222-form .r222-form-inner{aspect-ratio:auto;min-height:min(72vw,600px)}.art222-form .church-form__gospel-steps>.r222-form-board{padding:8%}.art222-form body[data-intake-type="decision"] .church-form__scripture-pair{grid-template-columns:1fr}.art222-form .church-form__form-kicker{align-items:start;flex-direction:column}.art222-form .church-form__formarea nav{gap:.7rem}}
 @media(prefers-contrast:more){.art222-form .r222-form-inner,.art222-form .church-form__response-guide .church-form__prayer-guide.r222-form-inner{background:var(--ws-paper)!important;box-shadow:none}.art222-form .r222-form-board::before{opacity:.4}}
+
+.art222-form body[data-intake-type="decision"] .church-form__layout{gap:clamp(32px,5vw,76px)}
+@media(min-width:781px){
+ .art222-form .r222-form-board,.art222-form .church-form__gospel-steps>.r222-form-board{padding:clamp(24px,8vw,98px)}
+}
