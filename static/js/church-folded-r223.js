@@ -77,8 +77,9 @@
   }
   main.dataset.r223Current=String(source.length);
  }
- const updateLinks=()=>{for(const a of main.querySelectorAll('a[href^="/church/forms/"]')){const u=new URL(a.href);const mode=r224?'folded-light':'folded-river';if(u.searchParams.get('art')===mode)continue;u.searchParams.set('art',mode);a.href=u.pathname+u.search+u.hash}};
+ const updateLinks=()=>{for(const a of main.querySelectorAll('a[href^="/church/forms/"]')){const u=new URL(a.href);const mode=document.documentElement.classList.contains('art225')?'folded-full':r224?'folded-light':'folded-river';if(u.searchParams.get('art')===mode)continue;u.searchParams.set('art',mode);a.href=u.pathname+u.search+u.hash}};
  updateLinks();new MutationObserver(updateLinks).observe(main,{childList:true,subtree:true});
+ if(document.documentElement.classList.contains('art225'))return;
  let raf=0;const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};
  const ro=new ResizeObserver(schedule);ro.observe(main);for(const b of boards)ro.observe(b);window.addEventListener('resize',schedule);document.fonts.ready.then(schedule);schedule();
 })();
