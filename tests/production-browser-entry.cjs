@@ -13,6 +13,10 @@ const report=[];
    const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block'});
    const page=await context.newPage();
    const errors=[];
+   for(const [old,dest] of [['/church/','/church/visit/'],['/first-look-editorial/church.html','/church/visit/'],['/first-look-editorial/bible.html','/emmaus/'],['/#first-look-bible','/emmaus/']]){
+    await page.goto(base+old,{waitUntil:'domcontentloaded'});
+    await page.waitForURL(u=>u.pathname===dest,{timeout:60000});
+   }
    page.on('pageerror',e=>errors.push(e.message));
    try {
     await page.goto(base+'/',{waitUntil:'domcontentloaded',timeout:60000});

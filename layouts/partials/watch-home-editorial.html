@@ -3,7 +3,7 @@
   <details class="sites-home-nav__details">
     <summary aria-label="Open site contents"><span class="sites-home-nav__menu-label">CONTENTS</span><svg class="ws-dawn-icon" viewBox="0 0 30 30" aria-hidden="true"><line class="ws-dawn-stroke" x1="4" y1="9" x2="26" y2="9"/><line class="ws-dawn-stroke" x1="4" y1="15" x2="26" y2="15"/><line class="ws-dawn-stroke" x1="4" y1="21" x2="26" y2="21"/></svg></summary>
     <div class="sites-home-nav__panel" id="sites-home-navigation-panel"><div class="ws-dawn-folds" aria-hidden="true"></div><div class="sites-home-nav__panel-intro"><span>WESTSIDE WATCH</span><span>EXPLORE THE EDITION</span></div><div class="sites-home-nav__panel-links">
-      <a href="#first-look-church">01 LivingWaterWest</a><a href="#first-look-magazine">02 Magazine</a><a href="#first-look-bible">03 Emmaus</a><a href="#first-look-sermon">04 Olive Mountain</a><a href="/dawn-library/">05 Dawn Library</a><a href="#first-look-cinema">06 Paradise Cinema</a><a href="#first-look-life">07 Daylight Café</a>
+      <a href="#first-look-church">01 LivingWaterWest</a><a href="#first-look-magazine">02 Magazine</a><a href="/emmaus/">03 Emmaus</a><a href="#first-look-sermon">04 Olive Mountain</a><a href="/dawn-library/">05 Dawn Library</a><a href="#first-look-cinema">06 Paradise Cinema</a><a href="#first-look-life">07 Daylight Café</a>
       <a href="/dore/search/">SEARCH</a>
     </div><div class="ws-nav-hover-preview" aria-hidden="true"><div class="ws-nav-hover-preview__visual"><iframe title="Editorial visual preview" tabindex="-1" loading="lazy"></iframe></div><span class="ws-nav-hover-preview__caption">WESTSIDE WATCH / SELECTED</span></div><div class="sites-home-nav__panel-entries"><a href="/preview/watch-city-vol00/hosanna/">THE FILM <span>進城 ↗</span></a><a href="#sites-first-layer">WESTSIDE WATCH <span>進入西望 ↓</span></a><a href="#first-look-church">LIVING WATER WEST <span>進入教會</span></a></div></div>
   </details>
@@ -22,7 +22,6 @@
 <div class="sites-home-realms" id="sites-first-layer">
 
 <section class="sites-home-realm fl-first-look-host" data-realm="magazine" id="first-look-magazine" aria-label="Magazine"><iframe data-fl-realm-frame="magazine" src="/first-look-editorial/magazine.html?v=editorial-v1" title="Magazine · First Look" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></section>
-<section class="sites-home-realm fl-first-look-host" data-realm="bible" id="first-look-bible" aria-label="Emmaus"><iframe data-fl-realm-frame="bible" src="/first-look-editorial/bible.html?v=editorial-v1" title="Emmaus · First Look" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></section>
 <section class="sites-home-realm fl-first-look-host" data-realm="sermon" id="first-look-sermon" aria-label="Olive Mountain"><iframe data-fl-realm-frame="sermon" src="/first-look-editorial/sermon.html?v=editorial-v1" title="Olive Mountain · First Look" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></section>
 <section class="sites-home-realm fl-first-look-host" data-realm="cinema" id="first-look-cinema" aria-label="Paradise Cinema"><iframe data-fl-realm-frame="cinema" src="/first-look-editorial/cinema.html?v=editorial-v1" title="Paradise Cinema · First Look" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></section>
 <section class="sites-home-realm fl-first-look-host" data-realm="life" id="first-look-life" aria-label="Daylight Café"><iframe data-fl-realm-frame="life" src="/first-look-editorial/life.html?v=editorial-v1" title="Daylight Café · First Look" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></section>
@@ -56,6 +55,8 @@ function sync(){
 }
 addEventListener('message',event=>{if(event.origin!==location.origin||event.data?.type!=='westside-p2-church-enter')return;const church=frame.contentDocument?.querySelector('#p205-prior')?.contentDocument?.querySelector('#p2-0103-original')?.contentDocument?.querySelector('#proof-original');if(!church||event.source!==church.contentWindow||church.contentDocument?.querySelector('.showcase')?.dataset.p2Phase!=='church')return;location.assign('/p2/church-tour.html?entry=p2');});
 if(location.hash==='#first-look-book')location.replace('/dawn-library/');
+if(location.hash==='#first-look-bible')location.replace('/emmaus/');
+addEventListener('hashchange',()=>{if(location.hash==='#first-look-bible')location.replace('/emmaus/')});
 function schedule(){if(!queued){queued=true;requestAnimationFrame(sync)}}
 addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});frame.addEventListener('load',schedule);schedule();
 })();

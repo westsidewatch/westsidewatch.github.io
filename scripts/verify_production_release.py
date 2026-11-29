@@ -5,6 +5,12 @@ import argparse, concurrent.futures, hashlib, json, pathlib, time, urllib.reques
 
 ROUTES = {
     "/": "index.html",
+    "/church/": "church/index.html",
+    "/first-look-editorial/bible.html": "first-look-editorial/bible.html",
+    "/first-look-editorial/church.html": "first-look-editorial/church.html",
+    "/css/emmaus-release-os.css": "css/emmaus-release-os.css",
+    "/css/church-folded-r223.css": "css/church-folded-r223.css",
+    "/js/p2-church-ministry.js": "js/p2-church-ministry.js",
     "/church/visit/": "church/visit/index.html",
     "/p2/living-water.html": "p2/living-water.html",
     "/p2/church-tour.js": "p2/church-tour.js",
@@ -36,10 +42,13 @@ ROUTES = {
     "/experiments/p2-0103-release.html": "experiments/p2-0103-release.html",
 }
 TOKENS = {
-    "/church/visit/": ["folded-full", "church-water-r225.js?v=r234"],
+    "/church/": ["url=/church/visit/"],
+    "/first-look-editorial/bible.html": ["url=/emmaus/"],
+    "/first-look-editorial/church.html": ["url=/church/visit/"],
+    "/church/visit/": ["folded-full", "church-water-r225.js?v=r234", "r234-release-20261129"],
     "/church/forms/": ["folded-full", "church-forms.js"],
     "/p2/church-tour.html": ["folded-full", "church-tour.js"],
-    "/emmaus/": ["EMMAUS_CANON_READER", "r195-mother-art.js", "r190-canon-reader.js"],
+    "/emmaus/": ["EMMAUS_CANON_READER", "r195-mother-art.js", "r190-canon-reader.js", "r210-release-20261129"],
     "/experiments/p2-0103-release.html": ["em-reader-open", "/emmaus/"],
     "/one/": ["cover-books", "one-app.js"],
 }
@@ -53,7 +62,7 @@ def stage(root, revision):
         assert b, f"Empty production route {route}"
         for token in TOKENS.get(route, []):
             assert token.encode() in b, f"{route} lost {token}"
-        if route.startswith("/church/") and route not in ("/church/visit/", "/church/forms/"):
+        if route.startswith("/church/") and route not in ("/church/", "/church/visit/", "/church/forms/"):
             assert b"/church/visit/" in b and b"folded-full" in b, f"Legacy route {route} not retired"
         result["routes"][route] = {"sha256": sha(b), "bytes": len(b)}
     (root / "release-proof.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
