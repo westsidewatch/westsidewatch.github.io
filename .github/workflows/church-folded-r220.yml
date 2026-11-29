@@ -1,0 +1,31 @@
+name: Living Water engraved fold R220
+on:
+  push:
+    branches: [design/church-nested-r213-20261128]
+    paths:
+      - 'static/church/visit/**'
+      - 'static/js/church-folded-r220.js'
+      - 'static/css/church-folded-r220.css'
+      - 'tests/church-folded-r220.cjs'
+      - '.github/workflows/church-folded-r220.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  glass-fold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4173 --directory static >/tmp/church-r220-http.log 2>&1 &
+          node tests/church-folded-r220.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: church-fold-r220
+          path: artifacts/church-fold-r220/
