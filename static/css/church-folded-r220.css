@@ -1,0 +1,66 @@
+/* R220 | water is the continuous current, glass is a selective reading material.
+   R219 geometry and V10 source are retained. No new blue solid fields. */
+.art220 .r218-leaf[data-r218-leaf="cover"]{--r220-ink:.90;--r220-edge:.58}
+.art220 .r218-leaf[data-r218-leaf="history"]{--r220-ink:.70;--r220-edge:.52}
+.art220 .r218-leaf[data-r218-leaf="sunday"]{--r220-ink:.94;--r220-edge:.65}
+.art220 .r218-leaf[data-r218-leaf="gatherings"]{--r220-ink:.64;--r220-edge:.46}
+.art220 .r218-leaf[data-r218-leaf="ministries"]{--r220-ink:.86;--r220-edge:.55}
+.art220 .r218-leaf[data-r218-leaf="prayer"]{--r220-ink:.76;--r220-edge:.48}
+.art220 .r218-leaf[data-r218-leaf="invitation"]{--r220-ink:.92;--r220-edge:.62}
+.art220 .r218-leaf[data-r218-leaf="contact"]{--r220-ink:.58;--r220-edge:.42}
+.art220 .r218-leaf[data-r218-leaf] .r218-water::after{opacity:var(--r220-ink,.85)}
+.art220 .r218-board{outline-color:color-mix(in srgb,var(--ws-water) 58%,var(--ws-paper))}
+.art220 .r218-inner{outline-color:color-mix(in srgb,var(--ws-water) 74%,var(--ws-paper))}
+.art220 .r218-leaf[data-r218-leaf="history"] .r218-inner>div+div{border-top:0;position:relative;padding-top:1.5rem}
+.art220 .r218-leaf[data-r218-leaf="history"] .r218-inner>div+div::before{content:"";position:absolute;top:0;left:0;width:32%;height:1px;background:var(--ws-water)}
+.art220 .r218-leaf[data-r218-leaf="sunday"] .r218-inner{justify-content:safe center}
+.art220 .r218-leaf[data-r218-leaf="sunday"] .r218-inner .ws-sunday-source-status{border:0;position:relative;padding-bottom:1.4rem}
+.art220 .r218-leaf[data-r218-leaf="sunday"] .r218-inner .ws-sunday-source-status::after{content:"";position:absolute;bottom:0;left:35%;width:30%;height:1px;background:var(--ws-water)}
+.art220 .r218-leaf[data-r218-leaf="ministries"] .r218-inner .church-visit__ministry{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;align-content:center}
+.art220 .r218-leaf[data-r218-leaf="ministries"] .r218-worship-mark{width:clamp(44px,7vw,100px)}
+/* A real translucent square requires engraving behind it, not a blur of
+   a white cutout. The complete mother impression is visible beneath glass.
+   A local quiet veil keeps the reading on the original ink/paper roles. */
+.art220 #prayer .r218-board .r218-water{clip-path:none!important}
+.art220 #prayer .r218-inner{isolation:isolate;position:relative;background:color-mix(in srgb,var(--ws-paper) 64%,transparent);backdrop-filter:blur(12px) saturate(.85);-webkit-backdrop-filter:blur(12px) saturate(.85);outline:0;border:1px solid color-mix(in srgb,var(--ws-water) 46%,var(--ws-paper));box-shadow:inset 1px 1px 0 color-mix(in srgb,var(--ws-paper) 95%,transparent),inset -1px -1px 0 color-mix(in srgb,var(--ws-first-light) 45%,transparent),0 9px 28px color-mix(in srgb,var(--ws-water) 13%,transparent)}
+.art220 #prayer .r218-inner::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(133deg,color-mix(in srgb,var(--ws-paper) 74%,transparent),transparent 30%,transparent 72%,color-mix(in srgb,var(--ws-water) 9%,transparent));pointer-events:none}
+.art220 #prayer .r220-prayer-copy{padding:clamp(12px,2.5vw,32px);background:color-mix(in srgb,var(--ws-paper) 83%,transparent);position:relative;min-width:0;border-block-start:1px solid color-mix(in srgb,var(--ws-water) 42%,transparent)}
+.art220 #prayer .r220-prayer-copy p{font-size:var(--ws-type-scale-reading);line-height:1.75}
+.art220 #prayer .r220-prayer-copy a{color:var(--ws-ink)}
+.art220 #prayer .r218-extension .church-visit__about-grid>div.r220-prayer-copy{padding:clamp(12px,2.5vw,32px);border-top:1px solid var(--ws-water)}
+/* Address and online gathering were present but inherited paper-coloured
+   text from the old ink footer. The extension is a paper reading field. */
+.art220 #contact .r218-extension .church-visit__contact-grid,
+.art220 #contact .r218-extension .church-visit__contact-grid p,
+.art220 #contact .r218-extension .church-visit__contact-grid strong,
+.art220 #contact .r218-extension .church-visit__contact-grid small{color:var(--ws-ink)!important}
+.art220 #contact .r218-extension .church-visit__contact-grid>p{padding-top:1rem;border-top:1px solid var(--ws-water)}
+/* A dark inner square is retained for the colophon, with a restrained
+   glass edge, not another opaque water panel. */
+.art220 #contact .r218-inner{box-shadow:inset 1px 1px 0 color-mix(in srgb,var(--ws-paper) 30%,transparent),inset -1px -1px 0 color-mix(in srgb,var(--ws-first-light) 42%,transparent)}
+.art220 #invitation .r218-inner>article{display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
+.art220 #invitation .r218-inner>article .church-visit__qr{outline:1px solid color-mix(in srgb,var(--ws-water) 40%,var(--ws-paper));outline-offset:5px}
+.art220 .r218-extension .church-visit__ministry:nth-child(n),.art220 .r218-extension .church-visit__gathering:nth-child(n){padding-inline:clamp(8px,1.4vw,20px)}
+.art220 .r218-extension .church-visit__ministry:nth-child(odd),.art220 .r218-extension .church-visit__gathering:nth-child(odd){border-inline-end:1px solid color-mix(in srgb,var(--ws-water) 45%,var(--ws-paper))}
+.art220 .r218-extension .church-visit__ministry:nth-child(n)>small{font-family:var(--ws-type-display-en-sc)}
+.art220 .r219-flow path[data-flow-kind="gutter"]{stroke-opacity:.8}
+.art220 .r219-flow path[data-source-path="166"],.art220 .r219-flow path[data-source-path="25"]{stroke-opacity:1}
+@media(min-width:901px){
+ .art220 #prayer .r218-inner{gap:clamp(12px,2vw,30px);padding:clamp(24px,4vw,62px)}
+ .art220 #prayer .r218-inner .r220-prayer-copy h3{font-size:var(--ws-type-scale-title-md)!important}
+ .art220 #prayer .r218-inner .r220-prayer-copy p{margin-bottom:.5rem}
+ .art220 #prayer .r218-extension[hidden]{display:none!important}
+}
+@media(max-width:900px){
+ .art220 #prayer .r218-inner{padding:clamp(12px,2.7vw,24px)}
+ .art220 #prayer .r220-prayer-copy{padding:clamp(8px,2vw,18px)}
+ .art220 #prayer .r220-prayer-copy p{font-size:var(--ws-type-scale-ui);line-height:1.6}
+}
+@media(max-width:540px){
+ .art220 .r218-extension .church-visit__ministry:nth-child(odd),.art220 .r218-extension .church-visit__gathering:nth-child(odd){border-inline-end:0}
+ .art220 #prayer .r218-inner{backdrop-filter:blur(9px) saturate(.85);-webkit-backdrop-filter:blur(9px) saturate(.85)}
+ .art220 #prayer .r220-prayer-copy{padding:8px}
+}
+@supports not (backdrop-filter:blur(1px)){
+ .art220 #prayer .r218-inner{background:color-mix(in srgb,var(--ws-paper) 94%,transparent)}
+}
