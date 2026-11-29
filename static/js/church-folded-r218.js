@@ -28,7 +28,7 @@
  nav.replaceChildren();sections.forEach((section,i)=>{const title=$('.church-visit__section-head > span',section).textContent.split(' / ').slice(1).join(' / '),cn=$('h2',section).textContent;const a=make('a','r218-index-link');a.href='#'+section.id;const n=make('span','r218-index-no',String(i+1).padStart(2,'0')),label=make('span','r218-index-text'),eng=make('b','',title),z=make('small','',cn);eng.lang='en';z.lang='zh-Hant';label.append(eng,z);a.append(n,label);nav.append(a)});
  tour.replaceChildren(document.createTextNode('走進教會'));crest(tour);nav.setAttribute('aria-label','教會篇章目錄');
  const cover=leaf(hero,'cover',null);hero.prepend(mast);const coverIndex=make('div','r218-index');const indexTitle=make('div','r218-index-title');indexTitle.append(seal(),make('b','','Contents'));coverIndex.append(indexTitle,nav,tour);cover.inner.append(coverIndex);
- const opening=make('div','r218-opening-note');opening.append(intro,links);cover.extension.append(opening);crest(links.querySelector('a:first-child'));
+ const opening=make('div','r218-opening-note');opening.append(intro,links);cover.board.append(opening);crest(links.querySelector('a:first-child'));
  header.remove();
  const hinge=(plate,label)=>{const e=make('div','r218-hinge');e.dataset.r218Hinge=label;const field=make('span','r218-hinge-axis');field.setAttribute('aria-hidden','true');e.append(field,plate);return e};
  const h1=hinge(zh,'zh'),h2=hinge(en,'en');
@@ -37,7 +37,7 @@
  for(const section of sections){const head=$('.church-visit__section-head',section);const children=[...section.children].filter(e=>e!==head);const item=leaf(section,section.id,head);item.extension.append(...children);parts[section.id]=item}
  parts.history.section.after(h2);
  // Keep the verse itself and all original content, with no cloned text.
- const history=parts.history,about=$('.church-visit__about-grid',history.extension);history.inner.append(about.firstElementChild);history.extension.prepend(translation);history.extension.classList.add('r218-history-extension');
+ const history=parts.history,about=$('.church-visit__about-grid',history.extension);history.inner.append(about.firstElementChild);history.extension.classList.add('r218-history-extension');h2.append(translation);const historySecond=about.firstElementChild;const wide=matchMedia('(min-width:901px)');const placeHistory=()=>{if(wide.matches)history.inner.append(historySecond);else about.append(historySecond);history.extension.hidden=wide.matches};wide.addEventListener('change',placeHistory);placeHistory();
  // The dynamic mounts keep their original IDs and native data; only selected
  // focal nodes are moved into the next inner square after the data arrives.
  function watch(owner,ready,apply){const bind=()=>{if(owner.dataset.r218Ready||!ready())return;owner.dataset.r218Ready='1';apply();observer.disconnect()};const observer=new MutationObserver(bind);observer.observe(owner,{childList:true,subtree:true});bind()}
@@ -61,5 +61,21 @@
  const gateLink=$('.church-visit__gate-link',invitation.extension);if(gateLink)gateLink.textContent='西區的夜晚';
  const note=$('.church-visit__muted',invitation.extension);if(note)note.textContent='個人資料不會公開展示。目前若需聯繫同工，請使用下方教會信箱。';
  const footer=$('.church-visit__footer');footer?.append(seal());
+ // Measure natural content, including centered content which can overflow above
+ // its box. A reading extension is allowed at small widths or large zoom;
+ // never shrink or hide the contents in order to claim a square.
+ const boards=[...main.querySelectorAll('.r218-board')];
+ let raf=0;
+ const measure=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
+  for(const board of boards){
+   const inner=board.querySelector('.r218-inner'),r=inner.getBoundingClientRect(),cs=getComputedStyle(inner);
+   const children=[...inner.children].map(e=>e.getBoundingClientRect());
+   const extent=children.length?Math.max(...children.map(e=>e.bottom))-Math.min(...children.map(e=>e.top)):0;
+   const need=extent+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
+   const over=need>r.width+2;
+   if(over)board.dataset.r218Expanded='true';else delete board.dataset.r218Expanded;
+  }
+ })};
+ const resize=new ResizeObserver(measure);for(const board of boards)resize.observe(board.querySelector('.r218-inner'));window.addEventListener('resize',measure);document.fonts.ready.then(measure);measure();
  main.dataset.r218Ready='1';
 })();
