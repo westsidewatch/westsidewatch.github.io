@@ -122,3 +122,17 @@
    together; strict squares remain the default, never clip the reading. */
 .art218 .r218-board[data-r218-expanded="true"]{aspect-ratio:auto;min-height:var(--fold-width);padding-block:var(--fold-pad)}
 .art218 .r218-board[data-r218-expanded="true"] .r218-inner{aspect-ratio:auto;min-height:calc(var(--fold-width) * .64)}
+
+
+/* The two original print plates now join adjacent leaf boundaries, not the
+   two inner courtyards. English translation reads beside the second plate. */
+.art218 .r218-board>.r218-opening-note{position:absolute;left:0;right:0;bottom:0;height:var(--fold-inset);padding:var(--fold-pad);align-content:center;align-items:center;background:color-mix(in srgb,var(--ws-paper) 88%,transparent)}
+.art218 .r218-hinge>.church-visit__scripture-translation{position:absolute;right:0;top:50%;transform:translateY(-50%);width:30%;padding:var(--fold-pad);background:var(--ws-paper);font:italic 400 var(--ws-type-scale-reading)/1.55 var(--ws-type-display-en)}
+.art218 .r218-extension[hidden]{display:none!important}
+.art218 .r218-inner>.church-visit__about-grid,.art218 .r218-inner>div{max-width:100%;min-width:0}
+.art218 .r218-inner>.church-visit__about-grid p{max-width:none}
+.art218 .r218-board[data-r218-expanded="true"] .r218-water{clip-path:none;background:var(--ws-water)}
+.art218 .r218-board[data-r218-expanded="true"] .r218-inner{margin-block:var(--fold-pad)}
+@media(max-width:900px){
+ .art218 .r218-hinge>.church-visit__scripture-translation{position:relative;inset:auto;transform:none;width:100%;padding:var(--fold-pad);border-left:1px solid var(--fold-rule)}
+}
