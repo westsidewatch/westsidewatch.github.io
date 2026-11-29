@@ -148,3 +148,14 @@
  .art221 body.church-visit #prayer.r218-leaf .r218-inner .r220-prayer-copy p{font-size:var(--ws-type-scale-ui)}
  .art221 #ministries .r218-extension .church-visit__ministry:nth-child(even),.art221 #gatherings .r218-extension .church-visit__gathering:nth-child(even){padding-top:var(--fold-pad)}
 }
+
+/* R221: override the original ID-based prayer grid column locally.
+   The heading is a small register inside the top fold, not a side panel. */
+@media(min-width:901px){
+ .art221 body.church-visit #prayer.r218-leaf .r218-heading{grid-column:2;grid-row:1;width:fit-content;max-width:100%!important}
+}
+.art221 .r221-meta[lang="en"]{font-family:var(--ws-type-display-en-sc);font-weight:400;font-synthesis:none}
+.art221 .r218-inner .church-visit__gathering>span .r221-en,.art221 .r218-inner .church-visit__ministry>small .r221-en{font-size:var(--ws-type-scale-title-lg)}
+@media(max-width:540px){
+ .art221 .r218-inner .church-visit__gathering>span .r221-en,.art221 .r218-inner .church-visit__ministry>small .r221-en{font-size:var(--ws-type-scale-title-md)}
+}
