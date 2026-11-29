@@ -18,7 +18,7 @@
  const layers=boards.map(b=>{const s=svg('svg',{class:'r225-field','aria-hidden':'true',preserveAspectRatio:'none'});b.prepend(s);return s});
  const joins=visit?svg('svg',{class:'r225-joins','aria-hidden':'true',preserveAspectRatio:'none'}):null;if(joins)main.append(joins);
  const N=144,steps=32,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
- function deviation(u,t){const q=source[Math.min(source.length-1,Math.floor(u*source.length))],p=t*24,j=Math.min(23,Math.floor(p));return lerp(q.v[j],q.v[j+1],p-j)}
+ function deviation(u,t){const f=u*(source.length-1),k=Math.min(source.length-2,Math.floor(f)),p=t*24,j=Math.min(23,Math.floor(p));const q=source[k],next=source[k+1];return lerp(lerp(q.v[j],q.v[j+1],p-j),lerp(next.v[j],next.v[j+1],p-j),f-k)}
  // A monotone full-width mapping; endpoints cover the two outer edges.
  // The envelope is zero at x=0 and x=1, so no arbitrary empty water bands.
  function fieldX(u,t,i){const [shear,bend,secondary,split,phase]=profiles[i],edge=Math.sin(Math.PI*u);
@@ -67,7 +67,7 @@
  const obstacles=[ex,plate,tr,head].filter(x=>x&&x.h>1&&x.y<b.y&&x.b>a.b);
  const first=obstacles.length?Math.min(...obstacles.map(x=>x.y)):a.b+dy*.4,last=obstacles.length?Math.max(...obstacles.map(x=>x.b)):a.b+dy*.6;
  for(let j=0;j<spec.n;j++){const shift=(j-(spec.n-1)/2)*.009,ua=clamp(spec.a+shift,0,1),ub=clamp(spec.b+shift,0,1);
- const x1=a.x+a.w*fieldX(ua,1,i),x2=b.x+b.w*fieldX(ub,0,i+1),sideX=edgeX+a.w*shift*.35;
+ const x1=a.x+a.w*fieldX(Math.round(ua*(N-1))/(N-1),1,i),x2=b.x+b.w*fieldX(Math.round(ub*(N-1))/(N-1),0,i+1),sideX=edgeX+a.w*shift*.35;
  const safeFirst=clamp(first-8,a.b+dy*.08,a.b+dy*.45),safeLast=clamp(last+8,a.b+dy*.55,b.y-dy*.08);
  // Clear, short seams may traverse the centre. Long reading seams travel
  // through one measured gutter rather than laying two identical side rails.
@@ -76,6 +76,9 @@
  joins.append(svg('path',{d:curve(points),stroke:'currentColor','stroke-width':j%4===0?1.2:.65,'stroke-opacity':.58,fill:'none','data-seam':i,'data-gesture':spec.name}));
  }
  }
+ // Cut only the actual reading footprints in the inter-board connections.
+ const defs=svg('defs'),mask=svg('mask',{id:'r225-seam-reading-mask',maskUnits:'userSpaceOnUse',x:0,y:0,width:main.clientWidth,height:main.scrollHeight});mask.append(svg('rect',{x:0,y:0,width:main.clientWidth,height:main.scrollHeight,fill:'white'}));
+ for(const e of main.querySelectorAll('.r218-extension p,.r218-extension h3,.r218-extension h4,.r218-extension a,.r218-extension time,.r218-extension small,.r218-extension strong,.r218-extension .church-visit__qr,.r218-plate,.church-visit__scripture-translation')){if(!e.getClientRects().length)continue;const q=rect(e,rr);if(q.w>0&&q.h>0)mask.append(svg('rect',{x:q.x-5,y:q.y-4,width:q.w+10,height:q.h+8,fill:'black'}))}defs.append(mask);joins.prepend(defs);for(const p of joins.querySelectorAll('path'))p.setAttribute('mask','url(#r225-seam-reading-mask)');
  main.dataset.r225Ready='1';
  }
  let raf=0;const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};const ro=new ResizeObserver(schedule);boards.forEach(b=>ro.observe(b));if(main)ro.observe(main);window.addEventListener('resize',schedule);document.fonts.ready.then(schedule);schedule();
