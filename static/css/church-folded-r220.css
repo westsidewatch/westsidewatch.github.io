@@ -240,3 +240,10 @@
  .art222 .r218-index-no{font-size:var(--ws-type-scale-ui)}
  .art222 .r218-inner::after{opacity:.15}
 }
+
+/* A real seam must have room for its current even when the prior reading
+   extension is empty. Preserve both printed hinges without double gaps. */
+.art222 body.church-visit main>section.r218-leaf[data-r218-leaf]:not([data-r218-leaf="cover"]):not([data-r218-leaf="history"]):not([data-r218-leaf="contact"]){margin-bottom:clamp(24px,3vw,48px)!important}
+.art222 .r218-heading .r218-chapter-en{min-width:0}
+.art222 #history .r218-heading,.art222 #prayer .r218-heading{grid-column:2;grid-row:1}
+@media(prefers-contrast:more){.art222 .r218-water::after{opacity:.48}.art222 .r218-inner::after{content:none}}
