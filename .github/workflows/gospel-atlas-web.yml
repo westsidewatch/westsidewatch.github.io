@@ -49,6 +49,47 @@ jobs:
           p.write_text(s,encoding='utf-8')
           print('318 unique style IDs; 10 new candidates, no images counted')
           PY
+      - name: Publish reviewed style options and preserve truthful sample status
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('atlas-public/index.html')
+          s=p.read_text(encoding='utf-8')
+          marker='const data='
+          assert s.count(marker)==1
+          start=s.index(marker)+len(marker)
+          data,end=json.JSONDecoder().raw_decode(s[start:])
+          groups=json.loads(r'''{"comics":["099","100","101","187","189"],"modern":["063","064","065","066","057","058","059","060","071","072","075","076"]}''')
+          ids={x for group in groups.values() for x in group}
+          assert len(ids)==17 and ids <= {x['id'] for x in data['styles']}
+          for x in data['styles']:
+              if x['id'] in ids:
+                  comic=x['id'] in groups['comics']
+                  x['review_batch']='comics' if comic else 'modern12'
+                  x['generation_review']={'status':'board_reviewed','subject':'Psalm 23','review':'使用者已認可漫畫組的視覺方向' if comic else '使用者已確認十二格風格對照通過','generation_id':'e961746d-733b-4294-878d-bee2ab2c2a48' if comic else 'b871b373-a451-4af8-ae95-44f1c139d559','independent_sample':False,'image_published':False,'prompt_validated':False}
+                  x['search_tags']=list(dict.fromkeys(x['search_tags']+['已評審圖版','新增風格選項','漫畫對照' if comic else '十二種對照']))
+          s=s[:start]+json.dumps(data,ensure_ascii=False,separators=(',',':'))+s[start+end:]
+          def replace_once(old,new):
+              global s
+              assert s.count(old)==1, (old[:100],s.count(old))
+              s=s.replace(old,new,1)
+          replace_once('<option value="hasImage">有視覺資料的風格</option>','<option value="hasImage">有視覺資料的風格</option><option value="reviewed" selected>已評審新風格（17）</option><option value="comicsReviewed">漫畫風格（5）</option><option value="modernReviewed">最新十二種風格（12）</option>')
+          replace_once("v==='hasImage'?hasImage(s):", "v==='reviewed'?s.generation_review?.status==='board_reviewed':v==='comicsReviewed'?s.review_batch==='comics':v==='modernReviewed'?s.review_batch==='modern12':v==='hasImage'?hasImage(s):")
+          replace_once("if(id==='search'&&$('search').value.trim()&&$('visual').value==='hasImage')", "if(id==='search'&&$('search').value.trim()&&['hasImage','reviewed','comicsReviewed','modernReviewed'].includes($('visual').value))")
+          replace_once('<div class="words">${safe(s.keywords.slice(0,4).join(\' · \'))}</div>', '<div class="words">${safe(s.keywords.slice(0,4).join(\' · \'))}</div>${s.generation_review?.status===\'board_reviewed\'?\'<p class="muted">對照圖版已評審 · 指令可複製 · 獨立樣圖尚未回存</p>\':\'\'}')
+          replace_once("if(document.getElementById('total').textContent", """const reviewNav=document.createElement('div');
+          reviewNav.id='reviewNav';
+          reviewNav.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:12px 0';
+          for(const [value,label] of [['reviewed','新增17種'],['comicsReviewed','漫畫5種'],['modernReviewed','最新12種'],['hasImage','已有可視資料'],['','全部318種']]){
+            const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.reviewFilter=value;
+            b.onclick=()=>{$('search').value='';$('category').value='';$('visual').value=value;mood='';page=1;render()};
+            reviewNav.append(b);
+          }
+          $('cards').insertAdjacentElement('beforebegin',reviewNav);
+          if(document.getElementById('total').textContent""")
+          p.write_text(s,encoding='utf-8')
+          PY
       - name: Add V015 generation audit overlay without altering source atlas
         run: |
           python3 - <<'PY'
@@ -80,10 +121,14 @@ jobs:
               section.replaceChildren();
               const h=document.createElement("h3");h.textContent="藝術生成有效性審查";section.append(h);
               const tally=document.createElement("p");
-              tally.textContent=data.styles.length+" 種風格 · 5 種單次出圖觀察 · 3 種初步符合 · 2 種風格偏移 · 0 種跨題材驗收；其餘 "+(data.styles.length-ids.length)+" 種未納入本輪。";
+              tally.textContent=data.styles.length+" 種風格 · 5 種單次出圖觀察 · 3 種初步符合 · 2 種風格偏移 · 17 種對照圖版已評審 · 0 種跨題材驗收。";
               section.append(tally);
               const status=document.createElement("p");status.id="auditStatus";status.textContent=item?item.grade:"尚未納入本輪出圖審查（已有圖像不等於提示詞驗證）";section.append(status);
-              if(!item)return;
+              if(!item){
+                const rec=byId(selected)?.generation_review;
+                if(rec){status.textContent="對照圖版已評審";const p=document.createElement("p");p.textContent=rec.review+"；可使用原有生成指令。圖版尚未回存，單獨提示詞尚未完成生成驗證。";section.append(p);}
+                return;
+              }
               const note=document.createElement("p");note.textContent=item.note;section.append(note);
               const info=document.createElement("p");info.textContent="詩篇23篇 · 4:5 · 2026-11-29 · 原始生成紀錄："+item.gen+"；樣圖檔尚未回存，非正式驗收。";section.append(info);
               if(item.source){const a=document.createElement("a");a.href=item.source;a.target="_blank";a.rel="noopener noreferrer";a.textContent=item.sourceLabel;section.append(a);}
@@ -106,7 +151,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V016 catalogue 318"
+          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V017 reviewed style visibility"
       - name: Verify fixed live URL serves exact file
         run: |
           for i in $(seq 1 12); do
@@ -129,6 +174,14 @@ jobs:
           await p.goto('https://gospel-atlas.westsidewatch-github-io.pages.dev/',{waitUntil:'domcontentloaded',timeout:60000});
           await p.waitForFunction(()=>document.querySelector('#total')?.textContent.trim()==='318');
           if((await p.locator('#visualCount').innerText()).trim()!=='57')throw Error('Coverage mismatch');
+          await p.locator('[data-review-filter="comicsReviewed"]').click();
+          if(await p.locator('#cards [data-act="select"]').count()!==5)throw Error('Comic options count');
+          await p.locator('#cards [data-act="select"][data-id="187"]').click();
+          if(!/Brush ink comic/i.test(await p.locator('#output').inputValue()))throw Error('Comic prompt missing');
+          await p.locator('[data-review-filter="modernReviewed"]').click();
+          if(await p.locator('#cards [data-act="select"]').count()!==12)throw Error('Latest twelve options count');
+          await p.locator('[data-review-filter="reviewed"]').click();
+          if(await p.locator('#cards [data-act="select"]').count()!==17)throw Error('Reviewed options count');
           await p.selectOption('#visual','museumLocal');
           await p.locator('#cards img').evaluateAll(ims=>ims.forEach(i=>i.loading='eager'));
           await p.waitForFunction(()=>Array.from(document.querySelectorAll('#cards img')).length>0&&Array.from(document.querySelectorAll('#cards img')).every(i=>i.complete&&i.naturalWidth>0));
