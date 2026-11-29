@@ -63,7 +63,8 @@ jobs:
                       if min(im.size)<160: raise ValueError('Image too small')
                       im.thumbnail((1400,1400))
                       buf=io.BytesIO();im.save(buf,'JPEG',quality=90,optimize=True);data=buf.getvalue()
-                      w,h=im.size; dh=dhash(im)
+                      w,h=im.size
+                      with Image.open(io.BytesIO(data)) as decoded: dh=dhash(decoded)
                   sha=hashlib.sha256(data).hexdigest()
                   if any(sha==s or (dh^d).bit_count()<=5 for s,d in hashes): raise ValueError('Possible duplicate image')
                   hashes.append((sha,dh))
