@@ -134,3 +134,72 @@ const ro=new ResizeObserver(schedule);[prayer,head,glass,response,...response.qu
 (()=>{if(!document.documentElement.classList.contains('art116'))return;const $=s=>document.querySelector(s);const seal=(cut)=>{const e=document.createElement('div');e.className='ws-name-seal';e.dataset.wsSeal='water';e.dataset.cut=cut;e.setAttribute('aria-hidden','true');return e};const index=$('.folio-index'),caption=$('.folio-index-caption');if(index&&caption){const opening=document.createElement('div');opening.className='folio-index-opening';opening.dataset.wsSeal='water';caption.before(opening);opening.append(seal('fine'),caption)}const footer=$('.church-visit__footer');footer.append(seal('small'));const list=$('#church-ministry-list');const aperture=()=>{const w=$('.folio-worship-window');if(w){w.dataset.wsSeal='water';w.dataset.wsWindow='square';}};new MutationObserver(aperture).observe(list,{childList:true,subtree:true});aperture();})();
 ;
 (()=>{if(!document.documentElement.classList.contains('art117'))return;const decision=document.querySelector('#invitation a[href="/church/forms/?type=decision"]');if(decision)decision.dataset.crestRole='decision';const live=document.querySelector('#church-sunday-live');const bind=()=>{const address=live.querySelector('.ws-church-muted');if(address)address.dataset.crestRole='sunday-address'};new MutationObserver(bind).observe(live,{childList:true,subtree:true});bind();})();
+
+/* R214: two nested squares from the church's own courtyard grammar.
+   Preserve both original live letterpress impressions; only their carrier changes. */
+;(()=>{
+ if(!document.documentElement.classList.contains('art214'))return;
+ const hero=document.querySelector('.church-visit__scripture-group'),history=document.querySelector('.folio-history-spread');
+ const zh=hero?.querySelector('.folio-impression--zh'),en=history?.querySelector('.folio-impression--en');
+ if(!hero||!history||!zh||!en)return;
+ function nest(plate){
+  const outer=document.createElement('div');outer.className='folio-nested-square';outer.dataset.wsGeometry='nested-square';outer.dataset.wsMaterial='water';
+  const water=document.createElement('div');water.className='folio-nested-water';water.setAttribute('aria-hidden','true');
+  plate.before(outer);outer.append(water,plate);return outer;
+ }
+ nest(zh);
+ const second=nest(en);second.classList.add('folio-nested-history');
+ // A functional continuation of the outer boundary, aligned with the reading column.
+ // No independent line family is introduced: the original V10 remains inside the actual square ring.
+ document.querySelector('.church-visit__hero').dataset.wsGrammar='nested';
+ document.querySelector('#history').dataset.wsGrammar='nested';
+})();
+
+
+/* R215: a single inhabited outer square and a functional central court.
+   All content is moved, never duplicated; the two original impressions are
+   wings of the same spatial composition, not two framed editorial halves. */
+;(()=>{
+ if(!document.documentElement.classList.contains('art215'))return;
+ const $=s=>document.querySelector(s),grid=$('.church-visit__hero-grid'),copy=$('.church-visit__hero-copy'),index=$('.folio-index'),group=$('.church-visit__scripture-group'),zh=$('.folio-impression--zh'),en=$('.folio-impression--en'),translation=$('.church-visit__scripture-translation'),intro=$('.church-visit__intro'),links=$('.church-visit__hero-links'),caption=$('.folio-plate-caption');
+ if(![grid,copy,index,group,zh,en,translation,intro,links,caption].every(Boolean))return;
+ const field=document.createElement('div');field.className='court-water';field.setAttribute('aria-hidden','true');
+ const south=document.createElement('div');south.className='court-south';south.append(intro,links,translation,caption);
+ grid.append(field,index,zh,en,south);
+ group.remove();
+ grid.dataset.wsGrammar='inhabited-courtyard';
+ index.dataset.wsGeometry='inner-square';
+ grid.dataset.wsGeometry='outer-square';
+})();
+
+
+/* R216 — original chapter content, one square invitation opening per chapter.
+   Existing live-data observers continue to own their original DOM nodes. */
+;(()=>{
+ if(!document.documentElement.classList.contains('art216'))return;
+ for(const id of ['history','sunday','gatherings','ministries','prayer','invitation','contact']){
+  const section=document.getElementById(id),head=section?.querySelector('.church-visit__section-head');
+  if(!head)continue;
+  const source=id==='history'?section.querySelector('.folio-history-spread'):section;
+  if(!source)continue;
+  const spread=document.createElement('div'),body=document.createElement('div'),seal=document.createElement('span');
+  spread.className='invitation-spread';body.className='invitation-body';
+  seal.className='ws-name-seal invitation-seal';seal.dataset.wsSeal='water';seal.dataset.cut='small';seal.setAttribute('aria-hidden','true');
+  const nodes=[...source.children].filter(e=>e!==head&&!e.matches('.folio-history-field,.folio-response-field'));
+  head.prepend(seal);body.append(...nodes);spread.append(head,body);source.append(spread);
+  section.dataset.invitationChapter=id;
+ }
+})();
+
+
+/* R217: restore native chapter layouts; attach the small seal to the title's
+   own register, never to a new generic chapter wrapper. */
+;(()=>{
+ if(!document.documentElement.classList.contains('art217'))return;
+ for(const id of ['history','sunday','gatherings','ministries','prayer','invitation','contact']){
+  const section=document.getElementById(id),head=section?.querySelector('.church-visit__section-head'),register=head?.querySelector(':scope > span'),title=register?.querySelector('b');
+  if(!title)continue;
+  const seal=document.createElement('span');seal.className='ws-name-seal r217-chapter-seal';seal.dataset.wsSeal='water';seal.dataset.cut='small';seal.setAttribute('aria-hidden','true');
+  title.before(seal);section.dataset.invitationFolio=id;
+ }
+})();

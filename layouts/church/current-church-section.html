@@ -1,0 +1,1 @@
+{{ define "main" }}{{ $target := printf "/church/visit/#%s" .Params.church_destination }}<script>location.replace({{ $target | jsonify | safeJS }})</script><noscript><meta http-equiv="refresh" content="0;url={{ $target }}"></noscript><a href="{{ $target }}">活水堂西區</a>{{ end }}

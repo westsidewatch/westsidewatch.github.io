@@ -63,7 +63,7 @@
   bookNum.textContent='BOOK '+String(number).padStart(2,'0');
   bookPart.textContent=number<=39?'OLD TESTAMENT':'NEW TESTAMENT';
   bookChapters.textContent=book[3]+' CHAPTERS';
-  $('#emmaus-enter').href='/one/?book='+number+'&chapter=1';
+  $('#emmaus-enter').href='/emmaus/?book='+number+'&chapter=1';
   $('#em-plate-selection').textContent='BOOK '+String(number).padStart(2,'0')+' / '+book[2].toUpperCase();
   rail.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.book)===number)));
   const active=rail.querySelector(`[data-book="${number}"]`);
@@ -242,8 +242,8 @@
   $('#emmaus-study-heading').textContent=detailed?.title||item[1];
   $('#em-study-movement').textContent=readableText(detailed?.movement)||readableText(source?.summary)||'閱讀經文，從本章進入整卷聖經的脈絡。';
   $('#em-study-source').textContent=item[1]+' · 第'+chapterZh(selectedChapter)+'章';
-  const href='/one/?book='+number+'&chapter='+selectedChapter;
-  $('#em-study-enter').href=href;$('#emmaus-enter').href=href;
+  const href='/emmaus/?book='+number+'&chapter='+selectedChapter;
+  $('#em-study-enter').href=href;$('#emmaus-enter').href=href;const reader=document.getElementById('em-reader-open');if(reader)reader.href=href;
   studyRoutes.replaceChildren();
   if(detailed?.route?.length){
    for(const [ref,desc] of detailed.route.slice(0,5)){
@@ -334,12 +334,7 @@
   if(selectedBook!==n)selectBook(n);
   renderBookStudy(n,ch);
  };
- for(const link of [$('#em-study-enter'),$('#emmaus-enter')]){
-  link.addEventListener('click',event=>{
-   if(!window.P2EmmausONE)return;
-   event.preventDefault();window.P2EmmausONE.open();
-  });
- }
+ for(const link of [$('#em-study-enter'),$('#emmaus-enter')]){link.target='_top';}
  selectBook(42,false);
  requestAnimationFrame(()=>centerRailBook(rail.querySelector('[data-book="42"]'),'instant'));
  const emLeft=$('.emmaus__left'),emRight=$('.emmaus__right'),emPlates=$('.emmaus__plates');
