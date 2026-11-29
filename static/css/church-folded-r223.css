@@ -213,3 +213,10 @@
 .art225 .r218-mast .church-visit__identity-lockup>:is(h1,.church-visit__english,.church-visit__formal){align-self:center;margin-inline:auto;text-align:center;max-width:100%}
 .art225 body.church-visit :is(a,button):focus-visible{outline:2px solid var(--ws-ink);outline-offset:4px}
 .art225 body.church-visit #contact :is(a,button):focus-visible{outline-color:var(--ws-paper)}
+
+/* R231: the colophon is on the continuous light glass, not dark ink. */
+.art225 body.church-visit .church-visit__footer,
+.art225 body.church-visit .church-visit__footer :is(span,nav,a){color:var(--ws-ink)!important}
+.art225 body.church-visit .church-visit__footer a:focus-visible{outline-color:var(--ws-ink)}
+/* Protect a small actual water corridor at mobile-width letterpress notes. */
+@media(max-width:900px){.art225 .r218-hinge>.church-visit__scripture-translation{width:88%;justify-self:end}}

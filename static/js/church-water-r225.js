@@ -98,48 +98,74 @@
 
  // R229: cross-sections define an ordered riverbed. Each cross-section is
  // monotone, so adjacent streamlines never fold through each other.
+ // R231: design the river around the actual reading footprint before drawing.
+ // The mask is only a last-resort safety net, not a visible riverbank.
  function orderedCurrent(a,b,i,s,obstacles,branch){
  const dy=b.y-a.b,w=Math.min(a.w,b.w),short=dy<w*.25,small=w<500;
- const margin=Math.min(9,w*.022),side=s.side,edgeL=a.x+margin,edgeR=a.x+a.w-margin;
- const ramp=Math.min(w*.34,dy*.38),free=obstacles.length===0;
- const centre0=free?(i===5?.49:s.a*.65+s.b*.35):s.a,centre1=free?centre0:s.b;
+ const margin=Math.min(10,w*.025),edgeL=Math.max(3,a.x-margin),edgeR=Math.min(main.clientWidth-3,a.x+a.w+margin);
+ const ramp=Math.min(w*.34,Math.max(16,dy*.43)),free=!obstacles.length;
+ const clearance=side=>obstacles.reduce((min,o)=>Math.min(min,side<0?o.x-edgeL:edgeR-(o.x+o.w)),edgeR-edgeL);
+ const preferred=clearance(s.side),other=clearance(-s.side);
+ const side=free||preferred>=Math.max(small?12:28,other*.8)?s.side:-s.side;
+ // Avoid painting an extra tributary into the same narrow corridor.
+ if(branch&&side!==s.side)return;
  const endSpan=short?Math.min(.22,s.span*.66,Math.max(.085,dy/w*1.65)):s.span;
- const count=Math.max(7,Math.min(s.n,Math.floor((short?Math.min(w*endSpan,dy*1.25):Math.min(w*endSpan,small?w*.13:w*.26))/(small?2.8:4.4))));
- const rows=Math.max(20,Math.min(420,Math.ceil(dy/(small?3:6))));
- const endpoint=(board,k,t,c)=>{const all=Array.from({length:N},(_,j)=>board.x+board.w*fieldX(j/(N-1),t,k)).sort((x,y)=>x-y);
- const start=board.x+board.w*(c-endSpan/2),end=board.x+board.w*(c+endSpan/2);
- let pool=all.filter(x=>x>=start&&x<=end);if(pool.length<count)pool=all.slice(Math.max(0,Math.min(all.length-count,Math.round(c*(N-1)-count/2))),Math.max(0,Math.min(all.length-count,Math.round(c*(N-1)-count/2)))+count);
- return Array.from({length:count},(_,j)=>pool[Math.round(j*(pool.length-1)/(count-1))]);};
- const start=endpoint(a,i,1,centre0),end=endpoint(b,i+1,0,centre1);
- const lanes=Array.from({length:count},()=>[]);let minSpacing=Infinity;
- for(let k=0;k<=rows;k++){
- const t=k/rows,y=a.b+dy*t,e=Math.sin(Math.PI*t)**2;
+ const bounds=y=>{
  let lo=edgeL,hi=edgeR,influence=0;
- for(const o of obstacles){const f=smooth((y-o.y+ramp)/Math.max(1,ramp))*smooth((o.b+ramp-y)/Math.max(1,ramp));if(!f)continue;
+ for(const o of obstacles){
+ const f=smooth((y-o.y+ramp)/ramp)*smooth((o.b+ramp-y)/ramp);if(!f)continue;
  influence=Math.max(influence,f);
- if(side<0)hi=Math.min(hi,lerp(edgeR,o.x-margin,f));else lo=Math.max(lo,lerp(edgeL,o.x+o.w+margin,f));}
- const usable=Math.max(2,hi-lo),width=usable*(.48+.27*Math.sin(t*Math.PI*1.6+s.phase)**2);
- const centre=lo+width/2+Math.max(0,usable-width)*(.50+.22*Math.sin(t*Math.PI*2.2+s.phase));
- // Free gaps use one generous bend, no fast oscillation. Long passages
- // open into a fan between actual content boundaries.
+ if(side<0)hi=Math.min(hi,lerp(edgeR,o.x,f));else lo=Math.max(lo,lerp(edgeL,o.x+o.w,f));
+ }
+ return {lo,hi,influence};
+ };
+ const left=bounds(a.b),right=bounds(b.y),safeMin=Math.min(left.hi-left.lo,right.hi-right.lo,clearance(side));
+ const count=Math.max(3,Math.min(s.n,Math.floor((short?Math.min(w*endSpan,dy*1.25):Math.min(w*endSpan,small?w*.13:w*.26,Math.max(10,safeMin*.7)))/(small?2.8:4.4))));
+ const endpoint=(board,k,t,c,lim)=>{
+ const all=Array.from({length:N},(_,j)=>board.x+board.w*fieldX(j/(N-1),t,k)).sort((x,y)=>x-y);
+ const safe=all.filter(x=>x>=lim.lo+1&&x<=lim.hi-1);
+ const pool=safe.length>=count?safe:all;
+ const mid=clamp(board.x+board.w*c,pool[0],pool.at(-1));
+ let j=pool.findIndex(x=>x>=mid);if(j<0)j=pool.length-1;
+ const desired=Math.max(count,Math.round(N*endSpan)),n=Math.min(pool.length,desired);
+ const off=clamp(j-Math.floor(n/2),0,pool.length-n),sub=pool.slice(off,off+n);
+ return Array.from({length:count},(_,j)=>sub[Math.round(j*(sub.length-1)/(count-1))]);
+ };
+ const centre0=free?(i===5?.49:s.a*.65+s.b*.35):s.a,centre1=free?centre0:s.b;
+ const start=endpoint(a,i,1,centre0,left),end=endpoint(b,i+1,0,centre1,right);
+ const rows=Math.max(24,Math.min(600,Math.ceil(dy/(small?2.5:4))));
+ const ys=Array.from({length:rows+1},(_,k)=>a.b+dy*k/rows);
+ for(const o of obstacles)for(const y of [o.y,o.b,o.y-ramp,o.b+ramp])if(y>a.b&&y<b.y)ys.push(y);
+ ys.sort((a,b)=>a-b);
+ const lanes=Array.from({length:count},()=>[]);let minSpacing=Infinity,collisions=0;
+ for(const y of [...new Set(ys)]){
+ const t=(y-a.b)/dy,e=Math.sin(Math.PI*t)**2,{lo,hi,influence}=bounds(y);
+ const usable=Math.max(.1,hi-lo-2),width=usable*(.48+.27*Math.sin(t*Math.PI*1.6+s.phase)**2);
+ const centre=lo+1+width/2+Math.max(0,usable-width)*(.50+.22*Math.sin(t*Math.PI*2.2+s.phase));
  const drift=Math.min(w*(short?.055:.15),dy*(short?.24:.18))*e*Math.sin(Math.PI*t+s.phase);
  const dilation=1+e*(short?.10:.28)*Math.cos(t*Math.PI*1.3+s.phase);
- const blend=influence*smooth(t/.13)*smooth((1-t)/.13);
  const centerLine=lerp((start[0]+start.at(-1))/2,(end[0]+end.at(-1))/2,smooth(t));
+ const raw=Array.from({length:count},(_,j)=>centerLine+(lerp(start[j],end[j],smooth(t))-centerLine)*dilation+drift);
+ const rawWidth=raw.at(-1)-raw[0],fit=Math.min(1,usable/Math.max(.01,rawWidth));
+ const fittedWidth=rawWidth*fit,fittedLeft=clamp(raw[0],lo+1,Math.max(lo+1,hi-1-fittedWidth));
+ const blend=influence*smooth(t/.13)*smooth((1-t)/.13);
  let prev=-Infinity;
- for(let j=0;j<count;j++){const u=j/(count-1),z=2*u-1;const spacing=u+.13*Math.sin(Math.PI*u)*Math.sin(t*Math.PI+s.phase);const target=centre+(spacing-.5)*width;
- const base=centerLine+(lerp(start[j],end[j],smooth(t))-centerLine)*dilation+drift;
- const x=lerp(base,target,blend);
- if(j)minSpacing=Math.min(minSpacing,x-prev);prev=x;lanes[j].push([x,y]);}
+ for(let j=0;j<count;j++){
+ const u=j/(count-1),spacing=u+.13*Math.sin(Math.PI*u)*Math.sin(t*Math.PI+s.phase),target=centre+(spacing-.5)*width;
+ const base=fittedLeft+(raw[j]-raw[0])*fit;
+ const x=kEndpoint(t)?(t<.5?start[j]:end[j]):lerp(base,target,blend);
+ if(j)minSpacing=Math.min(minSpacing,x-prev);prev=x;lanes[j].push([x,y]);
+ if(obstacles.some(o=>y>o.y+2&&y<o.b-2&&x>o.x+2&&x<o.x+o.w-2))collisions++;
  }
+ }
+ function kEndpoint(t){return t<1e-8||t>1-1e-8}
  for(let j=0;j<count;j++){
  const points=lanes[j],z=j/(count-1),ridge=.5+.5*Math.cos(z*8+s.phase),major=j%5===0;
  const weight=(major?1.85:j%2?.68:1.05)*Math.max(.64,Math.min(1.05,w/650))*(.8+.35*ridge);
- const line=svg('path',{d:points.map((p,k)=>(k?'L ':'M ')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' '),stroke:'currentColor','stroke-width':weight,'stroke-opacity':major?.84:.48+ridge*.21,fill:'none','stroke-linecap':'round','stroke-linejoin':'round','data-seam':i,'data-gesture':s.name,'data-branch':branch?'tributary':'main','data-r227-current':'1','data-r229-min-spacing':minSpacing.toFixed(4),'data-r229-lane-count':count});
+ const line=svg('path',{d:points.map((p,k)=>(k?'L ':'M ')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' '),stroke:'currentColor','stroke-width':weight,'stroke-opacity':major?.84:.48+ridge*.21,fill:'none','stroke-linecap':'round','stroke-linejoin':'round','data-seam':i,'data-gesture':s.name,'data-branch':branch?'tributary':'main','data-r227-current':'1','data-r229-min-spacing':minSpacing.toFixed(4),'data-r229-lane-count':count,'data-r231-collisions':collisions});
  joins.append(line);cacheArc(line,points,null);
  }
  }
-
  // R228: SVG-002 true growing tips + SVG-014 retained engraving. The
  // ambient clock is independent of scroll; only visible seams are painted.
  // Cache arc-length samples once per layout, not once per frame.
@@ -215,6 +241,9 @@
  boards[i].dataset.r225Field=names[k];
  }
  if(!joins)return;joins.setAttribute('viewBox','0 0 '+main.clientWidth+' '+main.scrollHeight);joins.replaceChildren();
+ const footprints=[...main.querySelectorAll('.r218-extension p,.r218-extension h3,.r218-extension h4,.r218-extension a,.r218-extension time,.r218-extension small,.r218-extension strong,.r218-extension .church-visit__qr,.r218-plate,.church-visit__scripture-translation')].filter(e=>e.getClientRects().length).map(e=>rect(e,rr)).filter(q=>q.w>0&&q.h>0);
+ const safety=footprints.map(q=>({x:q.x-12,y:q.y-10,w:q.w+24,h:q.h+20,b:q.b+10}));
+
  for(let i=0;i<7;i++){const a=dims[i],b=dims[i+1],spec=seamSpec[i],dy=b.y-a.b;if(dy<1)continue;
  // Actual reading extensions and original plate/translation must stay clear.
  // Use measured content bounds to choose safe transit outside the reading
@@ -225,15 +254,15 @@
  const hinge=i<2?main.querySelector('[data-r218-hinge="'+(i===0?'zh':'en')+'"]'):null;
  const plate=hinge?rect(hinge.querySelector('.r218-plate'),rr):null;
  const head=nextHead?rect(nextHead,rr):null;
- const obstacles=[ex,plate,head].filter(x=>x&&x.h>1&&x.y<b.y&&x.b>a.b);
+ const obstacles=(refined?safety:[ex,plate,head]).filter(x=>x&&x.h>1&&x.y<b.y&&x.b>a.b);
  const compose=refined?orderedCurrent:broadCurrent;
  compose(a,b,i,spec,obstacles,false);
  if(spec.secondary&&a.w>600)compose(a,b,i,{...spec.secondary,name:spec.name},obstacles,true);
  }
  // Cut only the actual reading footprints in the inter-board connections.
  const defs=svg('defs'),mask=svg('mask',{id:'r225-seam-reading-mask',maskUnits:'userSpaceOnUse',x:0,y:0,width:main.clientWidth,height:main.scrollHeight});mask.append(svg('rect',{x:0,y:0,width:main.clientWidth,height:main.scrollHeight,fill:'white'}));
- for(const e of main.querySelectorAll('.r218-extension p,.r218-extension h3,.r218-extension h4,.r218-extension a,.r218-extension time,.r218-extension small,.r218-extension strong,.r218-extension .church-visit__qr,.r218-plate,.church-visit__scripture-translation')){if(!e.getClientRects().length)continue;const q=rect(e,rr);if(q.w>0&&q.h>0)mask.append(svg('rect',{x:q.x-5,y:q.y-4,width:q.w+10,height:q.h+8,fill:'black'}))}defs.append(mask);joins.prepend(defs);for(const p of joins.querySelectorAll('path'))p.setAttribute('mask','url(#r225-seam-reading-mask)');
- main.dataset.r225Ready='1';main.dataset.r227Ready='1';installFronts(dims);if(spring)main.dataset.r228Ready='1';if(refined)main.dataset.r229Ready='1';
+ for(const q of footprints)mask.append(svg('rect',{x:q.x-5,y:q.y-4,width:q.w+10,height:q.h+8,fill:'black'}));defs.append(mask);joins.prepend(defs);for(const p of joins.querySelectorAll('path'))p.setAttribute('mask','url(#r225-seam-reading-mask)');
+ main.dataset.r225Ready='1';main.dataset.r227Ready='1';installFronts(dims);if(spring)main.dataset.r228Ready='1';if(refined){main.dataset.r229Ready='1';main.dataset.r231Ready='1';}
  }
  let raf=0;const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};const ro=new ResizeObserver(schedule);boards.forEach(b=>ro.observe(b));if(main)ro.observe(main);window.addEventListener('resize',schedule);document.fonts.ready.then(schedule);schedule();
 })();
