@@ -188,16 +188,11 @@ jobs:
           p.write_text(s.replace('</body>',overlay+'</body>'),encoding='utf-8')
           print('All 318 style IDs have keywords and subject-aware prompt templates; picker is independent of thumbnail.')
           PY
-      - uses: actions/cache@v4
-        with:
-          path: .atlas-reference-cache
-          key: atlas-all-references-v3-${{ github.run_id }}
-          restore-keys: atlas-all-references-v2-
-      - name: Download and decode all missing reference thumbnails
+      - name: Replace mismatched thumbnails using audited source records
         run: |
           python3 -m pip install Pillow
-          python3 -m py_compile research/gospel-atlas-tools/acquire_thumbnails.py
-          python3 research/gospel-atlas-tools/acquire_thumbnails.py atlas-public/index.html
+          python3 -m py_compile research/gospel-atlas-tools/revise_thumbnail_quality.py
+          python3 research/gospel-atlas-tools/revise_thumbnail_quality.py atlas-public/index.html
       - name: Add complete nine-category index
         run: |
           python3 -m py_compile research/gospel-atlas-tools/add_category_index.py
@@ -205,7 +200,7 @@ jobs:
       - name: Preserve full thumbnail audit and source inventory
         uses: actions/upload-artifact@v4
         with:
-          name: atlas-thumbnail-audit-v024
+          name: atlas-thumbnail-audit-v026
           path: |
             atlas-public/thumbnail-quality-audit.json
             atlas-public/reference-thumbnail-report.json
@@ -219,7 +214,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V025 category index"
+          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V026 thumbnail quality revision"
       - name: Verify fixed live URL serves exact file
         run: |
           for i in $(seq 1 12); do
@@ -314,6 +309,7 @@ jobs:
           if(!auditResponse.ok())throw Error('Thumbnail audit unavailable');
           const quality=await auditResponse.json();
           if(quality.inventory.length!==318)throw Error('Incomplete audit inventory');
+          console.log('QUALITY VERIFIED REPLACEMENTS '+Object.keys(quality.replacements||{}).length);
           if(quality.not_corrected.length)throw Error('Confirmed wrong thumbnails not corrected: '+quality.not_corrected.join(','));
           if(report.missing!==0)throw Error('Thumbnail completion not achieved: '+report.with_local_thumbnail+'/318; '+JSON.stringify(report.unresolved));
           console.log('LIVE BROWSER PASS: 318/318 local reference thumbnails and selectable styles');
