@@ -77,8 +77,18 @@
   }
   main.dataset.r223Current=String(source.length);
  }
- const updateLinks=()=>{for(const a of main.querySelectorAll('a[href^="/church/forms/"]')){const u=new URL(a.href);const mode=document.documentElement.classList.contains('art225')?'folded-full':r224?'folded-light':'folded-river';if(u.searchParams.get('art')===mode)continue;u.searchParams.set('art',mode);a.href=u.pathname+u.search+u.hash}};
- updateLinks();new MutationObserver(updateLinks).observe(main,{childList:true,subtree:true});
+ // Keep the current art edition when following dynamically loaded ministry links.
+ const current=new URL(location.href),mode=current.searchParams.get('art');
+ const updateLinks=()=>{for(const a of document.querySelectorAll('a[href]')){
+  const raw=a.getAttribute('href');if(!raw||raw.startsWith('#'))continue;
+  const u=new URL(raw,location.href);if(u.origin!==location.origin||!['/church/visit/','/church/forms/','/p2/church-tour.html'].includes(u.pathname))continue;
+  if(u.pathname==='/church/visit/'&&u.hash&&document.getElementById(u.hash.slice(1))){a.setAttribute('href',u.hash);continue}
+  u.searchParams.set('art',mode);if(current.searchParams.has('current'))u.searchParams.set('current',current.searchParams.get('current'));
+  const next=u.pathname+u.search+u.hash;if(raw!==next)a.setAttribute('href',next);
+ }};
+ updateLinks();new MutationObserver(updateLinks).observe(document.body,{childList:true,subtree:true});
+ // A direct chapter URL must settle after the new layout has been assembled.
+ if(location.hash){const target=document.getElementById(location.hash.slice(1));if(target)document.fonts.ready.then(()=>requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'})))}
  if(document.documentElement.classList.contains('art225'))return;
  let raf=0;const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};
  const ro=new ResizeObserver(schedule);ro.observe(main);for(const b of boards)ro.observe(b);window.addEventListener('resize',schedule);document.fonts.ready.then(schedule);schedule();

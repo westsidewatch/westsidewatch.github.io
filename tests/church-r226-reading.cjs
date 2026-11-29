@@ -17,6 +17,14 @@ for(let i=0;i<7;i++){const mid=(positions[i].bottom+positions[i+1].top)/2;await 
 assert.equal(new Set(result.seams.map(s=>s.gesture)).size,7);assert.ok(result.seams.length>=49);assert.ok(result.seams.every(s=>s.spacing>0&&s.count>=7),'ordered current spacing');assert.ok(result.seams.every(s=>s.mask&&s.d&&!/NaN|Infinity/.test(s.d)));
 assert.equal(result.duplicate,0);assert.equal(result.plates,2);assert.equal(result.fields,1152);assert.ok(result.glass.includes('22px'));
 assert.equal(result.verses.length,3);assert.ok(result.verses.every(v=>v.background==='rgba(0, 0, 0, 0)'&&v.radius==='0px'&&v.visible&&v.text.trim().length>0));
+const sundayLink=page.locator('.church-visit__ministry a').filter({hasText:'查看主日'});
+await sundayLink.waitFor();assert.equal(await sundayLink.getAttribute('href'),'#sunday');
+const initial=page.url();let navigations=0;page.on('framenavigated',f=>{if(f===page.mainFrame()&&new URL(f.url()).search!==new URL(initial).search)navigations++});
+await sundayLink.click();await page.waitForFunction(()=>location.hash==='#sunday'&&document.querySelector('main')?.dataset.r229Ready==='1');
+assert.equal(new URL(page.url()).searchParams.get('art'),'folded-full');assert.equal(navigations,0);
+const linkRoutes=await page.evaluate(()=>[...document.querySelectorAll('a[href^="/church/"],a[href^="/p2/church-tour.html"]')].filter(a=>['/church/visit/','/church/forms/','/p2/church-tour.html'].includes(new URL(a.href).pathname)).map(a=>new URL(a.href).searchParams.get('art')));
+assert.ok(linkRoutes.length>0&&linkRoutes.every(x=>x==='folded-full'));
+report.push({name,navigation:'actual Sunday ministry click retained edition and same document',linkRoutes});
 await page.close();
 }
 const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});

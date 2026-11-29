@@ -2,7 +2,7 @@ name: Church R225 isolated preview
 on:
   push:
     branches: ['design/church-nested-r213-20261128']
-    paths: ['.github/workflows/church-r225-preview.yml', 'static/css/church-folded-r223.css', 'static/js/church-folded-r218.js', 'static/js/church-water-r225.js', 'static/church/visit/index.html', 'tests/church-r226-reading.cjs']
+    paths: ['.github/workflows/church-r225-preview.yml', 'static/css/church-folded-r223.css', 'static/js/church-folded-r218.js', 'static/js/church-water-r225.js', 'static/church/visit/index.html', 'tests/church-r226-reading.cjs', 'static/js/church-folded-r223.js', 'static/js/p2-church-ministry.js', 'static/js/church-forms.js', 'static/p2/church-tour.html', 'static/church/forms/index.html']
   workflow_dispatch:
 permissions:
   contents: read

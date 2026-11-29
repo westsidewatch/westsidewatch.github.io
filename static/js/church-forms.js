@@ -84,8 +84,8 @@
    const leaf=create('div','r222-form-board');element.before(leaf);element.classList.add('r222-form-inner');leaf.append(element);
   }
  }
- for(const a of document.querySelectorAll('.church-form__formarea nav a,.church-form__top a,.church-form__footer a[href^="/church/visit/"]')){
-  const u=new URL(a.href);u.searchParams.set('art',document.documentElement.classList.contains('art225-form')?'folded-full':document.documentElement.classList.contains('art224-form')?'folded-light':document.documentElement.classList.contains('art223-form')?'folded-river':'folded-dawn');a.href=u.pathname+u.search+u.hash;
+ for(const a of document.querySelectorAll('.church-form__formarea nav a,.church-form__top a,.church-form__footer a')){
+  const u=new URL(a.href);if(u.origin!==location.origin||!['/church/visit/','/church/forms/','/p2/church-tour.html'].includes(u.pathname))continue;u.searchParams.set('art',document.documentElement.classList.contains('art225-form')?'folded-full':document.documentElement.classList.contains('art224-form')?'folded-light':document.documentElement.classList.contains('art223-form')?'folded-river':'folded-dawn');const current=new URLSearchParams(location.search).get('current');if(current)u.searchParams.set('current',current);a.href=u.pathname+u.search+u.hash;
  }
  document.body.dataset.r222Ready='1';
 })();

@@ -166,7 +166,12 @@
   let ministryItems=null;
   const syncMinistryAction=i=>{
     const item=ministryItems?.[i];
-    ministryAction.href=item?.href||'/church/visit/#ministries';
+    const destination=new URL(item?.href||'/church/visit/#ministries',location.href);
+    const mode=query.get('art');
+    if(mode&&destination.origin===location.origin&&['/church/visit/','/church/forms/'].includes(destination.pathname)){
+      destination.searchParams.set('art',mode);if(query.has('current'))destination.searchParams.set('current',query.get('current'));
+    }
+    ministryAction.href=destination.href;
     ministryAction.textContent=item?.action||'了解教會生活';
   };
   fetch('/data/church/ministries.json',{cache:'no-store'}).then(r=>r.ok?r.json():null)
