@@ -451,3 +451,25 @@ body[data-intake-type="decision"] .church-form__scripture-pair cite span{
 @media(min-width:781px){
  .art222-form .r222-form-board,.art222-form .church-form__gospel-steps>.r222-form-board{padding:clamp(24px,8vw,98px)}
 }
+
+
+/* R223: the same rectilinear light-well formula as the virtual tour.
+   There are no extra white heading panels. Form controls keep quiet fields. */
+.art223-form .r222-form-inner .church-form__eyebrow,
+.art223-form .r222-form-inner h1,
+.art223-form .r222-form-inner #form-description,
+.art223-form .church-form__gospel-head,
+.art223-form .church-form__after-faith{background:transparent!important;box-shadow:none!important}
+.art223-form .r222-form-board[data-form-kind="prayer"] .r222-form-inner,
+.art223-form .church-form__response-guide .church-form__prayer-guide.r222-form-inner,
+.art223-form body .church-form__scripture-pair .church-form__scripture-hint,
+.art223-form body[data-intake-type="decision"] .church-form__scripture-pair .church-form__scripture-hint{
+ background:linear-gradient(133deg,rgba(255,255,255,.73) 0%,rgba(255,255,255,.32) 22%,transparent 49%),linear-gradient(158deg,color-mix(in srgb,var(--ws-water) 23%,transparent),rgba(237,246,247,.56) 49%,rgba(249,245,231,.68) 100%)!important;
+ border:1px solid color-mix(in srgb,var(--ws-water) 48%,transparent);border-top:2px solid var(--ws-first-light);border-radius:0!important;
+ box-shadow:0 17px 58px rgba(34,75,91,.13),inset 0 1px 0 rgba(255,255,255,.72)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(1.35);backdrop-filter:blur(22px) saturate(1.35);
+}
+.art223-form .church-form__prayer-guide blockquote{background:transparent!important}
+.art223-form .church-form__formarea,.art223-form body[data-intake-type="decision"] .church-form__formarea{background:transparent!important;border:0;border-top:1px solid var(--ws-water);box-shadow:none;padding-inline:0}
+.art223-form .church-form__gospel-step.r222-form-inner>span,.art223-form .r222-form-inner .church-form__eyebrow{letter-spacing:-.025em;text-wrap:balance}
+@media(prefers-contrast:more){.art223-form .r222-form-inner,.art223-form .church-form__scripture-hint{background:var(--ws-paper)!important;backdrop-filter:none!important}}
