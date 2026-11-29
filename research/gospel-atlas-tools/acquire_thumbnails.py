@@ -194,7 +194,7 @@ def find_options(s):
 
 # Retain the exact previously deployed, decoded reference assets before searching gaps.
 try:
-    prior=request("https://f5507291.westsidewatch-github-io.pages.dev/",24_000_000).decode("utf-8")
+    prior=request("https://a4e99a0b.westsidewatch-github-io.pages.dev/",24_000_000).decode("utf-8")
     old,_=json.JSONDecoder().raw_decode(prior[prior.index("const data=")+len("const data="):])
     oldby={x["id"]:x for x in old["styles"]}
     for st in styles:
@@ -269,6 +269,47 @@ for st in styles:
         audit.append({"id":st["id"],"reason":"suspect non-art metadata; requires visual review","author":first.get("author"),"url":first.get("url")})
 print("CURATED_REPLACEMENTS",json.dumps(fixed,ensure_ascii=False),flush=True)
 print("SUSPECT_REFERENCES",json.dumps(audit,ensure_ascii=False),flush=True)
+# Original mathematical technique plates, not stock imagery or placeholders.
+import math
+from PIL import ImageDraw
+def technique_plate(sid):
+    n=340
+    im=Image.new("RGB",(n,n),"#f4efe3"); d=ImageDraw.Draw(im)
+    if sid=="199":
+        # RK4 integration of a smooth vector field around two vortices.
+        def v(x,y):
+            u,w=0.65,0.0
+            for cx,cy,k in [(110,120,45),(225,220,-52)]:
+                a,b=x-cx,y-cy; r=a*a+b*b+500
+                u-=k*b/r; w+=k*a/r
+            return u,w
+        for y in range(8,n,8):
+            x=0.; yy=float(y); pts=[]
+            for i in range(1400):
+                if not (-5<=x<=345 and -5<=yy<=345):break
+                pts.append((x,yy))
+                a,b=v(x,yy); c,e=v(x+a,yy+b); g,h=v(x+c,yy+e); j,k=v(x+2*g,yy+2*h)
+                x+=(a+2*c+2*g+j)/3; yy+=(b+2*e+2*h+k)/3
+            if len(pts)>1:d.line(pts,fill="#294b59",width=1)
+    elif sid=="258":
+        # Synthetic elevation model with Lambertian NW illumination and hypsometric tint.
+        def z(x,y):
+            return sum(a*math.exp(-((x-c)**2+(y-e)**2)/r) for a,c,e,r in [(100,110,100,3800),(75,200,170,5200),(110,245,65,2400),(65,85,245,3000)])+8*math.sin(x/15)*math.cos(y/19)
+        for y in range(n):
+            for x in range(n):
+                h=z(x,y); dx=(z(x+1,y)-z(x-1,y))/2; dy=(z(x,y+1)-z(x,y-1))/2
+                light=max(.18,min(1.2,(.8+.45*dx+.45*dy)/math.sqrt(1+dx*dx+dy*dy)))
+                base=(150+min(90,max(0,h)),170+min(65,max(0,h*.6)),135+min(90,max(0,h*.8)))
+                im.putpixel((x,y),tuple(min(255,int(c*light)) for c in base))
+    else:raise ValueError(sid)
+    b=io.BytesIO();im.save(b,"JPEG",quality=94)
+    return {"type":"reference","author":"Westside Watch · 原創技法示意","rights":"Original technique demonstration / CC0","url":"https://gospel-atlas.westsidewatch-github-io.pages.dev/#technique-"+sid,"image":"data:image/jpeg;base64,"+base64.b64encode(b.getvalue()).decode(),"provider":"original-technique"}
+for sid in ("199","258"):
+    st=byid[sid]
+    if not has_image(st):
+        st.setdefault("assets",[]).insert(0,technique_plate(sid));st["visual_status"]="reference"
+# Exact technique-oriented terms; no artist-only matches.
+extra.update({"189":["woodcut novel","wordless woodcut novel","woodcut book illustration"],"190":["limited animation cel","animation exposure sheet","animation held frame"],"232":["blind embossed print","embossed intaglio","blind embossing paper"],"308":["polychrome wood retable","carved painted altarpiece","polychromed wood altarpiece"]})
 missing=[s for s in styles if not has_image(s) and s['id'] not in fixed_ids]
 print("Initial missing",len(missing),"of",len(styles),flush=True)
 found={}
