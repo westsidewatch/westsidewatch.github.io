@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Plan incremental browser acceptance against the last verified public release."""
 import json, os, pathlib, re, subprocess, sys, urllib.request
-ALL = {"church", "emmaus", "one", "olive", "dawn", "cinema", "fond"}
+SUNDAY_DATA = "/data/church/current-sunday.json"
+ALL = {"sunday", "church", "emmaus", "one", "olive", "dawn", "cinema", "fond"}
 def scopes(path):
     p = path.lower().lstrip("/")
     if p.startswith(("docs/design/", "docs/research/")) or p in {"readme.md", "license", "license.md"}:
@@ -28,6 +29,8 @@ def scopes(path):
         return set()
     if p.startswith("tests/") and p != "tests/incremental-release.cjs":
         return set()
+    if p in {"static" + SUNDAY_DATA, "static/js/church-schedule-editor.js", "static/tools/church-schedule-editor.html"}:
+        return {"sunday"}
     if p.startswith(("static/church/", "content/church/", "layouts/church/", "static/css/church-", "static/js/church-", "static/p2/church-tour", "static/js/p2-church-", "static/css/p2-church-", "static/experiments/church-scripture-", "static/experiments/assets/living-water-")):
         return {"church"}
     if p.startswith(("static/emmaus/", "content/emmaus/", "layouts/emmaus/", "static/css/emmaus-", "static/multiwrite/emmaus-", "static/fonts/os-emmaus/", "static/experiments/seven-realm-r124/r188-", "static/experiments/seven-realm-r124/r190-", "static/experiments/seven-realm-r124/r195-")):
@@ -47,6 +50,7 @@ def scopes(path):
     # P2, shared design/runtime, unknown paths and build changes: fail conservative.
     return set(ALL)
 def route_scopes(route):
+    if route in {SUNDAY_DATA, "/js/church-schedule-editor.js", "/tools/church-schedule-editor.html"}: return {"sunday"}
     if route == "/": return set(ALL)
     if route.startswith(("/church/", "/p2/church-tour", "/js/church-", "/js/p2-church-", "/css/church-", "/first-look-editorial/church")): return {"church"}
     if route.startswith(("/emmaus/", "/css/emmaus-", "/multiwrite/emmaus-", "/first-look-editorial/bible")): return {"emmaus"}
@@ -81,14 +85,14 @@ def plan(current):
             changed=raw.decode("utf-8").strip("\0").split("\0") if raw else []
         for p in changed: selected.update(scopes(p))
         prev=prior["routes"]
-        for route,spec in current["routes"].items():
-            if prev.get(route)!=spec:
+        for route in sorted(prev.keys() | current["routes"].keys()):
+            if prev.get(route)!=current["routes"].get(route):
                 changed_routes.append(route)
                 selected.update(route_scopes(route))
     except Exception as e:
         selected=set(ALL)
         reason="safe full fallback: "+str(e)
-    return {"commit":head,"baseline":baseline,"reason":reason,"scopes":sorted(selected),"changed_paths":changed,"changed_routes":changed_routes}
+    return {"commit":head,"baseline":baseline,"reason":reason,"scopes":sorted(selected),"changed_paths":changed,"changed_routes":changed_routes,"sunday_sha256":current["routes"][SUNDAY_DATA]["sha256"]}
 if __name__=="__main__":
     current=json.loads(pathlib.Path(sys.argv[1]).read_text())
     result=plan(current)

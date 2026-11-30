@@ -15,5 +15,8 @@ class ScopeTests(unittest.TestCase):
     def test_unknown_dore(self): self.assertEqual(scopes("dore-core/runtime/new.js"),ALL)
     def test_cinema_report(self): self.assertEqual(scopes("reports/shupian-browser-last-outcome.json"),{"cinema"})
     def test_dawn_shared_js(self): self.assertEqual(scopes("static/js/p2-0105-dawn-continuation.js"),ALL)
+    def test_sunday_data_is_scoped(self):
+        self.assertEqual(scopes("static/data/church/current-sunday.json"),{"sunday"})
+        self.assertEqual(route_scopes("/data/church/current-sunday.json"),{"sunday"})
     def test_home(self): self.assertEqual(route_scopes("/"),ALL)
 if __name__=="__main__": unittest.main()

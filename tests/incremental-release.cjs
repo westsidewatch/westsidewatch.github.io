@@ -1,13 +1,33 @@
 'use strict';
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
+const {createHash}=require('node:crypto');
 const fs=require('node:fs');
 const base=(process.env.RELEASE_TEST_BASE||'http://127.0.0.1:4173').replace(/\/$/,'');
 const out='artifacts/incremental-release';
 const live=process.env.RELEASE_TEST_PHASE==='live';
 const plan=JSON.parse(fs.readFileSync(process.env.RELEASE_PLAN||'release-scope.json','utf8'));
 const scopes=new Set(plan.scopes);
-const church=scopes.has('church'),emmaus=scopes.has('emmaus');
+const church=scopes.has('church'),emmaus=scopes.has('emmaus'),sunday=scopes.has('sunday');
+async function checkSunday(root,rowSelector,data){
+ const status=root.locator('.ws-sunday-source-status');
+ await status.waitFor({state:'attached',timeout:30000});
+ assert.ok((await status.textContent()).includes(data.date.replaceAll('-','/')));
+ const rows=await root.locator(rowSelector).evaluateAll(items=>items.map(row=>({
+   time:row.querySelector('time')?.textContent,
+   title:row.querySelector('strong')?.textContent,
+   detail:row.querySelector('small, p')?.textContent,
+ })));
+ assert.deepEqual(rows,data.schedule.map(({time,title,detail})=>({time,title,detail})));
+}
+
+async function checkScriptures(root,selector,data){
+ const verses=await root.locator(selector).allTextContents();
+ assert.equal(verses.length,data.scriptures.length);
+ for(const [index,{reference,text}] of data.scriptures.entries()){
+   assert.ok(verses[index].includes(reference) && verses[index].includes(text),reference);
+ }
+}
 async function capture(page,path){if(live)return;for(let i=0;i<3;i++){try{await page.evaluate(()=>document.fonts.ready);await page.screenshot({path,timeout:45000});return}catch(e){if(!/captureScreenshot|Unable to capture screenshot/.test(String(e))||i===2)throw e;await page.waitForTimeout(600*(i+1))}}}
 async function navigate(page,path){const response=await page.goto(base+path,{waitUntil:'domcontentloaded',timeout:60000});assert.ok(response?.ok(),path+' HTTP '+response?.status());}
 
@@ -17,6 +37,14 @@ const report=[];
  if(!scopes.size){fs.writeFileSync(out+'/report.json',JSON.stringify({plan,checks:'fingerprint-only'},null,2));return}
  const browser=await chromium.launch({args:['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try {
+  let sundayData;
+  if(sunday||church){
+   const response=await fetch(base+'/data/church/current-sunday.json?release='+plan.commit,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+   assert.ok(response.ok,'Sunday programme HTTP '+response.status);
+   const payload=Buffer.from(await response.arrayBuffer());
+   assert.equal(createHash('sha256').update(payload).digest('hex'),plan.sunday_sha256,'Sunday programme differs from the staged release');
+   sundayData=JSON.parse(payload);
+  }
   for(const [device,width,height] of [['desktop',1440,900],['mobile',390,844]]) {
    const started=Date.now();
    const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block'});
@@ -52,7 +80,7 @@ const report=[];
     const olive=dawn.frameLocator('#p205-prior');
     const release=olive.frameLocator('#p2-0103-original');
     const living=release.frameLocator('#proof-original');
-    if(church){
+    if(church||sunday){
     await navigate(page,'/');
     await host.waitFor({state:'attached'});
     await living.locator('.showcase').waitFor({state:'attached',timeout:60000});
@@ -70,17 +98,47 @@ const report=[];
       return stage?.dataset.p2Phase==='church'&&Number(stage.dataset.p2Progress)>=2.37;
     },null,{timeout:60000});
     await living.locator('.church-folio__identity-link').waitFor({state:'visible',timeout:60000});
-    await capture(page,out+'/'+device+'-homepage-p2.png');
+    if(sunday){
+      const folio=living.locator('.church-schedule-source .sunday-schedule');
+      await checkSunday(folio,'.worship-row',sundayData);
+      assert.ok((await folio.locator('h3').textContent()).includes(sundayData.theme));
+      assert.ok((await folio.locator('.sunday-schedule__top').textContent()).includes(sundayData.serviceTime));
+      await checkScriptures(living,'.church-folio__scripture-grid p',sundayData);
+    }
+    if(church)await capture(page,out+'/'+device+'-homepage-p2.png');
     await Promise.all([page.waitForURL(u=>u.pathname==='/p2/church-tour.html',{timeout:60000}),living.locator('.church-folio__identity-link').click({timeout:45000})]);
     await page.waitForFunction(()=>document.body.classList.contains('ready')&&!!window.__churchGuide?.status&&window.__churchMinistryAudit?.().chapters===7,null,{timeout:90000});
     assert.equal(new URL(page.url()).searchParams.get('art'),'folded-full');
-    if(!live){
+    if(church&&!live){
       await page.locator('[data-chapter="2"]').click();
       await page.waitForFunction(()=>window.__churchMinistryAudit?.().selected===2&&Math.abs(window.__churchGuide.status().at-94)<.2);
       await capture(page,out+'/'+device+'-tour.png');
     }
-    await navigate(page,'/church/visit/?art=folded&current=r227');
-    await page.waitForFunction(()=>document.querySelector('main')?.dataset.r229Ready==='1'&&document.querySelectorAll('.ws-church-scriptures p').length===3);
+    if(sunday){
+      await page.locator('[data-chapter="6"]').click();
+      await page.waitForFunction(()=>window.__churchMinistryAudit?.().sundayVisible);
+      const programme=page.locator('.ws-ministry-story__sunday');
+      await checkSunday(programme,'.ws-ministry-story__sunday-row',sundayData);
+      assert.equal(await programme.locator('footer').textContent(),sundayData.location);
+    }
+    await navigate(page,church?'/church/visit/?art=folded&current=r227':'/church/visit/#sunday');
+    if(sunday){
+      const programme=page.locator('#sunday');
+      await checkSunday(programme,'.ws-church-sunday-row',sundayData);
+      await checkScriptures(programme,'.ws-church-scriptures p',sundayData);
+      await programme.getByRole('heading',{name:sundayData.theme,exact:true}).waitFor({state:'attached'});
+      assert.ok((await programme.locator('.ws-church-lead').textContent()).includes(sundayData.serviceTime));
+      const gathering=page.locator('[data-gathering="sunday"]');
+      await gathering.waitFor({state:'attached'});
+      const liveWeek=await page.evaluate(async ()=>window.WestsideSunday.isCurrent(await window.WestsideSunday.ready));
+      if(liveWeek){
+        assert.equal(await gathering.locator('p').textContent(),sundayData.serviceTime);
+        assert.equal(await gathering.locator('.church-visit__gathering-note').textContent(),sundayData.location);
+      }
+      report.push({device,scope:'sunday',date:sundayData.date,sha256:plan.sunday_sha256,checked:['p2','tour','visit']});
+    }
+    if(church){
+    await page.waitForFunction(count=>document.querySelector('main')?.dataset.r229Ready==='1'&&document.querySelectorAll('.ws-church-scriptures p').length===count,sundayData.scriptures.length);
     assert.equal(new URL(page.url()).searchParams.get('art'),'folded-full');
     const water=await page.evaluate(()=>({gestures:new Set([...document.querySelectorAll('.r225-joins path[data-r227-current]')].map(e=>e.dataset.gesture)).size,main:document.querySelectorAll('[data-seam="0"][data-branch="main"]').length,tributary:document.querySelectorAll('[data-seam="0"][data-branch="tributary"]').length,fields:document.querySelectorAll('.r225-field path').length,glass:getComputedStyle(document.body,'::after').backdropFilter}));
     assert.equal(water.gestures,7);assert.ok(water.main>0);assert.equal(water.tributary,0);assert.equal(water.fields,1152);assert.ok(water.glass.includes('22px'));
@@ -96,6 +154,7 @@ const report=[];
       await page.unroute('**/api/church-intake');
     }
     report.push({device,churchActualClick:true,tourReady:true,water,...(!live&&{worshipChapter:true,forms:4})});
+    }
     }
     if(emmaus){
     // Enter the actual live P2 Emmaus link rather than proving only a direct URL.

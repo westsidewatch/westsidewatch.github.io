@@ -456,6 +456,21 @@ jobs:
             time node tests/incremental-release.cjs
           fi
           python3 scripts/verify_production_release.py live --manifest release-verification/release-proof.json --base "$RELEASE_TEST_BASE"
+      - name: Record published Sunday schedule
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, pathlib
+          plan = json.loads(pathlib.Path("release-scope.json").read_text())
+          if "sunday" in plan["scopes"]:
+              evidence = json.loads(pathlib.Path("artifacts/incremental-release/report.json").read_text())
+              checks = [item for item in evidence["report"] if item.get("scope") == "sunday"]
+              assert {item["device"] for item in checks} == {"desktop", "mobile"}
+              assert all(item["sha256"] == plan["sunday_sha256"] and item["checked"] == ["p2", "tour", "visit"] for item in checks)
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+                  print(f"## 主日日程已上線 · {checks[0]['date']}", file=summary)
+                  print("首頁 P2、教會導覽與訪客頁的桌面、手機驗收皆通過。", file=summary)
+                  print(f"發布提交 `{plan['commit']}`", file=summary)
+          PYTHON
       - name: Preserve live acceptance evidence
         if: always()
         uses: actions/upload-artifact@v4

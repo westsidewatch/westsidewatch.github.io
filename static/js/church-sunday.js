@@ -100,6 +100,6 @@
   function mountTour(root){ready.then(data=>updateTour(data,root)).catch(()=>fail($('.ws-ministry-story__sunday',root)));}
   function mountStatic(root){ready.then(data=>updateStatic(data,root)).catch(()=>{root.replaceChildren(make('p','ws-church-muted','暫時無法載入主日程序，請直接聯絡教會。'));});}
   function mountP2(){ready.then(data=>updateP2(data)).catch(()=>fail($('.church-schedule-source')));}
-  window.WestsideSunday={ready,mountTour,mountStatic,mountP2};
+  window.WestsideSunday={ready,mountTour,mountStatic,mountP2,isCurrent:data=>!isArchived(data)};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountP2,{once:true});else mountP2();
 })();

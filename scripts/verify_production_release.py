@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
 """Validate staged routes and confirm their exact bytes on the canonical host.
 The manifest is machine-readable evidence, not visible page copy."""
-import argparse, concurrent.futures, hashlib, json, pathlib, time, urllib.request
+import argparse, concurrent.futures, datetime, hashlib, json, pathlib, re, time, urllib.request
 
+SUNDAY_DATA = "/data/church/current-sunday.json"
 ROUTES = {
+    SUNDAY_DATA: "data/church/current-sunday.json",
+    "/tools/church-schedule-editor.html": "tools/church-schedule-editor.html",
+    "/js/church-schedule-editor.js": "js/church-schedule-editor.js",
+    "/js/church-sunday.js": "js/church-sunday.js",
+    "/js/church-visit.js": "js/church-visit.js",
+    "/church/bulletin-2026-10-11/": "church/bulletin-2026-10-11/index.html",
     "/": "index.html",
     "/church/": "church/index.html",
     "/first-look-editorial/bible.html": "first-look-editorial/bible.html",
@@ -54,15 +61,67 @@ TOKENS = {
 }
 def sha(b):
     return hashlib.sha256(b).hexdigest()
+def sunday_date(value, field):
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise ValueError(f"{field} must be a date written YYYY-MM-DD")
+    date = datetime.date.fromisoformat(value)
+    if date.weekday() != 6:
+        raise ValueError(f"{field} must be a Sunday")
+    return date
+
+def sunday_time(value, field):
+    if not isinstance(value, str):
+        raise ValueError(f"{field} must be a time or time range")
+    parts = re.split(r"\s*[-–—]\s*", value.strip())
+    if len(parts) > 2 or any(not re.fullmatch(r"(?:[01]?\d|2[0-3]):[0-5]\d", part) for part in parts):
+        raise ValueError(f"{field} must use 24-hour times such as 10:30–11:00")
+    times = [tuple(map(int, part.split(":"))) for part in parts]
+    if len(times) == 2 and times[1] < times[0]:
+        raise ValueError(f"{field} ends before it starts")
+    return times[0]
+
+def validate_sunday(data):
+    if not isinstance(data, dict) or data.get("schemaVersion") != 1:
+        raise ValueError("Sunday schedule must use schemaVersion 1")
+    if data.get("status") not in ("current", "archive"):
+        raise ValueError("status must be current or archive")
+    date = sunday_date(data.get("date"), "date")
+    for field in ("theme", "location"):
+        if not isinstance(data.get(field), str) or not data[field].strip():
+            raise ValueError(f"{field} is required")
+    sunday_time(data.get("serviceTime"), "serviceTime")
+    rows = data.get("schedule")
+    if not isinstance(rows, list) or len(rows) != 7:
+        raise ValueError("schedule must contain seven programme rows")
+    starts = []
+    for index, row in enumerate(rows, 1):
+        if not isinstance(row, dict) or not isinstance(row.get("title"), str) or not row["title"].strip() or not isinstance(row.get("detail"), str):
+            raise ValueError(f"schedule[{index}] requires a title and detail")
+        starts.append(sunday_time(row.get("time"), f"schedule[{index}].time"))
+    if starts != sorted(starts):
+        raise ValueError("schedule start times must be in chronological order")
+    verses = data.get("scriptures")
+    if not isinstance(verses, list) or any(
+        not isinstance(verse, dict) or any(not isinstance(verse.get(field), str) or not verse[field].strip() for field in ("reference", "text"))
+        for verse in verses
+    ):
+        raise ValueError("scriptures must contain reference and text for each entry")
+    next_sunday = data.get("nextSunday")
+    if next_sunday is not None:
+        if not isinstance(next_sunday, dict) or sunday_date(next_sunday.get("date"), "nextSunday.date") <= date:
+            raise ValueError("nextSunday.date must be later than date")
+
 def stage(root, revision):
     result = {"commit": revision, "routes": {}}
     for route, file in ROUTES.items():
         p = root / file
         b = p.read_bytes()
         assert b, f"Empty production route {route}"
+        if route == SUNDAY_DATA:
+            validate_sunday(json.loads(b))
         for token in TOKENS.get(route, []):
             assert token.encode() in b, f"{route} lost {token}"
-        if route.startswith("/church/") and route not in ("/church/", "/church/visit/", "/church/forms/"):
+        if route.startswith("/church/") and route not in ("/church/", "/church/visit/", "/church/forms/", "/church/bulletin-2026-10-11/"):
             assert b"/church/visit/" in b and b"folded-full" in b, f"Legacy route {route} not retired"
         result["routes"][route] = {"sha256": sha(b), "bytes": len(b)}
     (root / "release-proof.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")

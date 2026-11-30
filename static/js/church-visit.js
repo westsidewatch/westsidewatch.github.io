@@ -3,14 +3,17 @@
  'use strict';
  const E=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text||'');return e;};
  const get=path=>fetch(path,{cache:'no-store'}).then(x=>{if(!x.ok)throw Error('content unavailable');return x.json();});
- const renderMeetings=data=>{
+ const renderMeetings=(data,sunday)=>{
    const node=document.querySelector('#church-gathering-list');if(!node||!Array.isArray(data.items))return;
    node.replaceChildren();
    data.items.forEach(item=>{
      const art=E('article','church-visit__gathering');
      const metadata=E('span','',(item.day||'')+' / '+(item.mode||''));
      metadata.lang='zh-Hant';
-     art.append(metadata,E('h3','',item.name),E('p','',(item.time||'')+(item.timeVerified?'':' · 詳細時間請確認')),E('small','',item.note||''));
+     art.dataset.gathering=item.id;
+     const current=item.id==='sunday'&&sunday&&window.WestsideSunday.isCurrent(sunday);
+     const time=current?sunday.serviceTime:(item.time||'')+(item.timeVerified?'':' · 詳細時間請確認');
+     art.append(metadata,E('h3','',item.name),E('p','',time),E('small','church-visit__gathering-note',current?sunday.location:(item.note||'')));
      node.append(art);
    });
  };
@@ -25,7 +28,8 @@
  };
  const sunday=document.querySelector('#church-sunday-live');
  if(sunday&&window.WestsideSunday)window.WestsideSunday.mountStatic(sunday);
- get('/data/church/gatherings.json').then(renderMeetings).catch(()=>{const n=document.querySelector('#church-gathering-list');if(n)n.textContent='聚會資料暫時無法更新，請聯絡教會。';});
+ const weekly=window.WestsideSunday?.ready.catch(()=>null);
+ Promise.all([get('/data/church/gatherings.json'),weekly]).then(([data,schedule])=>renderMeetings(data,schedule)).catch(()=>{const n=document.querySelector('#church-gathering-list');if(n)n.textContent='聚會資料暫時無法更新，請聯絡教會。';});
  get('/data/church/ministries.json').then(renderMinistries).catch(()=>{const n=document.querySelector('#church-ministry-list');if(n)n.replaceChildren(E('a','', '使用 ONE 查經'),E('a','','聯絡活水堂西區'));const a=n?.querySelectorAll('a');if(a?.[0])a[0].href='/one/';if(a?.[1])a[1].href='mailto:westsidewatchca@gmail.com';});
 
  // Fixed QR matrices for the four official HTTPS destinations.
