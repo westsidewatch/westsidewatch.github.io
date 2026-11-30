@@ -5,6 +5,9 @@ SUNDAY_DATA = "/data/church/current-sunday.json"
 ALL = {"sunday", "church", "emmaus", "one", "olive", "dawn", "cinema", "fond"}
 def scopes(path):
     p = path.lower().lstrip("/")
+    # GLEAN has a dedicated staged and live byte-verification gate.
+    if p.startswith("static/calligraphy/"):
+        return set()
     if p.startswith(("docs/design/", "docs/research/")) or p in {"readme.md", "license", "license.md"}:
         return set()
     if p == ".github/workflows/one-matthew16-live-maps.yml":
@@ -50,6 +53,7 @@ def scopes(path):
     # P2, shared design/runtime, unknown paths and build changes: fail conservative.
     return set(ALL)
 def route_scopes(route):
+    if route.startswith("/calligraphy/"): return set()
     if route in {SUNDAY_DATA, "/js/church-schedule-editor.js", "/tools/church-schedule-editor.html"}: return {"sunday"}
     if route == "/": return set(ALL)
     if route.startswith(("/church/", "/p2/church-tour", "/js/church-", "/js/p2-church-", "/css/church-", "/first-look-editorial/church")): return {"church"}
