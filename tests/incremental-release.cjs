@@ -29,9 +29,21 @@ const report=[];
      if(church)aliases.push(['/church/','/church/visit/'],['/first-look-editorial/church.html','/church/visit/'],['/church/about/','/church/visit/']);
      if(emmaus)aliases.push(['/first-look-editorial/bible.html','/emmaus/'],['/#first-look-bible','/emmaus/']);
    }
+   // Each legacy redirect is tested in a fresh tab, at navigation commit.
+   // The actual destination readiness is tested separately via the P2 click.
+   // Waiting for the destination's entire script/iframe load here duplicates
+   // the reader test and can time out when the redirect interrupts goto.
    for(const [old,dest] of aliases){
-    await page.goto(base+old,{waitUntil:'domcontentloaded'});
-    await page.waitForURL(u=>u.pathname===dest,{timeout:60000});
+    const aliasPage=await context.newPage();
+    try{
+      const arrived=aliasPage.waitForURL(u=>u.origin===new URL(base).origin&&u.pathname===dest,{waitUntil:'commit',timeout:60000});
+      const initiated=aliasPage.goto(base+old,{waitUntil:'commit',timeout:60000}).catch(e=>{
+        if(!/ERR_ABORTED|interrupted by another navigation/i.test(String(e)))throw e;
+      });
+      await Promise.all([arrived,initiated]);
+      assert.equal(new URL(aliasPage.url()).pathname,dest);
+      report.push({device,legacyEntry:old,destination:dest});
+    }finally{await aliasPage.close()}
    }
    page.on('pageerror',e=>errors.push(e.message));
    try {
@@ -122,7 +134,7 @@ const report=[];
     }
     const homeSeal=page.locator('.composition:not([hidden]) .chapter-head a.seal:visible').first();
     assert.equal(await homeSeal.getAttribute('href'),'/');
-    await Promise.all([page.waitForURL(u=>u.pathname==='/',{timeout:60000}),homeSeal.click({timeout:30000})]);
+    await Promise.all([page.waitForURL(u=>u.origin===new URL(base).origin&&u.pathname==='/',{waitUntil:'commit',timeout:60000}),homeSeal.click({timeout:30000,noWaitAfter:true})]);
     await page.locator('.ws-p2-sevenfold-host').waitFor({state:'attached',timeout:60000});
     report.push({device,emmausHomeReturn:true,emmausActualClick:true,notesReady:true,verseCount:53,interwovenFamilies:[17,17],...(!live&&{emmausNotePersisted:true,bookNavigationSamePage:true})});
     }
