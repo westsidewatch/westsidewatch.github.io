@@ -1,0 +1,5 @@
+# R10 · 四壁光面
+2026-11-30，接續R09，保留F5/E1。
+多雷新查核：Haus der Kunst [Ellsworth Kelly: Schwarz & Weiß](https://www.hausderkunst.de/en/eintauchen/ellsworth-kelly-schwarz-weiss) 及 Met [Black White](https://www.metmuseum.org/art/collection/search/915129)；從建築光影抽取最少形面，以正負形相鄰關係而非外加照明線表達光。Yale [Movement in Squares](https://bridget-riley.publications.britishart.yale.edu/catalogue/1/)；以方形相鄰及節奏形成空間錯覺，不複製原作。MoMA [Current](https://www.moma.org/collection/works/79998?sov_referrer=theme)；吸收明暗運動、拒絕高頻振動作品牌特徵。
+新方法：以同一消失點(40,24)、外方(4,4)-(60,60)，四壁每個投影點 P=V+s*(A+u*(B-A)-V)，s表示深度截面，u表示同壁橫向位置。以相鄰壁面同一投影邊界直接拼合負形，布林相減而非畫斜線，整體單色，中央透明。G1–G3兩組相鄰壁面直接連接，實際結果近似套框；淘汰。G4–G6改為逐層轉換共享的角部及明暗面，形成折面；G4近壁斜向連接過重，保留全尺寸對照；G5與G6為深化候選。微型使用(39,32)消失點、3/7中央截面與一組四壁負形；首版16px墨量22–24%，過輕，修訂至33–35%；中央36整像素透明。完整數據geometry.json。實際CairoSVG光柵化16/24/32/48/64px，另有大尺寸金/白、白/墨校樣。G5/G6 64px墨量28.78/28.61%，中央121；F5 35.65%、121。32px G5/G6中央49，較F5 64退步。G5/G6共享微型稿，不虛構差異。
+自我評審：G5的連面折轉較自然，G6整體更穩但若干截面像互相錯位；G1–G3證明過度消除交界會減弱隧道；G4–G6遠看仍有部分框架感，16px深度不如F5。保留F5作為尚未被超越的對照。下一輪不擴充候選數，應將F5/G5置入實際導航與頁籤語境做同尺寸、同色、同背景測試，再判斷是否值得微調。原稿R10僅獨立分支，未部署。G1–G4存完整尺寸圖形與測試數據，G5/G6存三尺度原稿；本地校樣另保留。未做真人或正式站瀏覽器驗收。
