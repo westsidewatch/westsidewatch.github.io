@@ -5,6 +5,12 @@ on:
     paths:
       - 'research/holy-spirit-fm-web/**'
       - '.github/workflows/holy-spirit-fm-web.yml'
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'research/holy-spirit-fm-web/**'
+      - '.github/workflows/holy-spirit-fm-web.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +19,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   preview:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'research/holy-spirit-fm-editorial-web')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -21,6 +28,7 @@ jobs:
           sparse-checkout: |
             research/holy-spirit-fm-web
           fetch-depth: 1
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -29,7 +37,9 @@ jobs:
           mkdir -p fm-public
           cp research/holy-spirit-fm-web/index.html fm-public/index.html
           node -e "const fs=require('fs');const s=fs.readFileSync('fm-public/index.html','utf8');new Function(s.split('<script>')[1].split('</script>')[0]);"
-          printf '{"revision":"%s"}\n' "$GITHUB_SHA" > fm-public/release.json
+          REVISION=$(git rev-parse HEAD)
+          printf '{"revision":"%s"}\n' "$REVISION" > fm-public/release.json
+          echo "FM_REVISION=$REVISION" >> "$GITHUB_ENV"
 
       - name: Acquire and inspect open-access reference thumbnails
         continue-on-error: true
@@ -94,12 +104,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy fm-public --project-name=westsidewatch-github-io --branch=holy-spirit-fm --commit-hash="$GITHUB_SHA" --commit-message="Holy Spirit FM research rooms"
+          npx --yes wrangler@4 pages deploy fm-public --project-name=westsidewatch-github-io --branch=holy-spirit-fm --commit-hash="$FM_REVISION" --commit-message="Holy Spirit FM research rooms"
       - name: Verify live content
         run: |
           for i in $(seq 1 12); do
-            if curl -fsSL --max-time 20 "https://holy-spirit-fm.westsidewatch-github-io.pages.dev/?verify=$GITHUB_SHA" -o /tmp/fm-live.html && cmp fm-public/index.html /tmp/fm-live.html; then
-              curl -fsSL --max-time 20 "https://holy-spirit-fm.westsidewatch-github-io.pages.dev/release.json?verify=$GITHUB_SHA" -o /tmp/fm-release-live.json
+            if curl -fsSL --max-time 20 "https://holy-spirit-fm.westsidewatch-github-io.pages.dev/?verify=$FM_REVISION" -o /tmp/fm-live.html && cmp fm-public/index.html /tmp/fm-live.html; then
+              curl -fsSL --max-time 20 "https://holy-spirit-fm.westsidewatch-github-io.pages.dev/release.json?verify=$FM_REVISION" -o /tmp/fm-release-live.json
               cmp fm-public/release.json /tmp/fm-release-live.json
               echo "LIVE SOURCE VERIFIED: https://holy-spirit-fm.westsidewatch-github-io.pages.dev/"
               exit 0
