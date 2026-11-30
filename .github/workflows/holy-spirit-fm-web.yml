@@ -26,6 +26,37 @@ jobs:
           node -e "const fs=require('fs');const s=fs.readFileSync('fm-public/index.html','utf8');new Function(s.split('<script>')[1].split('</script>')[0]);"
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Acquire open-access reference thumbnails
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          import json, pathlib, urllib.request, io
+          from concurrent.futures import ThreadPoolExecutor
+          from PIL import Image
+          p=pathlib.Path('fm-public'); out=p/'references'; out.mkdir(exist_ok=True)
+          text=(p/'index.html').read_text()
+          refs=json.JSONDecoder().raw_decode(text.split('const gongbiReferences=',1)[1])[0]
+          def acquire(item):
+              style, (oid, label, note)=item
+              report={'style':style,'objectId':oid,'reference':label,'note':note,'status':'schematic fallback'}
+              try:
+                  req=urllib.request.Request('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(oid),headers={'User-Agent':'HolySpiritFM-Research/1.0'})
+                  with urllib.request.urlopen(req,timeout=18) as f: obj=json.load(f)
+                  if obj.get('objectID')!=oid or not obj.get('isPublicDomain') or not obj.get('primaryImageSmall'):
+                      raise ValueError('public-domain image unavailable')
+                  req=urllib.request.Request(obj['primaryImageSmall'],headers={'User-Agent':'HolySpiritFM-Research/1.0'})
+                  with urllib.request.urlopen(req,timeout=18) as f: data=f.read(10000001)
+                  if len(data)>10000000: raise ValueError('image too large')
+                  im=Image.open(io.BytesIO(data)).convert('RGB');im.thumbnail((800,800))
+                  if min(im.size)<30: raise ValueError('image too small')
+                  im.save(out/(style+'.jpg'),quality=88)
+                  report.update(status='museum reference',source=obj.get('objectURL'),title=obj.get('title'),license='The Met Open Access / public domain')
+              except Exception as e: report['reason']=str(e)
+              return report
+          with ThreadPoolExecutor(max_workers=4) as pool: reports=list(pool.map(acquire,refs.items()))
+          (p/'reference-report.json').write_text(json.dumps(reports,ensure_ascii=False,indent=2))
+          print(json.dumps(reports,ensure_ascii=False))
+          PY
       - name: Browser acceptance
         run: |
           python3 -m http.server 8765 --directory fm-public > /tmp/fm-server.log 2>&1 &
@@ -36,16 +67,22 @@ jobs:
             const p=await b.newPage();
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto('http://localhost:8765/');
+            await p.getByRole('heading',{name:'第一期 · Facebook 內容與傳播研究',exact:true}).waitFor();
             await p.locator('#files').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({posts:[{id:'test-1',text:'研究測試',category:'測試',metrics:{reactions:{value:0},shares:{value:2}}}]}))});
             await p.getByRole('heading',{name:'研究測試',exact:true}).waitFor();
             if(!await p.getByText('0 / 1',{exact:true}).count())throw Error('explicit zero missing');
             if(!await p.getByText('Threads',{exact:true}).count())throw Error('Threads missing');
             await p.goto('http://localhost:8765/?room=gongbi');
-            if(await p.locator('article.card').count()!==36)throw Error('sample count');
-            await p.locator('article.card textarea').first().fill('reference test');
-            await p.locator('article.card textarea').nth(1).focus();
+            if(await p.locator('article.card:not(.style-card)').count()!==36)throw Error('sample count');
+            if(await p.locator('.style-card').count()!==12)throw Error('style count');
+            if(await p.locator('.style-card img').count()!==12)throw Error('thumbnail count');
+            if(await p.locator('.style-card details pre').count()!==12)throw Error('prompt count');
+            const prompts=await p.locator('.style-card details pre').allTextContents();
+            if(new Set(prompts).size!==12)throw Error('style prompts must differ');
+            await p.locator('article.card:not(.style-card) textarea').first().fill('reference test');
+            await p.locator('article.card:not(.style-card) textarea').nth(1).focus();
             await p.reload();
-            if(await p.locator('article.card textarea').first().inputValue()!=='reference test')throw Error('study persistence');
+            if(await p.locator('article.card:not(.style-card) textarea').first().inputValue()!=='reference test')throw Error('study persistence');
             await p.goto('http://localhost:8765/');
             await p.getByRole('heading',{name:'研究測試',exact:true}).waitFor();
             if(errors.length)throw Error(errors.join(';'));
