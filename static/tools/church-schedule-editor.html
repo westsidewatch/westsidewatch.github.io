@@ -9,13 +9,15 @@ header a{color:#45656b}.eyebrow{font:400 13px var(--ws-type-display-en-sc,serif)
 h1{font-size:clamp(27px,4vw,45px);font-weight:200}h2{font-size:23px;font-weight:400;margin:46px 0 18px;border-bottom:1px solid #b7c9c6;padding-bottom:12px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:18px}.fields label,.schedule-row label{display:block;font-size:14px}
 input,select,textarea{display:block;width:100%;font:inherit;color:inherit;border:1px solid #aebfba;background:white;border-radius:0;padding:9px 12px;margin-top:6px}
+.scripture-row{margin:0 0 15px;padding:12px;border:1px solid #b7c9c6;min-width:0}
+.scripture-row button{justify-self:start}
 .schedule-row{display:grid;grid-template-columns:145px 1fr 1.1fr;gap:15px;padding:15px 0;border-bottom:1px solid #d2dcd9}
 button{border:1px solid #9b803f;background:#e9dfc9;color:inherit;padding:12px 18px;font:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #ab8b43;outline-offset:2px}
 .actions{display:flex;gap:14px;flex-wrap:wrap;margin:35px 0 20px}.note{font-size:13px;color:#54737a;line-height:1.85}
 #preview{background:#eaf0e9;padding:15px 20px;margin:18px 0;white-space:pre-wrap;font-size:13px}
 @media(max-width:690px){.fields,.schedule-row{grid-template-columns:1fr}.schedule-row{gap:8px}header,main,footer{padding:16px}}
-</style><script defer src="/js/church-schedule-editor.js?v=20261129-release"></script></head><body data-ws-scope="tool">
+</style><script defer src="/js/church-schedule-editor.js?v=20261129-variable-scriptures"></script></head><body data-ws-scope="tool">
 <header><a href="/church/visit/#sunday">教會頁</a><span>主日程序資料編輯</span></header>
 <main><p class="eyebrow">LIVING WATER WEST · SUNDAY EDITOR</p><h1>編輯主日崇拜日程</h1>
 <p>只需修改這一份主日資料，P2、3D 教會第二層及靜態教會頁便會同步顯示。此編輯器不保存資料到伺服器，也不需要公開帳號密碼。</p>
@@ -27,7 +29,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <label>主任牧師<input name="pastor"></label><label>司會主席<input name="chair"></label>
 <label>敬拜主領<input name="worshipLeader"></label><label>今日證道<input name="speaker"></label>
 </div><h2>七段崇拜程序</h2><div id="sunday-rows"></div>
-<h2>主題經文</h2><div id="sunday-scriptures"></div>
+<h2>主題經文</h2><div id="sunday-scriptures"></div><button type="button" id="add-sunday-scripture" disabled>新增主題經文</button>
 <h2>下週事奉（可空白）</h2><div class="fields">
 <label>日期<input type="date" name="nextDate"></label><label>證道<input name="nextSpeaker"></label>
 <label>主席<input name="nextChair"></label><label>敬拜<input name="nextWorship"></label>

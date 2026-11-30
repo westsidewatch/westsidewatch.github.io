@@ -2,18 +2,43 @@
 (() => {
 'use strict';
 const root=document.querySelector('#sunday-editor'),rows=document.querySelector('#sunday-rows'),verses=document.querySelector('#sunday-scriptures'),preview=document.querySelector('#preview');
+const addScripture=document.querySelector('#add-sunday-scripture');
 const schedulePath='/data/church/current-sunday.json';
 const repository='westsidewatch/westsidewatch.github.io';
 let original=null;const f=name=>root.elements.namedItem(name);
-const field=(parent,name,label,value)=>{const box=document.createElement('label');box.textContent=label;const inp=document.createElement('input');inp.name=name;inp.value=String(value||'');box.append(inp);parent.append(box);};
+const field=(parent,name,label,value)=>{const box=document.createElement('label');box.textContent=label;const inp=document.createElement('input');inp.name=name;inp.value=String(value||'');box.append(inp);parent.append(box);return inp;};
 fetch(schedulePath,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('missing data');return r.json();}).then(data=>{
  original=data;
  for(const name of ['date','status','theme','serviceTime','location','sermonTitle','pastor','chair','worshipLeader','speaker'])f(name).value=data[name]||'';
  data.schedule.forEach((row,i)=>{const el=document.createElement('div');el.className='schedule-row';field(el,'time'+i,'時間',row.time);field(el,'title'+i,'第 '+(i+1)+' 段名稱',row.title);field(el,'detail'+i,'內容',row.detail);rows.append(el);});
- (data.scriptures||[]).forEach((s,i)=>{const el=document.createElement('div');el.className='fields';el.style.marginBottom='15px';field(el,'ref'+i,'出處',s.reference);field(el,'verse'+i,'經文',s.text);verses.append(el);});
+ (data.scriptures||[]).forEach(scripture=>appendScripture(scripture));
+ addScripture.disabled=false;
  const n=data.nextSunday||{};f('nextDate').value=n.date||'';f('nextSpeaker').value=n.speaker||'';f('nextChair').value=n.chair||'';f('nextWorship').value=n.worshipLeader||'';
  preview.textContent='已載入 '+data.date+' 的 '+(data.status==='archive'?'歷史日程':'現行日程')+'，共七段。';
 }).catch(()=>preview.textContent='原始檔案未能載入，為避免覆蓋日程，本編輯器暫時停止匯出。');
+function appendScripture({reference='',text=''}={}){
+ const row=document.createElement('fieldset');
+ row.className='fields scripture-row';
+ const legend=document.createElement('legend');
+ legend.textContent='主題經文';
+ row.append(legend);
+ const referenceInput=field(row,'scripture-reference','出處',reference);
+ field(row,'scripture-text','經文',text);
+ const remove=document.createElement('button');
+ remove.type='button';
+ remove.textContent='刪除此條經文';
+ remove.addEventListener('click',()=>{
+  const neighbour=row.nextElementSibling||row.previousElementSibling;
+  row.remove();
+  (neighbour?.querySelector('input')||addScripture).focus();
+ });
+ row.append(remove);
+ verses.append(row);
+ return referenceInput;
+}
+
+addScripture.addEventListener('click',()=>appendScripture().focus());
+
 function sundayDate(value,label){
  const date=new Date(value+'T00:00:00Z');
  if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==value||date.getUTCDay()!==0){
@@ -42,7 +67,10 @@ function getData(){
  copy.dateLabel=copy.date===original.date?original.dateLabel:copy.date;
  copy.schedule=original.schedule.map((_,i)=>({time:pick('time'+i),title:pick('title'+i),detail:pick('detail'+i)}));
  if(copy.schedule.some(r=>!r.time||!r.title))throw Error('七段程序的時間與標題均不可留空');
- copy.scriptures=(original.scriptures||[]).map((_,i)=>({reference:pick('ref'+i),text:pick('verse'+i)}));
+ copy.scriptures=Array.from(verses.querySelectorAll('.scripture-row'),row=>({
+  reference:row.querySelector('[name="scripture-reference"]').value.trim(),
+  text:row.querySelector('[name="scripture-text"]').value.trim(),
+ }));
  copy.nextSunday=pick('nextDate')?{date:pick('nextDate'),speaker:pick('nextSpeaker'),chair:pick('nextChair'),worshipLeader:pick('nextWorship')}:null;
  sundayDate(copy.date,'崇拜日期');
  startMinutes(copy.serviceTime,'崇拜時間');
