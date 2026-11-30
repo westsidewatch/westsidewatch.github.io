@@ -212,7 +212,13 @@ const report=[];
       assert.equal(new URL(page.url()).pathname,'/emmaus/');
       assert.ok(await page.locator('.chapter-verse:visible').count()>0);
     }
-    const homeSeal=page.locator('.composition:not([hidden]) .chapter-head a.seal:visible').first();
+    const homeSeal=page.locator('main.workspace .canon-controls a.emmaus-home-link');
+    assert.equal(await homeSeal.count(),1);
+    assert.equal(await page.locator('.composition .chapter-head a.seal').count(),0);
+    const homeGeometry=await homeSeal.evaluate(e=>({left:e.getBoundingClientRect().left,book:e.parentElement.querySelector('label').getBoundingClientRect().left,fill:getComputedStyle(e.querySelector('svg path')).fill,bg:getComputedStyle(e).backgroundColor}));
+    assert.ok(homeGeometry.left<homeGeometry.book,'Westside home icon must be left of the book selector');
+    assert.equal(homeGeometry.fill,'rgb(250, 249, 245)');
+    assert.equal(homeGeometry.bg,'rgb(37, 37, 37)');
     assert.equal(await homeSeal.getAttribute('href'),'/');
     await Promise.all([page.waitForURL(u=>u.origin===new URL(base).origin&&u.pathname==='/',{waitUntil:'commit',timeout:60000}),homeSeal.click({timeout:30000,noWaitAfter:true})]);
     await page.locator('.ws-p2-sevenfold-host').waitFor({state:'attached',timeout:60000});
