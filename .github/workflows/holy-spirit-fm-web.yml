@@ -36,21 +36,20 @@ jobs:
           p=pathlib.Path('fm-public'); out=p/'references'; out.mkdir(exist_ok=True)
           text=(p/'index.html').read_text()
           refs=json.JSONDecoder().raw_decode(text.split('const gongbiReferences=',1)[1])[0]
+          visual=json.JSONDecoder().raw_decode(text.split('const metVisualSources=',1)[1])[0]
           def acquire(item):
               style, (oid, label, note)=item
-              report={'style':style,'objectId':oid,'reference':label,'note':note,'status':'schematic fallback'}
+              report={'style':style,'objectId':oid,'reference':label,'note':note,'status':'reference unavailable'}
               try:
-                  req=urllib.request.Request('https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(oid),headers={'User-Agent':'HolySpiritFM-Research/1.0'})
-                  with urllib.request.urlopen(req,timeout=18) as f: obj=json.load(f)
-                  if obj.get('objectID')!=oid or not obj.get('isPublicDomain') or not obj.get('primaryImageSmall'):
-                      raise ValueError('public-domain image unavailable')
-                  req=urllib.request.Request(obj['primaryImageSmall'],headers={'User-Agent':'HolySpiritFM-Research/1.0'})
+                  # Museum object pages and the corresponding Public Domain images were reviewed individually.
+                  # Use the exact reviewed IIIF image rather than an arbitrary API thumbnail.
+                  req=urllib.request.Request(visual[style],headers={'User-Agent':'HolySpiritFM-Research/1.0'})
                   with urllib.request.urlopen(req,timeout=18) as f: data=f.read(10000001)
                   if len(data)>10000000: raise ValueError('image too large')
                   im=Image.open(io.BytesIO(data)).convert('RGB');im.thumbnail((800,800))
                   if min(im.size)<30: raise ValueError('image too small')
                   im.save(out/(style+'.jpg'),quality=88)
-                  report.update(status='museum reference',source=obj.get('objectURL'),title=obj.get('title'),license='The Met Open Access / public domain')
+                  report.update(status='museum reference',source=visual[style],title=label,license='The Met Open Access / public domain')
               except Exception as e: report['reason']=str(e)
               return report
           with ThreadPoolExecutor(max_workers=4) as pool: reports=list(pool.map(acquire,refs.items()))
@@ -81,7 +80,10 @@ jobs:
             if(await p.locator('#book-part-select').inputValue()!=='BK12')throw Error('book placement selection');
             if(!(await p.locator('.style-card details pre').first().textContent()).includes('binding gutter'))throw Error('spread placement prompt');
             await p.locator('#book-part-select').selectOption('');
-            if(await p.locator('.style-card img').count()!==24)throw Error('thumbnail count');
+            if(await p.locator('.style-card img').count()!==24)throw Error('thumbnail slot count');
+            if(await p.locator('.style-card img[src^="data:image/svg"]').count())throw Error('misleading schematic fallback');
+            const sources=await p.locator('.style-card img').evaluateAll(imgs=>imgs.map(i=>i.getAttribute('src')));
+            if(sources.filter(x=>!x).length!==2)throw Error('expected two explicitly pending technique references');
             if(await p.locator('.style-card details pre').count()!==24)throw Error('prompt count');
             const prompts=await p.locator('.style-card details pre').allTextContents();
             if(new Set(prompts).size!==24)throw Error('style prompts must differ');
