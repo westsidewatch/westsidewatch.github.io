@@ -1,6 +1,6 @@
 {
   "schema": "dawn.library.storefront.v3",
-  "generatedAt": "2026-11-29T18:04:07.951357+00:00",
+  "generatedAt": "2026-11-30T22:50:23.835037+00:00",
   "title": "黎明書局",
   "storagePolicy": "index-only",
   "principle": "映射 ≠ 導入。閱讀 ≠ 收藏。收藏 ≠ 下載。",
@@ -11,6 +11,51 @@
       "kind": "premium-shelf",
       "source": "Standard Ebooks",
       "items": [
+        {
+          "id": "standard-ebooks-an-enquiry-concerning-the-principles-of-morals",
+          "title": "An Enquiry Concerning the Principles of Morals",
+          "author": "David Hume",
+          "language": "en",
+          "source": {
+            "provider": "Standard Ebooks",
+            "url": "https://standardebooks.org/ebooks/david-hume/an-enquiry-concerning-the-principles-of-morals",
+            "downloadUrl": "https://standardebooks.org/ebooks/david-hume/an-enquiry-concerning-the-principles-of-morals/downloads/david-hume_an-enquiry-concerning-the-principles-of-morals.epub?source=feed",
+            "kind": "remote-public-premium"
+          },
+          "cover": {
+            "url": "https://standardebooks.org/ebooks/david-hume/an-enquiry-concerning-the-principles-of-morals/downloads/cover.jpg",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Standard Ebooks"
+          },
+          "quality": "curated-edition",
+          "contentDownloaded": false,
+          "identity": {
+            "provider": "Open Library",
+            "workId": "/works/OL15873903W",
+            "editionId": "OL692732M",
+            "isbn": "0915145464",
+            "coverId": 6836488,
+            "internetArchiveId": "enquiryconcern00hume",
+            "resolvedAt": "2026-11-30T22:50:23.835037+00:00"
+          },
+          "identifiers": {
+            "openLibraryWork": "/works/OL15873903W",
+            "openLibraryEdition": "OL692732M",
+            "isbn": "0915145464"
+          },
+          "alternateSources": [
+            {
+              "provider": "Internet Archive",
+              "url": "https://archive.org/details/enquiryconcern00hume",
+              "kind": "remote-scan",
+              "reader": "Internet Archive BookReader",
+              "rightsStatus": "source-rights-check"
+            }
+          ]
+        },
         {
           "id": "standard-ebooks-confessions-of-zeno",
           "title": "Confessions of Zeno",
@@ -549,50 +594,6 @@
             {
               "provider": "Internet Archive",
               "url": "https://archive.org/details/cihm_09531",
-              "kind": "remote-scan",
-              "reader": "Internet Archive BookReader",
-              "rightsStatus": "source-rights-check"
-            }
-          ]
-        },
-        {
-          "id": "standard-ebooks-the-emperor-of-portugallia",
-          "title": "The Emperor of Portugallia",
-          "author": "Selma Lagerlöf",
-          "language": "en",
-          "source": {
-            "provider": "Standard Ebooks",
-            "url": "https://standardebooks.org/ebooks/selma-lagerlof/the-emperor-of-portugallia/velma-swanston-howard",
-            "downloadUrl": "https://standardebooks.org/ebooks/selma-lagerlof/the-emperor-of-portugallia/velma-swanston-howard/downloads/selma-lagerlof_the-emperor-of-portugallia_velma-swanston-howard.epub?source=feed",
-            "kind": "remote-public-premium"
-          },
-          "cover": {
-            "url": "https://standardebooks.org/ebooks/selma-lagerlof/the-emperor-of-portugallia/velma-swanston-howard/downloads/cover.jpg",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Standard Ebooks"
-          },
-          "quality": "curated-edition",
-          "contentDownloaded": false,
-          "identity": {
-            "provider": "Open Library",
-            "workId": "/works/OL15230731W",
-            "editionId": "OL14006277M",
-            "isbn": null,
-            "coverId": 5835425,
-            "internetArchiveId": "emperorofportuga00lageiala",
-            "resolvedAt": "2026-10-22T14:34:16.894487+00:00"
-          },
-          "identifiers": {
-            "openLibraryWork": "/works/OL15230731W",
-            "openLibraryEdition": "OL14006277M"
-          },
-          "alternateSources": [
-            {
-              "provider": "Internet Archive",
-              "url": "https://archive.org/details/emperorofportuga00lageiala",
               "kind": "remote-scan",
               "reader": "Internet Archive BookReader",
               "rightsStatus": "source-rights-check"
@@ -1168,29 +1169,6 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-yearbooklutheran0000vari",
-          "title": "YEARBOOK LUTHERAN CHURCH IN AMERICA",
-          "author": "VARIOUS",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/yearbooklutheran0000vari",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/yearbooklutheran0000vari",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
           "id": "internet-archive-underglassanalys0000harr",
           "title": "Under the glass : an analysis of church structure",
           "author": "Harris, Charles, 1927-",
@@ -1203,52 +1181,6 @@
           },
           "cover": {
             "url": "https://archive.org/services/img/underglassanalys0000harr",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-whatmustchurchdo0005robe",
-          "title": "What Must the Church Do?",
-          "author": "Robert S. Bilheimer",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/whatmustchurchdo0005robe",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/whatmustchurchdo0005robe",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-isbn_9780984575862",
-          "title": "Different: Reimagining holiness for a wandering church in a watching world.",
-          "author": "Brian Sanders, Mike Patz",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/isbn_9780984575862",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/isbn_9780984575862",
             "mode": "source"
           },
           "rights": {
@@ -1306,29 +1238,6 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-vitalpulpitofchr0000hunt",
-          "title": "The vital pulpit of the Christian church: a series of sermons by representative men among the Disciples of Christ.",
-          "author": "Hunter Beckelhymer",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/vitalpulpitofchr0000hunt",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/vitalpulpitofchr0000hunt",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
           "id": "internet-archive-dailychristianad0000unse_o1j2",
           "title": "Daily Christian advocate : [Proceedings of the ... Jurisdiction Conference of the Methodist Church]",
           "author": "",
@@ -1352,18 +1261,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-tx171jtanis",
-          "title": "Church Street Showing St. Mary's Cathedral",
-          "author": "",
+          "id": "internet-archive-wimbledon19222000000litt",
+          "title": "Wimbledon 1922 - 2002 the changing face of Church Road",
+          "author": "Little, Alan Verfasser",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/tx171jtanis",
+            "url": "https://archive.org/details/wimbledon19222000000litt",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/tx171jtanis",
+            "url": "https://archive.org/services/img/wimbledon19222000000litt",
             "mode": "source"
           },
           "rights": {
@@ -1467,29 +1376,6 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-wi322jtanis",
-          "title": "Methodist Church",
-          "author": "",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/wi322jtanis",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/wi322jtanis",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
           "id": "internet-archive-gov.uscourts.nced.92128",
           "title": "Sweeley v. First United Methodist Church",
           "author": "",
@@ -1534,6 +1420,121 @@
           },
           "quality": "original-scan",
           "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-gov.uscourts.nysd.584357",
+          "title": "Roldan v. 251 Church Street LLC",
+          "author": "",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/gov.uscourts.nysd.584357",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/gov.uscourts.nysd.584357",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-gov.uscourts.nysd.384564",
+          "title": "Building Service 32BJ Health Fund v. St. Philips Church Housing Corp.",
+          "author": "",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/gov.uscourts.nysd.384564",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/gov.uscourts.nysd.384564",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-gov.uscourts.nysd.148737",
+          "title": "Penguin Books USA v. New Christian Church",
+          "author": "",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/gov.uscourts.nysd.148737",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/gov.uscourts.nysd.148737",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-gov.uscourts.nysd.280902",
+          "title": "Matuszewski v. 90 Church Street Limited Partnership",
+          "author": "",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/gov.uscourts.nysd.280902",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/gov.uscourts.nysd.280902",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-windblowethwhere0000maci",
+          "title": "The wind bloweth where it listeth : a history of Almonte United Church and its roots, 1821-1981",
+          "author": "MacIntosh, Winston A. (Winston Archibald), 1919-",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/windblowethwhere0000maci",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/windblowethwhere0000maci",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
         }
       ]
     }
@@ -1548,11 +1549,11 @@
       "Internet Archive": 40
     },
     "identity": {
-      "queriedThisRun": 0,
+      "queriedThisRun": 1,
       "resolved": 13,
       "coversAdded": 0,
       "internetArchiveLinks": 11,
-      "cacheEntries": 268
+      "cacheEntries": 269
     }
   },
   "errors": [
