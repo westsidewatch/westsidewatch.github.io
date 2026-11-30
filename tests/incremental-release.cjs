@@ -120,7 +120,11 @@ const report=[];
       assert.equal(new URL(page.url()).pathname,'/emmaus/');
       assert.ok(await page.locator('.chapter-verse:visible').count()>0);
     }
-    report.push({device,emmausActualClick:true,notesReady:true,verseCount:53,interwovenFamilies:[17,17],...(!live&&{emmausNotePersisted:true,bookNavigationSamePage:true})});
+    const homeSeal=page.locator('.composition:not([hidden]) .chapter-head a.seal:visible').first();
+    assert.equal(await homeSeal.getAttribute('href'),'/');
+    await Promise.all([page.waitForURL(u=>u.pathname==='/',{timeout:60000}),homeSeal.click({timeout:30000})]);
+    await page.locator('.ws-p2-sevenfold-host').waitFor({state:'attached',timeout:60000});
+    report.push({device,emmausHomeReturn:true,emmausActualClick:true,notesReady:true,verseCount:53,interwovenFamilies:[17,17],...(!live&&{emmausNotePersisted:true,bookNavigationSamePage:true})});
     }
     assert.deepEqual(errors,[],'Church/Emmaus browser exceptions: '+errors.join('; '));
     const smoke=[['one','/one/','#cover-books'],['olive','/olive/','.olive-home-stage'],['dawn','/dawn-library/','#p205-prior'],['cinema','/shupian/','#grid'],['fond','/fond/','body']];
