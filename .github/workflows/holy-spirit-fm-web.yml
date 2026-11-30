@@ -1,0 +1,71 @@
+name: Holy Spirit FM research rooms
+on:
+  push:
+    branches: [research/holy-spirit-fm-editorial-web]
+    paths:
+      - 'research/holy-spirit-fm-web/**'
+      - '.github/workflows/holy-spirit-fm-web.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: holy-spirit-fm-research-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate source
+        run: |
+          mkdir -p fm-public
+          cp research/holy-spirit-fm-web/index.html fm-public/index.html
+          node -e "const fs=require('fs');const s=fs.readFileSync('fm-public/index.html','utf8');new Function(s.split('<script>')[1].split('</script>')[0]);"
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Browser acceptance
+        run: |
+          python3 -m http.server 8765 --directory fm-public > /tmp/fm-server.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch({headless:true});
+            const p=await b.newPage();
+            const errors=[];p.on('pageerror',e=>errors.push(e.message));
+            await p.goto('http://localhost:8765/');
+            await p.locator('#files').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({posts:[{id:'test-1',text:'研究測試',category:'測試',metrics:{reactions:{value:0},shares:{value:2}}}]}))});
+            await p.getByRole('heading',{name:'研究測試',exact:true}).waitFor();
+            if(!await p.getByText('0 / 1',{exact:true}).count())throw Error('explicit zero missing');
+            if(!await p.getByText('Threads',{exact:true}).count())throw Error('Threads missing');
+            await p.goto('http://localhost:8765/?room=gongbi');
+            if(await p.locator('article.card').count()!==36)throw Error('sample count');
+            await p.locator('article.card textarea').first().fill('reference test');
+            await p.locator('article.card textarea').nth(1).focus();
+            await p.reload();
+            if(await p.locator('article.card textarea').first().inputValue()!=='reference test')throw Error('study persistence');
+            await p.goto('http://localhost:8765/');
+            await p.getByRole('heading',{name:'研究測試',exact:true}).waitFor();
+            if(errors.length)throw Error(errors.join(';'));
+            await b.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - name: Deploy isolated Cloudflare preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy fm-public --project-name=westsidewatch-github-io --branch=holy-spirit-fm --commit-hash="$GITHUB_SHA" --commit-message="Holy Spirit FM research rooms"
+      - name: Verify live content
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsSL --max-time 20 "https://holy-spirit-fm.westsidewatch-github-io.pages.dev/?verify=$GITHUB_SHA" -o /tmp/fm-live.html && cmp fm-public/index.html /tmp/fm-live.html; then
+              echo "LIVE VERIFIED: https://holy-spirit-fm.westsidewatch-github-io.pages.dev/"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
