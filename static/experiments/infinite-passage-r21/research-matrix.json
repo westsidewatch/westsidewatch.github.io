@@ -1,0 +1,68 @@
+{
+  "status": "research brief only",
+  "source": "0e2bd97aa467cd9db3b506ad4cb2e4c4d621e1d9",
+  "protected": [
+    {
+      "id": "I2",
+      "name": "單壁折廊",
+      "path": "static/experiments/infinite-passage-r15/i2.svg",
+      "blob": "ca837f1bcfb369fd92facbf53ef535a213ee6bf9"
+    },
+    {
+      "id": "I3",
+      "name": "整體側壁",
+      "path": "static/experiments/infinite-passage-r15/i3.svg",
+      "blob": "d818a73419339ad47e94562fb9af5a476b5c436d"
+    },
+    {
+      "id": "M2",
+      "name": "相向光壁",
+      "path": "static/experiments/infinite-passage-r19/m2.svg",
+      "blob": "61253bf5872501d1928e59a199569c82c5d30244"
+    },
+    {
+      "id": "M3",
+      "name": "雙向窗口",
+      "path": "static/experiments/infinite-passage-r19/m3.svg",
+      "blob": "e0c56b85a459706f8d1c4d2f594c4df185cdd02d"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "A",
+      "combination": "I2 × 節制折面",
+      "space": "單向縱深",
+      "experiment": "試驗折面與方塊輪廓的相互生成；比較底面、側面、角面三種構成，不增加層數",
+      "gate": "保留I2清楚的入口、完整方形；不可成為對話框或箭頭"
+    },
+    {
+      "id": "B",
+      "combination": "I3 × 圖底反轉",
+      "space": "雙向進出",
+      "experiment": "只研究共享邊界歸屬、遮擋與前後景閱讀；原I3鎖定，衍生稿另存",
+      "gate": "可同時感到進入與浮出；不可依靠動畫說明或機械接合"
+    },
+    {
+      "id": "C",
+      "combination": "M2 × 主次通道",
+      "space": "雙通道",
+      "experiment": "比較並置、主副及互補負形；改變通道關係而非單純等比縮放",
+      "gate": "兩個通道都可讀；不可退化為單一厚壁或普通窗框"
+    },
+    {
+      "id": "D",
+      "combination": "M3 × 重心反轉",
+      "space": "雙通道反向",
+      "experiment": "比較相向、背向及交錯的內外重心，保持兩個方塊的獨立輪廓",
+      "gate": "反向牽引可見；不可因旋轉或鏡像本身就算新成果"
+    },
+    {
+      "id": "E",
+      "combination": "I3 × M2/M3",
+      "space": "雙向進出＋雙通道",
+      "experiment": "將I3的空間歧義與M2/M3的雙通道關係結合；探索共享負形而非把原圖疊在一起",
+      "gate": "兩種空間特質同時成立，否則保留為發現稿或反例"
+    }
+  ],
+  "production": "W unchanged"
+}
