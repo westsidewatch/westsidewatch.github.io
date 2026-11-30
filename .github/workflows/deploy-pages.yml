@@ -238,6 +238,16 @@ jobs:
           test -f public/fond/manuscripts/kingdom-language/chapter-01.md
           test -f "public/fond/manuscripts/city-building/一萬年的建城禮.md"
           test -f public/fond/manuscripts/cross-shadow/cross-shadow.current-edited-manuscript.v1.md
+      - name: Stage GLEAN canonical static application
+        run: |
+          set -euo pipefail
+          mkdir -p public/calligraphy
+          cp -a static/calligraphy/. public/calligraphy/
+          for file in remote-probe.html frame-studio.html frame-studio.js; do
+            test -s "public/calligraphy/$file"
+            cmp "static/calligraphy/$file" "public/calligraphy/$file"
+          done
+          node --check public/calligraphy/frame-studio.js
       - name: Stage and validate production release fingerprint
         run: python3 scripts/verify_production_release.py stage --root public --sha "$(git rev-parse HEAD)"
       - name: Determine incremental acceptance scope against the actual verified public revision
@@ -344,6 +354,17 @@ jobs:
         uses: actions/deploy-pages@v4
       - name: Verify exact production route bytes
         run: python3 scripts/verify_production_release.py live --manifest release-verification/release-proof.json --base https://westsidewatch.github.io
+      - name: Verify published GLEAN frame studio
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 12); do
+            if curl -fsSL --max-time 20 "https://westsidewatch.github.io/calligraphy/frame-studio.html?verify=$GITHUB_SHA" -o /tmp/glean-frame.html && curl -fsSL --max-time 20 "https://westsidewatch.github.io/calligraphy/frame-studio.js?verify=$GITHUB_SHA" -o /tmp/glean-frame.js && cmp static/calligraphy/frame-studio.html /tmp/glean-frame.html && cmp static/calligraphy/frame-studio.js /tmp/glean-frame.js; then
+              echo "GLEAN frame studio live bytes verified"
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
       - name: Verify published Shupian cinema archive
         shell: bash
         run: |
