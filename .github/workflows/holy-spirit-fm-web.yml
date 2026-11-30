@@ -30,9 +30,7 @@ jobs:
           cp research/holy-spirit-fm-web/index.html fm-public/index.html
           node -e "const fs=require('fs');const s=fs.readFileSync('fm-public/index.html','utf8');new Function(s.split('<script>')[1].split('</script>')[0]);"
           printf '{"revision":"%s"}\n' "$GITHUB_SHA" > fm-public/release.json
-          mkdir -p /tmp/fm-browser-check
-          npm install --prefix /tmp/fm-browser-check --no-save playwright
-          /tmp/fm-browser-check/node_modules/.bin/playwright install --with-deps chromium
+
       - name: Acquire and inspect open-access reference thumbnails
         continue-on-error: true
         run: |
@@ -109,6 +107,11 @@ jobs:
             sleep 10
           done
           exit 1
+      - name: Install browser acceptance tools
+        run: |
+          mkdir -p /tmp/fm-browser-check
+          npm install --prefix /tmp/fm-browser-check --no-save playwright
+          /tmp/fm-browser-check/node_modules/.bin/playwright install --with-deps chromium
       - name: Browser acceptance
         continue-on-error: true
         run: |
