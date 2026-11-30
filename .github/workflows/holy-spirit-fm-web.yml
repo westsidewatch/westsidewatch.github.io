@@ -26,35 +26,59 @@ jobs:
           node -e "const fs=require('fs');const s=fs.readFileSync('fm-public/index.html','utf8');new Function(s.split('<script>')[1].split('</script>')[0]);"
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Acquire open-access reference thumbnails
+      - name: Acquire and inspect open-access reference thumbnails
         run: |
           python3 -m pip install --quiet Pillow
           python3 - <<'PY'
-          import json, pathlib, urllib.request, io
+          import json, pathlib, urllib.request, io, hashlib, time
           from concurrent.futures import ThreadPoolExecutor
-          from PIL import Image
+          from PIL import Image, ImageOps
           p=pathlib.Path('fm-public'); out=p/'references'; out.mkdir(exist_ok=True)
           text=(p/'index.html').read_text()
-          refs=json.JSONDecoder().raw_decode(text.split('const gongbiReferences=',1)[1])[0]
-          visual=json.JSONDecoder().raw_decode(text.split('const metVisualSources=',1)[1])[0]
+          parse=lambda key:json.JSONDecoder().raw_decode(text.split('const '+key+'=',1)[1])[0]
+          refs=parse('gongbiReferences'); visual=parse('metVisualSources'); additional=parse('additionalOriginals')
+          # Detail crops were selected against the exact source images; preserve the full image too.
+          crop={'GB02':(.19,.08,.81,.93),'GB03':(.08,.39,.94,.93),'GB04':(.23,.07,.86,.88),'GB06':(.51,.10,.97,.55),'GB07':(.16,.07,.80,.92),'GB08':(.04,.02,.96,.98),'GB12':(.13,.32,.86,.94)}
+          def read_image(url):
+              err=None
+              for attempt in range(3):
+                  try:
+                      req=urllib.request.Request(url,headers={'User-Agent':'HolySpiritFM-Research/1.0 (public-domain artwork reference)','Accept':'image/jpeg,image/png,image/*'})
+                      with urllib.request.urlopen(req,timeout=30) as f: data=f.read(25000001)
+                      if len(data)>25000000: raise ValueError('image too large')
+                      im=ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert('RGB')
+                      if min(im.size)<200: raise ValueError('source image too small')
+                      return im
+                  except Exception as e: err=e;time.sleep(1+attempt)
+              raise err
+          def write_jpeg(im,path):
+              im=im.copy();im.thumbnail((1200,1200));im.save(path,quality=90)
+              return {'width':im.width,'height':im.height,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
           def acquire(item):
-              style, (oid, label, note)=item
-              report={'style':style,'objectId':oid,'reference':label,'note':note,'status':'reference unavailable'}
+              style,(oid,label,note)=item
+              report={'style':style,'objectId':oid,'reference':label,'note':note,'status':'unavailable'}
               try:
-                  # Museum object pages and the corresponding Public Domain images were reviewed individually.
-                  # Use the exact reviewed IIIF image rather than an arbitrary API thumbnail.
-                  req=urllib.request.Request(visual[style],headers={'User-Agent':'HolySpiritFM-Research/1.0'})
-                  with urllib.request.urlopen(req,timeout=18) as f: data=f.read(10000001)
-                  if len(data)>10000000: raise ValueError('image too large')
-                  im=Image.open(io.BytesIO(data)).convert('RGB');im.thumbnail((800,800))
-                  if min(im.size)<30: raise ValueError('image too small')
-                  im.save(out/(style+'.jpg'),quality=88)
-                  report.update(status='museum reference',source=visual[style],title=label,license='The Met Open Access / public domain')
+                  im=read_image(visual[style])
+                  report.update(status='museum reference',source=visual[style],license='The Met public domain',full=write_jpeg(im,out/(style+'.jpg')))
+                  if style in crop:
+                      x1,y1,x2,y2=crop[style]; detail=im.crop((round(x1*im.width),round(y1*im.height),round(x2*im.width),round(y2*im.height)))
+                      report['detail']=write_jpeg(detail,out/(style+'-detail.jpg'))
               except Exception as e: report['reason']=str(e)
+              if style in additional:
+                  source=additional[style]
+                  try:
+                      im=read_image(source['url'])
+                      report['original']={'source':source['url'],'page':source['page'],'title':source['title'],**write_jpeg(im,out/(style+'-original.jpg'))}
+                  except Exception as e: report['originalError']=str(e)
               return report
           with ThreadPoolExecutor(max_workers=4) as pool: reports=list(pool.map(acquire,refs.items()))
           (p/'reference-report.json').write_text(json.dumps(reports,ensure_ascii=False,indent=2))
           print(json.dumps(reports,ensure_ascii=False))
+          # Do not publish a gallery with broken primary artwork thumbnails.
+          main=['GB01','GB02','GB03','GB04','GB07','GB08','GB09','GB10','GB11','GB12']
+          by={r['style']:r for r in reports}
+          failed=[x for x in main if (x in additional and 'original' not in by[x]) or (x not in additional and by[x]['status']!='museum reference')]
+          if failed: raise SystemExit('Primary artwork acquisition failed: '+', '.join(failed))
           PY
       - name: Browser acceptance
         run: |
@@ -82,8 +106,13 @@ jobs:
             await p.locator('#book-part-select').selectOption('');
             if(await p.locator('.style-card img').count()!==24)throw Error('thumbnail slot count');
             if(await p.locator('.style-card img[src^="data:image/svg"]').count())throw Error('misleading schematic fallback');
-            const sources=await p.locator('.style-card img').evaluateAll(imgs=>imgs.map(i=>i.getAttribute('src')));
-            if(sources.filter(x=>!x).length!==2)throw Error('expected two explicitly pending technique references');
+            if(await p.locator('#art-gallery .style-card').count()!==10)throw Error('artwork gallery count');
+            if(await p.locator('#technique-gallery .style-card').count()!==14)throw Error('technique gallery count');
+            await p.waitForFunction(()=>[...document.querySelectorAll('#art-gallery .art-reference-frame img')].every(i=>i.complete&&i.naturalWidth>0&&getComputedStyle(i).visibility==='visible'),{},{timeout:45000});
+            const artworkSources=await p.locator('#art-gallery .art-reference-frame img').evaluateAll(imgs=>imgs.map(i=>i.currentSrc));
+            if(artworkSources.some(x=>!x.includes('/references/')))throw Error('primary artwork must be served locally');
+            const imageReport=await p.locator('#technique-gallery .art-reference-frame img').evaluateAll(imgs=>imgs.map(i=>({source:i.currentSrc,width:i.naturalWidth})));
+            console.log('Technique reference observations:',JSON.stringify(imageReport));
             if(await p.locator('.style-card details pre').count()!==24)throw Error('prompt count');
             const prompts=await p.locator('.style-card details pre').allTextContents();
             if(new Set(prompts).size!==24)throw Error('style prompts must differ');
@@ -120,3 +149,27 @@ jobs:
             sleep 10
           done
           exit 1
+      - name: Verify published artwork display
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch({headless:true});
+            const p=await b.newPage({viewport:{width:1440,height:1000}});
+            await p.goto('https://holy-spirit-fm.westsidewatch-github-io.pages.dev/?room=gongbi',{waitUntil:'domcontentloaded',timeout:60000});
+            await p.waitForFunction(()=>document.querySelectorAll('#art-gallery .art-reference-frame img').length===10&&[...document.querySelectorAll('#art-gallery .art-reference-frame img')].every(i=>i.complete&&i.naturalWidth>0&&getComputedStyle(i).visibility==='visible'),{},{timeout:60000});
+            await p.locator('#art-gallery').screenshot({path:'/tmp/gongbi-art-gallery.png'});
+            await p.locator('#technique-gallery').screenshot({path:'/tmp/gongbi-techniques.png'});
+            console.log('LIVE ARTWORK DECODE VERIFIED');
+            await b.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gongbi-visual-audit
+          path: |
+            fm-public/reference-report.json
+            /tmp/gongbi-art-gallery.png
+            /tmp/gongbi-techniques.png
+          if-no-files-found: warn
