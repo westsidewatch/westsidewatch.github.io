@@ -1,0 +1,56 @@
+name: Infinite Passage R14 isolated browser review
+on:
+  push:
+    branches: ['design/infinite-passage-icon-r01-20261129']
+    paths: ['static/experiments/infinite-passage-r14/**', 'tests/icon-r14-review.cjs', '.github/workflows/infinite-passage-r14-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: infinite-passage-r14-review
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: artwork
+      - uses: actions/checkout@v4
+        with:
+          ref: '540f46dbd91b5112be86bb465e3d7fac175111ea'
+          path: site
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.167.0'
+          extended: true
+      - name: Build pinned production source with isolated comparison page
+        working-directory: site
+        run: |
+          cp -R ../artwork/static/experiments/infinite-passage-r14 static/experiments/
+          hugo --gc --minify --baseURL "https://westsidewatch-github-io.pages.dev/"
+      - name: Chromium review of original reading page
+        working-directory: artwork
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 4173 --directory ../site/public >/tmp/icon-r14-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          node tests/icon-r14-review.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: icon-r14-browser-review
+          path: artwork/artifacts/icon-r14/
+          if-no-files-found: warn
+      - name: Publish isolated preview only
+        working-directory: site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=icon-r14-review --commit-hash="${GITHUB_SHA}" --commit-message="Infinite Passage isolated review"
+          echo 'https://icon-r14-review.westsidewatch-github-io.pages.dev/experiments/infinite-passage-r14/' >> "$GITHUB_STEP_SUMMARY"
