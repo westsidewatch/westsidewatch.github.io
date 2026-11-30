@@ -50,11 +50,6 @@
  document.addEventListener('visibilitychange',update);
  document.querySelector('.sites-home-film iframe')?.addEventListener('load',()=>{const frame=document.querySelector('.sites-home-film iframe');if(frame)delete frame.dataset.playbackPaused;update()});
  menu?.addEventListener('toggle',()=>{if(menu.open)nav.dataset.navHidden='false';document.documentElement.classList.toggle('ws-home-menu-open',Boolean(menu.open));update()});
- const preview=nav.querySelector('.ws-nav-hover-preview');
- const previewFrame=preview?.querySelector('iframe');
- const previewCaption=preview?.querySelector('.ws-nav-hover-preview__caption');
- const previewSources={church:'/p2/living-water.html?churchPreview=1',magazine:'/first-look-editorial/magazine.html',bible:'/first-look-editorial/bible.html',sermon:'/first-look-editorial/sermon.html',book:'/first-look-editorial/book.html',cinema:'/first-look-editorial/cinema.html',life:'/first-look-editorial/life.html'};
- let previewKey='';
  const summary=menu?.querySelector('summary');
  const panel=menu?.querySelector('.sites-home-nav__panel');
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -175,14 +170,6 @@
  };
  summary?.addEventListener('click',event=>{event.preventDefault();if(menu.open&&!closing)closeCurtain();else openCurtain()});
  window.addEventListener('resize',()=>{if(!timeline||!menu.open)return;const progress=timeline.progress();timeline.kill();prepare();timeline.progress(progress).pause();if(opened)root.classList.add('ws-dawn-open');},{passive:true});
- const showPreview=(link)=>{const match=link.getAttribute('href')?.match(/^#first-look-(church|magazine|bible|sermon|book|cinema|life)$/);if(!match||!previewFrame)return;const key=match[1];if(key!==previewKey){previewKey=key;previewFrame.src=previewSources[key];}if(previewCaption)previewCaption.textContent=link.textContent.trim();preview?.classList.add('is-visible');};
- const clearPreview=()=>{preview?.classList.remove('is-visible')};
- menu?.querySelectorAll('.sites-home-nav__panel-links>a').forEach(link=>{
-  link.addEventListener('pointerenter',()=>showPreview(link));
-  link.addEventListener('focus',()=>showPreview(link));
- });
- menu?.addEventListener('pointerleave',clearPreview);
- menu?.addEventListener('focusout',event=>{if(!menu.contains(event.relatedTarget))clearPreview()});
  menu?.querySelectorAll('a').forEach(a=>a.addEventListener('click',event=>{const hash=a.getAttribute('href');timeline?.pause(0);menu.open=false;opened=false;closing=false;root.classList.remove('ws-dawn-active','ws-dawn-open');nav.dataset.navHidden='false';if(hash?.startsWith('#')){const target=document.getElementById(hash.slice(1));if(target){event.preventDefault();history.pushState(null,'',hash);requestAnimationFrame(()=>target.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'}));}}}));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.open){closeCurtain();menu.querySelector('summary')?.focus()}});
  document.addEventListener('pointerdown',e=>{if(menu?.open&&!menu.contains(e.target))closeCurtain()});

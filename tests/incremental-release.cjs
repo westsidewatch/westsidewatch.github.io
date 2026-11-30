@@ -75,6 +75,27 @@ const report=[];
    }
    page.on('pageerror',e=>errors.push(e.message));
    try {
+    // The homepage navigation must remain click-only, for all seven realms.
+    if(plan.changed_routes.includes('/')||plan.changed_paths.some(p=>p==='static/js/first-look-host.js'||p==='static/css/sevenfold-dawn.css')){
+      await navigate(page,'/');
+      const menu=page.locator('.sites-home-nav--floating .sites-home-nav__details');
+      await menu.locator('summary').click();
+      await page.waitForFunction(()=>document.querySelector('.sites-home-nav--floating .sites-home-nav__details')?.open===true);
+      const links=menu.locator('.sites-home-nav__panel-links > a');
+      assert.equal(await links.count(),8);
+      const initial=page.url();
+      const expected=await links.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
+      assert.deepEqual(expected,['#first-look-church','#first-look-magazine','/emmaus/','#first-look-sermon','/dawn-library/','#first-look-cinema','#first-look-life','/dore/search/']);
+      for(const link of await links.all()){
+        if(device==='desktop')await link.hover({timeout:15000});
+        await link.focus();
+        assert.equal(await menu.locator('iframe').count(),0,'Menu must not load a hover preview');
+        assert.equal(page.url(),initial,'Hover/focus must not navigate');
+      }
+      await menu.locator('summary').click();
+      await page.waitForFunction(()=>!document.querySelector('.sites-home-nav--floating .sites-home-nav__details')?.open);
+      report.push({device,homeMenuClickOnly:true,entries:expected.length,noPreviewIframe:true});
+    }
     const host=page.locator('.ws-p2-sevenfold-host');
     const dawn=page.frameLocator('.ws-p2-sevenfold-host>iframe');
     const olive=dawn.frameLocator('#p205-prior');
