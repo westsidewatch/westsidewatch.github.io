@@ -5,6 +5,9 @@ import argparse, concurrent.futures, datetime, hashlib, json, pathlib, re, time,
 
 SUNDAY_DATA = "/data/church/current-sunday.json"
 ROUTES = {
+    "/calligraphy/remote-probe.html": "calligraphy/remote-probe.html",
+    "/calligraphy/frame-studio.html": "calligraphy/frame-studio.html",
+    "/calligraphy/frame-studio.js": "calligraphy/frame-studio.js",
     SUNDAY_DATA: "data/church/current-sunday.json",
     "/tools/church-schedule-editor.html": "tools/church-schedule-editor.html",
     "/js/church-schedule-editor.js": "js/church-schedule-editor.js",
