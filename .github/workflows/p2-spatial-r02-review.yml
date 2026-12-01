@@ -1,0 +1,137 @@
+name: P2 R02 isolated visual review
+on:
+  push:
+    branches: ['design/p2-sevenfold-spatial-r01-20261201']
+    paths: ['static/experiments/p2-sevenfold-spatial-r01.html', '.github/workflows/p2-spatial-r02-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: p2-spatial-r02-review
+  cancel-in-progress: true
+jobs:
+  isolated-preview:
+    if: github.ref == 'refs/heads/design/p2-sevenfold-spatial-r01-20261201'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialize pinned design review
+        run: |
+          git submodule update --init vendor/impeccable
+          test "$(git -C vendor/impeccable rev-parse HEAD)" = "d0a9235405a0e7878f6dc674679806d580fd5d8e"
+          .agents/skills/impeccable/scripts/impeccable engine-probe
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.167.0'
+          extended: true
+      - name: Build isolated seven-realm study
+        run: |
+          hugo --gc --minify --baseURL "https://westsidewatch-github-io.pages.dev/"
+          test -s public/experiments/p2-sevenfold-spatial-r01.html
+      - name: Impeccable context and source review
+        run: |
+          set -eu
+          mkdir -p artifacts/p2-r02
+          tool=.agents/skills/impeccable/scripts/impeccable
+          target=static/experiments/p2-sevenfold-spatial-r01.html
+          "$tool" context --target "$target" > artifacts/p2-r02/context.txt 2>&1
+          rc=0
+          "$tool" detect --json "$target" > artifacts/p2-r02/source.json 2> artifacts/p2-r02/source-stderr.txt || rc=$?
+          cat artifacts/p2-r02/source.json
+          test "$rc" = 0 || test "$rc" = 2
+          python3 -m json.tool artifacts/p2-r02/source.json >/dev/null
+      - name: Actual seven-realm browser and motion proof
+        run: |
+          set -eu
+          npm install --no-save --no-package-lock playwright
+          npx playwright install chromium
+          python3 -m http.server 4173 --directory public >/tmp/p2-r02-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          url=http://127.0.0.1:4173/experiments/p2-sevenfold-spatial-r01.html
+          for attempt in $(seq 1 30); do curl -fsS "$url" >/dev/null && break || sleep 1; done
+          curl -fsS "$url" >/dev/null
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          (async()=>{
+            const browser = await chromium.launch({headless:true});
+            const url='http://127.0.0.1:4173/experiments/p2-sevenfold-spatial-r01.html';
+            const out='artifacts/p2-r02';
+            const proof=[];
+            for(const [name,viewport,reducedMotion] of [
+              ['desktop',{width:1440,height:900},'no-preference'],
+              ['mobile',{width:390,height:844},'no-preference'],
+              ['reduced',{width:1280,height:900},'reduce']
+            ]){
+              const p=await browser.newPage({viewport,reducedMotion});
+              const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+              await p.goto(url,{waitUntil:'domcontentloaded'});
+              await p.evaluate(()=>document.fonts.ready);
+              assert.equal(await p.locator('.realm').count(),7);
+              assert.equal(await p.locator('.r4 .portraits figure').count(),12);
+              assert.equal(await p.locator('.spirit-poster').count(),1);
+              assert.equal(await p.locator('.r6 .spirit-poster a,.r6 .spirit-poster button').count(),0);
+              assert.equal(await p.locator('.calendar [aria-current=date]').count(),1);
+              const modes=name==='desktop'?[0,1,2,3,4,5,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6];
+              for(let step=0;step<modes.length;step++){
+                const i=modes[step];
+                await p.locator('.index a').nth(i).click();
+                if(name==='desktop'){
+                  await p.waitForTimeout(340);
+                  if(step>0)await p.screenshot({path:out+'/'+name+'-motion-'+step+'.png'});
+                  await p.waitForTimeout(420);
+                  assert.equal(await p.locator('.realm.is-current').getAttribute('id'),'realm-'+(i+1));
+                  assert.equal(await p.locator('.twin-stage').getAttribute('data-pose'),String(i));
+                }else{
+                  await p.locator('#realm-'+(i+1)).scrollIntoViewIfNeeded();
+                  assert.equal(await p.locator('#realm-'+(i+1)).isVisible(),true);
+                }
+                const m=await p.evaluate(i=>{
+                  const a=document.querySelector('#realm-'+(i+1));
+                  const visible=[...a.querySelectorAll('.half-content img')].map(x=>({src:x.getAttribute('src'),loaded:x.complete&&x.naturalWidth>0}));
+                  const stage=document.querySelector('.twin-stage');
+                  const bounds=stage.getBoundingClientRect();
+                  const twins=[...stage.querySelectorAll('.twin')].map(t=>{let b=t.getBoundingClientRect();return{overflow:t.scrollHeight>t.clientHeight+2,clipped:b.bottom>bounds.bottom+2||b.right>bounds.right+2}});
+                  return{realm:i+1,overflow:document.documentElement.scrollWidth>innerWidth+2,visible,twins};
+                },i);
+                assert(!m.overflow,'horizontal overflow '+name+' '+i);
+                proof.push({name,step,...m});
+                await p.screenshot({path:out+'/'+name+'-settled-'+step+'.png'});
+              }
+              assert.deepEqual(errors,[]);
+              await p.close();
+            }
+            await browser.close();
+            fs.writeFileSync(out+'/browser-proof.json',JSON.stringify(proof,null,2));
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+          tool=.agents/skills/impeccable/scripts/impeccable
+          for size in 1440x900 390x844; do
+            rc=0
+            "$tool" detect --json "$url" --viewport "$size" > "artifacts/p2-r02/browser-$size.json" 2> "artifacts/p2-r02/browser-$size-stderr.txt" || rc=$?
+            cat "artifacts/p2-r02/browser-$size.json"
+            test "$rc" = 0 || test "$rc" = 2
+            python3 -m json.tool "artifacts/p2-r02/browser-$size.json" >/dev/null
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2-r02-visual-evidence
+          path: artifacts/p2-r02/
+          if-no-files-found: warn
+      - name: Deploy isolated study only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=p2-spatial-r02 --commit-hash="$GITHUB_SHA" --commit-message="P2 R02 isolated design study"
+          url=https://p2-spatial-r02.westsidewatch-github-io.pages.dev/experiments/p2-sevenfold-spatial-r01.html
+          for attempt in $(seq 1 20); do
+            if curl -fsS "$url" | grep -q 'spirit-poster'; then echo "$url" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            sleep 3
+          done
+          exit 1
