@@ -2,7 +2,7 @@ name: Impeccable R22 one-time critique
 on:
   push:
     branches: ['design/infinite-passage-icon-r01-20261129']
-    paths: ['.github/workflows/impeccable-r22-review.yml']
+    paths: ['.github/workflows/impeccable-r22-review.yml', 'static/experiments/infinite-passage-r22/index.html']
   workflow_dispatch:
 permissions:
   contents: read
