@@ -35,15 +35,18 @@ jobs:
           mkdir -p "$(dirname "$target")"
           cp "../artwork/$target" "$target"
           tool=.agents/skills/impeccable/scripts/impeccable
-          "$tool" context --target "$target" > "$out/context.txt" 2>&1
-          ctx=$?
-          "$tool" critique-storage slug "$target" > "$out/slug.txt" 2>&1
-          slug=$?
-          "$tool" detect --json "$target" > "$out/source.json" 2>"$out/source-stderr.txt"
-          rc=$?
+          ctx=0
+          "$tool" context --target "$target" > "$out/context.txt" 2>&1 || ctx=$?
+          slug=0
+          "$tool" critique-storage slug "$target" > "$out/slug.txt" 2>&1 || slug=$?
+          rc=0
+          "$tool" detect --json "$target" > "$out/source.json" 2>"$out/source-stderr.txt" || rc=$?
           printf 'context=%s\nslug=%s\nsource_detect=%s\n' "$ctx" "$slug" "$rc" | tee "$out/exit-codes.txt"
-          cat "$out/source.json"
+          cat "$out/context.txt" "$out/slug.txt" "$out/source-stderr.txt" "$out/source.json"
+          test "$ctx" = 0
+          test "$slug" = 0
           test "$rc" = 0 || test "$rc" = 2
+          python3 -m json.tool "$out/source.json" >/dev/null
       - name: Browser detector at desktop and mobile
         working-directory: context
         run: |
@@ -54,13 +57,22 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           url=http://127.0.0.1:4173/experiments/infinite-passage-r19/
-          for size in 1280x900 390x844; do
-            "$tool" detect --json "$url" --viewport "$size" > "$out/browser-$size.json" 2>"$out/browser-$size-stderr.txt"
-            rc=$?
-            printf 'browser_%s=%s\n' "$size" "$rc" | tee -a "$out/exit-codes.txt"
-            cat "$out/browser-$size.json"
-            if [ "$rc" != 0 ] && [ "$rc" != 2 ]; then echo "Browser detector unavailable at $size"; fi
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$url" >/dev/null; then break; fi
+            sleep 1
           done
+          curl -fsS "$url" >/dev/null
+          failed=0
+          for size in 1280x900 390x844; do
+            rc=0
+            "$tool" detect --json "$url" --viewport "$size" > "$out/browser-$size.json" 2>"$out/browser-$size-stderr.txt" || rc=$?
+            printf 'browser_%s=%s\n' "$size" "$rc" | tee -a "$out/exit-codes.txt"
+            cat "$out/browser-$size-stderr.txt" "$out/browser-$size.json"
+            if { [ "$rc" != 0 ] && [ "$rc" != 2 ]; } || ! python3 -m json.tool "$out/browser-$size.json" >/dev/null; then
+              echo "::error::Browser detector failed at $size"; failed=1
+            fi
+          done
+          test "$failed" = 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
