@@ -1,0 +1,98 @@
+{
+  "reference": [
+    {
+      "id": "I2",
+      "path": "M60,60L60,4L4,4L4,60Z M12,8L56,8L56,52L24,52L32,44L52,44L52,16L24,16L24,44L12,52Z M28,20L48,20L48,40L28,40Z",
+      "blob": "ca837f1bcfb369fd92facbf53ef535a213ee6bf9",
+      "source": "static/experiments/infinite-passage-r15/i2.svg"
+    },
+    {
+      "id": "I3",
+      "path": "M60,60L60,4L4,4L4,60Z M12,48L24,44L52,44L52,16L24,16L12,20L12,8L56,8L56,52L12,52Z M28,20L48,20L48,40L28,40Z",
+      "blob": "d818a73419339ad47e94562fb9af5a476b5c436d",
+      "source": "static/experiments/infinite-passage-r15/i3.svg"
+    },
+    {
+      "id": "M2",
+      "path": "M4 4H60V60H4Z M12 8H56V52H12Z M20 16H52V48H20Z M24 24H44V44H24Z",
+      "blob": "61253bf5872501d1928e59a199569c82c5d30244",
+      "source": "static/experiments/infinite-passage-r19/m2.svg"
+    },
+    {
+      "id": "M3",
+      "path": "M4 4H60V60H4Z M8 12H52V56H8Z M12 20H44V52H12Z M20 24H40V44H20Z",
+      "blob": "e0c56b85a459706f8d1c4d2f594c4df185cdd02d",
+      "source": "static/experiments/infinite-passage-r19/m3.svg"
+    }
+  ],
+  "variants": [
+    {
+      "id": "N1",
+      "name": "單折雙壁",
+      "combination": "I2 × M2",
+      "path": "M60,60L60,4L4,4L4,60Z M24,48L52,48L52,16L20,16L20,44L12,52L12,8L56,8L56,52L20,52Z M24,24L44,24L44,44L28,44L24,44Z",
+      "ink16": 45.51,
+      "components": 1,
+      "review": "延續I2折廊，內方上下壁厚與重心改變，保留深入感；下部重量增加。"
+    },
+    {
+      "id": "N2",
+      "name": "反向折廊",
+      "combination": "I2 × M3",
+      "path": "M60,60L60,4L4,4L4,60Z M8,12L52,12L52,52L44,44L44,20L12,20L12,52L36,52L52,56L8,56Z M20,24L40,24L40,44L36,44L20,44Z",
+      "ink16": 46.07,
+      "components": 1,
+      "review": "內方偏左下與右下折面形成反向重心；下方斜角過尖，小尺度有對話框聯想。"
+    },
+    {
+      "id": "N3",
+      "name": "相向側壁",
+      "combination": "I3 × M2",
+      "path": "M60,4L4,4L4,60L60,60Z M12,8L56,8L56,52L12,52L12,48L20,44L20,48L52,48L52,16L20,16L20,20L12,16Z M44,24L44,44L24,44L24,24Z",
+      "ink16": 50.01,
+      "components": 1,
+      "review": "I3共享左壁與M2偏重內壁；雙向閱讀存在但輪廓階梯及墨量偏重。"
+    },
+    {
+      "id": "N4",
+      "name": "逆向光壁",
+      "combination": "I3 × M3",
+      "path": "M60,4L4,4L4,60L60,60Z M12,20L12,52L44,52L44,48L52,44L52,56L8,56L8,12L52,12L44,20Z M40,24L40,44L20,44L20,24Z",
+      "ink16": 50.41,
+      "components": 1,
+      "review": "右側整面與左下內方反向牽引，兩個負形開口的節奏不對稱；比N3更有整體感，仍厚重。"
+    },
+    {
+      "id": "N5",
+      "name": "交錯雙框",
+      "combination": "M2 × M3",
+      "path": "M60,60L60,4L4,4L4,60Z M8,8L56,8L56,56L8,56Z M48,48L48,16L16,16L16,48Z M20,24L40,24L40,44L20,44Z",
+      "ink16": 35.55,
+      "components": 2,
+      "review": "無連接、均衡外框與反向內壁，作雙通道純形對照；立體線索弱，保留反例。"
+    },
+    {
+      "id": "N6",
+      "name": "對角雙通道",
+      "combination": "共享負形 × 反向折面",
+      "path": "M60,4L4,4L4,60L60,60Z M52,12L52,48L48,44L48,16L16,16L16,20L8,12Z M8,20L16,28L16,48L44,48L52,56L8,56Z M40,20L40,40L20,40L20,20Z",
+      "ink16": 47.03,
+      "components": 1,
+      "review": "相對角的折面將環形負空間分成兩個獨立通道，新的拓撲關係；斜向牽引清楚，仍需警惕鏈接符號及尖角。"
+    }
+  ],
+  "sizes": [
+    16,
+    24,
+    32,
+    36,
+    48,
+    64
+  ],
+  "dpr": [
+    1,
+    2
+  ],
+  "metrics": "CairoSVG actual raster; stable 8-neighbour alpha>=128 components at all sizes; all interior aperture pixels alpha=0",
+  "status": "study only"
+}
