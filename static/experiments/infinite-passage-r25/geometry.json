@@ -1,0 +1,786 @@
+{
+  "reference": [
+    {
+      "id": "I2",
+      "path": "M60,60L60,4L4,4L4,60Z M12,8L56,8L56,52L24,52L32,44L52,44L52,16L24,16L24,44L12,52Z M28,20L48,20L48,40L28,40Z",
+      "blob": "ca837f1bcfb369fd92facbf53ef535a213ee6bf9",
+      "source": "static/experiments/infinite-passage-r15/i2.svg",
+      "name": "單壁折廊"
+    },
+    {
+      "id": "I3",
+      "path": "M60,60L60,4L4,4L4,60Z M12,48L24,44L52,44L52,16L24,16L12,20L12,8L56,8L56,52L12,52Z M28,20L48,20L48,40L28,40Z",
+      "blob": "d818a73419339ad47e94562fb9af5a476b5c436d",
+      "source": "static/experiments/infinite-passage-r15/i3.svg",
+      "name": "整體側壁"
+    },
+    {
+      "id": "M2",
+      "path": "M4 4H60V60H4Z M12 8H56V52H12Z M20 16H52V48H20Z M24 24H44V44H24Z",
+      "blob": "61253bf5872501d1928e59a199569c82c5d30244",
+      "source": "static/experiments/infinite-passage-r19/m2.svg",
+      "name": "相向光壁"
+    },
+    {
+      "id": "M3",
+      "path": "M4 4H60V60H4Z M8 12H52V56H8Z M12 20H44V52H12Z M20 24H40V44H20Z",
+      "blob": "e0c56b85a459706f8d1c4d2f594c4df185cdd02d",
+      "source": "static/experiments/infinite-passage-r19/m3.svg",
+      "name": "雙向窗口"
+    },
+    {
+      "id": "N6",
+      "name": "對角雙通道",
+      "combination": "共享負形 × 反向折面",
+      "path": "M60,4L4,4L4,60L60,60Z M52,12L52,48L48,44L48,16L16,16L16,20L8,12Z M8,20L16,28L16,48L44,48L52,56L8,56Z M40,20L40,40L20,40L20,20Z",
+      "ink16": 47.03,
+      "components": 1,
+      "review": "相對角的折面將環形負空間分成兩個獨立通道，新的拓撲關係；斜向牽引清楚，仍需警惕鏈接符號及尖角。",
+      "source": "static/experiments/infinite-passage-r22/n6.svg"
+    },
+    {
+      "id": "O4",
+      "name": "相鄰雙門",
+      "combination": "I2 × 不等雙通道",
+      "path": "M60,4L4,4L4,60L60,60Z M8,8L56,8L56,56L20,56L28,48L48,48L48,20L20,20L8,12Z M20,28L20,48L8,56L8,24Z M44,44L24,44L24,24L44,24Z",
+      "aperture": [
+        24,
+        24,
+        44,
+        44
+      ],
+      "holes": 3,
+      "ink": [
+        34.56,
+        34.47,
+        34.56,
+        34.52,
+        34.57,
+        34.57,
+        34.56,
+        34.57,
+        34.57,
+        34.54,
+        34.57,
+        34.57
+      ],
+      "clear": [
+        25,
+        49,
+        100,
+        100,
+        225,
+        400,
+        100,
+        225,
+        400,
+        484,
+        900,
+        1600
+      ],
+      "components": 1,
+      "review": "同側兩折面而非對角相接，將大環廊與左側小通道分離。主次空間明確，5×5中心；保留為優先研究稿。",
+      "source": "static/experiments/infinite-passage-r23/o4.svg"
+    }
+  ],
+  "variants": [
+    {
+      "id": "Q1",
+      "name": "階面門檻",
+      "combination": "I2 × 直角遮擋",
+      "path": "M4,4L4,60L60,60L60,4Z M8,8L56,8L56,52L28,52L28,48L48,48L48,20L20,20L20,36L16,36L16,44L8,44Z M44,24L44,44L24,44L24,24Z",
+      "aperture": [
+        24,
+        24,
+        44,
+        44
+      ],
+      "holes": 2,
+      "geometryType": "Polygon",
+      "components4At16": 1,
+      "metrics": [
+        {
+          "size": 16,
+          "dpr": 1,
+          "ink": 38.28,
+          "components8": 1,
+          "clear": 25,
+          "total": 25
+        },
+        {
+          "size": 24,
+          "dpr": 1,
+          "ink": 38.33,
+          "components8": 1,
+          "clear": 49,
+          "total": 49
+        },
+        {
+          "size": 32,
+          "dpr": 1,
+          "ink": 38.28,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 36,
+          "dpr": 1,
+          "ink": 38.34,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 48,
+          "dpr": 1,
+          "ink": 38.28,
+          "components8": 1,
+          "clear": 225,
+          "total": 225
+        },
+        {
+          "size": 64,
+          "dpr": 1,
+          "ink": 38.28,
+          "components8": 1,
+          "clear": 400,
+          "total": 400
+        },
+        {
+          "size": 16,
+          "dpr": 2,
+          "ink": 38.28,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 24,
+          "dpr": 2,
+          "ink": 38.28,
+          "components8": 1,
+          "clear": 225,
+          "total": 225
+        },
+        {
+          "size": 32,
+          "dpr": 2,
+          "ink": 38.28,
+          "components8": 1,
+          "clear": 400,
+          "total": 400
+        },
+        {
+          "size": 36,
+          "dpr": 2,
+          "ink": 38.3,
+          "components8": 1,
+          "clear": 484,
+          "total": 484
+        },
+        {
+          "size": 48,
+          "dpr": 2,
+          "ink": 38.28,
+          "components8": 1,
+          "clear": 900,
+          "total": 900
+        },
+        {
+          "size": 64,
+          "dpr": 2,
+          "ink": 38.28,
+          "components8": 1,
+          "clear": 1600,
+          "total": 1600
+        }
+      ],
+      "review": "左下方由階梯遮擋取代折面；內外關係清楚，卻缺少I2的深入感。"
+    },
+    {
+      "id": "Q2",
+      "name": "相向雙壁",
+      "combination": "N6 × 正交雙通道",
+      "path": "M4,4L4,60L60,60L60,4Z M8,8L56,8L56,36L48,36L48,16L20,16L20,24L8,24Z M24,40L24,20L44,20L44,40Z M56,40L56,56L8,56L8,32L16,32L16,48L44,48L44,40Z",
+      "aperture": [
+        24,
+        20,
+        44,
+        40
+      ],
+      "holes": 3,
+      "geometryType": "Polygon",
+      "components4At16": 1,
+      "metrics": [
+        {
+          "size": 16,
+          "dpr": 1,
+          "ink": 36.33,
+          "components8": 1,
+          "clear": 25,
+          "total": 25
+        },
+        {
+          "size": 24,
+          "dpr": 1,
+          "ink": 36.36,
+          "components8": 1,
+          "clear": 49,
+          "total": 49
+        },
+        {
+          "size": 32,
+          "dpr": 1,
+          "ink": 36.33,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 36,
+          "dpr": 1,
+          "ink": 36.38,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 48,
+          "dpr": 1,
+          "ink": 36.33,
+          "components8": 1,
+          "clear": 225,
+          "total": 225
+        },
+        {
+          "size": 64,
+          "dpr": 1,
+          "ink": 36.33,
+          "components8": 1,
+          "clear": 400,
+          "total": 400
+        },
+        {
+          "size": 16,
+          "dpr": 2,
+          "ink": 36.33,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 24,
+          "dpr": 2,
+          "ink": 36.33,
+          "components8": 1,
+          "clear": 225,
+          "total": 225
+        },
+        {
+          "size": 32,
+          "dpr": 2,
+          "ink": 36.33,
+          "components8": 1,
+          "clear": 400,
+          "total": 400
+        },
+        {
+          "size": 36,
+          "dpr": 2,
+          "ink": 36.34,
+          "components8": 1,
+          "clear": 484,
+          "total": 484
+        },
+        {
+          "size": 48,
+          "dpr": 2,
+          "ink": 36.33,
+          "components8": 1,
+          "clear": 900,
+          "total": 900
+        },
+        {
+          "size": 64,
+          "dpr": 2,
+          "ink": 36.33,
+          "components8": 1,
+          "clear": 1600,
+          "total": 1600
+        }
+      ],
+      "review": "相向的兩個正交界面形成兩條不等負形，易被讀成平面迷宮。"
+    },
+    {
+      "id": "Q3",
+      "name": "錯位交織",
+      "combination": "P5 × 完整外方",
+      "path": "M4,4L4,60L60,60L60,4Z M8,8L56,8L56,20L44,20L44,16L20,16L20,40L8,40Z M24,24L44,24L44,44L24,44Z M8,56L8,48L20,48L20,52L48,52L48,28L56,28L56,56Z",
+      "aperture": [
+        24,
+        24,
+        44,
+        44
+      ],
+      "holes": 3,
+      "geometryType": "Polygon",
+      "components4At16": 1,
+      "metrics": [
+        {
+          "size": 16,
+          "dpr": 1,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 25,
+          "total": 25
+        },
+        {
+          "size": 24,
+          "dpr": 1,
+          "ink": 38.72,
+          "components8": 1,
+          "clear": 49,
+          "total": 49
+        },
+        {
+          "size": 32,
+          "dpr": 1,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 36,
+          "dpr": 1,
+          "ink": 38.73,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 48,
+          "dpr": 1,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 225,
+          "total": 225
+        },
+        {
+          "size": 64,
+          "dpr": 1,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 400,
+          "total": 400
+        },
+        {
+          "size": 16,
+          "dpr": 2,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 24,
+          "dpr": 2,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 225,
+          "total": 225
+        },
+        {
+          "size": 32,
+          "dpr": 2,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 400,
+          "total": 400
+        },
+        {
+          "size": 36,
+          "dpr": 2,
+          "ink": 38.69,
+          "components8": 1,
+          "clear": 484,
+          "total": 484
+        },
+        {
+          "size": 48,
+          "dpr": 2,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 900,
+          "total": 900
+        },
+        {
+          "size": 64,
+          "dpr": 2,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 1600,
+          "total": 1600
+        }
+      ],
+      "review": "交替方向的T形界面帶來平面節奏，但有插接件聯想。"
+    },
+    {
+      "id": "Q4",
+      "name": "共享方域",
+      "combination": "P4 × 完整外方",
+      "path": "M4,4L4,60L60,60L60,4Z M8,8L40,8L40,16L20,16L20,40L8,40Z M24,24L44,24L44,44L24,44Z M24,56L24,48L48,48L48,24L56,24L56,56Z",
+      "aperture": [
+        24,
+        24,
+        44,
+        44
+      ],
+      "holes": 3,
+      "geometryType": "Polygon",
+      "components4At16": 1,
+      "metrics": [
+        {
+          "size": 16,
+          "dpr": 1,
+          "ink": 42.58,
+          "components8": 1,
+          "clear": 25,
+          "total": 25
+        },
+        {
+          "size": 24,
+          "dpr": 1,
+          "ink": 42.61,
+          "components8": 1,
+          "clear": 49,
+          "total": 49
+        },
+        {
+          "size": 32,
+          "dpr": 1,
+          "ink": 42.58,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 36,
+          "dpr": 1,
+          "ink": 42.63,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 48,
+          "dpr": 1,
+          "ink": 42.58,
+          "components8": 1,
+          "clear": 225,
+          "total": 225
+        },
+        {
+          "size": 64,
+          "dpr": 1,
+          "ink": 42.58,
+          "components8": 1,
+          "clear": 400,
+          "total": 400
+        },
+        {
+          "size": 16,
+          "dpr": 2,
+          "ink": 42.58,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 24,
+          "dpr": 2,
+          "ink": 42.58,
+          "components8": 1,
+          "clear": 225,
+          "total": 225
+        },
+        {
+          "size": 32,
+          "dpr": 2,
+          "ink": 42.58,
+          "components8": 1,
+          "clear": 400,
+          "total": 400
+        },
+        {
+          "size": 36,
+          "dpr": 2,
+          "ink": 42.59,
+          "components8": 1,
+          "clear": 484,
+          "total": 484
+        },
+        {
+          "size": 48,
+          "dpr": 2,
+          "ink": 42.58,
+          "components8": 1,
+          "clear": 900,
+          "total": 900
+        },
+        {
+          "size": 64,
+          "dpr": 2,
+          "ink": 42.58,
+          "components8": 1,
+          "clear": 1600,
+          "total": 1600
+        }
+      ],
+      "review": "兩個L形負域與中央方域共存；平面辨識強但厚壁壓縮空間，適合作交織反例。"
+    },
+    {
+      "id": "Q5",
+      "name": "對角懸置",
+      "combination": "M2/M3 × 角點相接",
+      "path": "M60,60L60,4L4,4L4,60Z M16,8L56,8L56,48L48,48L48,56L8,56L8,16L16,16Z M48,48L48,16L16,16L16,48Z M24,24L44,24L44,44L24,44Z",
+      "aperture": [
+        24,
+        24,
+        44,
+        44
+      ],
+      "holes": 2,
+      "geometryType": "MultiPolygon",
+      "components4At16": 2,
+      "metrics": [
+        {
+          "size": 16,
+          "dpr": 1,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 25,
+          "total": 25
+        },
+        {
+          "size": 24,
+          "dpr": 1,
+          "ink": 38.71,
+          "components8": 1,
+          "clear": 49,
+          "total": 49
+        },
+        {
+          "size": 32,
+          "dpr": 1,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 36,
+          "dpr": 1,
+          "ink": 38.72,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 48,
+          "dpr": 1,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 225,
+          "total": 225
+        },
+        {
+          "size": 64,
+          "dpr": 1,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 400,
+          "total": 400
+        },
+        {
+          "size": 16,
+          "dpr": 2,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 24,
+          "dpr": 2,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 225,
+          "total": 225
+        },
+        {
+          "size": 32,
+          "dpr": 2,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 400,
+          "total": 400
+        },
+        {
+          "size": 36,
+          "dpr": 2,
+          "ink": 38.68,
+          "components8": 1,
+          "clear": 484,
+          "total": 484
+        },
+        {
+          "size": 48,
+          "dpr": 2,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 900,
+          "total": 900
+        },
+        {
+          "size": 64,
+          "dpr": 2,
+          "ink": 38.67,
+          "components8": 1,
+          "clear": 1600,
+          "total": 1600
+        }
+      ],
+      "review": "完整內方與對角支點產生懸置感；兩多邊形只角點接觸，16px八鄰域1、四鄰域2，不視為有面積的連接。"
+    },
+    {
+      "id": "Q6",
+      "name": "自由懸置",
+      "combination": "Q5 × 實際間隙",
+      "path": "M60,60L60,4L4,4L4,60Z M12,8L56,8L56,52L52,52L52,56L8,56L8,12L12,12Z M48,48L48,16L16,16L16,48Z M24,24L44,24L44,44L24,44Z",
+      "aperture": [
+        24,
+        24,
+        44,
+        44
+      ],
+      "holes": 2,
+      "geometryType": "MultiPolygon",
+      "components4At16": 2,
+      "metrics": [
+        {
+          "size": 16,
+          "dpr": 1,
+          "ink": 36.33,
+          "components8": 2,
+          "clear": 25,
+          "total": 25
+        },
+        {
+          "size": 24,
+          "dpr": 1,
+          "ink": 36.36,
+          "components8": 2,
+          "clear": 49,
+          "total": 49
+        },
+        {
+          "size": 32,
+          "dpr": 1,
+          "ink": 36.33,
+          "components8": 2,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 36,
+          "dpr": 1,
+          "ink": 36.38,
+          "components8": 2,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 48,
+          "dpr": 1,
+          "ink": 36.33,
+          "components8": 2,
+          "clear": 225,
+          "total": 225
+        },
+        {
+          "size": 64,
+          "dpr": 1,
+          "ink": 36.33,
+          "components8": 2,
+          "clear": 400,
+          "total": 400
+        },
+        {
+          "size": 16,
+          "dpr": 2,
+          "ink": 36.33,
+          "components8": 2,
+          "clear": 100,
+          "total": 100
+        },
+        {
+          "size": 24,
+          "dpr": 2,
+          "ink": 36.33,
+          "components8": 2,
+          "clear": 225,
+          "total": 225
+        },
+        {
+          "size": 32,
+          "dpr": 2,
+          "ink": 36.33,
+          "components8": 2,
+          "clear": 400,
+          "total": 400
+        },
+        {
+          "size": 36,
+          "dpr": 2,
+          "ink": 36.34,
+          "components8": 2,
+          "clear": 484,
+          "total": 484
+        },
+        {
+          "size": 48,
+          "dpr": 2,
+          "ink": 36.33,
+          "components8": 2,
+          "clear": 900,
+          "total": 900
+        },
+        {
+          "size": 64,
+          "dpr": 2,
+          "ink": 36.33,
+          "components8": 2,
+          "clear": 1600,
+          "total": 1600
+        }
+      ],
+      "review": "內方真正獨立，各尺寸保持兩個八鄰域連通域；角部退化為裝飾，空間感弱於Q5與I3。"
+    }
+  ],
+  "sizes": [
+    16,
+    24,
+    32,
+    36,
+    48,
+    64
+  ],
+  "dpr": [
+    1,
+    2
+  ],
+  "metrics": "72 actual CairoSVG samples; 8-neighbour alpha>=128; additional 4-neighbour counts at 16px; fully interior aperture pixels alpha=0",
+  "status": "study only"
+}
