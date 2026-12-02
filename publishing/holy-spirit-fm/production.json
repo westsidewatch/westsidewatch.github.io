@@ -1,0 +1,442 @@
+{
+  "schema": "holy-spirit-fm-production-handoff/1",
+  "source": "V3.7",
+  "source_library": "聖靈FM",
+  "privacy": "Public repository: technical metadata only; unpublished originals remain in the authorized Library or a private repository.",
+  "font": {
+    "name": "ZhuqueFangsong-v0.212.zip",
+    "url": "https://github.com/TrionesType/zhuque/releases/download/v0.212/ZhuqueFangsong-v0.212.zip",
+    "sha256": "bb8b661a7643d2296a72d9d10530a00949419c4e527fb61783f73c2ba1a8c062",
+    "local": "fonts/ZhuqueFangsong-v0.212.zip",
+    "license": "OFL-1.1"
+  },
+  "layout": {
+    "trim_mm": [
+      50,
+      150
+    ],
+    "bleed_mm": 3,
+    "reference": {
+      "right_mm": 9,
+      "top_mm": 133.5,
+      "pt": 7,
+      "alignment": "right"
+    },
+    "scripture_pt": 8.5,
+    "excerpts_pt": 5.5,
+    "editorial_pt": 5.25,
+    "rail_pt": 5.5,
+    "brand_pt": 6,
+    "brand_color": "#A5483B",
+    "rail": {
+      "ring_mm": 1.7,
+      "seed_mm": 0.68,
+      "ring_stroke_mm": 0.07,
+      "stroke_pt": 0.25,
+      "gap_mm": 0.52
+    },
+    "min_effective_ppi": 300,
+    "forbid": [
+      "fallback font",
+      "generated calligraphy",
+      "white masking over artwork",
+      "rail overlap with type",
+      "moving scripture reference"
+    ]
+  },
+  "library_sources": [
+    "holy-spirit-fm-V37-production-lock.json",
+    "holy-spirit-fm-V37-composition-map.csv",
+    "holy-spirit-fm-V34-bookmark-material-map.csv",
+    "holy-spirit-fm-V33-calligraphy-list.csv",
+    "holy-spirit-fm-P6-BM001-Zhuque-layout-V33.html",
+    "holy-spirit-fm-P6-BM002-Zhuque-layout-V33.html",
+    "holy-spirit-fm-BM033-Zhuque-layout-V36.html",
+    "holy-spirit-fm-BM001-Zhuque-V37-preview.png",
+    "holy-spirit-fm-BM002-Zhuque-V37-preview.png",
+    "holy-spirit-fm-BM033-Zhuque-V37-preview.png",
+    "My Drafts-20261201T090306Z-1-001.zip",
+    "GenRyuMin2TC-R.otf"
+  ],
+  "next": [
+    8,
+    24,
+    27,
+    35
+  ],
+  "calligraphy_existing": [
+    1,
+    8,
+    24,
+    27,
+    31,
+    33,
+    35
+  ],
+  "calligraphy_review_hold": [
+    31
+  ],
+  "asset_state": "Source names verified; binary mirror NOT complete. Do not infer files are missing or ask for resubmission solely because materialization fails.",
+  "bookmarks": [
+    {
+      "number": 1,
+      "id": "P6-BM-001",
+      "technique": "淡彩",
+      "support": "雙鉤填色／分染／折枝",
+      "surface": "細潔宣紙",
+      "paper": "淺暖米白",
+      "hex": "#F5EEE1",
+      "composition": "左側長枝上升"
+    },
+    {
+      "number": 2,
+      "id": "P6-BM-002",
+      "technique": "重彩",
+      "support": "分染／罩染",
+      "surface": "細絹",
+      "paper": "暖象牙絹色",
+      "hex": "#F1E9DA",
+      "composition": "左上繁枝下垂"
+    },
+    {
+      "number": 3,
+      "id": "P6-BM-003",
+      "technique": "淡彩",
+      "support": "折枝／烘染",
+      "surface": "細潔熟宣",
+      "paper": "淺青灰白",
+      "hex": "#F3F4EE",
+      "composition": "中軸深根"
+    },
+    {
+      "number": 4,
+      "id": "P6-BM-004",
+      "technique": "雙鉤填色",
+      "support": "淡彩／分染",
+      "surface": "熟宣",
+      "paper": "嫩芽米白",
+      "hex": "#F6F3E5",
+      "composition": "微粒至繁枝"
+    },
+    {
+      "number": 5,
+      "id": "P6-BM-005",
+      "technique": "白描",
+      "support": "淡彩",
+      "surface": "細潔熟宣",
+      "paper": "淺素白",
+      "hex": "#F7F5EF",
+      "composition": "橫向播種帶"
+    },
+    {
+      "number": 6,
+      "id": "P6-BM-006",
+      "technique": "白描",
+      "support": "雙鉤填色",
+      "surface": "細潔熟宣",
+      "paper": "淡麥灰",
+      "hex": "#F2EFE6",
+      "composition": "雙枝對照"
+    },
+    {
+      "number": 7,
+      "id": "P6-BM-007",
+      "technique": "白描",
+      "support": "淡彩／折枝",
+      "surface": "細潔熟宣",
+      "paper": "淺冷米灰",
+      "hex": "#F1F2ED",
+      "composition": "斜折低枝"
+    },
+    {
+      "number": 8,
+      "id": "P6-BM-008",
+      "technique": "沒骨",
+      "support": "接染",
+      "surface": "柔細紙面",
+      "paper": "春霧米白",
+      "hex": "#F7F1E8",
+      "composition": "上下春枝呼應"
+    },
+    {
+      "number": 9,
+      "id": "P6-BM-009",
+      "technique": "重彩",
+      "support": "罩染",
+      "surface": "細絹",
+      "paper": "淡杏絹色",
+      "hex": "#F2E7D4",
+      "composition": "右側重彩果枝"
+    },
+    {
+      "number": 10,
+      "id": "P6-BM-010",
+      "technique": "沒骨",
+      "support": "淡彩",
+      "surface": "柔細紙面",
+      "paper": "淺沙白",
+      "hex": "#F5F0E3",
+      "composition": "低地萌花"
+    },
+    {
+      "number": 11,
+      "id": "P6-BM-011",
+      "technique": "絲毛",
+      "support": "淡彩／南宋冊頁",
+      "surface": "細絹",
+      "paper": "淡灰絹白",
+      "hex": "#F2F0E8",
+      "composition": "高巢低飛"
+    },
+    {
+      "number": 12,
+      "id": "P6-BM-012",
+      "technique": "絲毛",
+      "support": "白描",
+      "surface": "細絹",
+      "paper": "淺冷絹灰",
+      "hex": "#EDF0EC",
+      "composition": "對角展翼"
+    },
+    {
+      "number": 13,
+      "id": "P6-BM-013",
+      "technique": "雙鉤填色",
+      "support": "淡彩／絲毛",
+      "surface": "細絹",
+      "paper": "淡青白",
+      "hex": "#F1F3EC",
+      "composition": "返飛銜葉"
+    },
+    {
+      "number": 14,
+      "id": "P6-BM-014",
+      "technique": "絲毛",
+      "support": "白描",
+      "surface": "熟宣",
+      "paper": "淡煙灰白",
+      "hex": "#F1F0EA",
+      "composition": "巢內近觀"
+    },
+    {
+      "number": 15,
+      "id": "P6-BM-015",
+      "technique": "白描",
+      "support": "雙鉤填色",
+      "surface": "熟宣",
+      "paper": "清素白",
+      "hex": "#F8F6F0",
+      "composition": "微觀行列"
+    },
+    {
+      "number": 16,
+      "id": "P6-BM-016",
+      "technique": "淡彩",
+      "support": "烘染",
+      "surface": "細潔宣紙",
+      "paper": "暖草木白",
+      "hex": "#F5F1E5",
+      "composition": "水岸安歇"
+    },
+    {
+      "number": 17,
+      "id": "P6-BM-017",
+      "technique": "淡彩",
+      "support": "雙鉤填色",
+      "surface": "細潔熟宣",
+      "paper": "淡水青白",
+      "hex": "#EDF3F0",
+      "composition": "魚水穿行"
+    },
+    {
+      "number": 18,
+      "id": "P6-BM-018",
+      "technique": "絲毛",
+      "support": "淡彩／烘染",
+      "surface": "細絹",
+      "paper": "淺暖灰絹",
+      "hex": "#F3EEE4",
+      "composition": "羽翼圍合"
+    },
+    {
+      "number": 19,
+      "id": "BM-019",
+      "technique": "雙鉤填色",
+      "support": "分染／折枝",
+      "surface": "細潔熟宣",
+      "paper": "初春粉白",
+      "hex": "#F7F1EC",
+      "composition": "早春懸枝"
+    },
+    {
+      "number": 20,
+      "id": "BM-020",
+      "technique": "徐熙野逸",
+      "support": "皴染／折枝",
+      "surface": "半熟宣",
+      "paper": "淺赭灰",
+      "hex": "#EEECE0",
+      "composition": "灰綠回枝"
+    },
+    {
+      "number": 21,
+      "id": "BM-021",
+      "technique": "皴染",
+      "support": "宋院體／全景",
+      "surface": "半熟宣",
+      "paper": "淡岩灰",
+      "hex": "#EEEEE5",
+      "composition": "挺拔高幹"
+    },
+    {
+      "number": 22,
+      "id": "BM-022",
+      "technique": "雙鉤填色",
+      "support": "平塗／南宋冊頁",
+      "surface": "細絹",
+      "paper": "淡沙絹白",
+      "hex": "#F3EDDF",
+      "composition": "扇葉放射"
+    },
+    {
+      "number": 23,
+      "id": "BM-023",
+      "technique": "沒骨",
+      "support": "點染／南宋冊頁",
+      "surface": "柔細紙面",
+      "paper": "淺香粉白",
+      "hex": "#F7F1E8",
+      "composition": "香花簇聚"
+    },
+    {
+      "number": 24,
+      "id": "BM-024",
+      "technique": "宋院體",
+      "support": "提染／點染",
+      "surface": "細絹",
+      "paper": "淡金絹白",
+      "hex": "#F3E9D7",
+      "composition": "低花高白"
+    },
+    {
+      "number": 25,
+      "id": "BM-025",
+      "technique": "絲毛",
+      "support": "折枝／提染",
+      "surface": "細絹",
+      "paper": "淺春灰白",
+      "hex": "#F2F1E8",
+      "composition": "枝頭對鳴"
+    },
+    {
+      "number": 26,
+      "id": "BM-026",
+      "technique": "白描",
+      "support": "統染／全景",
+      "surface": "細潔熟宣",
+      "paper": "淺水墨灰白",
+      "hex": "#EFF2F0",
+      "composition": "長翼遷飛"
+    },
+    {
+      "number": 27,
+      "id": "BM-027",
+      "technique": "絲毛",
+      "support": "皴染／南宋冊頁",
+      "surface": "細絹",
+      "paper": "淡山野米色",
+      "hex": "#F1EBDD",
+      "composition": "山坡躍行"
+    },
+    {
+      "number": 28,
+      "id": "BM-028",
+      "technique": "白描",
+      "support": "點染／雙鉤填色",
+      "surface": "熟宣",
+      "paper": "淡蜜米白",
+      "hex": "#F7F3E7",
+      "composition": "蜂巢局部"
+    },
+    {
+      "number": 29,
+      "id": "BM-029",
+      "technique": "皴染",
+      "support": "絲毛／徐熙野逸",
+      "surface": "半熟宣",
+      "paper": "淡岩赭灰",
+      "hex": "#EEE9DF",
+      "composition": "岩壁攀升"
+    },
+    {
+      "number": 30,
+      "id": "BM-030",
+      "technique": "絲毛",
+      "support": "分染／南宋冊頁",
+      "surface": "細絹",
+      "paper": "暖乳白",
+      "hex": "#F5EFE4",
+      "composition": "母翼環抱"
+    },
+    {
+      "number": 31,
+      "id": "BM-031",
+      "technique": "宋院體",
+      "support": "絲毛／重彩",
+      "surface": "細絹",
+      "paper": "淡金暖絹",
+      "hex": "#F1E7D2",
+      "composition": "獅羊雙重焦點"
+    },
+    {
+      "number": 32,
+      "id": "BM-032",
+      "technique": "白描",
+      "support": "折枝／提染",
+      "surface": "細潔熟宣",
+      "paper": "寒白",
+      "hex": "#F2F3EF",
+      "composition": "寒梅倒垂"
+    },
+    {
+      "number": 33,
+      "id": "BM-033",
+      "technique": "沒骨",
+      "support": "接染／南宋冊頁",
+      "surface": "柔細紙面",
+      "paper": "霧青米白",
+      "hex": "#F0F3EC",
+      "composition": "蘭葉下聚"
+    },
+    {
+      "number": 34,
+      "id": "BM-034",
+      "technique": "白描",
+      "support": "平塗／折枝",
+      "surface": "細潔熟宣",
+      "paper": "清灰白",
+      "hex": "#F5F5F0",
+      "composition": "竹節直勢"
+    },
+    {
+      "number": 35,
+      "id": "BM-035",
+      "technique": "黃筌富貴",
+      "support": "分染／折枝",
+      "surface": "細絹",
+      "paper": "淡秋金絹",
+      "hex": "#F2E8D4",
+      "composition": "繁菊低聚"
+    },
+    {
+      "number": 36,
+      "id": "BM-036",
+      "technique": "沒骨",
+      "support": "襯染／南宋冊頁",
+      "surface": "柔細紙面",
+      "paper": "淡湖青白",
+      "hex": "#EEF3F0",
+      "composition": "水面俯視"
+    }
+  ]
+}
