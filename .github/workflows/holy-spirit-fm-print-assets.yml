@@ -1,0 +1,36 @@
+name: Holy Spirit FM - verify pinned typeface
+on:
+  push:
+    branches:
+      - production/holy-spirit-fm-book
+    paths:
+      - .github/workflows/holy-spirit-fm-print-assets.yml
+      - publishing/holy-spirit-fm/production.json
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-typeface:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore exact release and verify SHA256
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, hashlib, urllib.request, zipfile
+          m=json.loads(pathlib.Path('publishing/holy-spirit-fm/production.json').read_text())
+          f=m['font']
+          dst=pathlib.Path('verified-typeface') / f['name']
+          dst.parent.mkdir(exist_ok=True)
+          req=urllib.request.Request(f['url'], headers={'User-Agent':'HolySpiritFM-print-verification'})
+          with urllib.request.urlopen(req, timeout=90) as src:
+              dst.write_bytes(src.read())
+          assert hashlib.sha256(dst.read_bytes()).hexdigest()==f['sha256'], 'wrong release bytes'
+          with zipfile.ZipFile(dst) as z:
+              files=[x for x in z.namelist() if x.lower().endswith(('.ttf','.otf','.woff','.woff2'))]
+              assert files, 'no fonts in release'
+              print('Verified release:', f['name'], 'SHA256:', f['sha256'])
+              for x in files: print(x)
+          print('Font verified only. Author photo and per-bookmark proof still require original assets.')
+          PY
