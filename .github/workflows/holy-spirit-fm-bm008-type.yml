@@ -74,12 +74,29 @@ jobs:
           data=dest.getvalue()
           print('Text layer PNG bytes:',len(data))
           path.with_suffix('.png.b64').write_text(base64.b64encode(data).decode('ascii'))
+          # Compact 600 dpi mask, document typography only. Colors restored locally
+          # using exact non-overlapping text regions.
+          hi=Image.open(io.BytesIO(cairosvg.svg2png(bytestring=path.read_bytes(),output_width=1323,output_height=3685))).convert('RGBA').getchannel('A')
+          mono=hi.point(lambda p:255 if p>=128 else 0,'1')
+          dest=io.BytesIO()
+          mono.save(dest,format='TIFF',compression='group4')
+          data=dest.getvalue()
+          print('600 dpi 1-bit TIFF:',len(data))
+          path.with_suffix('.tif.b64').write_text(base64.b64encode(data).decode('ascii'))
+          # 300 dpi, four alpha values for a compact antialiased preview.
+          low=Image.open(io.BytesIO(png)).convert('RGBA').getchannel('A').point(lambda p:round(p/85)*85)
+          pal=low.quantize(colors=4,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE)
+          dest=io.BytesIO()
+          pal.save(dest,format='PNG',optimize=True,bits=2)
+          data=dest.getvalue()
+          print('300 dpi 2-bit PNG:',len(data))
+          path.with_suffix('.mask.b64').write_text(base64.b64encode(data).decode('ascii'))
 
           PY
       - name: Persist document typography only
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add publishing/holy-spirit-fm/BM008-V40-print-text.svg publishing/holy-spirit-fm/BM008-V40-print-text.png.b64
+          git add publishing/holy-spirit-fm/BM008-V40-print-text.svg publishing/holy-spirit-fm/BM008-V40-print-text.png.b64 publishing/holy-spirit-fm/BM008-V40-print-text.tif.b64 publishing/holy-spirit-fm/BM008-V40-print-text.mask.b64
           git diff --cached --quiet || git commit -m "Persist exact Zhuque BM008 document text paths"
           git push origin HEAD:production/holy-spirit-fm-book
