@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install fonttools
+      - run: pip install fonttools cairosvg Pillow
       - name: Build typeset text layer with verified Zhuque v0.212
         run: |
           python - <<'PY'
@@ -48,7 +48,7 @@ jobs:
           for t in blocks:
               for i,c in enumerate(t):run(c,48.4,y+i*step,5.5,step,3,'#A1A881','center')
               y+=len(t)*step+gap
-          for i,t in enumerate(['新春快樂','冬去春來','春意盎然','福如東海']):
+          for i,t in enumerate(['新春快樂','冬去春來','大地迎春','春意盎然']):
               for j,c in enumerate(t):run(c,44.5-3.2*i,93+2.65*j,5.5,2.65,2.6,'#756B58','center')
           for i,t in enumerate(['雨過春回，','珍惜相愛時光。']):
               for j,c in enumerate(t):run(c,30.5-3*i,93+2.5*j,5.25,2.5,2.6,'#8B8E80','center')
@@ -61,11 +61,25 @@ jobs:
           path=pathlib.Path('publishing/holy-spirit-fm/BM008-V40-print-text.svg')
           path.write_text('\n'.join(output),encoding='utf-8')
           print('Exact document text paths:',path.stat().st_size,'bytes; no font distributed')
+          import cairosvg
+          from PIL import Image
+          import base64
+          # 300ppi print proof, actual exact font outlines. Small palette preserves
+          # antialiased edges and color distinctions while enabling a portable transfer.
+          png=cairosvg.svg2png(bytestring=path.read_bytes(),output_width=662,output_height=1843)
+          im=Image.open(io.BytesIO(png)).convert('RGBA')
+          im=im.quantize(colors=32,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE)
+          dest=io.BytesIO()
+          im.save(dest,format='PNG',optimize=True)
+          data=dest.getvalue()
+          print('Text layer PNG bytes:',len(data))
+          path.with_suffix('.png.b64').write_text(base64.b64encode(data).decode('ascii'))
+
           PY
       - name: Persist document typography only
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add publishing/holy-spirit-fm/BM008-V40-print-text.svg
+          git add publishing/holy-spirit-fm/BM008-V40-print-text.svg publishing/holy-spirit-fm/BM008-V40-print-text.png.b64
           git diff --cached --quiet || git commit -m "Persist exact Zhuque BM008 document text paths"
           git push origin HEAD:production/holy-spirit-fm-book
