@@ -21,12 +21,12 @@
   <nav class="sites-home-entry" aria-label="Homepage entry points"><a href="/preview/watch-city-vol00/hosanna/">Enter the film <span lang="zh-Hant">進城</span></a><a href="/p2/realm.html?section=02">Enter Westside Watch <span lang="zh-Hant">進入西望</span></a><a href="#first-look-church">LivingWaterWest <span lang="zh-Hant">進入教會</span></a></nav>
 </section>
 
-<section class="candidate-focus-screen ws-p2-sevenfold-host" id="first-look-church" data-current="focus" data-layer="first" data-screen="2" aria-label="活水堂西區"><iframe title="活水堂西區 · 活水分海與教會" loading="eager" allow="autoplay" src="/p2/living-water.html?embed=1&amp;churchOnly=1&amp;v=direct-r01"></iframe></section>
+<section class="candidate-focus-screen ws-p2-sevenfold-host" id="first-look-church" data-current="focus" data-layer="first" data-screen="2" aria-label="活水堂西區"><iframe title="活水堂西區 · 活水分海與教會" loading="eager" allow="autoplay" src="/p2/living-water.html?embed=1&amp;churchOnly=1&amp;v=direct-r05"></iframe></section>
 <section class="candidate-focus-screen" data-current="focus" data-layer="first" data-screen="3"><iframe title="Westside Watch · 行走與敬拜" loading="eager" src="/home-chapters/walk-worship.html?v=editorial-v1"></iframe></section>
 
 <style>
 /* P2 scroll host: isolate approved preview CSS in its iframe; no new global CSS authority. */
-body.home .ws-p2-sevenfold-host{position:relative!important;height:530svh!important;min-height:530svh!important;overflow:clip!important}
+body.home .ws-p2-sevenfold-host{position:relative!important;height:590svh!important;min-height:590svh!important;overflow:clip!important}
 body.home .ws-p2-sevenfold-host>iframe{position:sticky!important;top:0!important;display:block!important;width:100%!important;height:100svh!important;min-height:100svh!important;border:0!important}
 </style>
 <script>
@@ -34,9 +34,10 @@ body.home .ws-p2-sevenfold-host>iframe{position:sticky!important;top:0!important
 (()=>{'use strict';
 const host=document.querySelector('.ws-p2-sevenfold-host'),frame=host?.querySelector('iframe');if(!frame)return;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));let queued=false;
-function sync(){queued=false;const rect=host.getBoundingClientRect(),distance=clamp(-rect.top/Math.max(1,innerHeight),0,4.3);
+function sync(){queued=false;const rect=host.getBoundingClientRect(),entryDistance=.60,raw=clamp(-rect.top/Math.max(1,innerHeight),0,4.3+entryDistance),distance=clamp(raw-entryDistance,0,4.3);
 const churchEnd=3.0775,buildEnd=4.4;
-const vh=distance<=churchEnd?(distance<=2.65?.65+.70*distance/2.65:.5+(distance-1.8)):2.37+(distance-churchEnd)/(buildEnd-churchEnd)*(3.36-2.37);
+// Restore the original seven identity folds (scene 0–.50) and the identity hold (.50–.65) before the existing water clock.
+const vh=raw<entryDistance?.65*raw/entryDistance:distance<=churchEnd?(distance<=2.65?.65+.70*distance/2.65:.5+(distance-1.8)):2.37+(distance-churchEnd)/(buildEnd-churchEnd)*(3.36-2.37);
 const scene=clamp(vh,0,3.30),progress=scene<=3.25?.7*scene/3.25:.7+.3*(scene-3.25)/2;
 frame.contentWindow?.postMessage({type:'westside-p2-scroll',progress,active:rect.bottom>0&&rect.top<innerHeight},location.origin);}
 addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.type!=='westside-p2-church-enter')return;if(frame.contentDocument?.querySelector('.showcase')?.dataset.p2Phase==='church')location.assign('/p2/church-tour.html?entry=p2')});
