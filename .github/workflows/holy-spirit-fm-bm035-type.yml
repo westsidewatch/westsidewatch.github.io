@@ -49,16 +49,16 @@ jobs:
               for i,c in enumerate(t):run(c,48.4,y+i*step,5.5,step,3,'#A18B66','center')
               y+=len(t)*step+gap
           for i,t in enumerate(['感激涕零','謝主隆恩','知恩圖報','作主見證']):
-              for j,c in enumerate(t):run(c,19.5-3.2*i,91+2.65*j,5.5,2.65,2.6,'#756B58','center')
+              for j,c in enumerate(t):run(c,29.5-3.2*i,100+2.65*j,5.5,2.65,2.6,'#756B58','center')
           for i,t in enumerate(['無論時序如何','變化，感恩使','我們記念神的','恩典。']):
-              for j,c in enumerate(t):run(c,19.5-3*i,103.7+2.5*j,5.25,2.5,2.6,'#827F70','center')
+              for j,c in enumerate(t):run(c,16.4-3*i,100+2.5*j,5.25,2.5,2.6,'#827F70','center')
           lh=8.5*25.4/72*1.42
           for i,t in enumerate(['凡事謝恩；因為這是上帝','在基督耶穌裏向你們所定','的旨意。']):
               run(t,8,117+lh*i,8.5,lh,36,'#30382F','left')
           run('帖撒羅尼迦前書 5:18',8,136.5,7,7*25.4/72*1.4,36,'#30382F','right')
           run('聖靈FM',8,149-6*25.4/72*1.4,6,6*25.4/72*1.4,36,'#A5483B','left')
           output.append('</svg>')
-          path=pathlib.Path('publishing/holy-spirit-fm/BM035-V48-print-text.svg')
+          path=pathlib.Path('publishing/holy-spirit-fm/BM035-V50-print-text.svg')
           path.write_text('\n'.join(output),encoding='utf-8')
           print('Exact document text paths:',path.stat().st_size,'bytes; no font distributed')
           import cairosvg
@@ -101,6 +101,6 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add publishing/holy-spirit-fm/BM035-V48-print-text.svg publishing/holy-spirit-fm/BM035-V48-print-text.png.b64 publishing/holy-spirit-fm/BM035-V48-print-text.tif.b64 publishing/holy-spirit-fm/BM035-V48-print-text.packed.b64 publishing/holy-spirit-fm/BM035-V48-print-text.mask.b64
+          git add publishing/holy-spirit-fm/BM035-V50-print-text.svg publishing/holy-spirit-fm/BM035-V50-print-text.png.b64 publishing/holy-spirit-fm/BM035-V50-print-text.tif.b64 publishing/holy-spirit-fm/BM035-V50-print-text.packed.b64 publishing/holy-spirit-fm/BM035-V50-print-text.mask.b64
           git diff --cached --quiet || git commit -m "Persist exact Zhuque BM035 document text paths"
           git push origin HEAD:production/holy-spirit-fm-book
