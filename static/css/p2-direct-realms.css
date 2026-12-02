@@ -1,0 +1,27 @@
+/* Shared geometry: two material planes, with the negative field as an active space.
+   Study only: do not change the approved W favicon or the Design OS. */
+.ws-realm-pair{position:relative;display:inline-block;flex:0 0 auto;inline-size:2em;block-size:2em;isolation:isolate;color:inherit;vertical-align:middle}
+.ws-realm-pair i{display:block;position:absolute;box-sizing:border-box;width:46%;height:46%;left:var(--a-x,4%);top:var(--a-y,27%);border:1px solid currentColor;background:transparent}
+.ws-realm-pair i+i{left:var(--b-x,50%);top:var(--b-y,27%);background:color-mix(in srgb,currentColor 15%,transparent)}
+[data-realm="01"] .ws-realm-pair{--a-x:5%;--a-y:5%;--b-x:33%;--b-y:33%}
+[data-realm="01"] .ws-realm-pair i:first-child{width:90%;height:90%}
+[data-realm="02"] .ws-realm-pair{--a-x:4%;--a-y:27%;--b-x:50%;--b-y:27%}
+[data-realm="03"] .ws-realm-pair{--a-x:8%;--a-y:8%;--b-x:44%;--b-y:44%}
+[data-realm="03"] .ws-realm-pair i{width:52%;height:52%}
+[data-realm="03"] .ws-realm-pair i+i{clip-path:polygon(0 31%,31% 31%,31% 0,100% 0,100% 100%,0 100%);background:currentColor}
+[data-realm="04"] .ws-realm-pair{--a-x:27%;--a-y:4%;--b-x:27%;--b-y:50%}
+[data-realm="05"] .ws-realm-pair{--a-x:8%;--a-y:45%;--b-x:43%;--b-y:10%}
+[data-realm="05"] .ws-realm-pair:before{content:"";position:absolute;inset:10% 11% 9% 8%;clip-path:polygon(0 43%,43% 0,100% 0,100% 57%,57% 100%,0 100%);background:currentColor;opacity:.14}
+[data-realm="06"] .ws-realm-pair{--a-x:6%;--a-y:6%;--b-x:48%;--b-y:48%}
+[data-realm="06"] .ws-realm-pair i:first-child{width:88%;height:88%;background:currentColor;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,28% 28%,28% 72%,72% 72%,72% 28%,28% 28%)}
+[data-realm="06"] .ws-realm-pair i+i{width:36%;height:36%;left:32%;top:32%;border:0;background:none}
+[data-realm="07"] .ws-realm-pair{--a-x:6%;--a-y:9%;--b-x:48%;--b-y:47%}
+[data-realm="07"] .ws-realm-pair:before{content:"";position:absolute;inset:9% 6% 7% 6%;background:currentColor;opacity:.2;clip-path:polygon(0 0,55% 36%,100% 100%,44% 100%,0 55%)}
+[data-realm="07"] .ws-realm-pair i+i{background:none}
+body.home .sites-home-nav--floating .sites-home-nav__panel-links>a[data-realm]{display:flex!important;align-items:center;gap:.55em;min-width:0}
+.ws-realm-label{display:grid;min-width:0;gap:.16em;line-height:1.12}
+.ws-realm-label>span{font-family:var(--ws-type-display-zh,"Chiron Hei HK WS",sans-serif);font-weight:900}
+.ws-realm-label small{font-family:var(--ws-type-display-en-sc,"Bodoni Moda SC",serif);font-weight:400;font-size:.63em}
+html.ws-dawn-fallback body.home .sites-home-nav--floating .sites-home-nav__panel-links>a{opacity:1!important;transform:none!important}
+html.ws-dawn-fallback body.home .sites-home-nav--floating .sites-home-nav__panel{background:var(--ws-paper)!important;color:var(--ws-ink)!important}
+@media(max-width:700px){body.home .sites-home-nav--floating .sites-home-nav__panel-links>a[data-realm]{gap:.6em}.ws-realm-pair{inline-size:1.8em;block-size:1.8em}}
