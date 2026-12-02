@@ -1370,6 +1370,7 @@ window.__churchRoutePoseAudit=seconds=>{
 // Optional preview entry point for inspecting a finished chapter in motion.
 // Does not affect the default door-to-courtyard-to-chapel-to-gallery itinerary.
 const entryParams=new URLSearchParams(location.search);
+const editorialStill=entryParams.get("editorialStill")==="r09";
 const requestedStart=entryParams.get("startAt");
 const startSeconds=requestedStart!==null&&Number.isFinite(Number(requestedStart))
   ?Math.min(route[route.length-1].at,Math.max(0,Number(requestedStart))):0;
@@ -1424,7 +1425,7 @@ function animate(now,forcedTime=null) {
     : proof!==null && Number.isFinite(Number(proof))
       ? Math.min(duration,Math.max(0,Number(proof)))
       : (prefersReducedMotion ? duration : Math.min(duration,elapsed % (duration + 20)));
-  updateDaylight(t,duration);
+  updateDaylight(editorialStill?4.07:t,duration);
   window.__churchFrameAudit={
     at:t,daylight:daylightAt(t),
     crossHeight:crossAperture.y,
@@ -1440,7 +1441,7 @@ function animate(now,forcedTime=null) {
   };
   // Remove ghost-cutaway roof panels from ALL inhabited/terraced chapters;
   // keep the actual east/south roof and full exterior profile intact.
-  for(const roof of ghostRoofMeshes) roof.visible = t<20 || t>232;
+  for(const roof of ghostRoofMeshes) roof.visible = editorialStill || t<20 || t>232;
   window.__churchSpatialAudit={
     removed:removedObstructions.length,
     names:removedObstructions,
@@ -1488,13 +1489,22 @@ function animate(now,forcedTime=null) {
   const distance = camera.position.distanceTo(lookAtVector);
   lookAtVector.x += Math.sin(yawOffset) * Math.min(7, distance * 0.6);
   lookAtVector.y -= pitchOffset * Math.min(5, distance * 0.5);
+  if(editorialStill){
+    // Only the export camera changes. The approved building and scene
+    // geometry are exactly the original tour model, not a new building.
+    camera.position.set(29,22,24);
+    lookAtVector.set(9,2.1,-8.8);
+    camera.fov=47;
+    camera.updateProjectionMatrix();
+    renderer.toneMappingExposure=1.06;
+  }
   camera.lookAt(lookAtVector);
   if (!pointerDown) {
     yawOffset *= Math.pow(0.89, dt * 60);
     pitchOffset *= Math.pow(0.89, dt * 60);
   }
   if (doorsAttached) {
-    entranceHinge.rotation.y = 1.5 * ease((t - 11) / 8);
+    entranceHinge.rotation.y = editorialStill?1.5:1.5 * ease((t - 11) / 8);
     innerSouthSlider.position.x = -2.14 * ease((t - 24) / 6);
     // The east courtyard event entrance stays closed: approved entry
     // to the chapel is via the NORTH PUBLIC rear west-facing door.
@@ -1504,6 +1514,7 @@ function animate(now,forcedTime=null) {
     staffSanctuaryHinge.rotation.y = -1.4 * ease((t - 95) / 7);
   }
   renderer.render(scene, camera);
+  if(editorialStill)document.documentElement.dataset.editorialStillReady='true';
 }
 
 loadArchitecture().then(() => {

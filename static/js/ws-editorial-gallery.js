@@ -1,5 +1,16 @@
 (()=>{'use strict';
 const gallery=document.querySelector('.ws-editorial-gallery');if(!gallery)return;
+// Original Merci direction, left top-to-bottom and right bottom-to-top.
+const spread=document.querySelector('.ws-home-church-reading');
+if(spread&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ let pending=false;
+ const paint=()=>{pending=false;const r=spread.getBoundingClientRect(),h=innerHeight;
+  const p=Math.max(0,Math.min(1,(h-r.top)/(h*.56)));
+  spread.dataset.merciActive='true';spread.style.setProperty('--merci-remaining',((1-p)*100).toFixed(3)+'%');
+ };
+ const queue=()=>{if(!pending){pending=true;requestAnimationFrame(paint)}};
+ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});paint();
+}
 const cards=[...gallery.querySelectorAll('.ws-gallery-work')],reduced=matchMedia('(prefers-reduced-motion: reduce)');let busy=false;
 for(const card of cards){
  const img=card.querySelector('img');
