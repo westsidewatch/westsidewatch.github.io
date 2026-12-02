@@ -3,8 +3,6 @@
 .ws-realm-pair{position:relative;display:inline-block;flex:0 0 auto;inline-size:clamp(28px,2.5vw,38px);block-size:clamp(28px,2.5vw,38px);isolation:isolate;color:inherit;vertical-align:middle}
 .ws-realm-pair i{display:block;position:absolute;box-sizing:border-box;width:46%;height:46%;left:var(--a-x,4%);top:var(--a-y,27%);border:1px solid currentColor;background:transparent}
 .ws-realm-pair i+i{left:var(--b-x,50%);top:var(--b-y,27%);background:color-mix(in srgb,currentColor 15%,transparent)}
-a[data-realm="01"] .ws-realm-pair{--a-x:5%;--a-y:5%;--b-x:33%;--b-y:33%}
-a[data-realm="01"] .ws-realm-pair i:first-child{width:90%;height:90%}
 a[data-realm="02"] .ws-realm-pair{--a-x:4%;--a-y:27%;--b-x:50%;--b-y:27%}
 a[data-realm="03"] .ws-realm-pair{--a-x:8%;--a-y:8%;--b-x:44%;--b-y:44%}
 a[data-realm="03"] .ws-realm-pair i{width:52%;height:52%}
@@ -12,9 +10,15 @@ a[data-realm="03"] .ws-realm-pair i+i{clip-path:polygon(0 31%,31% 31%,31% 0,100%
 a[data-realm="04"] .ws-realm-pair{--a-x:27%;--a-y:4%;--b-x:27%;--b-y:50%}
 a[data-realm="05"] .ws-realm-pair{--a-x:8%;--a-y:45%;--b-x:43%;--b-y:10%}
 a[data-realm="05"] .ws-realm-pair:before{content:"";position:absolute;inset:10% 11% 9% 8%;clip-path:polygon(0 43%,43% 0,100% 0,100% 57%,57% 100%,0 100%);background:currentColor;opacity:.14}
-a[data-realm="06"] .ws-realm-pair{--a-x:6%;--a-y:6%;--b-x:48%;--b-y:48%}
-a[data-realm="06"] .ws-realm-pair i:first-child{width:88%;height:88%;background:currentColor;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,28% 28%,28% 72%,72% 72%,72% 28%,28% 28%)}
-a[data-realm="06"] .ws-realm-pair i+i{width:36%;height:36%;left:32%;top:32%;border:0;background:none}
+/* 01 receives the exact former 06 concentric solid-square plan. */
+a[data-realm="01"] .ws-realm-pair{--a-x:6%;--a-y:6%;--b-x:48%;--b-y:48%}
+a[data-realm="01"] .ws-realm-pair i:first-child{width:88%;height:88%;background:currentColor;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,28% 28%,28% 72%,72% 72%,72% 28%,28% 28%)}
+a[data-realm="01"] .ws-realm-pair i+i{width:36%;height:36%;left:32%;top:32%;border:0;background:none}
+/* 06: directional light enters an offset square aperture, not the stable church plan. */
+a[data-realm="06"] .ws-realm-pair{--a-x:6%;--a-y:6%;--b-x:40%;--b-y:14%}
+a[data-realm="06"] .ws-realm-pair i:first-child{width:88%;height:88%;background:transparent}
+a[data-realm="06"] .ws-realm-pair i+i{width:46%;height:46%;background:transparent;border:1px solid currentColor}
+a[data-realm="06"] .ws-realm-pair::before{content:"";position:absolute;inset:7%;background:currentColor;clip-path:polygon(0 100%,39% 9%,39% 62%,100% 100%);opacity:.16;pointer-events:none}
 a[data-realm="07"] .ws-realm-pair{--a-x:6%;--a-y:9%;--b-x:48%;--b-y:47%}
 a[data-realm="07"] .ws-realm-pair:before{content:"";position:absolute;inset:9% 6% 7% 6%;background:currentColor;opacity:.2;clip-path:polygon(0 0,55% 36%,100% 100%,44% 100%,0 55%)}
 a[data-realm="07"] .ws-realm-pair i+i{background:none}

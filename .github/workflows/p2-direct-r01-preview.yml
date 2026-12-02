@@ -1,4 +1,4 @@
-name: P2 direct R03 isolated preview
+name: P2 direct R04 isolated preview
 on:
   push:
     branches: ['design/p2-sevenfold-direct-r01-20261202']
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2-direct-r03-evidence
+          name: p2-direct-r04-evidence
           path: artifacts/p2-direct/
           if-no-files-found: warn
       - name: Publish isolated Cloudflare preview
@@ -59,12 +59,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=p2-direct-r03 --commit-hash="$GITHUB_SHA" --commit-message="P2 direct isolated R03"
-          url=https://p2-direct-r03.westsidewatch-github-io.pages.dev/
+          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=p2-direct-r04 --commit-hash="$GITHUB_SHA" --commit-message="P2 direct isolated R04"
+          url=https://p2-direct-r04.westsidewatch-github-io.pages.dev/
           for i in $(seq 1 20); do
             curl -fsS -L "$url" -o /tmp/p2-home.html || true
             curl -fsS -L "${url}p2/realm.html?section=06" -o /tmp/p2-realm.html || true
-            if grep -q 'churchOnly=1' /tmp/p2-home.html && grep -q 'ws-global-navigation.js?v=r03' /tmp/p2-realm.html; then echo "$url" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            if grep -q 'churchOnly=1' /tmp/p2-home.html && grep -q 'p2-direct-realms.css?v=r04' /tmp/p2-realm.html; then echo "$url" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
             sleep 3
           done
           exit 1
