@@ -19,7 +19,7 @@
   const y=Math.max(0,window.scrollY),delta=y-previousY;
   const expanded=Boolean(menu?.open);
   if(Math.abs(delta)>5&&!expanded){
-   nav.dataset.navHidden=String(y>120&&delta>0);
+   nav.dataset.navHidden='false';
   }
   if(y<90||expanded)nav.dataset.navHidden='false';
   const film=document.querySelector('.sites-home-hero');
