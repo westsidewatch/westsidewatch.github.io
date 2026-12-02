@@ -1,0 +1,28 @@
+{
+  "schema": "dore.mail.v2",
+  "message_id": "holy-spirit-fm-print-archive-publish-20261202",
+  "sender": "chatgpt",
+  "recipient": "dore",
+  "subject": "Publish five approved Holy Spirit FM original PDFs with Git and SHA256 readback",
+  "body": "Execute the existing tested print-bundle adapter only if the exact approved 26,615,786-byte bundle is available in the receiving locations and its SHA256 matches. Destination is the authorized public publication branch only; do not modify main site, publish unapproved assets, or substitute reconstructed PDFs. If no input bytes, return ASSET_NOT_RECEIVED, not PASS. Return actual remote commit and five-file readback.",
+  "kind": "local_exec",
+  "priority": "high",
+  "related_goal": "holy-spirit-fm-print-archive",
+  "requires_reply": true,
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib, os, subprocess, tempfile\nname=\"holy-spirit-fm-print-archive-20261202.bundle\"\nexpected=\"01c9c79ed66e7d7e1fa7bbb74590aca4867709e0177264d375c933648c386d0b\"\nhome=Path.home()\nroots=[home/\"Downloads\",home/\"Documents\"/\"聖靈FM\"/\"印刷存檔\",home/\".dore\"/\"artifacts\",home/\".dore\"/\"publishing\"/\"inbox\",Path(\"/mnt/data\")]\nmatches=[root/name for root in roots if (root/name).is_file() and (root/name).stat().st_size==26615786]\nbundle=next((p for p in matches if hashlib.sha256(p.read_bytes()).hexdigest()==expected),None)\nif bundle is None:\n    raise SystemExit(\"ASSET_NOT_RECEIVED: exact approved Git bundle not present in designated receiving locations; no publication attempted\")\nenv=dict(os.environ,GIT_TERMINAL_PROMPT=\"0\")\nremote=\"https://github.com/westsidewatch/westsidewatch.github.io.git\"\nbranch=\"production/holy-spirit-fm-book\"\nwith tempfile.TemporaryDirectory(prefix=\"holy-spirit-fm-a2a-\") as td:\n    repo=Path(td)/\"adapter-repo\"\n    subprocess.run([\"git\",\"clone\",\"--quiet\",\"--single-branch\",\"--branch\",branch,\"--filter=blob:none\",\"--no-checkout\",remote,str(repo)],check=True,env=env,timeout=180)\n    path=\"publishing/holy-spirit-fm/publish-print-bundle.py\"\n    sha=subprocess.check_output([\"git\",\"rev-parse\",\"HEAD:\"+path],cwd=repo,text=True,env=env).strip()\n    if sha!=\"c7a924baed10d8d3f72347592b4eff529e385637\":\n        raise SystemExit(\"ADAPTER_VERSION_MISMATCH\")\n    script=Path(td)/\"publish-print-bundle.py\"\n    script.write_bytes(subprocess.check_output([\"git\",\"show\",\"HEAD:\"+path],cwd=repo,env=env))\n    subprocess.run([\"python3\",str(script),str(bundle),\"--publish\"],check=True,env=env,timeout=660)\nprint(\"A2A verified archive publication and remote readback completed\")"
+      ],
+      "timeout": 900
+    }
+  ],
+  "metadata": {
+    "bundle_name": "holy-spirit-fm-print-archive-20261202.bundle",
+    "bundle_sha256": "01c9c79ed66e7d7e1fa7bbb74590aca4867709e0177264d375c933648c386d0b",
+    "archive_branch": "production/holy-spirit-fm-book",
+    "expected_pdf_count": 5
+  }
+}
