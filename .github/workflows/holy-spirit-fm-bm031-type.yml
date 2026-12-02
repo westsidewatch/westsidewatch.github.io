@@ -48,7 +48,7 @@ jobs:
           for t in blocks:
               for i,c in enumerate(t):run(c,48.4,y+i*step,5.5,step,3,'#A18B66','center')
               y+=len(t)*step+gap
-          for i,t in enumerate(['已經得勝','得勝有餘','願意饒恕','和祝福']):
+          for i,t in enumerate(['知錯就改','越挫越勇','永不言敗','得勝有餘']):
               for j,c in enumerate(t):run(c,44.5-3.2*i,106+2.65*j,5.5,2.65,2.6,'#756B58','center')
           for i,t in enumerate(['在十架得勝','裡，學習以','饒恕回應傷害。']):
               for j,c in enumerate(t):run(c,30.5-3*i,106+2.5*j,5.25,2.5,2.6,'#827F70','center')
@@ -58,7 +58,7 @@ jobs:
           run('啟示錄 5:5',8,136.5,7,7*25.4/72*1.4,36,'#30382F','right')
           run('聖靈FM',8,149-6*25.4/72*1.4,6,6*25.4/72*1.4,36,'#A5483B','left')
           output.append('</svg>')
-          path=pathlib.Path('publishing/holy-spirit-fm/BM031-V42-print-text.svg')
+          path=pathlib.Path('publishing/holy-spirit-fm/BM031-V51-print-text.svg')
           path.write_text('\n'.join(output),encoding='utf-8')
           print('Exact document text paths:',path.stat().st_size,'bytes; no font distributed')
           import cairosvg
@@ -83,6 +83,10 @@ jobs:
           data=dest.getvalue()
           print('600 dpi 1-bit TIFF:',len(data))
           path.with_suffix('.tif.b64').write_text(base64.b64encode(data).decode('ascii'))
+          crop=mono.crop((795,2499,1139,2760))
+          dest=io.BytesIO()
+          crop.save(dest,format='TIFF',compression='group4')
+          path.with_suffix('.idioms.b64').write_text(base64.b64encode(dest.getvalue()).decode('ascii'))
           # 300 dpi, four alpha values for a compact antialiased preview.
           low=Image.open(io.BytesIO(png)).convert('RGBA').getchannel('A').point(lambda p:round(p/85)*85)
           pal=low.quantize(colors=4,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE)
@@ -97,6 +101,6 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add publishing/holy-spirit-fm/BM031-V42-print-text.svg publishing/holy-spirit-fm/BM031-V42-print-text.png.b64 publishing/holy-spirit-fm/BM031-V42-print-text.tif.b64 publishing/holy-spirit-fm/BM031-V42-print-text.mask.b64
+          git add publishing/holy-spirit-fm/BM031-V51-print-text.svg publishing/holy-spirit-fm/BM031-V51-print-text.png.b64 publishing/holy-spirit-fm/BM031-V51-print-text.tif.b64 publishing/holy-spirit-fm/BM031-V51-print-text.idioms.b64 publishing/holy-spirit-fm/BM031-V51-print-text.mask.b64
           git diff --cached --quiet || git commit -m "Persist exact Zhuque BM031 document text paths"
           git push origin HEAD:production/holy-spirit-fm-book
