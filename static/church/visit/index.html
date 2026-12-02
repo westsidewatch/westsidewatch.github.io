@@ -125,15 +125,5 @@
  <span>神召會活水堂西區教會</span><span lang="en">P.A.O.C. · Living Water Assembly West</span>
  <nav><a href="/church/visit/">教會目錄</a><a href="/p2/church-tour.html?entry=p2">3D 教會導覽</a><a href="/">Westside Watch</a></nav>
 </footer>
-<script>
-(()=>{if(window.parent===window||new URLSearchParams(location.search).get('embed')!=='home')return;
-document.documentElement.classList.add('ws-home-church-embed');
-const style=document.createElement('style');style.textContent='html.ws-home-church-embed,html.ws-home-church-embed body{height:auto!important;min-height:0!important;overflow:visible!important}html.ws-home-church-embed .church-visit__top{position:relative!important;top:auto!important}';document.head.append(style);
-let last=0,raf=0;const footer=document.querySelector('.church-visit__footer');
-function size(){raf=0;const n=Math.ceil(footer.getBoundingClientRect().bottom+scrollY+parseFloat(getComputedStyle(footer).marginBottom||0));if(n>100&&n!==last){last=n;parent.postMessage({type:'ws-church-reading-height',height:n},location.origin)}}
-function schedule(){if(!raf)raf=requestAnimationFrame(size)}
-new ResizeObserver(schedule).observe(document.body);new ResizeObserver(schedule).observe(document.querySelector('main'));addEventListener('load',schedule);document.fonts.ready.then(schedule);schedule();
-document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const href=a.getAttribute('href');if(href.startsWith('#')){const target=document.getElementById(href.slice(1));if(target){e.preventDefault();parent.postMessage({type:'ws-church-reading-anchor',offset:target.getBoundingClientRect().top+scrollY},location.origin)}}else if(a.origin===location.origin&&!a.target){a.target='_top'}});
-})();
-</script></body>
+</body>
 </html>

@@ -1,6 +1,5 @@
 (()=>{'use strict';
-const reading=document.querySelector('.ws-home-church-reading iframe'),gallery=document.querySelector('.ws-editorial-gallery');if(!gallery)return;
-addEventListener('message',e=>{if(!reading||e.origin!==location.origin||e.source!==reading.contentWindow)return;const d=e.data||{};if(d.type==='ws-church-reading-height'&&Number.isFinite(d.height)&&d.height>100&&d.height<50000){reading.style.height=Math.ceil(d.height)+'px';reading.dataset.readingReady='true'}if(d.type==='ws-church-reading-anchor'&&Number.isFinite(d.offset)){scrollTo({top:reading.getBoundingClientRect().top+scrollY+d.offset,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}});
+const gallery=document.querySelector('.ws-editorial-gallery');if(!gallery)return;
 const cards=[...gallery.querySelectorAll('.ws-gallery-work')],reduced=matchMedia('(prefers-reduced-motion: reduce)');let busy=false;
 for(const card of cards){
  const img=card.querySelector('img');
