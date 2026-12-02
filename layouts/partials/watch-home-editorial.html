@@ -21,12 +21,12 @@
   <nav class="sites-home-entry" aria-label="Homepage entry points"><a href="/preview/watch-city-vol00/hosanna/">Enter the film <span lang="zh-Hant">進城</span></a><a href="/p2/realm.html?section=02">Enter Westside Watch <span lang="zh-Hant">進入西望</span></a><a href="#first-look-church">LivingWaterWest <span lang="zh-Hant">進入教會</span></a></nav>
 </section>
 
-<section class="candidate-focus-screen ws-p2-sevenfold-host" id="first-look-church" data-current="focus" data-layer="first" data-screen="2" aria-label="活水堂西區"><iframe title="活水堂西區 · 活水分海與教會" loading="eager" allow="autoplay" src="/p2/living-water.html?embed=1&amp;churchOnly=1&amp;v=direct-r05"></iframe></section>
+<section class="candidate-focus-screen ws-p2-sevenfold-host" id="first-look-church" data-current="focus" data-layer="first" data-screen="2" aria-label="活水堂西區"><iframe title="活水堂西區 · 活水分海與教會" loading="eager" allow="autoplay" src="/p2/living-water.html?embed=1&amp;churchOnly=1&amp;v=direct-r06"></iframe></section>
 <section class="candidate-focus-screen" data-current="focus" data-layer="first" data-screen="3"><iframe title="Westside Watch · 行走與敬拜" loading="eager" src="/home-chapters/walk-worship.html?v=editorial-v1"></iframe></section>
 
 <style>
 /* P2 scroll host: isolate approved preview CSS in its iframe; no new global CSS authority. */
-body.home .ws-p2-sevenfold-host{position:relative!important;height:590svh!important;min-height:590svh!important;overflow:clip!important}
+body.home .ws-p2-sevenfold-host{position:relative!important;height:630svh!important;min-height:630svh!important;overflow:clip!important}
 body.home .ws-p2-sevenfold-host>iframe{position:sticky!important;top:0!important;display:block!important;width:100%!important;height:100svh!important;min-height:100svh!important;border:0!important}
 </style>
 <script>
@@ -34,7 +34,7 @@ body.home .ws-p2-sevenfold-host>iframe{position:sticky!important;top:0!important
 (()=>{'use strict';
 const host=document.querySelector('.ws-p2-sevenfold-host'),frame=host?.querySelector('iframe');if(!frame)return;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));let queued=false;
-function sync(){queued=false;const rect=host.getBoundingClientRect(),entryDistance=.60,raw=clamp(-rect.top/Math.max(1,innerHeight),0,4.3+entryDistance),distance=clamp(raw-entryDistance,0,4.3);
+function sync(){queued=false;const rect=host.getBoundingClientRect(),entryDistance=1,raw=clamp(-rect.top/Math.max(1,innerHeight),0,4.3+entryDistance),distance=clamp(raw-entryDistance,0,4.3);
 const churchEnd=3.0775,buildEnd=4.4;
 // Restore the original seven identity folds (scene 0–.50) and the identity hold (.50–.65) before the existing water clock.
 const vh=raw<entryDistance?.65*raw/entryDistance:distance<=churchEnd?(distance<=2.65?.65+.70*distance/2.65:.5+(distance-1.8)):2.37+(distance-churchEnd)/(buildEnd-churchEnd)*(3.36-2.37);
@@ -44,11 +44,36 @@ addEventListener('message',event=>{if(event.origin!==location.origin||event.sour
 const legacy={'#first-look-magazine':'02','#sites-first-layer':'02','#first-look-bible':'03','#first-look-sermon':'04','#first-look-book':'05','#first-look-life':'06','#first-look-cinema':'07'};
 function route(){const section=legacy[location.hash];if(section)location.replace('/p2/realm.html?section='+section)}
 route();addEventListener('hashchange',route);
+// A deliberate click carries the reader through the existing fold sequence.
+// Native wheel/touch/keyboard input interrupts it immediately; ordinary scrolling stays reversible.
+let entryAnimation=0;
+function cancelEntry(){if(entryAnimation)cancelAnimationFrame(entryAnimation);entryAnimation=0;}
+window.wsEnterChurch=()=>{
+ cancelEntry();
+ const top=host.getBoundingClientRect().top+scrollY;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){window.scrollTo({top:top+innerHeight,behavior:'instant'});return;}
+ const startY=scrollY,start=performance.now();
+ const approach=Math.min(680,Math.max(250,Math.abs(top-startY)/Math.max(1,innerHeight)*540));
+ const duration=1450,edge=.86;
+ function animate(now){
+  const elapsed=now-start;
+  if(elapsed<approach){const t=clamp(elapsed/approach,0,1),ease=t*t*(3-2*t);window.scrollTo({top:startY+(top-startY)*ease,behavior:'instant'});}
+  else{const t=clamp((elapsed-approach)/duration,0,1);window.scrollTo({top:top+innerHeight*edge*(t*t*(3-2*t)),behavior:'instant'});}
+  if(elapsed<approach+duration)entryAnimation=requestAnimationFrame(animate);else entryAnimation=0;
+ }
+ entryAnimation=requestAnimationFrame(animate);
+};
+for(const ev of ['wheel','touchstart','pointerdown','keydown'])addEventListener(ev,cancelEntry,{passive:true});
+document.addEventListener('click',event=>{
+ const link=event.target.closest?.('a[href="#first-look-church"]');
+ if(!link||link.closest('.sites-home-nav--floating')||event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();history.pushState(null,'','#first-look-church');window.wsEnterChurch();
+});
 function schedule(){if(!queued){queued=true;requestAnimationFrame(sync)}}
 addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});frame.addEventListener('load',schedule);schedule();
 })();
 </script>
-<link rel="stylesheet" href="/css/p2-direct-realms.css?v=r04"><link rel="stylesheet" href="/css/sevenfold-dawn.css?v=20261202-square-r03"><script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js" defer></script><script src="/js/first-look-host.js?v=20261202-square-r03" defer></script>
+<link rel="stylesheet" href="/css/p2-direct-realms.css?v=r04"><link rel="stylesheet" href="/css/sevenfold-dawn.css?v=20261202-square-r03"><script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js" defer></script><script src="/js/first-look-host.js?v=20261202-square-r06" defer></script>
 
 <section class="sites-home-closing" aria-label="Watch for the Dawn"><p class="ws-type-editorial-label">Romans 13:12</p><blockquote>Watch for the city.<br><em>Wait for the light.</em></blockquote><a href="/dore/search/">Search Westside Watch</a></section>
 
