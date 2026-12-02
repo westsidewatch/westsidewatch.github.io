@@ -90,7 +90,7 @@
  document.fonts?.ready?.then(syncEditorialRow);
  requestAnimationFrame(syncEditorialRow);
  const folds=panel?.querySelector('.ws-dawn-folds');
- const icon=summary?.querySelectorAll('.ws-dawn-stroke');
+
  const links=[...menu.querySelectorAll('.sites-home-nav__panel-links>a')];
  const colors=['--ws-water','--ws-first-light','--ws-pale-gold','--ws-olive','--ws-harvest','--ws-daylight-mauve','--ws-crimson'];
  const logoImage=largeLogo?.querySelector('img');
@@ -146,11 +146,7 @@
   timeline.to(plane,{y:layout(),duration:1.05,ease:'power3.inOut'},0);
   timeline.to(folds.children,{scaleY:1,duration:.72,stagger:.065,ease:'power3.inOut'},0);
   timeline.to(links,{opacity:1,y:0,duration:.4,stagger:.04,ease:'power2.out'},.6);
-  if(icon?.length===3){
-   timeline.to(icon[0],{attr:{x1:15,y1:3,x2:15,y2:27},duration:.5},.18);
-   timeline.to(icon[1],{attr:{x1:3,y1:15,x2:27,y2:15},duration:.5},.18);
-   timeline.to(icon[2],{attr:{x1:15,y1:15,x2:15,y2:15},opacity:0,duration:.3},.18);
-  }
+
   return true;
  };
  const openCurtain=()=>{
