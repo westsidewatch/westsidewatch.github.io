@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-02",
+  "archive": "Private ChatGPT Library /聖靈FM/印刷存檔",
+  "records": [
+    {
+      "file": "BM001-V33-print-proof.pdf",
+      "bytes": 2802074,
+      "sha256": "dbd6908658756ca4ff546042f435145a0cbb8d78c8934ae9fcaa0f8d63a50094",
+      "retrieval_verified": true,
+      "trim_mm": [
+        50,
+        150
+      ],
+      "bleed_mm": 3
+    },
+    {
+      "file": "BM002-V33-print-proof.pdf",
+      "bytes": 4643456,
+      "sha256": "3617fa50daba8c364e5642a8ecd2f3c77596f513bc70217878d53526f1bd5a5e",
+      "retrieval_verified": true,
+      "trim_mm": [
+        50,
+        150
+      ],
+      "bleed_mm": 3
+    },
+    {
+      "file": "BM008-V42-print-proof.pdf",
+      "bytes": 7920680,
+      "sha256": "1103a8af5d41e5e24b3e36c65523ffd6e4e4325b576850dbbfb8e579fb7edad8",
+      "retrieval_verified": true,
+      "trim_mm": [
+        50,
+        150
+      ],
+      "bleed_mm": 3
+    },
+    {
+      "file": "BM031-V42-print-proof.pdf",
+      "bytes": 10940563,
+      "sha256": "48175942ea956ecff473365142dd2ffd845a35061f69bd66f40bf2ae796f78ce",
+      "retrieval_verified": true,
+      "trim_mm": [
+        50,
+        150
+      ],
+      "bleed_mm": 3
+    },
+    {
+      "file": "BM033-V36-print-proof.pdf",
+      "bytes": 3950481,
+      "sha256": "385b7d2d10836b47931890f686d877bd333c99f83e8a78dfd240946cf948eb8e",
+      "retrieval_verified": true,
+      "trim_mm": [
+        50,
+        150
+      ],
+      "bleed_mm": 3
+    }
+  ],
+  "backup": {
+    "file": "holy-spirit-fm-print-archive-20261202.zip",
+    "bytes": 26616750,
+    "sha256": "05d89b3b0f3243af2982c153ccc4ba1d3f317b1c2cd8e07caebd6f4957855d3b"
+  },
+  "recovery": {
+    "verified": "Copy existing source_file_ref into dedicated private Library archive with a new stable file entry, then perform authorized raw-file retrieval. Five PDFs and original BM031 art and ink recovered successfully; ZIP font remains unavailable through Library transfer but upstream exact release is verified in Actions.",
+    "rule": "Preserve originals, copy to archive, re-read exact PDF, compare checksum, verify trim/bleed, record only filenames and checksums in public GitHub. Do not upload unpublished PDF or font bytes to public branch."
+  },
+  "quality": "New BM008 and BM031 proofs byte-identical to fresh archive copies. Older V33/V36 PDFs preserved unchanged, not re-exported as V37. BM031 uses original 724×2172 art source, no new illustration; 600 ppi composite does not increase native image detail."
+}
