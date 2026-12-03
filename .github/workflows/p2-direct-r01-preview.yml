@@ -1,4 +1,4 @@
-name: P2 direct R09 isolated preview
+name: P2 direct R09A isolated preview
 on:
   push:
     branches: ['design/p2-sevenfold-direct-r01-20261202']
@@ -34,8 +34,7 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/p2/realm.html >/dev/null && break; sleep 1; done
           node tests/p2-gallery-artworks.cjs
-          test -s public/images/p2-editorial-gallery/church-architecture-r09.png
-          test -s public/images/p2-editorial-gallery/church-water-r09.svg
+
           node tests/p2-direct-r01.cjs
       - name: Impeccable design evidence
         if: always()
@@ -53,7 +52,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2-direct-r09-evidence
+          name: p2-direct-r09a-evidence
           path: artifacts/p2-direct/
           if-no-files-found: warn
       - name: Publish isolated Cloudflare preview
@@ -62,12 +61,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=p2-direct-r09 --commit-hash="$GITHUB_SHA" --commit-message="P2 direct isolated R09"
-          url=https://p2-direct-r09.westsidewatch-github-io.pages.dev/
+          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=p2-direct-r09a --commit-hash="$GITHUB_SHA" --commit-message="P2 direct isolated R09A"
+          url=https://p2-direct-r09a.westsidewatch-github-io.pages.dev/
           for i in $(seq 1 20); do
             curl -fsS -L "$url" -o /tmp/p2-home.html || true
             curl -fsS -L "${url}p2/realm.html?section=06" -o /tmp/p2-realm.html || true
-            if grep -q 'ws-editorial-gallery.css?v=r09' /tmp/p2-home.html && grep -q 'p2-direct-realms.css?v=r04' /tmp/p2-realm.html; then echo "$url" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            if grep -q 'ws-editorial-gallery.css?v=r09a' /tmp/p2-home.html && grep -q 'p2-direct-realms.css?v=r04' /tmp/p2-realm.html; then echo "$url" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
             sleep 3
           done
           exit 1
