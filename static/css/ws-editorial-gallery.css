@@ -3,8 +3,8 @@
    are full-height, no inner frame, no artificial scroll distance. */
 body.home .ws-home-church-reading{position:relative;isolation:isolate;width:100%;min-height:100svh;background:var(--ws-paper,#faf9f5);color:var(--ws-ink,#252525);overflow:clip}
 .ws-church-reading-spread{display:grid;grid-template-columns:1fr 1fr;min-height:100svh;width:100%;margin:0}
-.ws-church-reading-art{position:relative;display:block;min-width:0;min-height:100%;overflow:hidden;background:var(--ws-paper,#faf9f5);color:#faf9f5!important;text-decoration:none!important}
-.ws-church-reading-art>img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 50%}
+.ws-church-reading-art{position:relative;display:block;min-width:0;min-height:100%;overflow:hidden;background:#a8aaac;color:#faf9f5!important;text-decoration:none!important}
+.ws-church-reading-art>img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;object-position:50% 50%}
 .ws-church-architecture-caption{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:1fr auto;gap:.35rem;padding:clamp(18px,2.6vw,42px);background:linear-gradient(transparent,rgba(16,42,67,.70));align-items:end;font:900 clamp(22px,2.8vw,48px)/1.15 var(--ws-type-display-zh);text-shadow:0 1px 3px #102a4380}
 .ws-church-architecture-caption>span:first-child{grid-column:1/-1;font:400 clamp(13px,1.2vw,20px)/1.2 var(--ws-type-display-en-sc,"Bodoni Moda SC",serif)}
 .ws-church-reading-copy{position:relative;isolation:isolate;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2vh,30px);padding:clamp(24px,4vw,72px);background-color:var(--ws-paper,#faf9f5);background-image:url('/experiments/assets/living-water-contour-engraving-v10.svg');background-size:100% 100%;background-repeat:no-repeat}
@@ -28,7 +28,7 @@ body.home .ws-home-church-reading{position:relative;isolation:isolate;width:100%
 .ws-home-church-reading[data-merci-active="true"] .ws-church-reading-copy{clip-path:inset(var(--merci-remaining,0%) 0 0 0)}
 @media(max-width:800px){
  .ws-church-reading-spread{grid-template-columns:1fr;grid-template-rows:minmax(180px,34svh) auto}
- .ws-church-reading-art>img{object-position:center 47%}
+ .ws-church-reading-art>img{object-position:center}
  .ws-church-architecture-caption{padding:12px 20px;font-size:22px}
  .ws-church-reading-copy{padding:15px 20px;gap:8px;justify-content:center}
  .ws-church-reading-heading h2{font-size:30px}

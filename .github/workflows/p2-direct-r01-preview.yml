@@ -1,4 +1,4 @@
-name: P2 direct R09A isolated preview
+name: P2 direct R09C isolated preview
 on:
   push:
     branches: ['design/p2-sevenfold-direct-r01-20261202']
@@ -52,7 +52,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2-direct-r09a-evidence
+          name: p2-direct-r09c-evidence
           path: artifacts/p2-direct/
           if-no-files-found: warn
       - name: Publish isolated Cloudflare preview
@@ -61,12 +61,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=p2-direct-r09a --commit-hash="$GITHUB_SHA" --commit-message="P2 direct isolated R09A"
-          url=https://p2-direct-r09a.westsidewatch-github-io.pages.dev/
+          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=p2-direct-r09c --commit-hash="$GITHUB_SHA" --commit-message="P2 direct isolated R09C"
+          url=https://p2-direct-r09c.westsidewatch-github-io.pages.dev/
           for i in $(seq 1 20); do
             curl -fsS -L "$url" -o /tmp/p2-home.html || true
             curl -fsS -L "${url}p2/realm.html?section=06" -o /tmp/p2-realm.html || true
-            if grep -q 'ws-editorial-gallery.css?v=r09a' /tmp/p2-home.html && grep -q 'p2-direct-realms.css?v=r04' /tmp/p2-realm.html; then echo "$url" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            if grep -q 'ws-editorial-gallery.css?v=r09c' /tmp/p2-home.html && grep -q '/images/church-front-elevation-web.webp' /tmp/p2-home.html && grep -q 'p2-direct-realms.css?v=r04' /tmp/p2-realm.html && curl -fsS -L "${url}images/church-front-elevation-web.webp" -o /tmp/p2-elevation.webp && cmp -s /tmp/p2-elevation.webp public/images/church-front-elevation-web.webp; then echo "$url" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
             sleep 3
           done
           exit 1
