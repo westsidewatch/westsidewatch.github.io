@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/deep-production-regression.yml'
+      - 'tests/production-browser-entry.cjs'
 permissions:
   contents: read
 jobs:
