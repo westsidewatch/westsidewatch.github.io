@@ -376,3 +376,7 @@ html.ws-dawn-active body.home .ws-dawn-scripture,
 html.ws-dawn-active body.home .ws-dawn-scripture :is(.sites-home-slogan-zh,.sites-home-scripture,.ws-scripture-reference){
  color:#fff!important;
 }
+
+/* Owner-approved P2 square mother v1: navigation marks inherit OS ink. */
+body.home .sites-home-nav--floating .sites-home-nav__panel-links>a:has(.ws-p2-realm-mark){display:flex!important;align-items:center;gap:.35em;min-width:0}
+body.home .sites-home-nav--floating .ws-p2-realm-mark{width:1.15em;height:1em;flex:none;overflow:visible}
