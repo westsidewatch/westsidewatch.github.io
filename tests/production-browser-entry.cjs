@@ -1,4 +1,5 @@
 'use strict';
+// Revalidate the current main release after a metadata-only skip-ci commit superseded the previous deployment.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
