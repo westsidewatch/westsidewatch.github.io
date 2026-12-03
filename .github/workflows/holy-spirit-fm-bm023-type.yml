@@ -46,17 +46,17 @@ jobs:
           blocks=['聖言花鳥志','第二十三品','隱基底的芳香','沒骨','點染','南宋冊頁']
           y=8.5;step=2.69;gap=(147.5-y-sum(len(t)*step for t in blocks))/5
           for t in blocks:
-              for i,c in enumerate(t):run(c,48.4,y+i*step,5.5,step,3,'#A18B79','center')
+              for i,c in enumerate(t):run(c,4.6,y+i*step,5.5,step,3,'#A18B79','center')
               y+=len(t)*step+gap
           for i,t in enumerate(['呵氣如蘭','基督馨香','香氣四溢','清幽典雅']):
-              for j,c in enumerate(t):run(c,43-3.2*i,76+2.65*j,5.5,2.65,2.6,'#756B58','center')
+              for j,c in enumerate(t):run(c,43-3.2*i,83+2.65*j,5.5,2.65,2.6,'#756B58','center')
           for i,t in enumerate(['園中幽香，','表達對良人','的珍愛。']):
-              for j,c in enumerate(t):run(c,43-3.2*i,91+2.5*j,5.25,2.5,2.6,'#827F70','center')
+              for j,c in enumerate(t):run(c,43-3.2*i,96+2.5*j,5.25,2.5,2.6,'#827F70','center')
           lh=8.5*25.4/72*1.42
-          for i,t in enumerate(['我以我的良人為一棵鳳仙花，','在隱基底葡萄園中。']):
-              run(t,8,117+lh*i,8.5,lh,36,'#30382F','left')
-          run('雅歌 1:14',8,136.5,7,7*25.4/72*1.4,36,'#30382F','right')
-          run('聖靈FM',8,149-6*25.4/72*1.4,6,6*25.4/72*1.4,36,'#A5483B','left')
+          for i,t in enumerate(['我以我的良人為','一棵鳳仙花，','在隱基底葡萄園中。']):
+              run(t,12,117+lh*i,8.5,lh,36,'#30382F','left')
+          run('雅歌 1:14',12,136.5,7,7*25.4/72*1.4,36,'#30382F','right')
+          run('聖靈FM',12,149-6*25.4/72*1.4,6,6*25.4/72*1.4,36,'#A5483B','right')
           output.append('</svg>')
           path=pathlib.Path('publishing/holy-spirit-fm/BM023-V66-print-text.svg')
           path.write_text('\n'.join(output),encoding='utf-8')
@@ -83,7 +83,7 @@ jobs:
           data=dest.getvalue()
           print('600 dpi 1-bit TIFF:',len(data))
           path.with_suffix('.tif.b64').write_text(base64.b64encode(data).decode('ascii'))
-          for key,box in {'rail':(1135,130,1240,3550),'idioms':(770,1780,1100,2060),'note':(770,2130,1100,2570),'verse':(175,2740,1060,3180),'ref':(175,3205,1060,3370),'footer':(175,3430,1060,3530)}.items():
+          for key,box in {'rail':(95,130,190,3550),'idioms':(770,1940,1100,2250),'note':(770,2250,1100,2650),'verse':(265,2740,1155,3180),'ref':(265,3205,1155,3370),'footer':(265,3430,1155,3530)}.items():
               dest=io.BytesIO()
               mono.crop(box).save(dest,format='TIFF',compression='group4')
               path.with_suffix('.'+key+'.b64').write_text(base64.b64encode(dest.getvalue()).decode('ascii'))
