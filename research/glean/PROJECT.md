@@ -29,3 +29,6 @@
 外部索引：集古作 https://cha.jiguzuo.com/cha/q63dpq-19022/index_35.html 、大鵬 https://zidian.dapengshufa.com/ 、書法道 https://www.shufadao.com/artists/wen-zheng-ming/ 。
 
 現況：上述為歷次對話線索彙整，未逐件重新驗證；已驗收原字圖像 0，已驗收拼版 0。不得宣告完成。下一交付為實際原字圖譜。
+
+## 增量徵集：圖、洋、流
+既有五字靈溪山澗圖，新增洋、流。行書優先，保留行草過渡。此前搜索線索（待原圖核驗）：1535 滸溪草堂圖 https://www.70thvictory.com.tw/shufazuopin/mingchao/381705.htm （溪2、圖2、山1）；1555 溪山高逸圖 https://digitalarchive.npm.gov.tw/opendata/Pub/Detail/3684?dep=P&mode=full （山5）。書法道待逐頁研究：行草墨稿、西苑詩卷、行草詩冊、遊西山詩十二首、行書千字文、雜花詩、雜詠詩卷、朱懋功五十壽頌卷、北山移文、行草歸去來兮辭、阿房宮賦、書札冊頁、山水詩畫冊頁、滕王閣序、琵琶行。上述均為檢索線索，不是已驗收字形。
