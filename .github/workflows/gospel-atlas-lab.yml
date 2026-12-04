@@ -1,0 +1,337 @@
+name: Gospel Atlas zero-input lab preview
+on:
+  push:
+    branches: ['research/gospel-atlas-zero-input-v1']
+    paths: ['research/gospel-atlas-web/**','research/gospel-atlas-tools/**','research/gospel-atlas-lab/**','.github/workflows/gospel-atlas-lab.yml']
+permissions:
+  contents: read
+concurrency:
+  group: gospel-atlas-lab
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            research/gospel-atlas-web
+            research/gospel-atlas-tools
+            research/gospel-atlas-lab
+      - name: Reassemble and verify unchanged V014 atlas
+        run: |
+          mkdir -p atlas-public
+          cat research/gospel-atlas-web/part-* > atlas-public/index.html
+          echo '17596d1080fa398fb743d82e6dca56d0f08c2803e16fefdfec8e6e530eb4b57a  atlas-public/index.html' | sha256sum -c -
+      - name: Extend catalogue to exactly 318 and preserve generation audit
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          p=Path('atlas-public/index.html')
+          s=p.read_text(encoding='utf-8')
+          marker='const data='
+          assert s.count(marker)==1
+          start=s.index(marker)+len(marker)
+          original,end=json.JSONDecoder().raw_decode(s[start:])
+          assert len(original['styles'])==308
+          patch=json.loads(r'''{"styles":[{"id":"309","name_zh":"攝影蒙太奇","name_en":"Photomontage","category":"現代藝術與編輯","keywords":["cut photographic fragments","visible photographic seams","contrasting image scales","editorial juxtaposition","coherent symbolic composition"],"sources":["atlas318_309"],"sample_verse":"Psalm 23","status":"candidate","visual_status":"pending","prompt_template":"Create an original biblical illustration of {SUBJECT} in the visual language of Photomontage. cut photographic fragments, visible photographic seams, contrasting image scales, editorial juxtaposition, coherent symbolic composition. Compose a clear visual focal point with meaningful negative space. No lettering, watermark or logo. Preserve scriptural context; do not present imagined details as historical facts.","source_note":"V016 final catalogue extension; reference research only, generation not yet verified. 009 手工拼貼不限材質；本項以攝影影像片段的重新組合為核心。","style_features":"009 手工拼貼不限材質；本項以攝影影像片段的重新組合為核心。","search_tags":["攝影蒙太奇","Photomontage","現代藝術與編輯","cut photographic fragments","visible photographic seams","contrasting image scales","editorial juxtaposition","coherent symbolic composition"],"moods":[],"reference_query":"Photomontage","reference_url":"https://artbooks.artcanada.com/hannah-maynard/style-and-technique","museum_query":"Photomontage"},{"id":"310","name_zh":"黑白紀實攝影美學","name_en":"Monochrome documentary photography aesthetic","category":"現代藝術與編輯","keywords":["monochrome silver-gelatin print aesthetic","candid observational framing","natural available light","fine film grain","unidealized human gestures"],"sources":["atlas318_310"],"sample_verse":"Psalm 23","status":"candidate","visual_status":"pending","prompt_template":"Create an original biblical illustration of {SUBJECT} in the visual language of Monochrome documentary photography aesthetic. monochrome silver-gelatin print aesthetic, candid observational framing, natural available light, fine film grain, unidealized human gestures. Depict a fictional devotional reconstruction, never an authentic historical photograph. Compose a clear visual focal point with meaningful negative space. No lettering, watermark or logo. Preserve scriptural context; do not present imagined details as historical facts.","source_note":"V016 final catalogue extension; reference research only, generation not yet verified. 118 電影感聖經寫實強調戲劇光；本項強調自然光、觀察性取景，僅為當代藝術重構，不宣稱是歷史照片。","style_features":"118 電影感聖經寫實強調戲劇光；本項強調自然光、觀察性取景，僅為當代藝術重構，不宣稱是歷史照片。","search_tags":["黑白紀實攝影美學","Monochrome documentary photography aesthetic","現代藝術與編輯","monochrome silver-gelatin print aesthetic","candid observational framing","natural available light","fine film grain","unidealized human gestures"],"moods":[],"reference_query":"Monochrome documentary photography aesthetic","reference_url":"https://imma.ie/what-is-art/series-3-materials-methodologies/photography/","museum_query":"Monochrome documentary photography aesthetic"},{"id":"311","name_zh":"土耳其浮水拓彩","name_en":"Ebru paper marbling","category":"地域與歷史","keywords":["floating pigment on a liquid bath","combed marbling patterns","organic branching color veins","transferred paper surface","controlled pigment islands"],"sources":["atlas318_311"],"sample_verse":"Psalm 23","status":"candidate","visual_status":"pending","prompt_template":"Create an original biblical illustration of {SUBJECT} in the visual language of Ebru paper marbling. floating pigment on a liquid bath, combed marbling patterns, organic branching color veins, transferred paper surface, controlled pigment islands. Compose a clear visual focal point with meaningful negative space. No lettering, watermark or logo. Preserve scriptural context; do not present imagined details as historical facts.","source_note":"V016 final catalogue extension; reference research only, generation not yet verified. 與298域扭曲紋理不同，為浮水顏料轉印紙張的工藝；可藉抽象色脈呈現經文意象。","style_features":"與298域扭曲紋理不同，為浮水顏料轉印紙張的工藝；可藉抽象色脈呈現經文意象。","search_tags":["土耳其浮水拓彩","Ebru paper marbling","地域與歷史","floating pigment on a liquid bath","combed marbling patterns","organic branching color veins","transferred paper surface","controlled pigment islands"],"moods":[],"reference_query":"Ebru paper marbling","reference_url":"https://ich.unesco.org/en/RL/traditional-turkish-art-of-ebru-00644","museum_query":"Ebru paper marbling"},{"id":"312","name_zh":"玻璃背面彩繪","name_en":"Reverse glass painting","category":"手工與立體","keywords":["pigment painted behind a clear glass pane","crisp first-painted highlights","layered opaque colors behind glass","glossy frontal surface","flat decorative contours"],"sources":["atlas318_312"],"sample_verse":"Psalm 23","status":"candidate","visual_status":"pending","prompt_template":"Create an original biblical illustration of {SUBJECT} in the visual language of Reverse glass painting. pigment painted behind a clear glass pane, crisp first-painted highlights, layered opaque colors behind glass, glossy frontal surface, flat decorative contours. Compose a clear visual focal point with meaningful negative space. No lettering, watermark or logo. Preserve scriptural context; do not present imagined details as historical facts.","source_note":"V016 final catalogue extension; reference research only, generation not yet verified. 不同於080彩窗、196玻璃拼貼及282玻璃油彩動畫；畫面在單片玻璃背面以逆序上色。","style_features":"不同於080彩窗、196玻璃拼貼及282玻璃油彩動畫；畫面在單片玻璃背面以逆序上色。","search_tags":["玻璃背面彩繪","Reverse glass painting","手工與立體","pigment painted behind a clear glass pane","crisp first-painted highlights","layered opaque colors behind glass","glossy frontal surface","flat decorative contours"],"moods":[],"reference_query":"Reverse glass painting","reference_url":"https://allaboutglass.cmog.org/definition/reverse-painting","museum_query":"Reverse glass painting"},{"id":"313","name_zh":"捲紙絲飾","name_en":"Paper quilling","category":"手工與立體","keywords":["thin edge-mounted paper strips","rolled paper coils","teardrop and scroll shapes","open filigree cells","delicate contact shadows"],"sources":["atlas318_313"],"sample_verse":"Psalm 23","status":"candidate","visual_status":"pending","prompt_template":"Create an original biblical illustration of {SUBJECT} in the visual language of Paper quilling. thin edge-mounted paper strips, rolled paper coils, teardrop and scroll shapes, open filigree cells, delicate contact shadows. Compose a clear visual focal point with meaningful negative space. No lettering, watermark or logo. Preserve scriptural context; do not present imagined details as historical facts.","source_note":"V016 final catalogue extension; reference research only, generation not yet verified. 不同於005剪紙與193紙雕；以直立紙條及捲曲空腔建構形象。","style_features":"不同於005剪紙與193紙雕；以直立紙條及捲曲空腔建構形象。","search_tags":["捲紙絲飾","Paper quilling","手工與立體","thin edge-mounted paper strips","rolled paper coils","teardrop and scroll shapes","open filigree cells","delicate contact shadows"],"moods":[],"reference_query":"Paper quilling","reference_url":"https://www.mfa.org/programs/community-programs/art-making-at-home/paper-quilling","museum_query":"Paper quilling"},{"id":"314","name_zh":"陶土刻露底色","name_en":"Ceramic sgraffito","category":"手工與立體","keywords":["scratched colored slip","exposed contrasting clay body","incised flowing contours","matte ceramic surface","shallow carved grooves"],"sources":["atlas318_314"],"sample_verse":"Psalm 23","status":"candidate","visual_status":"pending","prompt_template":"Create an original biblical illustration of {SUBJECT} in the visual language of Ceramic sgraffito. scratched colored slip, exposed contrasting clay body, incised flowing contours, matte ceramic surface, shallow carved grooves. Compose a clear visual focal point with meaningful negative space. No lettering, watermark or logo. Preserve scriptural context; do not present imagined details as historical facts.","source_note":"V016 final catalogue extension; reference research only, generation not yet verified. 不同於086釉彩與131刮畫；關鍵在陶土化妝土的刻除與底層顏色。","style_features":"不同於086釉彩與131刮畫；關鍵在陶土化妝土的刻除與底層顏色。","search_tags":["陶土刻露底色","Ceramic sgraffito","手工與立體","scratched colored slip","exposed contrasting clay body","incised flowing contours","matte ceramic surface","shallow carved grooves"],"moods":[],"reference_query":"Ceramic sgraffito","reference_url":"https://risdmuseum.org/visitor-guide/surface-contemporary-ceramics","museum_query":"Ceramic sgraffito"},{"id":"315","name_zh":"金屬線空間雕塑","name_en":"Wire sculpture","category":"手工與立體","keywords":["bent metal wire contours","three-dimensional open structure","visible wire joints","spatial overlaps","cast wire shadows"],"sources":["atlas318_315"],"sample_verse":"Psalm 23","status":"candidate","visual_status":"pending","prompt_template":"Create an original biblical illustration of {SUBJECT} in the visual language of Wire sculpture. bent metal wire contours, three-dimensional open structure, visible wire joints, spatial overlaps, cast wire shadows. Compose a clear visual focal point with meaningful negative space. No lettering, watermark or logo. Preserve scriptural context; do not present imagined details as historical facts.","source_note":"V016 final catalogue extension; reference research only, generation not yet verified. 不同於003極簡線描與109單路徑線畫；以實體金屬線在三維空間塑形。","style_features":"不同於003極簡線描與109單路徑線畫；以實體金屬線在三維空間塑形。","search_tags":["金屬線空間雕塑","Wire sculpture","手工與立體","bent metal wire contours","three-dimensional open structure","visible wire joints","spatial overlaps","cast wire shadows"],"moods":[],"reference_query":"Wire sculpture","reference_url":"https://whitney.org/education/schools-educators/k-12/teaching-materials/activities/60","museum_query":"Wire sculpture"},{"id":"316","name_zh":"透視變形藝術","name_en":"Anamorphic art","category":"現代藝術與編輯","keywords":["deliberately stretched perspective","single oblique viewing axis","geometric projection","viewpoint-dependent recognizable silhouette","controlled spatial distortion"],"sources":["atlas318_316"],"sample_verse":"Psalm 23","status":"candidate","visual_status":"pending","prompt_template":"Create an original biblical illustration of {SUBJECT} in the visual language of Anamorphic art. deliberately stretched perspective, single oblique viewing axis, geometric projection, viewpoint-dependent recognizable silhouette, controlled spatial distortion. Show the oblique-view composition as an artistic concept, not a verified optical installation. Compose a clear visual focal point with meaningful negative space. No lettering, watermark or logo. Preserve scriptural context; do not present imagined details as historical facts.","source_note":"V016 final catalogue extension; reference research only, generation not yet verified. 與062歐普藝術不同；以特定觀看角度還原圖像，不以重複圖樣造成視覺震動。靜態樣圖須交代觀看角度，不能假稱已驗證投影。","style_features":"與062歐普藝術不同；以特定觀看角度還原圖像，不以重複圖樣造成視覺震動。靜態樣圖須交代觀看角度，不能假稱已驗證投影。","search_tags":["透視變形藝術","Anamorphic art","現代藝術與編輯","deliberately stretched perspective","single oblique viewing axis","geometric projection","viewpoint-dependent recognizable silhouette","controlled spatial distortion"],"moods":[],"reference_query":"Anamorphic art","reference_url":"https://www.nationalgallery.org.uk/paintings/catalogues/foister-2024/the-ambassadors","museum_query":"Anamorphic art"},{"id":"317","name_zh":"日本蒔繪漆藝","name_en":"Japanese maki-e lacquer art","category":"地域與歷史","keywords":["sprinkled gold and silver powder","deep polished urushi lacquer ground","fine metallic powder gradients","delicate raised lacquer motifs","restrained luminous highlights"],"sources":["atlas318_317"],"sample_verse":"Psalm 23","status":"candidate","visual_status":"pending","prompt_template":"Create an original biblical illustration of {SUBJECT} in the visual language of Japanese maki-e lacquer art. sprinkled gold and silver powder, deep polished urushi lacquer ground, fine metallic powder gradients, delicate raised lacquer motifs, restrained luminous highlights. Compose a clear visual focal point with meaningful negative space. No lettering, watermark or logo. Preserve scriptural context; do not present imagined details as historical facts.","source_note":"V016 final catalogue extension; reference research only, generation not yet verified. 不同於083金箔聖像與210掐絲琺瑯；核心是濕漆上的金銀粉裝飾。","style_features":"不同於083金箔聖像與210掐絲琺瑯；核心是濕漆上的金銀粉裝飾。","search_tags":["日本蒔繪漆藝","Japanese maki-e lacquer art","地域與歷史","sprinkled gold and silver powder","deep polished urushi lacquer ground","fine metallic powder gradients","delicate raised lacquer motifs","restrained luminous highlights"],"moods":[],"reference_query":"Japanese maki-e lacquer art","reference_url":"https://www.metmuseum.org/art/collection/search/57706","museum_query":"Japanese maki-e lacquer art"},{"id":"318","name_zh":"膠帶構成藝術","name_en":"Adhesive tape art","category":"現代藝術與編輯","keywords":["physical adhesive tape strips","overlapping tape edges","angular cut joints","limited flat colors","visible surface texture"],"sources":["atlas318_318"],"sample_verse":"Psalm 23","status":"candidate","visual_status":"pending","prompt_template":"Create an original biblical illustration of {SUBJECT} in the visual language of Adhesive tape art. physical adhesive tape strips, overlapping tape edges, angular cut joints, limited flat colors, visible surface texture. Compose a clear visual focal point with meaningful negative space. No lettering, watermark or logo. Preserve scriptural context; do not present imagined details as historical facts.","source_note":"V016 final catalogue extension; reference research only, generation not yet verified. 與113扁平矢量及035網版不同；具體媒材為膠帶，保留切口、交疊、接縫。","style_features":"與113扁平矢量及035網版不同；具體媒材為膠帶，保留切口、交疊、接縫。","search_tags":["膠帶構成藝術","Adhesive tape art","現代藝術與編輯","physical adhesive tape strips","overlapping tape edges","angular cut joints","limited flat colors","visible surface texture"],"moods":[],"reference_query":"Adhesive tape art","reference_url":"https://www.moma.org/collection/works/198804","museum_query":"Adhesive tape art"}],"sources":{"atlas318_309":{"url":"https://artbooks.artcanada.com/hannah-maynard/style-and-technique","license":"Reference link only; no image copied; verify individual asset rights.","role":"Art technique research: Photomontage"},"atlas318_310":{"url":"https://imma.ie/what-is-art/series-3-materials-methodologies/photography/","license":"Reference link only; no image copied; verify individual asset rights.","role":"Art technique research: Monochrome documentary photography aesthetic"},"atlas318_311":{"url":"https://ich.unesco.org/en/RL/traditional-turkish-art-of-ebru-00644","license":"Reference link only; no image copied; verify individual asset rights.","role":"Art technique research: Ebru paper marbling"},"atlas318_312":{"url":"https://allaboutglass.cmog.org/definition/reverse-painting","license":"Reference link only; no image copied; verify individual asset rights.","role":"Art technique research: Reverse glass painting"},"atlas318_313":{"url":"https://www.mfa.org/programs/community-programs/art-making-at-home/paper-quilling","license":"Reference link only; no image copied; verify individual asset rights.","role":"Art technique research: Paper quilling"},"atlas318_314":{"url":"https://risdmuseum.org/visitor-guide/surface-contemporary-ceramics","license":"Reference link only; no image copied; verify individual asset rights.","role":"Art technique research: Ceramic sgraffito"},"atlas318_315":{"url":"https://whitney.org/education/schools-educators/k-12/teaching-materials/activities/60","license":"Reference link only; no image copied; verify individual asset rights.","role":"Art technique research: Wire sculpture"},"atlas318_316":{"url":"https://www.nationalgallery.org.uk/paintings/catalogues/foister-2024/the-ambassadors","license":"Reference link only; no image copied; verify individual asset rights.","role":"Art technique research: Anamorphic art"},"atlas318_317":{"url":"https://www.metmuseum.org/art/collection/search/57706","license":"Reference link only; no image copied; verify individual asset rights.","role":"Art technique research: Japanese maki-e lacquer art"},"atlas318_318":{"url":"https://www.moma.org/collection/works/198804","license":"Reference link only; no image copied; verify individual asset rights.","role":"Art technique research: Adhesive tape art"}}}''')
+          ids={x['id'] for x in original['styles']}
+          names={x['name_en'].strip().casefold() for x in original['styles']}
+          assert len(ids)==308 and len(patch['styles'])==10
+          for x in patch['styles']:
+              assert x['id'] not in ids and x['name_en'].strip().casefold() not in names
+              assert x['category'] in {y['category'] for y in original['styles']}
+              ids.add(x['id']); names.add(x['name_en'].strip().casefold())
+              original['styles'].append(x)
+          assert len(ids)==318 and ids=={str(i).zfill(3) for i in range(1,319)}
+          original['sources'].update(patch['sources'])
+          original['version']='016'
+          s=s[:start]+json.dumps(original,ensure_ascii=False,separators=(',',':'))+s[start+end:]
+          p.write_text(s,encoding='utf-8')
+          print('318 unique style IDs; 10 new candidates, no images counted')
+          PY
+      - name: Publish reviewed style options and preserve truthful sample status
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('atlas-public/index.html')
+          s=p.read_text(encoding='utf-8')
+          marker='const data='
+          assert s.count(marker)==1
+          start=s.index(marker)+len(marker)
+          data,end=json.JSONDecoder().raw_decode(s[start:])
+          groups=json.loads(r'''{"comics":["099","100","101","187","189"],"modern":["063","064","065","066","057","058","059","060","071","072","075","076"]}''')
+          ids={x for group in groups.values() for x in group}
+          assert len(ids)==17 and ids <= {x['id'] for x in data['styles']}
+          for x in data['styles']:
+              if x['id'] in ids:
+                  comic=x['id'] in groups['comics']
+                  x['review_batch']='comics' if comic else 'modern12'
+                  x['generation_review']={'status':'board_reviewed','subject':'Psalm 23','review':'使用者已認可漫畫組的視覺方向' if comic else '使用者已確認十二格風格對照通過','generation_id':'e961746d-733b-4294-878d-bee2ab2c2a48' if comic else 'b871b373-a451-4af8-ae95-44f1c139d559','independent_sample':False,'image_published':False,'prompt_validated':False}
+                  x['search_tags']=list(dict.fromkeys(x['search_tags']+['已評審圖版','新增風格選項','漫畫對照' if comic else '十二種對照']))
+          s=s[:start]+json.dumps(data,ensure_ascii=False,separators=(',',':'))+s[start+end:]
+          def replace_once(old,new):
+              global s
+              assert s.count(old)==1, (old[:100],s.count(old))
+              s=s.replace(old,new,1)
+          replace_once('<option value="hasImage">有視覺資料的風格</option>','<option value="hasImage">有視覺資料的風格</option><option value="reviewed">已評審新風格（17）</option><option value="comicsReviewed">漫畫風格（5）</option><option value="modernReviewed">最新十二種風格（12）</option>')
+          replace_once("v==='hasImage'?hasImage(s):", "v==='reviewed'?s.generation_review?.status==='board_reviewed':v==='comicsReviewed'?s.review_batch==='comics':v==='modernReviewed'?s.review_batch==='modern12':v==='hasImage'?hasImage(s):")
+          replace_once("if(id==='search'&&$('search').value.trim()&&$('visual').value==='hasImage')", "if(id==='search'&&$('search').value.trim()&&['hasImage','reviewed','comicsReviewed','modernReviewed'].includes($('visual').value))")
+          replace_once('<div class="words">${safe(s.keywords.slice(0,4).join(\' · \'))}</div>', '<div class="words">${safe(s.keywords.slice(0,4).join(\' · \'))}</div>${s.generation_review?.status===\'board_reviewed\'?\'<p class="muted">對照圖版已評審 · 指令可複製 · 獨立樣圖尚未回存</p>\':\'\'}')
+          replace_once("if(document.getElementById('total').textContent", """const reviewNav=document.createElement('div');
+          reviewNav.id='reviewNav';
+          reviewNav.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:12px 0';
+          for(const [value,label] of [['reviewed','新增17種'],['comicsReviewed','漫畫5種'],['modernReviewed','最新12種'],['hasImage','已有可視資料'],['','全部318種']]){
+            const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.reviewFilter=value;
+            b.onclick=()=>{$('search').value='';$('category').value='';$('visual').value=value;mood='';page=1;render()};
+            reviewNav.append(b);
+          }
+          $('cards').insertAdjacentElement('beforebegin',reviewNav);
+          if(document.getElementById('total').textContent""")
+          p.write_text(s,encoding='utf-8')
+          PY
+      - name: Add V015 generation audit overlay without altering source atlas
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('atlas-public/index.html')
+          s=p.read_text(encoding='utf-8')
+          assert s.count('</body>') == 1
+          audit = r'''<script>
+          (() => {
+            const reviews = {
+              "010": {grade:"單次出圖：初步符合",note:"可見手塑指紋、塑泥衣紋、微縮場景及柔和實景光。需以不同經文複測。",gen:"739f6dc6-f098-44c1-b722-8b233a50cee8"},
+              "087": {grade:"單次出圖：初步符合",note:"可見羊毛纖維、圓潤氈塑造型及針氈肌理。需以不同經文複測。",gen:"f63d9d73-0d37-435c-b70e-be5e20fac943"},
+              "069": {grade:"單次出圖：風格偏移",note:"勾線及絹地可辨，但人物透視、明暗和水面反光仍偏西式敘事插圖；工筆技法不等於花鳥題材。新指令尚未複測。",gen:"1678fb8f-2e1b-4395-a0aa-e683ad14b2ac",source:"https://www.metmuseum.org/art/collection/search/36459",sourceLabel:"邊魯花鳥：絹本設色、精細造型（題材與技法參考）",candidate:"Traditional Chinese gongbi (工筆) ink-and-color painting on silk, fine controlled continuous ink contours and double-outline drawing where appropriate, meticulous graded mineral-pigment washes confined to forms, layered translucent color, precise botanical and animal observation, restrained color, deliberate areas of unpainted silk. Use Chinese pictorial spatial organization rather than Western perspective and optical modeling. For figures and animals, apply gongbi figure and animal techniques; do not introduce unrelated birds or flowers. No photographic reflections, digital airbrushing, Western oil-paint modeling, lettering or seals."},
+              "007": {grade:"單次出圖：風格偏移",note:"山霧、留白和淡墨有效，但牧者及水面仍偏西式淡彩水彩；需強化書寫性筆墨、皴法與紙面虛實。新指令尚未複測。",gen:"d51a5068-b732-44f6-af51-1b4734a0d6a3",source:"https://www.metmuseum.org/art/collection/search/39556",sourceLabel:"沈周《Joint Landscape》：紙本水墨、書寫性筆墨",candidate:"Traditional Chinese shui-mo (水墨) ink painting on xuan paper, predominantly monochrome carbon ink, calligraphic brushwork with varied pressure and speed, dry-brush texture, cun texture strokes for rocks, wet ink diffusion and broken ink, ink-tone gradations, reserved unpainted paper forming water and mist. Scale figures within the landscape when appropriate, use economical strokes for figures and animals, poetic spatial recession rather than optical perspective. No Western watercolor color washes, photographic reflections, modeled cinematic lighting, digital gradients, lettering or seals."},
+              "004": {grade:"單次出圖：初步符合",note:"透明水色、紙面肌理與柔邊可辨；濕畫法仍需在不同題材中確認。",gen:"968c585c-f8f1-4862-a3c9-0e1bcb9f43c6",source:"https://www.metmuseum.org/ja/perspectives/materials-and-techniques-drawing-watercolor",sourceLabel:"The Met：水彩媒材及濕紙技法"}
+            };
+            const ids=Object.keys(reviews);
+            if(!ids.every(id=>data.styles.some(s=>s.id===id)))throw Error("Audit style IDs missing");
+            const old=document.getElementById("atlasAudit");
+            if(old)old.remove();
+            const section=document.createElement("section");
+            section.id="atlasAudit";
+            section.style.cssText="border-top:1px solid currentColor;border-bottom:1px solid currentColor;padding:14px 0;margin:16px 0";
+            const selectedBox=document.getElementById("selected");
+            selectedBox.insertAdjacentElement("afterend",section);
+            const originalSetStyle=setStyle;
+            function drawAudit(){
+              const item=reviews[selected];
+              section.replaceChildren();
+              const h=document.createElement("h3");h.textContent="藝術生成有效性審查";section.append(h);
+              const tally=document.createElement("p");
+              tally.textContent=data.styles.length+" 種風格 · 5 種單次出圖觀察 · 3 種初步符合 · 2 種風格偏移 · 17 種對照圖版已評審 · 0 種跨題材驗收。";
+              section.append(tally);
+              const status=document.createElement("p");status.id="auditStatus";status.textContent=item?item.grade:"尚未納入本輪出圖審查（已有圖像不等於提示詞驗證）";section.append(status);
+              if(!item){
+                const rec=byId(selected)?.generation_review;
+                if(rec){status.textContent="對照圖版已評審";const p=document.createElement("p");p.textContent=rec.review+"；可使用原有生成指令。圖版尚未回存，單獨提示詞尚未完成生成驗證。";section.append(p);}
+                return;
+              }
+              const note=document.createElement("p");note.textContent=item.note;section.append(note);
+              const info=document.createElement("p");info.textContent="詩篇23篇 · 4:5 · 2026-11-29 · 原始生成紀錄："+item.gen+"；樣圖檔尚未回存，非正式驗收。";section.append(info);
+              if(item.source){const a=document.createElement("a");a.href=item.source;a.target="_blank";a.rel="noopener noreferrer";a.textContent=item.sourceLabel;section.append(a);}
+              if(item.candidate){
+                const p=document.createElement("p");p.textContent="改良指令（候選，未出圖驗證）";section.append(p);
+                const b=document.createElement("button");b.type="button";b.id="auditCandidate";b.textContent="使用改良候選指令";
+                b.onclick=()=>{const subject=document.getElementById("subject").value.trim()||"[insert scripture or visual subject]";const comp=document.getElementById("composition").value;const places={top:"Reserve uncluttered negative space at the top for separately typeset scripture.",left:"Reserve uncluttered negative space on the left for separately typeset scripture.",right:"Reserve uncluttered negative space on the right for separately typeset scripture.",bottom:"Reserve uncluttered negative space at the bottom for separately typeset scripture.",no:"No visible lettering; illustration only."};const purpose=document.getElementById("kind").value.split(" / ").pop();const extra=document.getElementById("extra").value.trim();document.getElementById("output").value="Create an original biblical illustration of "+subject+". "+item.candidate+" Preserve scriptural context; do not invent details as historical facts. No lettering, watermark or logo. Purpose: "+purpose+". Aspect ratio: "+document.getElementById("ratio").value+". "+(places[comp]||"")+(extra?" Additional direction: "+extra:"");document.getElementById("copyStatus").textContent="已組裝改良候選指令；原指令未覆蓋。";};
+                section.append(b);
+              }
+            }
+            setStyle=function(id){originalSetStyle(id);drawAudit();};
+            drawAudit();
+          })();
+          </script>'''
+          p.write_text(s.replace('</body>',audit+'</body>'),encoding='utf-8')
+          PY
+      - name: Make all 318 styles directly selectable regardless of thumbnail
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('atlas-public/index.html')
+          s=p.read_text(encoding='utf-8')
+          start=s.index('const data=')+len('const data=')
+          data,_=json.JSONDecoder().raw_decode(s[start:])
+          assert len(data['styles'])==318
+          assert all(isinstance(x.get('keywords'),list) and len(x['keywords']) and isinstance(x.get('prompt_template'),str) and '{SUBJECT}' in x['prompt_template'] for x in data['styles'])
+          assert s.count('<option value="">全部資料</option>')==1
+          s=s.replace('<option value="">全部資料</option>','<option value="" selected>全部風格（318）</option>',1)
+          overlay=r'''<script>
+          (() => {
+            const picker=document.createElement('select');
+            picker.id='allStylePicker';
+            picker.setAttribute('aria-label','全部藝術風格');
+            picker.style.width='100%';
+            for(const style of [...data.styles].sort((a,b)=>Number(a.id)-Number(b.id))){
+              const opt=document.createElement('option');
+              opt.value=style.id;
+              opt.textContent=style.id+' · '+style.name_zh+' / '+style.name_en;
+              picker.append(opt);
+            }
+            const field=document.createElement('div');field.className='field';
+            const label=document.createElement('label');label.htmlFor=picker.id;label.textContent='全部藝術風格（318）';
+            field.append(label,picker);
+            document.getElementById('selected').insertAdjacentElement('beforebegin',field);
+            const prior=setStyle;
+            setStyle=function(id){prior(id);picker.value=id;};
+            picker.onchange=()=>setStyle(picker.value);
+            picker.value=selected;
+            document.getElementById('visual').value='';
+            page=1;render();
+          })();
+          </script>'''
+          assert s.count('</body>')==1
+          p.write_text(s.replace('</body>',overlay+'</body>'),encoding='utf-8')
+          print('All 318 style IDs have keywords and subject-aware prompt templates; picker is independent of thumbnail.')
+          PY
+      - name: Replace mismatched thumbnails using audited source records
+        run: |
+          python3 -m pip install Pillow
+          python3 -m py_compile research/gospel-atlas-tools/revise_thumbnail_quality.py
+          python3 research/gospel-atlas-tools/revise_thumbnail_quality.py atlas-public/index.html
+      - name: Add complete nine-category index
+        run: |
+          python3 -m py_compile research/gospel-atlas-tools/add_category_index.py
+          python3 research/gospel-atlas-tools/add_category_index.py atlas-public/index.html
+      - name: Preserve full thumbnail audit and source inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-thumbnail-audit-v026
+          path: |
+            atlas-public/thumbnail-quality-audit.json
+            atlas-public/reference-thumbnail-report.json
+          retention-days: 14
+      - name: Record actual local coverage
+        run: |
+          python3 -c 'import json; d=json.load(open("atlas-public/reference-thumbnail-report.json")); assert d["total"]==318; print("ACTUAL LOCAL THUMBNAILS", d["with_local_thumbnail"], "/ 318"); print("UNRESOLVED", d["unresolved"])'
+      - name: Assemble zero-image lab and run mock contract tests
+        run: |
+          node research/gospel-atlas-lab/test.mjs
+          mkdir -p atlas-public/lab functions/api
+          cp research/gospel-atlas-lab/index.html atlas-public/lab/index.html
+          cp research/gospel-atlas-lab/zero-image.js functions/api/zero-image.js
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('atlas-public/index.html')
+          s=p.read_text()
+          assert s.count('</body>')==1
+          p.write_text(s.replace('</body>','<script>const zeroLink=document.createElement("a");zeroLink.href="/lab/";zeroLink.textContent="零圖研究室";zeroLink.style.cssText="display:inline-block;padding:12px;border:1px solid currentColor;margin:12px";document.body.prepend(zeroLink);</script></body>'))
+          PY
+      - name: Deploy isolated stable Cloudflare preview, never main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas-lab --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V145 independent generation lab"
+      - name: Verify fixed live URL serves exact file
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsSL --max-time 30 "https://gospel-atlas-lab.westsidewatch-github-io.pages.dev/?verify=$GITHUB_SHA" -o /tmp/atlas-live.html && cmp atlas-public/index.html /tmp/atlas-live.html; then
+              echo "LIVE VERIFIED: https://gospel-atlas-lab.westsidewatch-github-io.pages.dev/"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: Verify lab route and anonymous request rejection
+        run: |
+          curl -fsSL "https://gospel-atlas-lab.westsidewatch-github-io.pages.dev/lab/" -o /tmp/lab-live.html
+          cmp research/gospel-atlas-lab/index.html /tmp/lab-live.html
+          status=$(curl -sS -o /tmp/lab-api.json -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H 'Origin: https://gospel-atlas-lab.westsidewatch-github-io.pages.dev' --data '{"prompt":"test","size":"768x2304","quality":"high"}' https://gospel-atlas-lab.westsidewatch-github-io.pages.dev/api/zero-image)
+          test "$status" = 503 || test "$status" = 401
+      - name: Verify live browser search, images and prompt
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install chromium
+          node - <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{const b=await chromium.launch({headless:true});try{
+          const p=await b.newPage({viewport:{width:1440,height:1000}});
+          const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+          await p.goto('https://gospel-atlas-lab.westsidewatch-github-io.pages.dev/',{waitUntil:'domcontentloaded',timeout:60000});
+          await p.waitForFunction(()=>document.querySelector('#total')?.textContent.trim()==='318');
+          if(await p.locator('#visual').inputValue()!=='')throw Error('Default filter must show all styles');
+          if(await p.locator('#allStylePicker option').count()!==318)throw Error('Complete style picker missing');
+          await p.selectOption('#allStylePicker','187');
+          if(!/Brush ink comic/i.test(await p.locator('#output').inputValue()))throw Error('Comic prompt unavailable');
+          await p.selectOption('#allStylePicker','318');
+          if(!/adhesive tape strips/i.test(await p.locator('#output').inputValue()))throw Error('New style prompt unavailable');
+          const visualCount=Number(await p.locator('#visualCount').innerText());
+          if(!Number.isInteger(visualCount)||visualCount<57||visualCount>318)throw Error('Invalid image coverage');
+          const reportResponse=await p.request.get('https://gospel-atlas-lab.westsidewatch-github-io.pages.dev/reference-thumbnail-report.json');
+          if(!reportResponse.ok())throw Error('Missing thumbnail report');
+          const report=await reportResponse.json();
+          if(report.total!==318||report.with_local_thumbnail!==visualCount)throw Error('Actual thumbnail coverage differs from catalogue');
+          await p.selectOption('#visual','');
+          const expectedCategories={"手繪媒介":42,"版畫與印刷":40,"手工與立體":33,"古典繪畫":41,"地域與歷史":38,"基督教藝術與工藝":22,"現代藝術與編輯":42,"動畫與漫畫":31,"程序與數位":29};
+          await p.locator('#atlasCategoryIndex').waitFor({state:'visible'});
+          if(await p.locator('#atlasCategoryIndex button[data-index-category]').count()!==10)throw Error('Incomplete category index');
+          for(const [category,n] of Object.entries(expectedCategories)){
+            const b=p.locator('#atlasCategoryIndex button[data-index-category="'+category+'"]');
+            await b.click();
+            if(await p.locator('#category').inputValue()!==category)throw Error('Category not selected '+category);
+            if(!(await p.locator('#count').innerText()).startsWith(n+' 種風格'))throw Error('Wrong category count '+category);
+            if(await b.getAttribute('aria-pressed')!=='true')throw Error('Selection state not synced');
+          }
+          await p.locator('#atlasCategoryIndex button[data-index-category=""]').click();
+          if(!(await p.locator('#count').innerText()).startsWith('318 種風格'))throw Error('All styles unavailable');
+          console.log('CATEGORY INDEX PASS: 3 domains, 9 categories, all 318 styles');
+          const allIDs=new Set();
+          for(let i=0;i<14;i++){
+            const ids=await p.locator('#cards [data-act="select"]').evaluateAll(xs=>xs.map(x=>x.dataset.id));
+            ids.forEach(id=>allIDs.add(id));
+            if(report.missing===0){
+              const cards=p.locator('#cards .style');
+              await cards.locator('img').evaluateAll(xs=>xs.forEach(x=>x.loading='eager'));
+              if(await cards.locator('img').count()<ids.length)throw Error('Card without thumbnail');
+              await p.waitForFunction(()=>Array.from(document.querySelectorAll('#cards .style')).every(c=>c.querySelector('img')?.complete&&c.querySelector('img')?.naturalWidth>0));
+            }
+            if(i<13)await p.locator('#pager button').last().click();
+          }
+          if(allIDs.size!==318)throw Error('Incomplete visible catalogue '+allIDs.size);
+          await p.locator('[data-review-filter="comicsReviewed"]').click();
+          console.log('ACTUAL THUMBNAILS '+visualCount+'/318; unresolved '+report.missing);
+          await p.locator('[data-review-filter="comicsReviewed"]').click();
+          if(await p.locator('#cards [data-act="select"]').count()!==5)throw Error('Comic options count');
+          await p.locator('#cards [data-act="select"][data-id="187"]').click();
+          if(!/Brush ink comic/i.test(await p.locator('#output').inputValue()))throw Error('Comic prompt missing');
+          await p.locator('[data-review-filter="modernReviewed"]').click();
+          if(await p.locator('#cards [data-act="select"]').count()!==12)throw Error('Latest twelve options count');
+          await p.locator('[data-review-filter="reviewed"]').click();
+          if(await p.locator('#cards [data-act="select"]').count()!==17)throw Error('Reviewed options count');
+          await p.selectOption('#visual','museumLocal');
+          await p.locator('#cards img').evaluateAll(ims=>ims.forEach(i=>i.loading='eager'));
+          await p.waitForFunction(()=>Array.from(document.querySelectorAll('#cards img')).length>0&&Array.from(document.querySelectorAll('#cards img')).every(i=>i.complete&&i.naturalWidth>0));
+          await p.selectOption('#visual','');
+          await p.fill('#search','015');
+          await p.locator('[data-act=detail][data-id="015"]').first().click();
+          await p.click('#useDetail');
+          const out=await p.locator('#output').inputValue();
+          if(!/graphite/i.test(out))throw Error('Prompt mismatch');
+          await p.fill('#search','069');
+          await p.locator('[data-act=detail][data-id="069"]').first().click();
+          await p.click('#useDetail');
+          if(!(await p.locator('#auditStatus').innerText()).includes('風格偏移'))throw Error('Audit status mismatch');
+          await p.click('#auditCandidate');
+          if(!/gongbi.*ink-and-color/i.test(await p.locator('#output').inputValue()))throw Error('Candidate prompt mismatch');
+          await p.fill('#search','318');
+          await p.locator('[data-act=detail][data-id="318"]').first().click();
+          await p.click('#useDetail');
+          if(!/adhesive tape strips/i.test(await p.locator('#output').inputValue()))throw Error('318 prompt mismatch');
+          if(errors.length)throw Error(errors.join('; '));
+          const auditResponse=await p.request.get('https://gospel-atlas-lab.westsidewatch-github-io.pages.dev/thumbnail-quality-audit.json');
+          if(!auditResponse.ok())throw Error('Thumbnail audit unavailable');
+          const quality=await auditResponse.json();
+          if(quality.inventory.length!==318)throw Error('Incomplete audit inventory');
+          console.log('QUALITY VERIFIED REPLACEMENTS '+Object.keys(quality.replacements||{}).length);
+          if(quality.not_corrected.length)throw Error('Confirmed wrong thumbnails not corrected: '+quality.not_corrected.join(','));
+          if(report.missing!==0)throw Error('Thumbnail completion not achieved: '+report.with_local_thumbnail+'/318; '+JSON.stringify(report.unresolved));
+          console.log('LIVE BROWSER PASS: 318/318 local reference thumbnails and selectable styles');
+          }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          JS
