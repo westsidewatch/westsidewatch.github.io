@@ -32,3 +32,6 @@
 
 ## 增量徵集：圖、洋、流
 既有五字靈溪山澗圖，新增洋、流。行書優先，保留行草過渡。此前搜索線索（待原圖核驗）：1535 滸溪草堂圖 https://www.70thvictory.com.tw/shufazuopin/mingchao/381705.htm （溪2、圖2、山1）；1555 溪山高逸圖 https://digitalarchive.npm.gov.tw/opendata/Pub/Detail/3684?dep=P&mode=full （山5）。書法道待逐頁研究：行草墨稿、西苑詩卷、行草詩冊、遊西山詩十二首、行書千字文、雜花詩、雜詠詩卷、朱懋功五十壽頌卷、北山移文、行草歸去來兮辭、阿房宮賦、書札冊頁、山水詩畫冊頁、滕王閣序、琵琶行。上述均為檢索線索，不是已驗收字形。
+
+### 流、洋新增檢索 2026-12-04
+流：1556 故宮行書赤壁賦 https://digitalarchive.npm.gov.tw/Collection/Detail/2522?dep=P ，釋文「溯流光」；1532 福建博物院行書前後赤壁賦 https://wlt.fujian.gov.cn/zwgk/ztzl/bmwu/202405/t20240508_6445417.htm ，同文候選待圖核；1551 佳士得行書赤壁賦 https://www.christies.com/zh/lot/lot-6264217 ，同文候選待圖核、授權待查；集古作 https://cha.jiguzuo.com/cha/q63dpq-19022/index_44.html 及澳典 https://zidian.odict.net/zh-tw/857124145/ftxingshu/ 有文徵明流字索引。既有溪柳山莊亦待提取溪流連字。洋：尚無核實的文徵明原字，澳典洋字頁不能證明文徵明收錄。下一步查含洋洋、汪洋的原帖釋文。以上未裁圖。
