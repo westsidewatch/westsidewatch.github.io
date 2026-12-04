@@ -209,12 +209,10 @@ jobs:
       - name: Record actual local coverage
         run: |
           python3 -c 'import json; d=json.load(open("atlas-public/reference-thumbnail-report.json")); assert d["total"]==318; print("ACTUAL LOCAL THUMBNAILS", d["with_local_thumbnail"], "/ 318"); print("UNRESOLVED", d["unresolved"])'
-      - name: Assemble zero-image lab and run mock contract tests
+      - name: Assemble temporary chat launcher without paid API
         run: |
-          node research/gospel-atlas-lab/test.mjs
-          mkdir -p atlas-public/lab functions/api
-          cp research/gospel-atlas-lab/index.html atlas-public/lab/index.html
-          cp research/gospel-atlas-lab/zero-image.js functions/api/zero-image.js
+          mkdir -p atlas-public/lab
+          cp research/gospel-atlas-lab/temporary-chat.html atlas-public/lab/index.html
           python3 - <<'PY'
           from pathlib import Path
           p=Path('atlas-public/index.html')
@@ -228,7 +226,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas-lab --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V145 independent generation lab"
+          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas-lab --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas temporary chat launcher"
       - name: Verify fixed live URL serves exact file
         run: |
           for i in $(seq 1 12); do
@@ -239,12 +237,11 @@ jobs:
             sleep 5
           done
           exit 1
-      - name: Verify lab route and anonymous request rejection
+      - name: Verify lab route and absence of generation API
         run: |
           curl -fsSL "https://gospel-atlas-lab.westsidewatch-github-io.pages.dev/lab/" -o /tmp/lab-live.html
-          cmp research/gospel-atlas-lab/index.html /tmp/lab-live.html
-          status=$(curl -sS -o /tmp/lab-api.json -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H 'Origin: https://gospel-atlas-lab.westsidewatch-github-io.pages.dev' --data '{"prompt":"test","size":"768x2304","quality":"high"}' https://gospel-atlas-lab.westsidewatch-github-io.pages.dev/api/zero-image)
-          test "$status" = 503 || test "$status" = 401
+          cmp research/gospel-atlas-lab/temporary-chat.html /tmp/lab-live.html
+          test ! -e functions/api/zero-image.js
       - name: Verify live browser search, images and prompt
         run: |
           npm install --no-save --no-package-lock playwright
