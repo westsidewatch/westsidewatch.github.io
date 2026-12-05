@@ -1,13 +1,34 @@
 {
   "schema": "dawn.library.discovery.report.v2",
-  "generatedAt": "2026-12-04T18:13:52.103482+00:00",
+  "generatedAt": "2026-12-05T18:15:38.634674+00:00",
   "collection": "biblical-world-books",
   "source": "project-gutenberg",
   "queries": 55,
-  "pagesChecked": 74,
+  "pagesChecked": 67,
   "newDiscovered": 0,
   "candidateQueue": 80,
   "catalogBooks": 1969,
-  "errors": [],
+  "errors": [
+    {
+      "query": "John Bunyan",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=John+Bunyan",
+      "error": "HTTPError"
+    },
+    {
+      "query": "R. A. Torrey",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=R.+A.+Torrey",
+      "error": "HTTPError"
+    },
+    {
+      "query": "Christian biography",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=Christian+biography&start_index=76",
+      "error": "HTTPError"
+    },
+    {
+      "query": "hymns Christianity",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=hymns+Christianity&start_index=26",
+      "error": "HTTPError"
+    }
+  ],
   "invariant": "Discovery advances through OPDS result pages, persists per-query cursors, stores metadata only, and removes promoted source IDs from the candidate queue."
 }
