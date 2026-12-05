@@ -87,3 +87,8 @@ Westside Watch 所有內頁以《西望》的編輯排版語法為共同母體�
 **色彩秩序：** 紙與墨負責閱讀，七重疊各自 OS 原色只負責藝術身份、刊次、圖版與線；小字不得直接使用低對比的淺金。天堂電影院使用 `--ws-crimson` + `--ws-ink`，不得借西望午夜藍／黎明金充當電影院品牌。內頁玻璃只在教會經文等獲准材質使用；圖書館史料應保持紙張、原件與圖說的資料性。
 
 編譯器與實際 CSS：`layouts/partials/editorial/grammar/*`、`static/css/westside-editorial-grammar.css`。視覺標準、外部研究、七頁分工與人工評審見 [WESTSIDE-EDITORIAL-ART-DIRECTION-R2.md](WESTSIDE-EDITORIAL-ART-DIRECTION-R2.md)。七版塊與新生成的第八頁必須在 Chromium 實際驗收，且不得以 CI 全綠代替人工藝術評審。
+
+
+## P2 spatial sevenfold — application authority (2026-12-05)
+
+See [P2 spatial sevenfold application map](P2-SPATIAL-SEVENFOLD-APPLICATION.md). Preserve the owner-approved spatial form; exact source recovery and isolated visual verification remain mandatory. Distinct roles: W icon, spatial sevenfold, realm square mothers, Watch Ornament. No competing OS or new public runtime.
