@@ -43,8 +43,9 @@
    if(!artwork)continue;
    if(artwork.parentElement!==document.body){artwork.style.clipPath='none';continue;}
    const bounds=artwork.getBoundingClientRect();
-   const topCut=filmRect?Math.max(0,Math.min(bounds.height,filmRect.top-bounds.top)):bounds.height;
-   const bottomCut=filmRect?Math.max(0,Math.min(bounds.height,bounds.bottom-filmRect.bottom)):bounds.height;
+   // Signed insets are necessary: the translated plane owns artwork beyond its own box.
+   const topCut=filmRect?filmRect.top-bounds.top:bounds.height;
+   const bottomCut=filmRect?bounds.bottom-filmRect.bottom:bounds.height;
    artwork.style.clipPath=topCut||bottomCut?`inset(${topCut}px 0 ${bottomCut}px 0)`:'none';
   }
   nav.dataset.navTone=inFilm?'dark':'light';
@@ -162,7 +163,7 @@
   gs.set(plane,{y:0});
   gs.set(folds.children,{scaleY:0,transformOrigin:'top center'});
   gs.set(links,{opacity:0,y:20});
-  timeline=gs.timeline({paused:true,onComplete:()=>{opened=true;root.classList.add('ws-dawn-open');summary?.setAttribute('aria-label','Close site contents');},onReverseComplete:()=>{opened=false;closing=false;menu.open=false;root.classList.remove('ws-dawn-active','ws-dawn-open','ws-dawn-fallback');summary?.setAttribute('aria-label','Open site contents');releaseFilmViewport(true);}});
+  timeline=gs.timeline({paused:true,onUpdate:update,onComplete:()=>{opened=true;root.classList.add('ws-dawn-open');summary?.setAttribute('aria-label','Close site contents');},onReverseComplete:()=>{opened=false;closing=false;menu.open=false;root.classList.remove('ws-dawn-active','ws-dawn-open','ws-dawn-fallback');summary?.setAttribute('aria-label','Open site contents');releaseFilmViewport(true);}});
   timeline.to(plane,{y:layout(),duration:1.05,ease:'power3.inOut'},0);
   timeline.to(folds.children,{scaleY:1,duration:.72,stagger:.065,ease:'power3.inOut'},0);
   timeline.to(links,{opacity:1,y:0,duration:.4,stagger:.04,ease:'power2.out'},.6);

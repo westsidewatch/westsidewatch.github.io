@@ -98,6 +98,8 @@ function drawScene(vh,now){
  // For the magazine takeover, all church hit targets are disabled again.
  church.style.pointerEvents=showChurch&&vh>=2.37&&magazineProgress===0?'auto':'none';
  root.dataset.p2Phase=vh<.65?'identity':vh<1.72?'ocean-rise':vh<2.37?'red-sea':magazineProgress>=.999?'magazine':magazineProgress>0?'church-to-magazine':'church';
+ const indexHost=root.dataset.p2Phase==='church'?churchPanel.querySelector('.church-p2-index'):root.querySelector('.stage');
+ if(indexHost&&index.parentElement!==indexHost)indexHost.appendChild(index);
  // P2 choreography: Red Sea opens first (1.72–2.37), then the native
  // maquette construction grows from 0 to 100% (2.50–3.27).  The remaining
  // church hold ends at the ORIGINAL magazine threshold 3.36.  All phases
