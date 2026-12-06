@@ -53,3 +53,19 @@ details>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .ws-realm-label{display:flex;flex-direction:column;gap:.18em}
 .ws-realm-label>span{font-family:var(--ws-type-display-zh)!important;font-weight:var(--ws-weight-zh-air,200)!important;font-size:var(--ws-type-scale-ui)!important;line-height:1.2}
 .ws-realm-label>small{order:-1;font-family:var(--ws-type-display-en-sc)!important;font-weight:400!important;font-size:var(--ws-type-scale-title-sm)!important;line-height:1.05}
+
+/* R10: navigation is an editorial identity role. Genuine local Small Caps, never synthetic. */
+@font-face{font-family:"WS Navigation SC";src:url("/fonts/bodoni-moda-sc-latin-400.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+body.home .sites-home-nav--floating .ws-realm-label>small[lang="en"],
+body.home .sites-home-nav--floating .sites-home-nav__panel-links>a:not([data-realm]),
+body.home .sites-home-nav--floating .sites-home-nav__brand,
+body.home .sites-home-nav--floating .sites-home-nav__menu-label,
+body.home .sites-home-nav--floating .sites-home-nav__panel-intro,
+body.home .sites-home-nav--floating .sites-home-nav__panel-entries>a,
+body.home .sites-home-hero .sites-home-nav:not(.sites-home-nav--floating)>a,
+body.home .sites-home-entry>a,
+.ws-global-nav .ws-global-links .ws-realm-label>small[lang="en"],
+.ws-global-nav .ws-global-links>a:not([data-realm]),
+.ws-global-nav .ws-global-home{font-family:"WS Navigation SC",var(--ws-type-display-en-sc)!important;font-weight:400!important;font-style:normal;font-synthesis:none!important;font-variant-caps:normal!important;text-transform:none!important}
+body.home .sites-home-nav--floating .sites-home-nav__panel-entries>a>span,
+body.home .sites-home-entry>a>span[lang="zh-Hant"]{font-family:var(--ws-type-display-zh)!important;font-weight:var(--ws-weight-zh-air,200)!important}
