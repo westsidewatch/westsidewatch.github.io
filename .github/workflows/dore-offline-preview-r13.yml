@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   export:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       PREVIEW_SHA: 8fbc7eae7ed78f003c46888aeddb2a10b62eb26a
