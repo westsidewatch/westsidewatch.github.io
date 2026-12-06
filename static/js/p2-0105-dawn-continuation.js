@@ -9,6 +9,24 @@
  const world=$('#dawn-world');
  const handoff=$('#dawn-handoff'),second=$('#dawn-second'),returnButton=$('#dawn-return');
  const scriptureFrame=$('.dawn-second__motherform');
+ // R13: the two original first-layer exhibition halves are the actual
+ // outgoing surface. Clip that surface, not the second-layer scrolling reader.
+ const merciNS='http://www.w3.org/2000/svg';
+ const merciDefsSvg=document.createElementNS(merciNS,'svg');
+ merciDefsSvg.setAttribute('aria-hidden','true');
+ merciDefsSvg.setAttribute('width','0');merciDefsSvg.setAttribute('height','0');
+ merciDefsSvg.style.cssText='position:absolute;pointer-events:none;width:0;height:0;overflow:hidden';
+ const merciDefs=document.createElementNS(merciNS,'defs');
+ const merciClip=document.createElementNS(merciNS,'clipPath');
+ merciClip.id='dawn-r13-native-merci';
+ merciClip.setAttribute('clipPathUnits','objectBoundingBox');
+ const merciCurtains=[0,.5].map(x=>{
+   const rect=document.createElementNS(merciNS,'rect');
+   rect.setAttribute('x',String(x));rect.setAttribute('width','.5');
+   rect.setAttribute('y','0');rect.setAttribute('height','1');
+   merciClip.append(rect);return rect;
+ });
+ merciDefs.append(merciClip);merciDefsSvg.append(merciDefs);stage.append(merciDefsSvg);
  const search=$('#dawn-search'),works=$('#dawn-works');
  const more=$('#dawn-more'),prevButton=$('#dawn-prev'),pageStatus=$('#dawn-page-status'),total=$('#dawn-total');
  const wall=$('#dawn-wall'),wallGrid=$('#dawn-wall-grid'),catalogue=$('#dawn-catalogue'),catalogueFocus=$('#dawn-catalogue-focus');
@@ -215,15 +233,29 @@
  function paintHandoff(){const p=entryProgress,complete=p>=.99999;stage.dataset.p205Handoff=p.toFixed(4);
   twins.setAttribute('aria-expanded',String(complete));
   handoff.style.visibility=p>.001&&p<.63?'visible':'hidden';
-  // Reveal the reading page as the retained V9 handoff leaves, not after an
-  // otherwise empty intermediate frame.
-  second.style.visibility=p>.58?'visible':'hidden';
-  // R96 Merci: the two opposing apertures now reveal the actual second-layer page.
-  const merciPhase=clamp((p-.58)/.40);
+  // Original R96 opposed half-page registration, transferred to layer two.
+  // The new reader is stationary and full-size beneath the old exhibition.
+  const merciStart=.45,merciEnd=.985;
+  const merciPhase=clamp((p-merciStart)/(merciEnd-merciStart));
   const leftMerci=ease(merciPhase/.55),rightMerci=ease((merciPhase-.52)/.48);
-  const leftBottom=100*leftMerci,rightTop=100*(1-rightMerci);
-  second.style.clipPath=merciPhase>=1?'none':`polygon(0 0,50% 0,50% ${rightTop}%,100% ${rightTop}%,100% 100%,50% 100%,50% ${leftBottom}%,0 ${leftBottom}%)`;
+  second.style.visibility=p>=merciStart?'visible':'hidden';
+  second.style.setProperty('clip-path','none','important');
+  if(p>=merciStart&&p<merciEnd){
+   realm.style.setProperty('z-index','11','important');
+   realm.style.setProperty('clip-path','url(#dawn-r13-native-merci)','important');
+   merciCurtains[0].setAttribute('y',String(leftMerci));
+   merciCurtains[0].setAttribute('height',String(1-leftMerci));
+   merciCurtains[1].setAttribute('y','0');
+   merciCurtains[1].setAttribute('height',String(1-rightMerci));
+  }else{
+   realm.style.removeProperty('clip-path');
+   realm.style.removeProperty('z-index');
+   if(p>=merciEnd)realm.style.visibility='hidden';
+  }
   stage.dataset.p205SecondMerci=merciPhase.toFixed(4);
+  stage.dataset.p205SecondMerciLeft=leftMerci.toFixed(4);
+  stage.dataset.p205SecondMerciRight=rightMerci.toFixed(4);
+  stage.dataset.p205SecondMerciState=p<merciStart?'waiting':p<merciEnd?'opposed-reveal':'settled';
   second.inert=!complete;second.setAttribute('aria-hidden',complete?'false':'true');
   second.style.pointerEvents=complete?'auto':'none';
   if(p<=.001)return;
@@ -290,13 +322,13 @@
    }
   }
   entryTarget=target;
-  const from=entryProgress,start=performance.now(),duration=target?2600:0;
+  const from=entryProgress,start=performance.now(),duration=target?Math.max(1,3600*(1-from)):0;
   if(!duration||matchMedia('(prefers-reduced-motion: reduce)').matches){entryClock=entryProgress=target;schedule();if(target){loadWallCovers();}return;}
   const tick=now=>{entryProgress=mix(from,target,clamp((now-start)/duration));entryClock=entryProgress;schedule();
    if(Math.abs(entryProgress-target)>.0001)rafId=requestAnimationFrame(tick);else{rafId=0;if(target){loadWallCovers();}}};
   rafId=requestAnimationFrame(tick);
  }
- twins.addEventListener('click',()=>{if(progress()<27.96||entryProgress>.001)return;animateEntry(1)});
+ twins.addEventListener('click',()=>{if(progress()<27.96||entryTarget||entryProgress>.001)return;animateEntry(1)});
  returnButton.addEventListener('click',()=>{resetEntry();schedule()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&entryProgress>.001)resetEntry()});
 
@@ -1769,7 +1801,7 @@
  const previewParams=new URLSearchParams(location.search);
  const requestedLayer=previewParams.get('layer')||(/^\/dawn-library\/(?:index\.html)?$/.test(location.pathname)?'second':null);
  const initial=Number(previewParams.get('d')??26.1);
- if(embedded){schedule();if(nativeMerci){let start=0;const begin=performance.now();const tick=now=>{const ready=imageSides.every(side=>side.current.complete&&side.current.naturalWidth>0);if(!start){if(!ready&&now-begin<1800){requestAnimationFrame(tick);return;}start=now;}const t=clamp((now-start)/1050);hostDistance=mix(relay.merciStart,28.40,t);paint();if(t<1)requestAnimationFrame(tick);else stage.dataset.p205DirectEntry='settled';};requestAnimationFrame(tick);}return;}
+ if(embedded){if(directRealm)paint();else schedule();if(nativeMerci){let start=0;const begin=performance.now();const tick=now=>{const ready=imageSides.every(side=>side.current.complete&&side.current.naturalWidth>0);if(!start){if(!ready&&now-begin<1800){requestAnimationFrame(tick);return;}start=now;}const t=clamp((now-start)/1050);hostDistance=mix(relay.merciStart,28.40,t);paint();if(t<1)requestAnimationFrame(tick);else stage.dataset.p205DirectEntry='settled';};requestAnimationFrame(tick);}return;}
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   // Direct review URL: enter the actual second/third reading layer without
   // asking the reviewer to discover the long scroll + 7.6s click gesture.
@@ -1777,10 +1809,18 @@
   const direct=requestedLayer==='second'||requestedLayer==='catalogue';
   jump(direct?Math.max(28.4,Number.isFinite(initial)?initial:28.4):(Number.isFinite(initial)?initial:26.1));
   if(direct){
-   entryProgress=entryClock=entryTarget=1;
    void loadWallCovers();
-   schedule();
-   if(requestedLayer==='catalogue')openCollection();
+   if(requestedLayer==='catalogue'||matchMedia('(prefers-reduced-motion: reduce)').matches){
+    entryProgress=entryClock=entryTarget=1;
+    schedule();
+    if(requestedLayer==='catalogue')openCollection();
+   }else{
+    // A direct second-layer visit starts at the same native Merci aperture,
+    // not at its finished state. Explicit catalogue links remain immediate.
+    entryProgress=entryClock=.45;
+    paint();
+    animateEntry(1);
+   }
   }
  }));
 })();
