@@ -48,3 +48,8 @@ details>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 /* Approved square mother V1: same geometry on every realm menu, no parent realm leakage. */
 .ws-realm-mark{display:block;flex:none;inline-size:clamp(36px,3.2vw,46px);block-size:clamp(36px,3.2vw,46px);overflow:visible;color:inherit;pointer-events:none}
 @media(max-width:700px){.ws-realm-mark{inline-size:38px;block-size:38px}}
+
+/* R17 OS bilingual navigation: English primary, airy Chinese subordinate. */
+.ws-realm-label{display:flex;flex-direction:column;gap:.18em}
+.ws-realm-label>span{font-family:var(--ws-type-display-zh)!important;font-weight:var(--ws-weight-zh-air,200)!important;font-size:var(--ws-type-scale-ui)!important;line-height:1.2}
+.ws-realm-label>small{order:-1;font-family:var(--ws-type-display-en-sc)!important;font-weight:400!important;font-size:var(--ws-type-scale-title-sm)!important;line-height:1.05}
