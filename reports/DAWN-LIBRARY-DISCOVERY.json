@@ -1,32 +1,67 @@
 {
   "schema": "dawn.library.discovery.report.v2",
-  "generatedAt": "2026-12-05T18:15:38.634674+00:00",
+  "generatedAt": "2026-12-06T18:05:12.574136+00:00",
   "collection": "biblical-world-books",
   "source": "project-gutenberg",
   "queries": 55,
-  "pagesChecked": 67,
+  "pagesChecked": 59,
   "newDiscovered": 0,
   "candidateQueue": 80,
   "catalogBooks": 1969,
   "errors": [
+    {
+      "query": "Irenaeus",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=Irenaeus",
+      "error": "HTTPError"
+    },
     {
       "query": "John Bunyan",
       "url": "https://www.gutenberg.org/ebooks/search.opds/?query=John+Bunyan",
       "error": "HTTPError"
     },
     {
-      "query": "R. A. Torrey",
-      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=R.+A.+Torrey",
+      "query": "Richard Baxter",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=Richard+Baxter",
       "error": "HTTPError"
     },
     {
-      "query": "Christian biography",
-      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=Christian+biography&start_index=76",
+      "query": "John Owen",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=John+Owen&start_index=51",
+      "error": "HTTPError"
+    },
+    {
+      "query": "George Whitefield",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=George+Whitefield",
+      "error": "HTTPError"
+    },
+    {
+      "query": "Andrew Murray",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=Andrew+Murray",
+      "error": "HTTPError"
+    },
+    {
+      "query": "D. L. Moody",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=D.+L.+Moody",
+      "error": "HTTPError"
+    },
+    {
+      "query": "Christian prayer",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=Christian+prayer",
       "error": "HTTPError"
     },
     {
       "query": "hymns Christianity",
       "url": "https://www.gutenberg.org/ebooks/search.opds/?query=hymns+Christianity&start_index=26",
+      "error": "HTTPError"
+    },
+    {
+      "query": "Reformation Christianity",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=Reformation+Christianity",
+      "error": "HTTPError"
+    },
+    {
+      "query": "early church Christianity",
+      "url": "https://www.gutenberg.org/ebooks/search.opds/?query=early+church+Christianity&start_index=26",
       "error": "HTTPError"
     }
   ],

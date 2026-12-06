@@ -1,6 +1,6 @@
 {
   "schema": "dawn.library.storefront.v3",
-  "generatedAt": "2026-12-05T18:16:12.093525+00:00",
+  "generatedAt": "2026-12-06T18:06:20.865685+00:00",
   "title": "黎明書局",
   "storagePolicy": "index-only",
   "principle": "映射 ≠ 導入。閱讀 ≠ 收藏。收藏 ≠ 下載。",
@@ -11,6 +11,51 @@
       "kind": "premium-shelf",
       "source": "Standard Ebooks",
       "items": [
+        {
+          "id": "standard-ebooks-when-we-were-very-young",
+          "title": "When We Were Very Young",
+          "author": "A. A. Milne",
+          "language": "en",
+          "source": {
+            "provider": "Standard Ebooks",
+            "url": "https://standardebooks.org/ebooks/a-a-milne/when-we-were-very-young",
+            "downloadUrl": "https://standardebooks.org/ebooks/a-a-milne/when-we-were-very-young/downloads/a-a-milne_when-we-were-very-young.epub?source=feed",
+            "kind": "remote-public-premium"
+          },
+          "cover": {
+            "url": "https://standardebooks.org/ebooks/a-a-milne/when-we-were-very-young/downloads/cover.jpg",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Standard Ebooks"
+          },
+          "quality": "curated-edition",
+          "contentDownloaded": false,
+          "identity": {
+            "provider": "Open Library",
+            "workId": "/works/OL476630W",
+            "editionId": "OL13258799M",
+            "isbn": "0749702095",
+            "coverId": 101956,
+            "internetArchiveId": "whenwewereveryyo0000miln",
+            "resolvedAt": "2026-12-06T18:06:20.865685+00:00"
+          },
+          "identifiers": {
+            "openLibraryWork": "/works/OL476630W",
+            "openLibraryEdition": "OL13258799M",
+            "isbn": "0749702095"
+          },
+          "alternateSources": [
+            {
+              "provider": "Internet Archive",
+              "url": "https://archive.org/details/whenwewereveryyo0000miln",
+              "kind": "remote-scan",
+              "reader": "Internet Archive BookReader",
+              "rightsStatus": "source-rights-check"
+            }
+          ]
+        },
         {
           "id": "standard-ebooks-the-italian",
           "title": "The Italian",
@@ -554,51 +599,6 @@
             "openLibraryEdition": "OL52199574M",
             "isbn": "9781636702292"
           }
-        },
-        {
-          "id": "standard-ebooks-the-vultures",
-          "title": "The Vultures",
-          "author": "Henry Seton Merriman",
-          "language": "en",
-          "source": {
-            "provider": "Standard Ebooks",
-            "url": "https://standardebooks.org/ebooks/henry-seton-merriman/the-vultures",
-            "downloadUrl": "https://standardebooks.org/ebooks/henry-seton-merriman/the-vultures/downloads/henry-seton-merriman_the-vultures.epub?source=feed",
-            "kind": "remote-public-premium"
-          },
-          "cover": {
-            "url": "https://standardebooks.org/ebooks/henry-seton-merriman/the-vultures/downloads/cover.jpg",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Standard Ebooks"
-          },
-          "quality": "curated-edition",
-          "contentDownloaded": false,
-          "identity": {
-            "provider": "Open Library",
-            "workId": "/works/OL240596W",
-            "editionId": "OL60764139M",
-            "isbn": "9781406557251",
-            "coverId": 5775099,
-            "internetArchiveId": "vultures00merr",
-            "resolvedAt": "2026-10-27T15:26:18.410911+00:00"
-          },
-          "identifiers": {
-            "openLibraryWork": "/works/OL240596W",
-            "openLibraryEdition": "OL60764139M",
-            "isbn": "9781406557251"
-          },
-          "alternateSources": [
-            {
-              "provider": "Internet Archive",
-              "url": "https://archive.org/details/vultures00merr",
-              "kind": "remote-scan",
-              "reader": "Internet Archive BookReader",
-              "rightsStatus": "source-rights-check"
-            }
-          ]
         }
       ]
     },
@@ -609,18 +609,18 @@
       "source": "Internet Archive",
       "items": [
         {
-          "id": "internet-archive-imperialismbibli0000aber",
-          "title": "Imperialism and biblical prophecy, 750-500 BCE",
-          "author": "Aberbach, David, 1953-",
+          "id": "internet-archive-watermelonfishan0000left",
+          "title": "A watermelon, a fish and a bible",
+          "author": "Lefteri, Christy",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/imperialismbibli0000aber",
+            "url": "https://archive.org/details/watermelonfishan0000left",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/imperialismbibli0000aber",
+            "url": "https://archive.org/services/img/watermelonfishan0000left",
             "mode": "source"
           },
           "rights": {
@@ -632,41 +632,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-lemusedulouvreet0000parr",
-          "title": "Le Musée du Louvre et la Bible",
-          "author": "Parrot, André, 1901-1980",
-          "language": "fre",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/lemusedulouvreet0000parr",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/lemusedulouvreet0000parr",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-gutenbergsbible0000cart",
-          "title": "Gutenberg's Bible",
-          "author": "Carter, Jason (Children's author), author",
+          "id": "internet-archive-reclaimingbiblef0000spon",
+          "title": "Re-claiming the Bible for a non-religious world",
+          "author": "Spong, John Shelby",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/gutenbergsbible0000cart",
+            "url": "https://archive.org/details/reclaimingbiblef0000spon",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/gutenbergsbible0000cart",
+            "url": "https://archive.org/services/img/reclaimingbiblef0000spon",
             "mode": "source"
           },
           "rights": {
@@ -678,18 +655,202 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-imagesofwordholl0000unse",
-          "title": "Images of the word : Hollywood's Bible and beyond",
+          "id": "internet-archive-reclaimingsacred00raym",
+          "title": "Reclaiming the sacred : the Bible in gay and lesbian culture",
+          "author": "Frontain, Raymond-Jean",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/reclaimingsacred00raym",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/reclaimingsacred00raym",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-WCWdb_33718",
+          "title": "Map of the countries mentioned in the Bible.",
+          "author": "",
+          "language": "eng-handwritten",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/WCWdb_33718",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/WCWdb_33718",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-ahistorybritish00cantgoog",
+          "title": "A history of the British and Foreign Bible Society",
+          "author": "Canton, William, 1845-1926",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/ahistorybritish00cantgoog",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/ahistorybritish00cantgoog",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-ahistorybritish01cantgoog",
+          "title": "A history of the British and Foreign Bible Society",
+          "author": "Canton, William, 1845-1926",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/ahistorybritish01cantgoog",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/ahistorybritish01cantgoog",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-ManualOfBibleTruths",
+          "title": "Manual of Bible truths and histories adapted to the questions of the Baltimore catechism together with A life of Christ from the Four Gospels ..",
+          "author": "Baxter, James Joseph, 1865-1935",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/ManualOfBibleTruths",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/ManualOfBibleTruths",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-sim_biblical-research_1989_34_contents",
+          "title": "Biblical Research 1989: Vol 34 Table of Contents",
+          "author": "",
+          "language": "English",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/sim_biblical-research_1989_34_contents",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/sim_biblical-research_1989_34_contents",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-a-students-guide-to-textual-criticism-of-the-bible-its-history-methods-and-resul",
+          "title": "A Students Guide To Textual Criticism Of The Bible Its History, Methods And Results By Paul D. Wegner (z Lib.org)",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/a-students-guide-to-textual-criticism-of-the-bible-its-history-methods-and-resul",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/a-students-guide-to-textual-criticism-of-the-bible-its-history-methods-and-resul",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-socialrootsofbib0000cook",
+          "title": "The social roots of biblical Yahwism",
+          "author": "Cook, Stephen L., 1962-",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/socialrootsofbib0000cook",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/socialrootsofbib0000cook",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-a-dictionary-of-the-bible-volume-1",
+          "title": "A Dictionary of The Bible, Volume 1",
           "author": "",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/imagesofwordholl0000unse",
+            "url": "https://archive.org/details/a-dictionary-of-the-bible-volume-1",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/imagesofwordholl0000unse",
+            "url": "https://archive.org/services/img/a-dictionary-of-the-bible-volume-1",
             "mode": "source"
           },
           "rights": {
@@ -701,18 +862,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-historybritisha00browgoog",
-          "title": "The history of the British and Foreign Bible Society : from its institution in 1804, to the close of its jubilee in 1854 : compiled at the request of the jubilee committee",
-          "author": "Browne, George",
+          "id": "internet-archive-MN42061ucmf_0",
+          "title": "The empires of the Bible from the confusion of tongues to the Babylonian captivity [microform]..",
+          "author": "Jones, Alonzo Trévier, 1850-1923",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/historybritisha00browgoog",
+            "url": "https://archive.org/details/MN42061ucmf_0",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/historybritisha00browgoog",
+            "url": "https://archive.org/services/img/MN42061ucmf_0",
             "mode": "source"
           },
           "rights": {
@@ -724,225 +885,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-healingpastpharm0000unse",
-          "title": "The Healing past : pharmaceuticals in the biblical and rabbinic world",
-          "author": "",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/healingpastpharm0000unse",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/healingpastpharm0000unse",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-cangodblessameri00john",
-          "title": "Can God bless America? : the Biblical pathway to blessing",
-          "author": "MacArthur, John, 1939-",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/cangodblessameri00john",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/cangodblessameri00john",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-constructionofbi00aden",
-          "title": "The construction of the Bible",
-          "author": "Adeney, Walter F. (Walter Frederic), 1849-1920",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/constructionofbi00aden",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/constructionofbi00aden",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-howbiblebecameho0000satl_d4o5",
-          "title": "How the Bible became holy",
-          "author": "Satlow, Michael L",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/howbiblebecameho0000satl_d4o5",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/howbiblebecameho0000satl_d4o5",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-howwegotourbible00smyt_0",
-          "title": "How we got our Bible ..",
-          "author": "Smyth, J. Paterson (John Paterson), 1852-1932",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/howwegotourbible00smyt_0",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/howwegotourbible00smyt_0",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-causesofantisemi0000blec",
-          "title": "The causes of anti-Semitism : a critique of the Bible",
-          "author": "Blech, Arthur",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/causesofantisemi0000blec",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/causesofantisemi0000blec",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-essentialsofengl00vizeuoft",
-          "title": "Essentials of English speech and literature : an outline of the origin and growth of the language : with chapters on the influence of the Bible, the value of the dictionary, and the use of the grammar in the study of the English tongue",
-          "author": "Vizetelly, Frank H., 1864-1938",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/essentialsofengl00vizeuoft",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/essentialsofengl00vizeuoft",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-explorethe-bible-the-exodus-student-lessonv-plan",
-          "title": "Explore the Bible: The Exodus (Student Lesson/Study Guide)",
-          "author": "Catholic Online School (catholiconline.school)",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/explorethe-bible-the-exodus-student-lessonv-plan",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/explorethe-bible-the-exodus-student-lessonv-plan",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-family-bible-in-home-of-loyd-edwards-survey-report-1937-april-26-library-of-virg",
-          "title": "Family Bible in home of Loyd Edwards : survey report, 1937 April 26",
-          "author": "Mary Elizabeth White and Loyd Edwards",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/family-bible-in-home-of-loyd-edwards-survey-report-1937-april-26-library-of-virg",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/family-bible-in-home-of-loyd-edwards-survey-report-1937-april-26-library-of-virg",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-2Peter01Verses16-21BibleDebatesAndBeliefs07-07-1968SermonBy",
-          "title": "2 Peter 01 Verses 16-21 â Bible, Debates and Beliefs â 07-07-1968 Sermon by Rev Ralph C. Links and uploaded by Peter-John Parisis",
+          "id": "internet-archive-Mark1412-16PieceByPieceCenaculum03-27-1975-BibleCommentary",
+          "title": "Mark 14:12-16 â Piece By Piece â Cenaculum â 03-27-1975- Bible Commentary and Sermon by Rev Ralph C Link and uploaded by Peter-John Parisis",
           "author": "Rev Ralph Charles Link and Rev Ralph C. Link",
           "language": "English",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/2Peter01Verses16-21BibleDebatesAndBeliefs07-07-1968SermonBy",
+            "url": "https://archive.org/details/Mark1412-16PieceByPieceCenaculum03-27-1975-BibleCommentary",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/2Peter01Verses16-21BibleDebatesAndBeliefs07-07-1968SermonBy",
+            "url": "https://archive.org/services/img/Mark1412-16PieceByPieceCenaculum03-27-1975-BibleCommentary",
             "mode": "source"
           },
           "rights": {
@@ -954,18 +908,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-earlybiblechrist0000unse",
-          "title": "The Early Bible Christians",
-          "author": "Pyke, Richard",
-          "language": "eng",
+          "id": "internet-archive-Mark156-TragedyToTriumphActViiTheTomb04-22-1973-bible",
+          "title": "Mark 15:6 - Tragedy To Triumph! Act VII â The Tomb â 04-22-1973 -Bible Commentary and Sermon by Rev Ralph C Link and uploaded by Peter-John Parisis",
+          "author": "Rev Ralph Charles Link and Rev Ralph C. Link",
+          "language": "English",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/earlybiblechrist0000unse",
+            "url": "https://archive.org/details/Mark156-TragedyToTriumphActViiTheTomb04-22-1973-bible",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/earlybiblechrist0000unse",
+            "url": "https://archive.org/services/img/Mark156-TragedyToTriumphActViiTheTomb04-22-1973-bible",
             "mode": "source"
           },
           "rights": {
@@ -977,18 +931,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-earlybiblicalint0000kuge",
-          "title": "Early biblical interpretation",
-          "author": "Kugel, James L",
+          "id": "internet-archive-victorianselfaut00hend",
+          "title": "The Victorian self : autobiography and Biblical narrative",
+          "author": "Henderson, Heather, 1951-",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/earlybiblicalint0000kuge",
+            "url": "https://archive.org/details/victorianselfaut00hend",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/earlybiblicalint0000kuge",
+            "url": "https://archive.org/services/img/victorianselfaut00hend",
             "mode": "source"
           },
           "rights": {
@@ -1000,18 +954,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-printinginlondon0000hand",
-          "title": "Printing in London, from 1476 to modern times; competitive practice and technical invention in the trade of book and Bible printing, periodical production, jobbing, etc",
-          "author": "Handover, Phyllis Margaret",
-          "language": "eng",
+          "id": "internet-archive-sim_journal-of-biblical-literature_1909_28_contents",
+          "title": "Journal of Biblical Literature 1909: Vol 28 Table of Contents",
+          "author": "",
+          "language": "English",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/printinginlondon0000hand",
+            "url": "https://archive.org/details/sim_journal-of-biblical-literature_1909_28_contents",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/printinginlondon0000hand",
+            "url": "https://archive.org/services/img/sim_journal-of-biblical-literature_1909_28_contents",
             "mode": "source"
           },
           "rights": {
@@ -1023,18 +977,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-egyptandsyriathe00dawsuoft",
-          "title": "Egypt and Syria : their physical features in relation to Bible history",
-          "author": "Dawson, John William, Sir, 1820-1899, Religious Tract Society (Great Britain)",
-          "language": "eng",
+          "id": "internet-archive-sim_journal-of-biblical-literature_1911_30_2",
+          "title": "Journal of Biblical Literature 1911: Vol 30 Iss 2",
+          "author": "",
+          "language": "English",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/egyptandsyriathe00dawsuoft",
+            "url": "https://archive.org/details/sim_journal-of-biblical-literature_1911_30_2",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/egyptandsyriathe00dawsuoft",
+            "url": "https://archive.org/services/img/sim_journal-of-biblical-literature_1911_30_2",
             "mode": "source"
           },
           "rights": {
@@ -1046,18 +1000,64 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-jonathanedwardsb0000brow",
-          "title": "Jonathan Edwards and the Bible",
-          "author": "Brown, Robert E., 1958-",
-          "language": "eng",
+          "id": "internet-archive-sim_journal-of-biblical-literature_1924_43_contents",
+          "title": "Journal of Biblical Literature 1924: Vol 43 Table of Contents",
+          "author": "",
+          "language": "English",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/jonathanedwardsb0000brow",
+            "url": "https://archive.org/details/sim_journal-of-biblical-literature_1924_43_contents",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/jonathanedwardsb0000brow",
+            "url": "https://archive.org/services/img/sim_journal-of-biblical-literature_1924_43_contents",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-sim_journal-of-biblical-literature_1932-06_51_2",
+          "title": "Journal of Biblical Literature 1932-06: Vol 51 Iss 2",
+          "author": "",
+          "language": "English",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/sim_journal-of-biblical-literature_1932-06_51_2",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/sim_journal-of-biblical-literature_1932-06_51_2",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-sim_journal-of-biblical-literature_1945-12_64_4",
+          "title": "Journal of Biblical Literature 1945-12: Vol 64 Iss 4",
+          "author": "",
+          "language": "English",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/sim_journal-of-biblical-literature_1945-12_64_4",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/sim_journal-of-biblical-literature_1945-12_64_4",
             "mode": "source"
           },
           "rights": {
@@ -1077,18 +1077,18 @@
       "source": "Internet Archive",
       "items": [
         {
-          "id": "internet-archive-raisingsmallchur0000stev",
-          "title": "raising small church esteem",
-          "author": "Steven E. Burt & Hazel A. Roper",
-          "language": "eng",
+          "id": "internet-archive-truechristianreg0001eman",
+          "title": "The True Christian Region containing the Universal Theology of the New Church",
+          "author": "Emanuel Swendenborg",
+          "language": "en",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/raisingsmallchur0000stev",
+            "url": "https://archive.org/details/truechristianreg0001eman",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/raisingsmallchur0000stev",
+            "url": "https://archive.org/services/img/truechristianreg0001eman",
             "mode": "source"
           },
           "rights": {
@@ -1100,18 +1100,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-letterstopopefra0000foxm",
-          "title": "Letters to Pope Francis : rebuilding a church with justice and compassion",
-          "author": "Fox, Matthew, 1940- author",
+          "id": "internet-archive-worshiptheologuy0000mich",
+          "title": "worship theologuy and ministry in the early church",
+          "author": "micheal J. Wilkins",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/letterstopopefra0000foxm",
+            "url": "https://archive.org/details/worshiptheologuy0000mich",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/letterstopopefra0000foxm",
+            "url": "https://archive.org/services/img/worshiptheologuy0000mich",
             "mode": "source"
           },
           "rights": {
@@ -1123,18 +1123,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-missionarynature0000blau_a4j5",
-          "title": "The missionary nature of the church : a survey of the Biblical theology of mission",
-          "author": "Blauw, Johannes",
+          "id": "internet-archive-underglassanalys0000harr",
+          "title": "Under the glass : an analysis of church structure",
+          "author": "Harris, Charles, 1927-",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/missionarynature0000blau_a4j5",
+            "url": "https://archive.org/details/underglassanalys0000harr",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/missionarynature0000blau_a4j5",
+            "url": "https://archive.org/services/img/underglassanalys0000harr",
             "mode": "source"
           },
           "rights": {
@@ -1146,18 +1146,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-yearbooklutheran0000vari",
-          "title": "YEARBOOK LUTHERAN CHURCH IN AMERICA",
-          "author": "VARIOUS",
+          "id": "internet-archive-vitalpulpitofchr0000hunt",
+          "title": "The vital pulpit of the Christian church: a series of sermons by representative men among the Disciples of Christ.",
+          "author": "Hunter Beckelhymer",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/yearbooklutheran0000vari",
+            "url": "https://archive.org/details/vitalpulpitofchr0000hunt",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/yearbooklutheran0000vari",
+            "url": "https://archive.org/services/img/vitalpulpitofchr0000hunt",
             "mode": "source"
           },
           "rights": {
@@ -1169,18 +1169,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-solvingchurchsch0000unse_k5m4",
-          "title": "solving church school problems",
+          "id": "internet-archive-tx171jtanis",
+          "title": "Church Street Showing St. Mary's Cathedral",
           "author": "",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/solvingchurchsch0000unse_k5m4",
+            "url": "https://archive.org/details/tx171jtanis",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/solvingchurchsch0000unse_k5m4",
+            "url": "https://archive.org/services/img/tx171jtanis",
             "mode": "source"
           },
           "rights": {
@@ -1192,18 +1192,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-localchurchdirec0000unse",
-          "title": "the local church director of christian education",
-          "author": "various",
+          "id": "internet-archive-whoneedschurch0000unse",
+          "title": "Who needs the church?",
+          "author": "Wheeler, Barbara G",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/localchurchdirec0000unse",
+            "url": "https://archive.org/details/whoneedschurch0000unse",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/localchurchdirec0000unse",
+            "url": "https://archive.org/services/img/whoneedschurch0000unse",
             "mode": "source"
           },
           "rights": {
@@ -1215,156 +1215,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-scottishchurchat0000boyd",
-          "title": "Scottish church attitudes to sex, marriage and the family, 1850-1914",
-          "author": "Boyd, Kenneth M",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/scottishchurchat0000boyd",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/scottishchurchat0000boyd",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-storyofeasternst0000etin",
-          "title": "The story of Eastern Star Church : where Jesus is exalted and the word is explained",
-          "author": "Etindi, Diana",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/storyofeasternst0000etin",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/storyofeasternst0000etin",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-theygatheredatri0000na",
-          "title": "They Gathered at the River 1875-1975: A Centennial History of the McDougall Mission/ Calgary Methodist Church/ Central Methodist Church/ Central United Church",
-          "author": "various",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/theygatheredatri0000na",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/theygatheredatri0000na",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-integrationofcon0000unse",
-          "title": "An Integration of Contemporary and Traditional Worship at the First Baptist Church of Anderson Hills, Cincinnati, Ohio",
-          "author": "David Alan Hockney",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/integrationofcon0000unse",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/integrationofcon0000unse",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-toloosebondsofin0000marc",
-          "title": "To Loose the Bonds of Injustice: The Plight of the Mentally Ill and What the Church Can Do",
-          "author": "Marcia A. Murphy",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/toloosebondsofin0000marc",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/toloosebondsofin0000marc",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-handbookoneprinc0000esme",
-          "title": "A handbook on e principles of church building",
-          "author": "Esme Gordon",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/handbookoneprinc0000esme",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/handbookoneprinc0000esme",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-st.-clement-of-ohridski-american-macedonian-orthodox-church-consecration-commemorative-1981-08-09",
-          "title": "St. Clement Of Ohridski American Macedonian Orthodox Church: Consecration Commemorative 1981-08-09",
+          "id": "internet-archive-wi322jtanis",
+          "title": "Methodist Church",
           "author": "",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/st.-clement-of-ohridski-american-macedonian-orthodox-church-consecration-commemorative-1981-08-09",
+            "url": "https://archive.org/details/wi322jtanis",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/st.-clement-of-ohridski-american-macedonian-orthodox-church-consecration-commemorative-1981-08-09",
+            "url": "https://archive.org/services/img/wi322jtanis",
             "mode": "source"
           },
           "rights": {
@@ -1376,18 +1238,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-teenagesexuality0000stev",
-          "title": "Teenage sexuality: Local church and Christian home program guide",
-          "author": "Steve Clapp",
+          "id": "internet-archive-whatischurch0000bruc",
+          "title": "What is the church?",
+          "author": "Bruce L. Shelley",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/teenagesexuality0000stev",
+            "url": "https://archive.org/details/whatischurch0000bruc",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/teenagesexuality0000stev",
+            "url": "https://archive.org/services/img/whatischurch0000bruc",
             "mode": "source"
           },
           "rights": {
@@ -1399,18 +1261,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-viewfrompewchurc0000forr",
-          "title": "A View from the Pew: The Church vs. Institution",
-          "author": "Forrest Davis",
+          "id": "internet-archive-worshipofchurch0000unse_g8n5",
+          "title": "Worship of the Church",
+          "author": "",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/viewfrompewchurc0000forr",
+            "url": "https://archive.org/details/worshipofchurch0000unse_g8n5",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/viewfrompewchurc0000forr",
+            "url": "https://archive.org/services/img/worshipofchurch0000unse_g8n5",
             "mode": "source"
           },
           "rights": {
@@ -1422,18 +1284,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-whatislivingchur0000jswh_m5s6",
-          "title": "What is a Living Church",
-          "author": "J.S Whale",
+          "id": "internet-archive-unityofchurchinn0000stig_a5j2",
+          "title": "THE UNITY OF THE CHURCH IN THE NEW TESTAMENT",
+          "author": "STIG HANSON",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/whatislivingchur0000jswh_m5s6",
+            "url": "https://archive.org/details/unityofchurchinn0000stig_a5j2",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/whatislivingchur0000jswh_m5s6",
+            "url": "https://archive.org/services/img/unityofchurchinn0000stig_a5j2",
             "mode": "source"
           },
           "rights": {
@@ -1445,18 +1307,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-restoredchurch0000will_t2g7",
-          "title": "The restored church",
-          "author": "William E. Berrett",
+          "id": "internet-archive-wimbledon19222000000litt",
+          "title": "Wimbledon 1922 - 2002 the changing face of Church Road",
+          "author": "Little, Alan Verfasser",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/restoredchurch0000will_t2g7",
+            "url": "https://archive.org/details/wimbledon19222000000litt",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/restoredchurch0000will_t2g7",
+            "url": "https://archive.org/services/img/wimbledon19222000000litt",
             "mode": "source"
           },
           "rights": {
@@ -1468,18 +1330,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-obedienceinchurc0000aloi_m3m8",
-          "title": "obedience in the church",
-          "author": "Alois Muller",
-          "language": "eng",
+          "id": "internet-archive-bwb_C0-AMM-588",
+          "title": "THE CHURCH AND THE SACRAMENTAL SYSTEM",
+          "author": "REV. FRANCIS J. HALL, D.D.",
+          "language": "en",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/obedienceinchurc0000aloi_m3m8",
+            "url": "https://archive.org/details/bwb_C0-AMM-588",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/obedienceinchurc0000aloi_m3m8",
+            "url": "https://archive.org/services/img/bwb_C0-AMM-588",
             "mode": "source"
           },
           "rights": {
@@ -1491,18 +1353,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-howchristianitys0000geor",
-          "title": "How Christianity survives the church",
-          "author": "George E Drew",
+          "id": "internet-archive-bwb_C0-AJV-225",
+          "title": "The Witness of the Armenian Church in a Diaspora Situation",
+          "author": "Aram Keshishian",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/howchristianitys0000geor",
+            "url": "https://archive.org/details/bwb_C0-AJV-225",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/howchristianitys0000geor",
+            "url": "https://archive.org/services/img/bwb_C0-AJV-225",
             "mode": "source"
           },
           "rights": {
@@ -1514,18 +1376,156 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-romanlifeindayso00chur_0_202601",
-          "title": "Roman Life in the Days of Cicero | Alfred John Church",
-          "author": "Alfred John Church",
+          "id": "internet-archive-bwb_C0-AUB-465",
+          "title": "The Church of South India",
+          "author": "Louis A. Haselmayer",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/romanlifeindayso00chur_0_202601",
+            "url": "https://archive.org/details/bwb_C0-AUB-465",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/romanlifeindayso00chur_0_202601",
+            "url": "https://archive.org/services/img/bwb_C0-AUB-465",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-tapas-io-257495-balkan-church",
+          "title": "Balkan Church",
+          "author": "alvrineom",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/tapas-io-257495-balkan-church",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/tapas-io-257495-balkan-church",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-bannerunfurledse00lord",
+          "title": "The banner unfurled; a sermon preached at the dedication of the Presbyterian Church on Penn Square, Philadelphia, December 31, 1842",
+          "author": "Lord, Willis, 1809-1888",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/bannerunfurledse00lord",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/bannerunfurledse00lord",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-studiaevangelica0004unse",
+          "title": "Studia evangelica, vol. IV: Papers presented to the Third International Congress on New Testament Studies held at Christ Church, Oxford, 1965. Part I: The New Testament scriptures",
+          "author": "International Congress on New Testament Studies",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/studiaevangelica0004unse",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/studiaevangelica0004unse",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-briefsketchofgre0000revc",
+          "title": "A brief sketch of greek church history",
+          "author": "Rev. Constantine Callinicos. B.D.",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/briefsketchofgre0000revc",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/briefsketchofgre0000revc",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-gov.uscourts.ncwd.72238",
+          "title": "Trimble v. The Board of Pensions of the Presbyterian Church USA",
+          "author": "",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/gov.uscourts.ncwd.72238",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/gov.uscourts.ncwd.72238",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-bookofcommonprai0000geor",
+          "title": "the book of common praise being the hymn book of the church of england in canada",
+          "author": "george c. martin",
+          "language": "en",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/bookofcommonprai0000geor",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/bookofcommonprai0000geor",
             "mode": "source"
           },
           "rights": {
@@ -2762,95 +2762,6 @@
           },
           "quality": "source-edition",
           "contentDownloaded": false
-        }
-      ]
-    },
-    {
-      "id": "gutenberg-jewish-history-josephus",
-      "title": "猶太與第二聖殿世界",
-      "kind": "source-shelf",
-      "source": "Project Gutenberg",
-      "items": [
-        {
-          "id": "gutenberg-2846",
-          "title": "The Life of Flavius Josephus",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/2846",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "url": "https://covers.openlibrary.org/b/id/2037566-L.jpg?default=false",
-            "mode": "edition-identity",
-            "provider": "Open Library"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false,
-          "identity": {
-            "provider": "Open Library",
-            "workId": "/works/OL137595W",
-            "editionId": "OL11685994M",
-            "isbn": "1406546658",
-            "coverId": 2037566,
-            "internetArchiveId": null,
-            "resolvedAt": "2026-09-11T13:39:01.086946+00:00"
-          },
-          "identifiers": {
-            "openLibraryWork": "/works/OL137595W",
-            "openLibraryEdition": "OL11685994M",
-            "isbn": "1406546658"
-          }
-        },
-        {
-          "id": "gutenberg-9793",
-          "title": "Josephus",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/9793",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "url": "https://covers.openlibrary.org/b/id/8242878-L.jpg?default=false",
-            "mode": "edition-identity",
-            "provider": "Open Library"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false,
-          "identity": {
-            "provider": "Open Library",
-            "workId": "/works/OL15202836W",
-            "editionId": "OL7694161M",
-            "isbn": "9780825429644",
-            "coverId": 8242878,
-            "internetArchiveId": "josephuswithengl03joseuoft",
-            "resolvedAt": "2026-09-11T13:39:01.086946+00:00"
-          },
-          "identifiers": {
-            "openLibraryWork": "/works/OL15202836W",
-            "openLibraryEdition": "OL7694161M",
-            "isbn": "9780825429644"
-          },
-          "alternateSources": [
-            {
-              "provider": "Internet Archive",
-              "url": "https://archive.org/details/josephuswithengl03joseuoft",
-              "kind": "remote-scan",
-              "reader": "Internet Archive BookReader",
-              "rightsStatus": "source-rights-check"
-            }
-          ]
         }
       ]
     },
@@ -5541,21 +5452,21 @@
     }
   ],
   "metrics": {
-    "shelves": 9,
-    "mappedBooks": 166,
-    "sourceCovers": 115,
+    "shelves": 8,
+    "mappedBooks": 164,
+    "sourceCovers": 113,
     "directPublications": 14,
     "providers": {
       "Standard Ebooks": 14,
       "Internet Archive": 40,
-      "Project Gutenberg": 112
+      "Project Gutenberg": 110
     },
     "identity": {
-      "queriedThisRun": 0,
-      "resolved": 103,
-      "coversAdded": 61,
-      "internetArchiveLinks": 49,
-      "cacheEntries": 270
+      "queriedThisRun": 1,
+      "resolved": 101,
+      "coversAdded": 59,
+      "internetArchiveLinks": 48,
+      "cacheEntries": 271
     }
   },
   "errors": [
@@ -5570,6 +5481,11 @@
     {
       "source": "DOAB archaeology",
       "error": "HTTPError: HTTP Error 403: Forbidden"
+    },
+    {
+      "source": "Project Gutenberg",
+      "query": "jewish history josephus",
+      "error": "HTTPError: HTTP Error 504: Gateway Time-out"
     }
   ]
 }
