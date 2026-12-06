@@ -587,7 +587,7 @@
   sourceHint.hidden=!sourceUrl;
   sourceHint.textContent=work.editorialKey?'版本資訊於新分頁開啟。':'原書於新分頁開啟。';
   detailSource.target='_blank';detailSource.rel='noopener noreferrer';
-  detailSource.textContent=work.sourceLabel||'閱讀原書 ↗';
+  detailSource.textContent=work.sourceLabel||'閱讀原書';
   if(sourceUrl){detailSource.href=sourceUrl;detailSource.hidden=false}else{detailSource.hidden=true;detailSource.removeAttribute('href')}
   drawBookIntroduction(work,source);
   // Featured editions receive source-grounded editorial introductions; the
@@ -791,7 +791,7 @@
      '與其他作品並讀：'+entry.comparison
     ],
     sourceUrl:entry.freeChineseUrl||entry.versionUrl||null,
-    sourceLabel:entry.freeChineseUrl?'閱讀免費中文版 ↗':'查看中文版本 ↗'
+    sourceLabel:entry.freeChineseUrl?'閱讀免費中文版':'查看中文版本'
    }));
    editorialWorks=items;
    renderPortalWorks(items,'書單');
@@ -886,9 +886,7 @@
      number.textContent=String(i+1).padStart(2,'0');
      const name=document.createElement('strong');name.textContent=root.label;
      const count=document.createElement('small');count.textContent=Number(root.workCount||0).toLocaleString('en-CA')+' 部作品';
-     const arrow=document.createElement('span');arrow.className='dawn-reading-room__department-arrow';
-     arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');
-     button.append(number,name,count,arrow);
+     button.append(number,name,count);
      button.addEventListener('click',()=>{
       // Reuse the existing classification wall and return path.
       openCollection();

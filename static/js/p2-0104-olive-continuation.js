@@ -235,7 +235,7 @@
    const flipSource=instant?null:window.Flip?.getState(img);
    secondButtons.forEach(b=>{const on=b===button;b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-expanded',String(on))});
    const back=document.createElement('button');back.type='button';
-   back.className='olive-second-layer__back';back.textContent='← 十二位講員 / THE TWELVE';
+   back.className='olive-second-layer__back';back.textContent='十二位講員 / THE TWELVE';
    back.addEventListener('click',()=>{
     second.dataset.view='index';detail.hidden=true;
     secondButtons.forEach(b=>{b.setAttribute('aria-pressed','false');b.setAttribute('aria-expanded','false')});
@@ -482,7 +482,7 @@
  });
  const returnToFirst=document.createElement('button');
  returnToFirst.type='button';returnToFirst.className='olive-second-layer__return-first';
- returnToFirst.textContent='← 返回 P2 第一層 / BACK TO P2';
+ returnToFirst.textContent='返回橄欖山 / Back to Olive Mountain';
  returnToFirst.setAttribute('aria-label','返回 P2 橄欖山第一層');
  second?.prepend(returnToFirst);
  returnToFirst.addEventListener('click',event=>{

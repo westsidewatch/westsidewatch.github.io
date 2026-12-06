@@ -256,7 +256,7 @@
 .programme-card.programme-featured time{grid-column:1;margin-top:1.2rem;color:rgba(247,243,232,.58);font-size:clamp(13px,.85vw,17px);line-height:1.6}
 .programme-card.programme-featured strong{grid-column:2;grid-row:1/span 3;align-self:end;font-family:var(--ws-type-display-en);font-size:clamp(58px,7vw,142px);line-height:.82;letter-spacing:-.05em;font-weight:400;text-wrap:balance}
 .programme-card.programme-featured span{grid-column:2;margin-top:clamp(1.5rem,2.5vw,3rem);font-size:clamp(14px,1vw,19px);letter-spacing:.08em;color:rgba(247,243,232,.68)}
-.programme-card.programme-featured:after{content:"ENTER SCREENING  →";position:absolute;right:clamp(2rem,4vw,5rem);bottom:clamp(1.5rem,3vw,3.5rem);font-size:clamp(11px,.72vw,14px);letter-spacing:.14em;color:#CEBD74;transition:transform 420ms cubic-bezier(.2,.75,.2,1)}
+.programme-card.programme-featured:after{content:"ENTER SCREENING";position:absolute;right:clamp(2rem,4vw,5rem);bottom:clamp(1.5rem,3vw,3.5rem);font-size:clamp(11px,.72vw,14px);letter-spacing:.14em;color:#CEBD74;transition:transform 420ms cubic-bezier(.2,.75,.2,1)}
 .programme-card.programme-featured:hover:after,.programme-card.programme-featured:focus-visible:after{transform:translateX(.55rem)}
 .programme-card.programme-featured:focus-visible{outline:1px solid #CEBD74;outline-offset:7px}
 #cinema-week-programme[data-screening-mode="strip"]{display:flex;gap:1px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:clamp(3rem,6vw,6rem);background:rgba(247,243,232,.16)}
