@@ -380,3 +380,9 @@ html.ws-dawn-active body.home .ws-dawn-scripture :is(.sites-home-slogan-zh,.site
 /* Owner-approved P2 square mother v1: navigation marks inherit OS ink. */
 body.home .sites-home-nav--floating .sites-home-nav__panel-links>a:has(.ws-p2-realm-mark){display:flex!important;align-items:center;gap:.35em;min-width:0}
 body.home .sites-home-nav--floating .ws-p2-realm-mark{width:1.15em;height:1em;flex:none;overflow:visible}
+
+/* Spatial Sevenfold S04 candidate — only the P2 contextual face of existing summary. */
+body.home .sites-home-nav--floating .ws-p2-spatial-toggle{display:none;width:38px;height:34px;color:inherit;pointer-events:none}
+body.home.ws-p2-spatial-context .sites-home-nav--floating .ws-dawn-icon{display:none!important}
+body.home.ws-p2-spatial-context .sites-home-nav--floating .ws-p2-spatial-toggle{display:block}
+body.home.ws-p2-spatial-context .sites-home-nav__details[open] .ws-p2-spatial-toggle{transform:scaleX(-1)}

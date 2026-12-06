@@ -1,0 +1,5 @@
+# Spatial Sevenfold S04 — P2 contextual navigation candidate
+
+2026-12-05. New derivative, not recovered owner-approved original. Geometry: seven equal open square frames, offset toward upper right, shallow visible side planes, neutral currentColor. Based on the preceding S04 discussion; no claim of exact historical identity. Original approved seven realm mothers remain untouched. Historical sources: P2 DIRECT R03 bdb760d54dda4a808b1729a93b2f646e135329da; Infinite Passage R26 db8fbc3003f30e15e528ebf02a4dd897c6505323. R26 explicitly does not supersede I3/O4.
+
+Integration: the existing summary gets one contextual face only during P2 host visibility; context is frozen while menu is open. Existing hero three strokes/cross, summary hit area, GSAP controller, destinations and Merci are retained. Open-state mirror is a provisional static cue, not a verified continuous morph. No extra menu, runtime dependency, scroll band or favicon change. Exact original recovery, optical size tests, desktop/mobile actual screenshot comparison, keyboard, Escape, link navigation and Impeccable review remain pending. Do not promote candidate as accepted artwork.
