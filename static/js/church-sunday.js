@@ -85,6 +85,14 @@
     root.append(make('p','ws-sunday-source-status',statusText(data)));
     const h=make('h3','',data.theme||'主日崇拜');root.append(h);
     root.append(make('p','ws-church-lead','證道：'+(data.speaker||'待確認')+'　·　'+data.serviceTime));
+    const verseBlock=(verse)=>{const p=make('p','',verse.text);p.append(make('small','',verse.reference));return p;};
+    const introVerses=make('div','ws-church-scriptures');
+    [data.openingScripture,data.gospelScripture].filter(v=>v&&v.text&&v.reference).forEach(v=>introVerses.append(verseBlock(v)));
+    if(introVerses.childElementCount)root.append(introVerses);
+    const ministry=make('div','ws-church-sunday-rows');
+    ministry.append(make('h3','','今日事奉'));
+    [['主任牧師',data.pastor],['司會主席',data.chair],['敬拜主領',data.worshipLeader],['今日證道',data.speaker]].forEach(([role,name])=>{if(name)ministry.append(make('p','',role+'：'+name));});
+    root.append(ministry);
     const list=make('div','ws-church-sunday-rows');
     data.schedule.forEach(r=>{
       const row=make('div','ws-church-sunday-row');row.append(make('time','',r.time));
@@ -94,7 +102,9 @@
     const foot=make('p','ws-church-muted',address(data));root.append(foot);
     const verses=make('div','ws-church-scriptures');
     data.scriptures.forEach(s=>{const p=make('p','',s.text);p.append(make('small','',s.reference));verses.append(p);});
-    root.append(verses);
+    root.append(make('h3','','主題經文'),verses);
+    const n=data.nextSunday;
+    if(n&&n.date){const next=make('div','ws-church-sunday-rows');next.append(make('h3','','下一主日 · '+n.date));[['證道',n.speaker],['主席',n.chair],['敬拜',n.worshipLeader]].forEach(([role,name])=>{if(name)next.append(make('p','',role+'：'+name));});root.append(next);}
   }
   const fail=target=>{if(target){const p=make('p','ws-sunday-source-status','日程暫時無法更新，請直接向教會確認本週聚會。');target.prepend(p);}};
   function mountTour(root){ready.then(data=>updateTour(data,root)).catch(()=>fail($('.ws-ministry-story__sunday',root)));}
