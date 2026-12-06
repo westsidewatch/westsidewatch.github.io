@@ -33,6 +33,8 @@
   }
   const inFilm=Boolean(filmRect&&filmRect.bottom>Math.min(120,window.innerHeight*.2));
   // Brand plane and scripture are portaled outside the hero; never leak into later sections.
+  const p2Rect=document.querySelector('.ws-p2-sevenfold-host')?.getBoundingClientRect();
+  if(!expanded)document.body.classList.toggle('ws-p2-spatial-context',Boolean(p2Rect&&p2Rect.top<=1));
   document.body.classList.toggle('ws-dawn-hero-outside',!expanded&&(!filmRect||filmRect.bottom<=0||filmRect.top>=window.innerHeight));
   // Portaled fixed artwork must keep the original hero's visible boundary.
   // Let the contents curtain use the full viewport while it is open.

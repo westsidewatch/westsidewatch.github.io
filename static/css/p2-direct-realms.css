@@ -38,3 +38,11 @@ details[open]>summary .ws-square-a{transform:translate(-8px,-8px) scale(.5)}
 details[open]>summary .ws-square-b{transform:translate(4px,4px) scale(1.65)}
 details>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.ws-square-toggle rect{transition:none!important}}
+
+/* R10 contextual spatial candidate: one existing summary, no legacy line icon. */
+body.home .sites-home-nav--floating .ws-p2-spatial-toggle{display:none;width:40px;height:34px;pointer-events:none}
+body.home.ws-p2-spatial-context .sites-home-nav--floating .ws-square-toggle{display:none!important}
+body.home.ws-p2-spatial-context .sites-home-nav--floating .ws-p2-spatial-toggle{display:block}
+.ws-global-nav summary .ws-square-toggle{display:none}
+.ws-global-nav summary .ws-p2-spatial-toggle{display:block;width:40px;height:34px;filter:none;pointer-events:none}
+body.home.ws-p2-spatial-context details[open]>summary .ws-p2-spatial-toggle,.ws-global-nav[open] summary .ws-p2-spatial-toggle{transform:scaleX(-1)}
