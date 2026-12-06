@@ -1,0 +1,221 @@
+{
+  "schema": "westside.eight-windows.curatorial-registry/v1",
+  "date": "2026-12-06",
+  "status": "project-established-discovery-pilot",
+  "baseline": {
+    "branch": "design/p2-sevenfold-direct-r01-20261202",
+    "commit": "3a44ae5561b1447925c3a4f59d1431deea88ac79",
+    "preview": "https://9d4eeb97.westsidewatch-github-io.pages.dev/#first-look-gallery",
+    "researchBranch": "research/p2-r22-curatorial-unity-20261206"
+  },
+  "authority": {
+    "editorialManual": "docs/design/WESTSIDE-EDITORIAL-MANUAL.md",
+    "designOS": "docs/design/WESTSIDE-DESIGN-OS.md",
+    "archiveRule": "Editorial Manual §9.8"
+  },
+  "sourceCatalogue": {
+    "index": "static/dawn-library/catalogue/index.json",
+    "pagePattern": "static/dawn-library/catalogue/pages/NNNN.json",
+    "recordCountAtBaseline": 21047,
+    "scopeNote": "Existing consumption index count, not verified illustrated holdings."
+  },
+  "windows": [
+    {
+      "id": "01",
+      "realm": "02",
+      "name": "西望",
+      "input": "current issue, actual articles and cover art",
+      "queries": [
+        "issue editorial artwork",
+        "article subject illustration",
+        "original publication artwork"
+      ],
+      "target": "/p2/realm.html?section=02",
+      "aperture": "1:1",
+      "fill": "full-bleed",
+      "candidateIds": [],
+      "selectedCandidate": null,
+      "state": "baseline-retained"
+    },
+    {
+      "id": "02",
+      "realm": "01",
+      "name": "活水堂西區",
+      "input": "approved church architecture / worship theme",
+      "queries": [
+        "own church maquette square view",
+        "own elevation and architectural light",
+        "authorized church photography"
+      ],
+      "target": "/p2/church-tour.html?entry=p2",
+      "aperture": "1:1",
+      "fill": "full-bleed",
+      "candidateIds": [],
+      "selectedCandidate": null,
+      "state": "baseline-retained"
+    },
+    {
+      "id": "03",
+      "realm": "03",
+      "name": "以馬忤斯",
+      "input": "scripture book chapter passage and historical context",
+      "queries": [
+        "passage exact illustration",
+        "historical engraving",
+        "authorized museum artwork"
+      ],
+      "target": "/p2/realm.html?section=03",
+      "aperture": "1:1",
+      "fill": "full-bleed",
+      "candidateIds": [],
+      "selectedCandidate": null,
+      "state": "baseline-retained"
+    },
+    {
+      "id": "04",
+      "realm": "04",
+      "name": "橄欖山",
+      "input": "actual speaker roster and sermon subject",
+      "queries": [
+        "authorized speaker portrait",
+        "sermon-specific photograph",
+        "archival preaching photograph"
+      ],
+      "target": "/p2/realm.html?section=04",
+      "aperture": "1:1",
+      "fill": "full-bleed",
+      "candidateIds": [],
+      "selectedCandidate": null,
+      "state": "baseline-retained"
+    },
+    {
+      "id": "05",
+      "realm": "05",
+      "name": "黎明書局",
+      "input": "work ID, title, creator, edition, catalogue",
+      "queries": [
+        "exact title author date illustrated edition",
+        "book interior plate engraving",
+        "institutional scan IIIF"
+      ],
+      "target": "/p2/realm.html?section=05",
+      "aperture": "1:1",
+      "fill": "full-bleed",
+      "candidateIds": [
+        "EW-05-P001"
+      ],
+      "selectedCandidate": null,
+      "state": "baseline-retained"
+    },
+    {
+      "id": "06",
+      "realm": "06",
+      "name": "白晝咖啡館",
+      "input": "Holy Spirit FM approved subject, daily reading and art",
+      "queries": [
+        "authorized botanical original",
+        "approved publication illustration",
+        "daily scripture thematic image"
+      ],
+      "target": "/p2/realm.html?section=06",
+      "aperture": "1:1",
+      "fill": "full-bleed",
+      "candidateIds": [],
+      "selectedCandidate": null,
+      "state": "baseline-retained"
+    },
+    {
+      "id": "07",
+      "realm": "07",
+      "name": "天堂電影院",
+      "input": "actual film title, year, edition, scene",
+      "queries": [
+        "authorized film still",
+        "scene with narrative relation",
+        "official film publicity image"
+      ],
+      "target": "/p2/realm.html?section=07",
+      "aperture": "1:1",
+      "fill": "full-bleed",
+      "candidateIds": [],
+      "selectedCandidate": null,
+      "state": "baseline-retained"
+    },
+    {
+      "id": "08",
+      "realm": null,
+      "name": "當期策展",
+      "input": "Jerusalem 3000 current feature source",
+      "queries": [
+        "city historical phases actual model",
+        "same source city timeline",
+        "archaeological plan authorized illustration"
+      ],
+      "target": "https://feat-j3k-water-defense-regis.westsidewatch-github-io.pages.dev/preview/jerusalem-3000/",
+      "aperture": "1:1",
+      "fill": "full-bleed",
+      "candidateIds": [],
+      "selectedCandidate": null,
+      "state": "baseline-retained"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "EW-05-P001",
+      "window": "05",
+      "workId": "work-candidate-000472",
+      "cataloguePage": "static/dawn-library/catalogue/pages/0002.json",
+      "title": "Partheneia sacra",
+      "creator": "Henry Hawkins",
+      "editionYear": 1633,
+      "discoverySources": [
+        {
+          "type": "catalogue",
+          "url": "https://wellcomecollection.org/works/h34g56aw"
+        },
+        {
+          "type": "institutional-book-index",
+          "url": "https://dia.pitts.emory.edu/book_details.cfm?ID=6585"
+        },
+        {
+          "type": "digitized-book-index",
+          "url": "https://insideoutlibrary.com/b/partheneiasacrao00hawk"
+        },
+        {
+          "type": "illustration-index",
+          "url": "https://insideoutlibrary.com/p/ia-partheneiasacrao00hawk-39-0"
+        },
+        {
+          "type": "illustration-index",
+          "url": "https://www.insideoutlibrary.com/p/ia-partheneiasacrao00hawk-94-0"
+        }
+      ],
+      "rightsEvidence": [
+        "https://dia.pitts.aws.emory.edu/permissions-for-use.cfm",
+        "https://insideoutlibrary.com/b/partheneiasacrao00hawk"
+      ],
+      "originalImageUrl": null,
+      "rightsStatus": "pending-item-specific-verification",
+      "imageState": "discovered-reference-only",
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false,
+      "note": "1633 devotional emblem book, Marian context; catalogue association verified, not theological endorsement. Merchant reference shows a fortified garden; no licensed master downloaded, no image admitted."
+    }
+  ],
+  "refresh": {
+    "mode": "manual-trigger-until-tested",
+    "discovery": "incremental",
+    "triggers": [
+      "source catalogue additions or changed edition identity",
+      "new approved content or feature",
+      "review cycle",
+      "dead link or changed rights"
+    ],
+    "candidatePublicationGate": "human artistic approval plus rights and technical validation",
+    "replaceOnlyIf": "whole-wall quality improves and content association is exact",
+    "fallback": "last known approved candidate or unchanged baseline; no blank placeholder",
+    "automationEnabled": false,
+    "paidServicesAllowed": false
+  }
+}

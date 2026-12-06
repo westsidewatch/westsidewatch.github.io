@@ -97,3 +97,7 @@ Current evidence-bounded interpretation:
 Durable reconciliation: `dore-core/projects/DORÉ-DORÉ-DESIGN-FOUNDATION-EVIDENCE-LEDGER-2026-09-01.md`.
 
 This classification does not modify or interrupt P01.
+
+## Eight Windows｜independent editorial-image discovery project (2026-12-06)
+
+[The Eight Windows](eight-windows/PROJECT.md) is a long-term Doré Design production capability, first used in the Westside Watch first-layer final spread. Content identities including Dawn Library work IDs seed independent external image discovery, square full-bleed curation, rights/provenance and whole-wall comparison. Incremental candidate discovery with human acceptance before publication; not an alternate design system or new site. Registry and first proof are versioned in GitHub. Automatic refresh implementation remains to be validated; no paid services or external storage dependence.
