@@ -1,7 +1,7 @@
 {
   "schema": "westside.eight-windows.curatorial-registry/v1",
   "date": "2026-12-06",
-  "status": "project-established-discovery-pilot",
+  "status": "round-01-discovery-and-private-square-study",
   "baseline": {
     "branch": "design/p2-sevenfold-direct-r01-20261202",
     "commit": "3a44ae5561b1447925c3a4f59d1431deea88ac79",
@@ -33,9 +33,13 @@
       "target": "/p2/realm.html?section=02",
       "aperture": "1:1",
       "fill": "full-bleed",
-      "candidateIds": [],
+      "candidateIds": [
+        "EW-01-R01-001",
+        "EW-01-R01-002",
+        "EW-01-R01-003"
+      ],
       "selectedCandidate": null,
-      "state": "baseline-retained"
+      "state": "research-candidates-baseline-retained"
     },
     {
       "id": "02",
@@ -50,9 +54,13 @@
       "target": "/p2/church-tour.html?entry=p2",
       "aperture": "1:1",
       "fill": "full-bleed",
-      "candidateIds": [],
+      "candidateIds": [
+        "EW-02-R01-001",
+        "EW-02-R01-002",
+        "EW-02-R01-003"
+      ],
       "selectedCandidate": null,
-      "state": "baseline-retained"
+      "state": "research-candidates-baseline-retained"
     },
     {
       "id": "03",
@@ -67,9 +75,13 @@
       "target": "/p2/realm.html?section=03",
       "aperture": "1:1",
       "fill": "full-bleed",
-      "candidateIds": [],
+      "candidateIds": [
+        "EW-03-R01-001",
+        "EW-03-R01-002",
+        "EW-03-R01-003"
+      ],
       "selectedCandidate": null,
-      "state": "baseline-retained"
+      "state": "research-candidates-baseline-retained"
     },
     {
       "id": "04",
@@ -84,9 +96,13 @@
       "target": "/p2/realm.html?section=04",
       "aperture": "1:1",
       "fill": "full-bleed",
-      "candidateIds": [],
+      "candidateIds": [
+        "EW-04-R01-001",
+        "EW-04-R01-002",
+        "EW-04-R01-003"
+      ],
       "selectedCandidate": null,
-      "state": "baseline-retained"
+      "state": "research-candidates-baseline-retained"
     },
     {
       "id": "05",
@@ -102,10 +118,13 @@
       "aperture": "1:1",
       "fill": "full-bleed",
       "candidateIds": [
-        "EW-05-P001"
+        "EW-05-P001",
+        "EW-05-R01-002",
+        "EW-05-R01-003",
+        "EW-05-R01-004"
       ],
       "selectedCandidate": null,
-      "state": "baseline-retained"
+      "state": "research-candidates-baseline-retained"
     },
     {
       "id": "06",
@@ -120,9 +139,13 @@
       "target": "/p2/realm.html?section=06",
       "aperture": "1:1",
       "fill": "full-bleed",
-      "candidateIds": [],
+      "candidateIds": [
+        "EW-06-R01-001",
+        "EW-06-R01-002",
+        "EW-06-R01-003"
+      ],
       "selectedCandidate": null,
-      "state": "baseline-retained"
+      "state": "research-candidates-baseline-retained"
     },
     {
       "id": "07",
@@ -137,9 +160,13 @@
       "target": "/p2/realm.html?section=07",
       "aperture": "1:1",
       "fill": "full-bleed",
-      "candidateIds": [],
+      "candidateIds": [
+        "EW-07-R01-001",
+        "EW-07-R01-002",
+        "EW-07-R01-003"
+      ],
       "selectedCandidate": null,
-      "state": "baseline-retained"
+      "state": "research-candidates-baseline-retained"
     },
     {
       "id": "08",
@@ -154,9 +181,13 @@
       "target": "https://feat-j3k-water-defense-regis.westsidewatch-github-io.pages.dev/preview/jerusalem-3000/",
       "aperture": "1:1",
       "fill": "full-bleed",
-      "candidateIds": [],
+      "candidateIds": [
+        "EW-08-R01-001",
+        "EW-08-R01-002",
+        "EW-08-R01-003"
+      ],
       "selectedCandidate": null,
-      "state": "baseline-retained"
+      "state": "research-candidates-baseline-retained"
     }
   ],
   "candidates": [
@@ -201,6 +232,426 @@
       "score": null,
       "publicationAllowed": false,
       "note": "1633 devotional emblem book, Marian context; catalogue association verified, not theological endorsement. Merchant reference shows a fortified garden; no licensed master downloaded, no image admitted."
+    },
+    {
+      "id": "EW-01-R01-001",
+      "window": "01",
+      "title": "原刊 Vol.00 封面滿版重裁",
+      "sourceType": "existing-public-asset",
+      "discoverySources": [
+        {
+          "url": "https://9d4eeb97.westsidewatch-github-io.pages.dev/images/p2-editorial-gallery/vol00-cover.png"
+        }
+      ],
+      "note": "原刊真實識別；不把完整長封面置於襯紙。原始高分辨率素材待取得。",
+      "imageState": "existing-source-not-crop-reviewed",
+      "rightsStatus": "existing-approved-use-only",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-01-R01-002",
+      "window": "01",
+      "title": "Jerusalem from the Mount of Olives — Charles-Théodore Frère",
+      "sourceType": "museum-artwork",
+      "discoverySources": [
+        {
+          "url": "https://www.metmuseum.org/art/collection/search/436418"
+        }
+      ],
+      "note": "Met 物件436418，光線與城市主題；藝術家基於既有研究，非現場歷史重建。方裁需保留城市與天空。",
+      "imageState": "discovered-reference-only",
+      "rightsStatus": "museum-public-domain-labelled",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-01-R01-003",
+      "window": "01",
+      "title": "Jérusalem, Forteresse de David, Face Ouest — Auguste Salzmann",
+      "sourceType": "museum-photograph",
+      "discoverySources": [
+        {
+          "url": "https://www.metmuseum.org/art/collection/search/287058"
+        }
+      ],
+      "note": "Met 物件287058，城垛、石材、歷史影像；對應 Vol.00 城市書寫。",
+      "imageState": "discovered-reference-only",
+      "rightsStatus": "museum-public-domain-labelled",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-02-R01-001",
+      "window": "02",
+      "title": "原始教會白模獨立視角",
+      "sourceType": "owned-architecture",
+      "discoverySources": [
+        {
+          "url": "https://9d4eeb97.westsidewatch-github-io.pages.dev/p2-maquette/index.html?embed=1&asset=parts&autoplay=0&progress=1"
+        }
+      ],
+      "note": "R21 invitation actual screenshot confirms courtyard white model. Must render same model with tighter square camera, not invent another church. Existing source GLB parts. No new screenshot.",
+      "imageState": "previous-render-inspected",
+      "rightsStatus": "existing-approved-use-only",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-02-R01-002",
+      "window": "02",
+      "title": "教會平視立面",
+      "sourceType": "owned-architecture",
+      "discoverySources": [
+        {
+          "url": "https://9d4eeb97.westsidewatch-github-io.pages.dev/images/church-front-elevation-glass.svg"
+        }
+      ],
+      "note": "R21 owning page verified original elevation glass. Square view should use architectural structure not padded SVG; source viewbox and crop need testing.",
+      "imageState": "existing-source-not-crop-reviewed",
+      "rightsStatus": "existing-approved-use-only",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-02-R01-003",
+      "window": "02",
+      "title": "完整白模庭院近景",
+      "sourceType": "owned-architecture",
+      "discoverySources": [
+        {
+          "url": "https://9d4eeb97.westsidewatch-github-io.pages.dev/p2/church-tour.html?entry=p2"
+        }
+      ],
+      "note": "Same building tour, proposed original camera framing of courtyard; no claim captured/verified distinct image. Candidate query only.",
+      "imageState": "proposed-view-not-image",
+      "rightsStatus": "existing-approved-use-only",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-03-R01-001",
+      "window": "03",
+      "title": "Road to Emmaus — Gustave Doré / Adolphe Gusmand",
+      "sourceType": "institutional-woodcut",
+      "discoverySources": [
+        {
+          "url": "https://dia.pitts.emory.edu/image_details.cfm?ID=17248"
+        }
+      ],
+      "note": "Exact episode Luke 24:13–16 and institutional source, source rights statement public-domain edition; commercial image-search reference not admitted. Full-bleed keep three figures and horizon.",
+      "imageState": "discovered-reference-only",
+      "rightsStatus": "institutional-public-domain-statement",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-03-R01-002",
+      "window": "03",
+      "title": "The Supper at Emmaus — Rembrandt",
+      "sourceType": "museum-etching",
+      "discoverySources": [
+        {
+          "url": "https://www.metmuseum.org/art/collection/search/343143"
+        }
+      ],
+      "note": "Luke 24:30–31; actual Met open-access object, separate from Louvre painting shown as reference. Crop to central gathering; retrieve original before review.",
+      "imageState": "discovered-reference-only",
+      "rightsStatus": "museum-open-access-statement",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-03-R01-003",
+      "window": "03",
+      "title": "The Supper at Emmaus — Rembrandt, 1634",
+      "sourceType": "museum-etching",
+      "discoverySources": [
+        {
+          "url": "https://artmuseum.princeton.edu/art/collections/objects/8624"
+        }
+      ],
+      "note": "Different small plate; Princeton public-domain image access. Compare actual image, avoid duplicated impressions by object ID and image digest.",
+      "imageState": "discovered-reference-only",
+      "rightsStatus": "institutional-open-access-statement",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-04-R01-001",
+      "window": "04",
+      "title": "現有橄欖山 David Pawson 編輯肖像",
+      "sourceType": "existing-public-asset",
+      "discoverySources": [
+        {
+          "url": "https://9d4eeb97.westsidewatch-github-io.pages.dev/images/olive/david-pawson-editorial.png"
+        }
+      ],
+      "note": "Verified Git tree existing asset; exact source rights must be reviewed before changed derivative. Compare full-bleed visual crop.",
+      "imageState": "existing-source-not-crop-reviewed",
+      "rightsStatus": "existing-use-does-not-prove-new-rights",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-04-R01-002",
+      "window": "04",
+      "title": "David Pawson 事工官方傳記影像",
+      "sourceType": "official-source",
+      "discoverySources": [
+        {
+          "url": "https://www.davidpawson.org/about/"
+        }
+      ],
+      "note": "Official ministry source; exact photo and cropping permission not verified. News portrait research reference not publication asset.",
+      "imageState": "discovered-reference-only",
+      "rightsStatus": "permission-pending",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-04-R01-003",
+      "window": "04",
+      "title": "David Pawson 講臺影像",
+      "sourceType": "press-reference",
+      "discoverySources": [
+        {
+          "url": "https://www.christiantoday.com/article/respected-bible-teacher-and-writer-david-pawson-dies-aged-90/134874.htm"
+        }
+      ],
+      "note": "Observed search image at lectern; editorial comparison only. Source image rights and exact identity attribution must rely on source, not model image identification.",
+      "imageState": "discovered-visual-reference",
+      "rightsStatus": "permission-pending",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-05-R01-002",
+      "window": "05",
+      "title": "Bunyan's Pilgrim's progress illustrated — Library of Congress",
+      "sourceType": "catalogue-crossmatch-pending",
+      "discoverySources": [
+        {
+          "url": "https://www.loc.gov/item/05041619/"
+        }
+      ],
+      "note": "Public domain collection; exact Dawn work/edition ID not yet matched, no plate selected. Source lead, not admitted candidate.",
+      "imageState": "discovered-reference-only",
+      "rightsStatus": "collection-public-domain-statement",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-05-R01-003",
+      "window": "05",
+      "title": "The pilgrim's progress — illustrated Cooper edition",
+      "sourceType": "catalogue-crossmatch-pending",
+      "discoverySources": [
+        {
+          "url": "https://www.loc.gov/item/36029468/"
+        }
+      ],
+      "note": "Original color designs; source item and plate selection to confirm, catalogue crossmatch pending.",
+      "imageState": "discovered-reference-only",
+      "rightsStatus": "collection-public-domain-statement",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-05-R01-004",
+      "window": "05",
+      "title": "The pilgrim's progress — fifth edition illustrated",
+      "sourceType": "catalogue-crossmatch-pending",
+      "discoverySources": [
+        {
+          "url": "https://old-digitalcollections.nypl.org/collections/the-pilgrims-progress-from-this-world-to-that-which-is-to-come"
+        }
+      ],
+      "note": "NYPL records thirteen copper engravings in historical edition. Item-level rights and Dawn catalogue association pending.",
+      "imageState": "discovered-reference-only",
+      "rightsStatus": "permission-pending",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-06-R01-001",
+      "window": "06",
+      "title": "聖靈 FM 橄欖枝果實局部 A",
+      "sourceType": "private-original-crop",
+      "discoverySources": [],
+      "note": "Actual square crop from private source; retain intrinsic paper negative space, no padded margins. Private evidence record, not a public asset.",
+      "imageState": "square-crop-inspected-private",
+      "rightsStatus": "web-display-approval-pending",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-06-R01-002",
+      "window": "06",
+      "title": "聖靈 FM 橄欖枝幹局部 B",
+      "sourceType": "private-original-crop",
+      "discoverySources": [],
+      "note": "Actual square crop from same private art, different focal structure; stronger optical weight than A. Private evidence record.",
+      "imageState": "square-crop-inspected-private",
+      "rightsStatus": "web-display-approval-pending",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-06-R01-003",
+      "window": "06",
+      "title": "聖靈 FM 花枝局部 C",
+      "sourceType": "private-original-crop",
+      "discoverySources": [],
+      "note": "Actual square crop from distinct private art; preferred first study for airy, luminous botanical contrast. Compare whole wall; not selected.",
+      "imageState": "square-crop-inspected-private",
+      "rightsStatus": "web-display-approval-pending",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-07-R01-001",
+      "window": "07",
+      "title": "JESUS 正面近景（1200s）",
+      "sourceType": "prior-inspected-original-film-frame",
+      "discoverySources": [
+        {
+          "url": "https://image.mux.com/Dl8dRUL01MKAdzv7XtfvvUj1jVYq029z2TS9TGeH8Xj00o/thumbnail.webp?time=1200&width=1280"
+        }
+      ],
+      "note": "R22 Doré-03 visual source inspected previous round. Main-character closeup, strong silhouette; square crop not yet rendered. No actor/verse claim.",
+      "imageState": "prior-source-inspected",
+      "rightsStatus": "JFP-permission-pending",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-07-R01-002",
+      "window": "07",
+      "title": "JESUS 室內人物關係（2400s）",
+      "sourceType": "prior-inspected-original-film-frame",
+      "discoverySources": [
+        {
+          "url": "https://image.mux.com/Dl8dRUL01MKAdzv7XtfvvUj1jVYq029z2TS9TGeH8Xj00o/thumbnail.webp?time=2400&width=1280"
+        }
+      ],
+      "note": "Prior inspected original frame; human relationship, stronger enlarged preview. No square crop yet.",
+      "imageState": "prior-source-inspected",
+      "rightsStatus": "JFP-permission-pending",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-07-R01-003",
+      "window": "07",
+      "title": "JESUS 古城街景（600s）",
+      "sourceType": "prior-inspected-original-film-frame",
+      "discoverySources": [
+        {
+          "url": "https://image.mux.com/Dl8dRUL01MKAdzv7XtfvvUj1jVYq029z2TS9TGeH8Xj00o/thumbnail.webp?time=600&width=1280"
+        }
+      ],
+      "note": "Prior inspected original frame; environment strong but focal hierarchy weak. No square crop yet.",
+      "imageState": "prior-source-inspected",
+      "rightsStatus": "JFP-permission-pending",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-08-R01-001",
+      "window": "08",
+      "title": "大衛城與希律城 — 既有正確源雙幅研究",
+      "sourceType": "archived-reconstruction",
+      "discoverySources": [
+        {
+          "url": "https://github.com/westsidewatch/westsidewatch.github.io/blob/76e7da9c03607bd3a143ef3ffe0eb05deb96dd08/docs/design/evidence/r22/jerusalem-authoritative/C1-double.png"
+        }
+      ],
+      "note": "Existing study has added navy mounting margins; fails new full-bleed rule, must rebuild using actual stage crops with no padded space. Exact current source locked.",
+      "imageState": "prior-study-requires-fullbleed-redesign",
+      "rightsStatus": "own-project-with-source-attribution",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-08-R01-002",
+      "window": "08",
+      "title": "Prospect of Jerusalem — Wenceslaus Hollar, 1660",
+      "sourceType": "museum-etching",
+      "discoverySources": [
+        {
+          "url": "https://www.metmuseum.org/art/collection/search/360075"
+        }
+      ],
+      "note": "Historic city depiction and inset map, not archaeologically verified reconstruction; useful historical art alternative, not a substitute for actual current model. Public domain label.",
+      "imageState": "discovered-reference-only",
+      "rightsStatus": "museum-public-domain-labelled",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
+    },
+    {
+      "id": "EW-08-R01-003",
+      "window": "08",
+      "title": "View of Jerusalem with the Temple of Solomon — Philippe de Champaigne",
+      "sourceType": "museum-drawing",
+      "discoverySources": [
+        {
+          "url": "https://www.metmuseum.org/art/collection/search/364540"
+        }
+      ],
+      "note": "Historical imaginative drawing; do not present imagined structures as factual reconstruction. Red chalk different optical voice, compare original.",
+      "imageState": "discovered-reference-only",
+      "rightsStatus": "museum-public-domain-labelled",
+      "originalImageUrl": null,
+      "squareCrop": null,
+      "score": null,
+      "publicationAllowed": false
     }
   ],
   "refresh": {
@@ -216,6 +667,18 @@
     "replaceOnlyIf": "whole-wall quality improves and content association is exact",
     "fallback": "last known approved candidate or unchanged baseline; no blank placeholder",
     "automationEnabled": false,
-    "paidServicesAllowed": false
+    "paidServicesAllowed": false,
+    "lastDiscovery": {
+      "date": "2026-12-06",
+      "catalogue": "EW-05-P001 exact work verified; Bunyan crossmatch pending",
+      "sourceRef": "3a44ae5561b1447925c3a4f59d1431deea88ac79",
+      "batch": "R01",
+      "sourceFiles": [
+        "research/2026-12-06-round-01.md"
+      ],
+      "newRecords": 24,
+      "privateSquareStudies": 3,
+      "publicApproved": 0
+    }
   }
 }
