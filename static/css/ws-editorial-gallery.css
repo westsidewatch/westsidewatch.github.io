@@ -106,7 +106,7 @@ body.home .ws-editorial-gallery{--gallery-ink:var(--ws-ink,#252525);--gallery-pa
 .ws-gallery-work[data-gallery-kind="cinema"] .ws-gallery-square{background:var(--ws-night)}
 .ws-gallery-work[data-gallery-kind="cinema"] img{object-fit:cover;object-position:50% 45%}
 .ws-gallery-work[data-gallery-kind="curation"] .ws-gallery-square{background:var(--ws-night);color:var(--ws-first-light)}
-.ws-gallery-work[data-gallery-kind="curation"] img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.ws-gallery-work[data-gallery-kind="curation"] img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 51%;transform:scale(1.14)}
 .ws-gallery-feature-art{position:absolute;inset:10% 8% auto;display:grid;text-align:center;font:400 var(--ws-type-scale-title-md)/var(--ws-type-leading-title) var(--ws-type-display-en-sc)}
 .ws-gallery-feature-art strong{font:400 var(--ws-type-scale-display-md)/var(--ws-type-leading-display) var(--ws-type-display-en-sc)}
 .ws-editorial-gallery[data-gallery-motion="open"] .ws-gallery-work{animation-play-state:paused}
