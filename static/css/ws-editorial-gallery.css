@@ -86,3 +86,6 @@ body.home .ws-editorial-gallery{--gallery-ink:var(--ws-ink,#252525);--gallery-pa
 @keyframes ws-gallery-current-a{from{translate:1.8vw 0}to{translate:-2.8vw 0}}
 @keyframes ws-gallery-current-b{from{translate:-2.4vw 0}to{translate:2.2vw 0}}
 @media(max-width:800px){.ws-gallery-head h2{font-size:var(--ws-type-scale-title-lg)}}
+
+/* R19: independently growing original white maquette on invitation glass. */
+.ws-church-reading-art>.ws-church-loop-model{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;background:transparent;pointer-events:none}
