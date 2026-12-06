@@ -6,3 +6,6 @@ First Principles: one generative grammar, distinct editorial results. Doré expl
 
 
 R11: original seven standalone SVGs ported byte-for-byte from 3835ebb. Shared symbol sprite uses the same geometry; homepage and inner navigation reference it by realm. Original currentColor ink retained; no new palette. Optical size 36–46px is a candidate; visual/contrast and deployment checks pending. W icon, paired-square toggle and spatial candidate unchanged.
+
+
+R12 owner correction: Daylight Café retains its ten concentric contour strokes but each contour is an exact square, centered in the existing 100×86 viewBox. Other six unchanged. Navigation closed state remains two nested squares everywhere. Clicking unfolds six depth layers from the two original square carriers, which become the front opening; closing reverses geometry. No static icon swap; reduced-motion uses settled state. Timing and optical size are provisional pending browser review.

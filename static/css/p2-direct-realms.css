@@ -30,22 +30,18 @@ html.ws-dawn-fallback body.home .sites-home-nav--floating .sites-home-nav__panel
 html.ws-dawn-fallback body.home .sites-home-nav--floating .sites-home-nav__panel{background:var(--ws-paper)!important;color:var(--ws-ink)!important}
 @media(max-width:700px){body.home .sites-home-nav--floating .sites-home-nav__panel-links>a[data-realm]{gap:.6em}.ws-realm-pair{inline-size:30px;block-size:30px}}
 
-/* One persistent pair: nested when closed; the original two squares exchange
-   scale and separate diagonally when open. No hamburger, cross or image swap. */
-.ws-square-toggle{display:block;width:30px;height:30px;overflow:visible;pointer-events:none}
-.ws-square-toggle rect{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke;transform-box:view-box;transform-origin:15px 15px;transition:transform .42s cubic-bezier(.65,0,.22,1)}
-details[open]>summary .ws-square-a{transform:translate(-8px,-8px) scale(.5)}
-details[open]>summary .ws-square-b{transform:translate(4px,4px) scale(1.65)}
+/* R12: persistent original two square carriers become the front opening; six depth layers unfold from that opening. */
+body.home .sites-home-nav--floating .ws-spatial-morph,.ws-global-nav summary .ws-spatial-morph{display:block!important;width:50px;height:42px;overflow:visible;pointer-events:none;filter:none}
+.ws-spatial-morph rect{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke;transform-box:view-box;transform-origin:0 0;transition:transform .48s cubic-bezier(.65,0,.22,1),stroke-width .48s}
+.ws-spatial-morph .ws-square-a{transform:translate(9px,-18px) scale(1.25)}
+.ws-spatial-morph .ws-square-b{transform:translate(22.5px,-3.5px) scale(.875)}
+.ws-spatial-morph .ws-stack-layer{opacity:0;transform:translate(var(--dx),var(--dy));transition:transform .48s cubic-bezier(.65,0,.22,1),opacity .22s ease;transition-delay:0ms}
+.ws-spatial-morph .ws-stack-depth{opacity:0;transition:opacity .24s ease}
+details[open]>summary .ws-spatial-morph rect{transform:none;stroke-width:.8}
+details[open]>summary .ws-spatial-morph .ws-stack-layer{opacity:1;transform:none;transition-delay:var(--delay)}
+details[open]>summary .ws-spatial-morph .ws-stack-depth{opacity:1;transition-delay:.18s}
 details>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){.ws-square-toggle rect{transition:none!important}}
-
-/* R10 contextual spatial candidate: one existing summary, no legacy line icon. */
-body.home .sites-home-nav--floating .ws-p2-spatial-toggle{display:none;width:40px;height:34px;pointer-events:none}
-body.home.ws-p2-spatial-context .sites-home-nav--floating .ws-square-toggle{display:none!important}
-body.home.ws-p2-spatial-context .sites-home-nav--floating .ws-p2-spatial-toggle{display:block}
-.ws-global-nav summary .ws-square-toggle{display:none}
-.ws-global-nav summary .ws-p2-spatial-toggle{display:block;width:40px;height:34px;filter:none;pointer-events:none}
-body.home.ws-p2-spatial-context details[open]>summary .ws-p2-spatial-toggle,.ws-global-nav[open] summary .ws-p2-spatial-toggle{transform:scaleX(-1)}
+@media(prefers-reduced-motion:reduce){.ws-spatial-morph *{transition:none!important}}
 
 /* Approved square mother V1: same geometry on every realm menu, no parent realm leakage. */
 .ws-realm-mark{display:block;flex:none;inline-size:clamp(36px,3.2vw,46px);block-size:clamp(36px,3.2vw,46px);overflow:visible;color:inherit;pointer-events:none}
