@@ -4,3 +4,6 @@
 
 ## R15 — left leaf glass (owner request)
 Use the actual R224 church light-well glass formula from static/css/church-folded-r223.css, also consistent with the P2 ministry glass. Local absolute background layers, same water/gold wash, 133/158-degree gradients, 22px blur and 1.35 saturation. No changes to selected original elevation image, containment, caption, right leaf, links, scroll or motion. Browser material check added; actual optical review pending. High contrast fallback remains paper.
+
+
+R16: original WebP blob e72f50f7dc234d7e54f987f4e6399e450a8524cc visually inspected (1120×800). Its exterior gray matte is baked into image. Preserve source bytes in original path and embed same bytes in a separate transparent SVG display derivative, with vector clipping around the wall silhouette and sunken space. No image generation, scaling, recoloring, or changes to interior pixels. Clip coordinates based on visual inspection, edge precision and compositing require actual browser review. Full image canvas and positioning preserved. Existing R15 glass remains beneath.
