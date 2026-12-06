@@ -47,6 +47,24 @@ jobs:
         run: |
           npm install --no-save --no-package-lock three@0.180.0 playwright@1.55.0
           npx playwright install --with-deps chromium
+      - name: Recover existing published Vol.00 assets when available
+        shell: bash
+        run: |
+          set -eu
+          dir="preview-source/preview/watch-city-vol00/hosanna/media/clips"
+          mkdir -p "$dir"
+          origin="https://design-p2-eight-windows-r03.westsidewatch-github-io.pages.dev"
+          for f in 1912-approach.webm 1903-gate.webm 1903-crowd.webm 1912-hosanna.webm 1927-crowd.webm 1927-hosanna.webm jruchi-12c-entry.jpg sinai-14c-icon.jpg; do
+            if [ ! -s "$dir/$f" ]; then
+              if curl -fsSL --connect-timeout 8 --max-time 25 "$origin/preview/watch-city-vol00/hosanna/media/clips/$f" -o "$dir/$f.tmp"; then
+                case "$f" in
+                  *.webm) mime="video/webm";;
+                  *.jpg) mime="image/jpeg";;
+                esac
+                if [ "$(file --brief --mime-type "$dir/$f.tmp")" = "$mime" ]; then mv "$dir/$f.tmp" "$dir/$f"; else rm -f "$dir/$f.tmp"; fi
+              else rm -f "$dir/$f.tmp"; fi
+            fi
+          done
       - name: Build pinned composite with original Doré Offline
         shell: bash
         run: |

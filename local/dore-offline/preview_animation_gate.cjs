@@ -29,7 +29,7 @@ const origin='http://127.0.0.1:8765';
    }else if(path.includes('p2-maquette')){
     await page.waitForFunction(()=>{let c=document.querySelector('#assembly-canvas'),f=document.querySelector('#model-fallback'),l=document.querySelector('#model-loading');return c&&f?.hidden&&l&&(l.hidden||getComputedStyle(l).display==='none'||getComputedStyle(l).opacity==='0'||l.classList.contains('is-hidden'))},{},{timeout:90000});
     const read=()=>page.locator('#model-percent').textContent();
-    const a=await read();await page.waitForTimeout(1800);const b=await read();
+    const a=await read();await page.waitForFunction(a=>document.querySelector('#model-percent').textContent!==a,a,{timeout:15000});const b=await read();
     if(a===b)throw Error('Maquette progress did not advance');
     record.checks.push('maquette WebGL and growth progress');
    }else{

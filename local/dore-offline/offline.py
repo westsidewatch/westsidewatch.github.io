@@ -29,7 +29,7 @@ CANONICAL = re.compile(r"https?://westsidewatch\.github\.io(?=[/\"'\s?#]|$)")
 URL = re.compile(r"https?://[^\s\"'<>\\)]+", re.I)
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; "
        "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
-       "connect-src 'self'; media-src 'self' blob: data:; worker-src 'self' blob:; "
+       "connect-src 'self' blob: data:; media-src 'self' blob: data:; worker-src 'self' blob:; "
        "frame-src 'self' blob:; object-src 'none'; base-uri 'self'")
 
 def run(*args, cwd=None, capture=False):

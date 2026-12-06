@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a pinned composite preview with the existing Doré Offline runtime."""
-import os, json, shutil, sys
+import os, json, shutil, sys, gzip, struct
 from pathlib import Path
 import offline
 import vendor_dependencies as vendor
@@ -17,6 +17,15 @@ vendor.SOURCES.update({
 })
 def stage(source,target):
     base_stage(source,target)
+    # The standalone maquette (unlike its P2 embed) requests the raw GLB.
+    # Reassemble the exact original gzip transport; verify GLB header and size.
+    chunks=[(target/"p2-maquette"/("model-v34.%d.part"%i)).read_bytes() for i in range(3)]
+    binary=gzip.decompress(b"".join(chunks))
+    magic,version,length=struct.unpack_from("<4sII",binary)
+    if magic!=b"glTF" or version!=2 or length!=len(binary):
+        raise RuntimeError("Invalid reconstructed church GLB")
+    (target/"living-water-west-v34.glb").write_bytes(binary)
+    print("Reassembled original church GLB:",len(binary),"bytes")
     city_source=Path(os.environ["DORE_J3K_SOURCE"])/"preview/jerusalem-3000"
     if not (city_source/"index.html").is_file():
         raise RuntimeError("Pinned city source missing")
@@ -38,7 +47,7 @@ def stage(source,target):
         except UnicodeError: continue
         new=old.replace(CITY_ORIGIN+"/preview/jerusalem-3000/", "/preview/jerusalem-3000/").replace(prefix,"/offline-vendor/three-0.180.0/")
         if new!=old: p.write_text(new,encoding="utf-8")
-    required=("index.html","p2/realm.html","p2/church-tour.html","p2/church-tour.js","p2-maquette/index.html","p2-maquette/model-v34.0.part","p2-maquette/model-v34.1.part","p2-maquette/model-v34.2.part","preview/jerusalem-3000/index.html","preview/jerusalem-3000/jerusalem-3000-three.js","offline-vendor/three-0.180.0/build/three.module.js")
+    required=("index.html","p2/realm.html","p2/church-tour.html","p2/church-tour.js","p2-maquette/index.html","living-water-west-v34.glb","p2-maquette/model-v34.0.part","p2-maquette/model-v34.1.part","p2-maquette/model-v34.2.part","preview/jerusalem-3000/index.html","preview/jerusalem-3000/jerusalem-3000-three.js","offline-vendor/three-0.180.0/build/three.module.js")
     for name in required:
         p=target/name
         if not p.is_file() or not p.stat().st_size: raise RuntimeError("Missing "+name)
