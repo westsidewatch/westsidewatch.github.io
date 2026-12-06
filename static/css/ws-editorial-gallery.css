@@ -59,6 +59,8 @@ body.home .ws-editorial-gallery{--gallery-ink:var(--ws-ink,#252525);--gallery-pa
 .ws-gallery-square img{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
 .ws-gallery-work[data-gallery-kind="cover"] .ws-gallery-square{background:var(--ws-night,#102a43)}
 .ws-gallery-work[data-gallery-kind="cover"] img,.ws-gallery-work[data-gallery-kind="poster"] img{object-fit:cover}
+/* Southern Song album leaf: trim the surrounding mount, retain the painted silk. */
+.ws-gallery-work[data-gallery-kind="poster"] img{width:100%;height:100%;object-fit:cover;object-position:center;transform:scale(1.075)}
 .ws-gallery-work[data-gallery-kind="church"] img{object-fit:contain;background:var(--ws-water,#5b8fa8)}
 .ws-gallery-work[data-gallery-kind="dore"] img{object-position:50% 49%}
 .ws-gallery-work[data-gallery-kind="olive"] img{object-position:50% 26%}
