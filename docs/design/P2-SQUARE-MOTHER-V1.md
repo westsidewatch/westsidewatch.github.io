@@ -15,3 +15,6 @@ R12 validation repair: run 47606361069 failed on all six realm pages at obsolete
 
 
 R13 owner correction: R12 changed the closed silhouette by using a 68×56 viewBox and two independent transformed rectangles. Restore exact R09C 30×30 viewBox, 30px rendering, x4/y4/22 and x10/y10/10 centered square carriers, 1.5px stroke, no closed transforms. Hidden depth group retains S04 geometry and only becomes visible on click. Verify real closed bounds on home, after close and inner realm, in both viewport sizes. Open target scaled to fit the existing control; no changes to seven realm artwork or protected content.
+
+
+R14 owner correction: screenshot shows a colored homepage masthead over the Living Water chapter under an expanded menu. Root cause: prior expanded state waived hero clipping, while the background document could continue scrolling. Opening the homepage contents now anchors the real hero/film and holds that viewport; closing without choosing restores the reader's former scroll position, and selecting a realm releases the hold before native entry. Brand clipping remains active in all states, mobile scripture inside panel exempt from portal clipping. New checks cover opening at hero and from P2, attempted scroll, film and P2 geometry, logo placement, restored reading position. No chapter timing or realm artwork changes.

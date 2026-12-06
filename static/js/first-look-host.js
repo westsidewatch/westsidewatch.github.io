@@ -14,10 +14,11 @@
  const nav=typeof document.querySelector==='function'?document.querySelector('.sites-home-nav--floating'):null;
  if(!nav)return;
  const menu=nav.querySelector('details');
- let previousY=window.scrollY,scheduled=false;
+ let previousY=window.scrollY,scheduled=false,menuReturnY=null,menuHeroY=null;
  const update=()=>{
-  const y=Math.max(0,window.scrollY),delta=y-previousY;
   const expanded=Boolean(menu?.open);
+  if(expanded&&menuHeroY!==null&&Math.abs(window.scrollY-menuHeroY)>1)window.scrollTo({top:menuHeroY,behavior:'instant'});
+  const y=Math.max(0,window.scrollY),delta=y-previousY;
   if(Math.abs(delta)>5&&!expanded){
    nav.dataset.navHidden='false';
   }
@@ -35,14 +36,16 @@
   // Brand plane and scripture are portaled outside the hero; never leak into later sections.
   const p2Rect=document.querySelector('.ws-p2-sevenfold-host')?.getBoundingClientRect();
   if(!expanded)document.body.classList.toggle('ws-p2-spatial-context',Boolean(p2Rect&&p2Rect.top<=1));
-  document.body.classList.toggle('ws-dawn-hero-outside',!expanded&&(!filmRect||filmRect.bottom<=0||filmRect.top>=window.innerHeight));
+  document.body.classList.toggle('ws-dawn-hero-outside',!filmRect||filmRect.bottom<=0||filmRect.top>=window.innerHeight);
   // Portaled fixed artwork must keep the original hero's visible boundary.
-  // Let the contents curtain use the full viewport while it is open.
+  // The film owns its branding even while contents are expanded. Never waive clipping.
   for(const artwork of [plane,scripture]){
    if(!artwork)continue;
+   if(artwork.parentElement!==document.body){artwork.style.clipPath='none';continue;}
    const bounds=artwork.getBoundingClientRect();
-   const clipped=expanded||!filmRect?0:Math.max(0,bounds.bottom-Math.max(0,filmRect.bottom));
-   artwork.style.clipPath=clipped>0?`inset(0 0 ${clipped}px 0)`:'none';
+   const topCut=filmRect?Math.max(0,Math.min(bounds.height,filmRect.top-bounds.top)):bounds.height;
+   const bottomCut=filmRect?Math.max(0,Math.min(bounds.height,bounds.bottom-filmRect.bottom)):bounds.height;
+   artwork.style.clipPath=topCut||bottomCut?`inset(${topCut}px 0 ${bottomCut}px 0)`:'none';
   }
   nav.dataset.navTone=inFilm?'dark':'light';
   previousY=y;scheduled=false;
@@ -58,6 +61,21 @@
  /* Sevenfold Dawn: one reversible timeline, with an unmodified Film iframe. */
  const root=document.documentElement;
  const hero=document.querySelector('.sites-home-hero');
+ // The homepage menu is a film-owned half-screen composition, not a P2 overlay.
+ const acquireFilmViewport=()=>{
+  if(!hero)return;
+  menuReturnY=window.scrollY;
+  menuHeroY=Math.max(0,hero.getBoundingClientRect().top+window.scrollY);
+  window.scrollTo({top:menuHeroY,behavior:'instant'});
+  root.classList.add('ws-home-menu-open');
+ };
+ const releaseFilmViewport=(restore)=>{
+  const returnY=menuReturnY;
+  menuHeroY=null;menuReturnY=null;
+  root.classList.remove('ws-home-menu-open');
+  if(restore&&returnY!==null)window.scrollTo({top:returnY,behavior:'instant'});
+  update();
+ };
  const plane=hero?.querySelector('.ws-dawn-brand-plane');
  // Keep the original slogan and both logos on ONE plane above the folds.
  // The floating nav transforms when scrolling; it cannot contain fixed artwork.
@@ -144,7 +162,7 @@
   gs.set(plane,{y:0});
   gs.set(folds.children,{scaleY:0,transformOrigin:'top center'});
   gs.set(links,{opacity:0,y:20});
-  timeline=gs.timeline({paused:true,onComplete:()=>{opened=true;root.classList.add('ws-dawn-open');summary?.setAttribute('aria-label','Close site contents');},onReverseComplete:()=>{opened=false;closing=false;menu.open=false;root.classList.remove('ws-dawn-active','ws-dawn-open');summary?.setAttribute('aria-label','Open site contents');}});
+  timeline=gs.timeline({paused:true,onComplete:()=>{opened=true;root.classList.add('ws-dawn-open');summary?.setAttribute('aria-label','Close site contents');},onReverseComplete:()=>{opened=false;closing=false;menu.open=false;root.classList.remove('ws-dawn-active','ws-dawn-open','ws-dawn-fallback');summary?.setAttribute('aria-label','Open site contents');releaseFilmViewport(true);}});
   timeline.to(plane,{y:layout(),duration:1.05,ease:'power3.inOut'},0);
   timeline.to(folds.children,{scaleY:1,duration:.72,stagger:.065,ease:'power3.inOut'},0);
   timeline.to(links,{opacity:1,y:0,duration:.4,stagger:.04,ease:'power2.out'},.6);
@@ -154,7 +172,7 @@
  const openCurtain=()=>{
   if(menu.open&&!closing)return;
   if(closing&&timeline){closing=false;timeline.play();return;}
-  menu.open=true;root.classList.add('ws-dawn-active');nav.dataset.navHidden='false';
+  acquireFilmViewport();menu.open=true;root.classList.add('ws-dawn-active');nav.dataset.navHidden='false';update();
   if(!prepare()){root.classList.add('ws-dawn-open','ws-dawn-fallback');opened=true;summary?.setAttribute('aria-label','Close site contents');return;}
   if(reduced.matches){timeline.progress(1);timeline.pause();root.classList.add('ws-dawn-open');opened=true;}
   else timeline.play(0);
@@ -162,13 +180,13 @@
  const closeCurtain=()=>{
   if(!menu.open)return;
   closing=true;root.classList.remove('ws-dawn-open');
-  if(!timeline){menu.open=false;root.classList.remove('ws-dawn-active','ws-dawn-open','ws-dawn-fallback');opened=false;closing=false;return;}
-  if(reduced.matches){timeline.progress(0);timeline.pause();menu.open=false;root.classList.remove('ws-dawn-active');opened=false;closing=false;}
+  if(!timeline){menu.open=false;root.classList.remove('ws-dawn-active','ws-dawn-open','ws-dawn-fallback');opened=false;closing=false;summary?.setAttribute('aria-label','Open site contents');releaseFilmViewport(true);return;}
+  if(reduced.matches){timeline.progress(0);timeline.pause();menu.open=false;root.classList.remove('ws-dawn-active','ws-dawn-open','ws-dawn-fallback');opened=false;closing=false;summary?.setAttribute('aria-label','Open site contents');releaseFilmViewport(true);}
   else timeline.reverse();
  };
  summary?.addEventListener('click',event=>{event.preventDefault();if(menu.open&&!closing)closeCurtain();else openCurtain()});
  window.addEventListener('resize',()=>{if(!timeline||!menu.open)return;const progress=timeline.progress();timeline.kill();prepare();timeline.progress(progress).pause();if(opened)root.classList.add('ws-dawn-open');},{passive:true});
- menu?.querySelectorAll('a').forEach(a=>a.addEventListener('click',event=>{const hash=a.getAttribute('href');timeline?.pause(0);menu.open=false;opened=false;closing=false;root.classList.remove('ws-dawn-active','ws-dawn-open');nav.dataset.navHidden='false';if(hash?.startsWith('#')){const target=document.getElementById(hash.slice(1));if(target){event.preventDefault();history.pushState(null,'',hash);if(hash==='#first-look-church'&&window.wsEnterChurch)window.wsEnterChurch();else requestAnimationFrame(()=>target.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'}));}}}));
+ menu?.querySelectorAll('a').forEach(a=>a.addEventListener('click',event=>{const hash=a.getAttribute('href');timeline?.pause(0);menu.open=false;opened=false;closing=false;root.classList.remove('ws-dawn-active','ws-dawn-open','ws-dawn-fallback');releaseFilmViewport(false);nav.dataset.navHidden='false';if(hash?.startsWith('#')){const target=document.getElementById(hash.slice(1));if(target){event.preventDefault();history.pushState(null,'',hash);if(hash==='#first-look-church'&&window.wsEnterChurch)window.wsEnterChurch();else requestAnimationFrame(()=>target.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'}));}}}));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.open){closeCurtain();menu.querySelector('summary')?.focus()}});
  document.addEventListener('pointerdown',e=>{if(menu?.open&&!menu.contains(e.target))closeCurtain()});
  update();
