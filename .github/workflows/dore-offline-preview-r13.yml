@@ -92,8 +92,10 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ -o /dev/null && break; sleep 1; done
           export DORE_BROWSER_REPORT="$RUNNER_TEMP/dore-evidence/routes.json"
           export DORE_EVIDENCE="$RUNNER_TEMP/dore-evidence"
-          node local/dore-offline/browser_gate.cjs
-          node local/dore-offline/preview_animation_gate.cjs
+          failed=0
+          node local/dore-offline/browser_gate.cjs || failed=1
+          node local/dore-offline/preview_animation_gate.cjs || failed=1
+          exit "$failed"
       - name: Archive only after offline runtime checks pass
         run: tar -czf "$RUNNER_TEMP/Dore-Offline-R13-USB.tar.gz" -C "$RUNNER_TEMP" 'USB Presentation'
       - uses: actions/upload-artifact@v4
