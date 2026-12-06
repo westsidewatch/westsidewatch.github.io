@@ -31,13 +31,15 @@ html.ws-dawn-fallback body.home .sites-home-nav--floating .sites-home-nav__panel
 @media(max-width:700px){body.home .sites-home-nav--floating .sites-home-nav__panel-links>a[data-realm]{gap:.6em}.ws-realm-pair{inline-size:30px;block-size:30px}}
 
 /* R12: persistent original two square carriers become the front opening; six depth layers unfold from that opening. */
-body.home .sites-home-nav--floating .ws-spatial-morph,.ws-global-nav summary .ws-spatial-morph{display:block!important;width:50px;height:42px;overflow:visible;pointer-events:none;filter:none}
+body.home .sites-home-nav--floating .ws-spatial-morph,.ws-global-nav summary .ws-spatial-morph{display:block!important;width:30px;height:30px;overflow:visible;pointer-events:none;filter:none}
 .ws-spatial-morph rect{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke;transform-box:view-box;transform-origin:0 0;transition:transform .48s cubic-bezier(.65,0,.22,1),stroke-width .48s}
-.ws-spatial-morph .ws-square-a{transform:translate(9px,-18px) scale(1.25)}
-.ws-spatial-morph .ws-square-b{transform:translate(22.5px,-3.5px) scale(.875)}
+.ws-spatial-morph .ws-square-a{transform:none}
+.ws-spatial-morph .ws-square-b{transform:none}
 .ws-spatial-morph .ws-stack-layer{opacity:0;transform:translate(var(--dx),var(--dy));transition:transform .48s cubic-bezier(.65,0,.22,1),opacity .22s ease;transition-delay:0ms}
 .ws-spatial-morph .ws-stack-depth{opacity:0;transition:opacity .24s ease}
-details[open]>summary .ws-spatial-morph rect{transform:none;stroke-width:.8}
+details[open]>summary .ws-spatial-morph rect{stroke-width:.8}
+details[open]>summary .ws-spatial-morph .ws-square-a{transform:translate(-5.0181818px,10.5818182px) scale(.65454545)}
+details[open]>summary .ws-spatial-morph .ws-square-b{transform:translate(-9.6px,6px) scale(.96)}
 details[open]>summary .ws-spatial-morph .ws-stack-layer{opacity:1;transform:none;transition-delay:var(--delay)}
 details[open]>summary .ws-spatial-morph .ws-stack-depth{opacity:1;transition-delay:.18s}
 details>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}

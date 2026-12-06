@@ -12,3 +12,6 @@ R12 owner correction: Daylight Café retains its ten concentric contour strokes 
 
 
 R12 validation repair: run 47606361069 failed on all six realm pages at obsolete `.ws-realm-pair i` CSS geometry assertions after R11 migrated menus to shared SVG. The new Chromium assertion resolves the actual same-origin sprite, checks seven distinct nonempty path/rect geometries, actual rendered SVG bounding boxes, exact ten square café contours and settled sevenfold open state. Existing content and navigation assertions remain. No production UI change or skipped gate.
+
+
+R13 owner correction: R12 changed the closed silhouette by using a 68×56 viewBox and two independent transformed rectangles. Restore exact R09C 30×30 viewBox, 30px rendering, x4/y4/22 and x10/y10/10 centered square carriers, 1.5px stroke, no closed transforms. Hidden depth group retains S04 geometry and only becomes visible on click. Verify real closed bounds on home, after close and inner realm, in both viewport sizes. Open target scaled to fit the existing control; no changes to seven realm artwork or protected content.
