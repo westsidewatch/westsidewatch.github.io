@@ -386,3 +386,7 @@ body.home .sites-home-nav--floating .sites-home-nav__panel-links>a .ws-realm-lab
 /* R14 film ownership: menu holds the real homepage film beneath its upper curtain. */
 html.ws-home-menu-open{overflow:hidden!important;overscroll-behavior:none}
 html.ws-home-menu-open body.home .sites-home-nav__panel-links{overscroll-behavior:contain}
+
+/* R05: locally served genuine Bodoni Moda SC; preserve OS quote size and geometry. */
+@font-face{font-family:"Bodoni Moda SC";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/bodoni-moda-sc-latin-400.woff2") format("woff2")}
+body.home .ws-dawn-scripture p.sites-home-scripture{font-family:"Bodoni Moda SC",serif!important;font-style:normal!important;font-weight:400!important;font-synthesis:none!important;font-variant:normal!important}

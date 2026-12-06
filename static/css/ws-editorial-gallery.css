@@ -123,3 +123,9 @@ body.home .ws-editorial-gallery{--gallery-ink:var(--ws-ink,#252525);--gallery-pa
 .ws-gallery-feature-art{font-size:var(--ws-type-scale-title-sm)}
 .ws-gallery-preview .ws-gallery-feature-art{font-size:var(--ws-type-scale-title-md)}
 .ws-gallery-preview .ws-gallery-feature-art strong{font-size:var(--ws-type-scale-display-md)}
+
+/* R05: all eight apertures are edge-to-edge; no image mat or letterboxing. */
+.ws-gallery-work .ws-gallery-square{display:block;overflow:hidden;background:transparent}
+.ws-gallery-work .ws-gallery-square img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+.ws-gallery-work:is([data-gallery-kind="church"],[data-gallery-kind="olive"],[data-gallery-kind="book"]) .ws-gallery-square img{object-position:center;transform:none}
+.ws-gallery-work[data-gallery-feature] .ws-gallery-caption{color:var(--ws-ink)}
