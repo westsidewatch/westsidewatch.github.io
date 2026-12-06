@@ -1,0 +1,48 @@
+name: Archive two open-access gallery works
+on:
+  push:
+    branches: [design/p2-eight-windows-r03-20261206]
+    paths: [.github/workflows/archive-eight-window-art.yml]
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            static/images/p2-editorial-gallery
+            layouts/partials/watch-home-editorial.html
+          sparse-checkout-cone-mode: false
+      - name: Download and validate museum originals
+        run: |
+          set -euo pipefail
+          d=static/images/p2-editorial-gallery
+          mkdir -p "$d"
+          curl -fL --retry 2 --max-time 30 'https://openaccess-cdn.clevelandart.org/1985.371/1985.371_web.jpg' -o "$d/cma-1985-371.jpg"
+          curl -fL --retry 2 --max-time 30 'https://cdn.loc.gov/service/pnp/matpc/12100/12106v.jpg' -o "$d/loc-matpc-12106.jpg" || curl -fL --max-time 30 'https://upload.wikimedia.org/wikipedia/commons/archive/3/35/20180923175823%21People_at_the_Damascus_Gate%2C_Jerusalem_LOC_matpc.12106.jpg' -o "$d/loc-matpc-12106.jpg"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          d=Path('static/images/p2-editorial-gallery')
+          for name in ['cma-1985-371.jpg','loc-matpc-12106.jpg']:
+              p=d/name
+              b=p.read_bytes()
+              assert len(b)>10000 and b.startswith(b'\xff\xd8') and b.endswith(b'\xff\xd9'), name
+              print(name,len(b))
+          p=Path('layouts/partials/watch-home-editorial.html')
+          s=p.read_text()
+          s,n=re.subn(r'src="https://www\.clevelandart\.org/_next/image[^"]+" data-local-alternative="[^"]+"', 'src="/images/p2-editorial-gallery/cma-1985-371.jpg"',s)
+          assert n==1,n
+          s,n=re.subn(r'src="/images/jerusalem-wall\.png" alt="耶路撒冷城牆圖版"', 'src="/images/p2-editorial-gallery/loc-matpc-12106.jpg" alt="大馬士革門前的人們，Matson 攝影館藏，美國國會圖書館 LC-DIG-matpc-12106"',s)
+          assert n==1,n
+          p.write_text(s)
+          (d/'open-access-sources.md').write_text('# Gallery image sources\n\n- Bird on a Flowering Branch, Cleveland Museum of Art, 1985.371, CC0: https://www.clevelandart.org/art/1985.371\n- People at the Damascus Gate, Jerusalem, 1898–1946, Matson collection, LC-DIG-matpc-12106, no known restrictions on publication: https://www.loc.gov/item/2019702341/\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$d/cma-1985-371.jpg" "$d/loc-matpc-12106.jpg" "$d/open-access-sources.md" layouts/partials/watch-home-editorial.html
+          git commit -m "Archive two gallery originals: Song painting and Jerusalem historic photograph"
+          git push origin HEAD:design/p2-eight-windows-r03-20261206
