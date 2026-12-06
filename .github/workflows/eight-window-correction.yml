@@ -18,6 +18,7 @@ jobs:
             static/p2-maquette/maquette-fallback.webp
             static/css/ws-editorial-gallery.css
             static/css/sevenfold-dawn.css
+            static/fonts
             layouts/partials/watch-home-editorial.html
           sparse-checkout-cone-mode: false
       - name: Archive public-domain illustration and correct crops and font
