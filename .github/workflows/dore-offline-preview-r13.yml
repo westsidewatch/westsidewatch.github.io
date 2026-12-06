@@ -1,0 +1,94 @@
+name: Doré Offline R13 preview export
+on:
+  push:
+    branches: ['tool/dore-offline-preview-r13-20261206']
+    paths: ['local/dore-offline/**','.github/workflows/dore-offline-preview-r13.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PREVIEW_SHA: 8fbc7eae7ed78f003c46888aeddb2a10b62eb26a
+      J3K_SHA: 5ee2bdc79f8b27ec53ad1ebda7cd4b84839efe65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: local/dore-offline
+      - uses: actions/checkout@v4
+        with:
+          ref: 8fbc7eae7ed78f003c46888aeddb2a10b62eb26a
+          path: preview-source
+          fetch-depth: 1
+      - uses: actions/checkout@v4
+        with:
+          ref: 5ee2bdc79f8b27ec53ad1ebda7cd4b84839efe65
+          path: city-source
+          sparse-checkout: preview/jerusalem-3000
+      - uses: actions/cache/restore@v4
+        with:
+          path: preview-source/preview/watch-city-vol00/hosanna/media/clips
+          key: vol00-media-v2-
+          restore-keys: vol00-media-v2-
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.167.0'
+          extended: true
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Three.js and browser
+        run: |
+          npm install --no-save --no-package-lock three@0.180.0 playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Build pinned composite with original Doré Offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C preview-source rev-parse HEAD)" = "$PREVIEW_SHA"
+          test "$(git -C city-source rev-parse HEAD)" = "$J3K_SHA"
+          export DORE_J3K_SOURCE="$PWD/city-source"
+          export DORE_THREE_SOURCE="$PWD/node_modules/three"
+          export DORE_VOL00_CACHE="$PWD/preview-source/preview/watch-city-vol00/hosanna/media/clips"
+          home="$RUNNER_TEMP/dore-snapshot"
+          mkdir -p "$home"
+          git clone --no-checkout --local "$PWD/preview-source" "$home/source"
+          python3 local/dore-offline/preview_snapshot.py --home "$home" update "$PREVIEW_SHA"
+          python3 local/dore-offline/offline.py --home "$home" verify
+          python3 local/dore-offline/offline.py --home "$home" export "$RUNNER_TEMP/USB Presentation"
+      - name: Air-gapped browser checks and real animation gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dore-evidence"
+          go build -o "$RUNNER_TEMP/dore-native" local/dore-offline/native/main.go
+          "$RUNNER_TEMP/dore-native" -no-open -home "$RUNNER_TEMP/USB Presentation/portable-data" > "$RUNNER_TEMP/dore-evidence/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ -o /dev/null && break; sleep 1; done
+          export DORE_BROWSER_REPORT="$RUNNER_TEMP/dore-evidence/routes.json"
+          export DORE_EVIDENCE="$RUNNER_TEMP/dore-evidence"
+          node local/dore-offline/browser_gate.cjs
+          node local/dore-offline/preview_animation_gate.cjs
+      - name: Archive only after offline runtime checks pass
+        run: tar -czf "$RUNNER_TEMP/Dore-Offline-R13-USB.tar.gz" -C "$RUNNER_TEMP" 'USB Presentation'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dore-Offline-R13-USB
+          path: ${{ runner.temp }}/Dore-Offline-R13-USB.tar.gz
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Dore-Offline-R13-evidence
+          path: |
+            ${{ runner.temp }}/dore-evidence/
+            ${{ runner.temp }}/dore-snapshot/versions/*/audit.json
+          if-no-files-found: warn
+          retention-days: 7
