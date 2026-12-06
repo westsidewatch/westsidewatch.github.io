@@ -227,7 +227,7 @@
    const flipSource=instant?null:window.Flip?.getState(img);
    secondButtons.forEach(b=>{const on=b===button;b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-expanded',String(on))});
    const back=document.createElement('button');back.type='button';
-   back.className='olive-second-layer__back';back.textContent='十二位講員 / THE TWELVE';
+   back.className='olive-second-layer__back';back.innerHTML='<span lang="en">The Twelve</span><small lang="zh-Hant">十二位講員</small>';
    back.addEventListener('click',()=>{
     second.dataset.view='index';detail.hidden=true;
     secondButtons.forEach(b=>{b.setAttribute('aria-pressed','false');b.setAttribute('aria-expanded','false')});
@@ -253,7 +253,7 @@
    const head=document.createElement('div');head.className='olive-second-layer__speaker-hero';
    head.append(image,hero,verses);
    const series=document.createElement('section');series.className='olive-second-layer__series';
-   const seriesHeading=document.createElement('h3');seriesHeading.textContent='系列講座 / LECTURE SERIES';
+   const seriesHeading=document.createElement('h3');seriesHeading.innerHTML='<span lang="en">Lecture Series</span><small lang="zh-Hant">系列講座</small>';
    const catalogue=document.createElement('div');catalogue.className='olive-second-layer__series-grid';
    // The lecture catalogue is the left-hand navigation, while the large
    // reserved right-hand folio is the actual, shared sermon viewing surface.
@@ -263,7 +263,7 @@
    preview.dataset.state='idle';preview.setAttribute('aria-label','講道影片預覽');
    const previewLabel=document.createElement('p');
    previewLabel.className='olive-second-layer__sermon-preview-label';
-   previewLabel.textContent='講道預覽 / SERMON PREVIEW';
+   previewLabel.innerHTML='<span lang="en">Sermon Preview</span><small lang="zh-Hant">講道預覽</small>';
    const previewTitle=document.createElement('p');
    previewTitle.className='olive-second-layer__sermon-preview-title';
    previewTitle.textContent='選擇左側講道主題';
@@ -280,8 +280,8 @@
     items.forEach((entry,i)=>{
      const article=document.createElement('article');article.className='olive-second-layer__series-card';
      const serial=document.createElement('span');serial.textContent=String(i+1).padStart(2,'0');
-     const title=document.createElement('h4');title.textContent=entry.titleZh||entry.title||'';
-     const english=document.createElement('p');english.textContent=entry.titleEn||'';
+     const title=document.createElement('h4');title.lang=entry.titleZh?'zh-Hant':(/[\u3400-\u9fff]/.test(entry.title||'')?'zh-Hant':'en');title.textContent=entry.titleZh||entry.title||'';
+     const english=document.createElement('p');english.lang='en';english.textContent=entry.titleEn||'';
      const count=document.createElement('small');
      count.textContent=Array.isArray(entry.episodes)?entry.episodes.length+' 講':'';
      article.append(serial,title,english,count);
@@ -474,7 +474,7 @@
  });
  const returnToFirst=document.createElement('button');
  returnToFirst.type='button';returnToFirst.className='olive-second-layer__return-first';
- returnToFirst.textContent='返回橄欖山 / Back to Olive Mountain';
+ returnToFirst.innerHTML='<span lang="en">Back to Olive Mountain</span><small lang="zh-Hant">返回橄欖山</small>';
  returnToFirst.setAttribute('aria-label','返回 P2 橄欖山第一層');
  second?.prepend(returnToFirst);
  returnToFirst.addEventListener('click',event=>{
