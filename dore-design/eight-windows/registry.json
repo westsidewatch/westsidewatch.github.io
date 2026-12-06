@@ -1,7 +1,7 @@
 {
   "schema": "westside.eight-windows.curatorial-registry/v1",
   "date": "2026-12-06",
-  "status": "round-01-discovery-and-private-square-study",
+  "status": "round-02-institutional-image-verification-and-proposed-crops",
   "baseline": {
     "branch": "design/p2-sevenfold-direct-r01-20261202",
     "commit": "3a44ae5561b1447925c3a4f59d1431deea88ac79",
@@ -262,12 +262,36 @@
         }
       ],
       "note": "Met 物件436418，光線與城市主題；藝術家基於既有研究，非現場歷史重建。方裁需保留城市與天空。",
-      "imageState": "discovered-reference-only",
-      "rightsStatus": "museum-public-domain-labelled",
-      "originalImageUrl": null,
+      "imageState": "institutional-image-viewed-binary-download-blocked",
+      "rightsStatus": "met-item-public-domain-cc0",
+      "originalImageUrl": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/436418/796231/main-image",
       "squareCrop": null,
       "score": null,
-      "publicationAllowed": false
+      "publicationAllowed": false,
+      "rightsEvidence": [
+        "https://www.metmuseum.org/art/collection/search/436418",
+        "https://www.metmuseum.org/hubs/open-access"
+      ],
+      "r02CropProposal": {
+        "referenceDisplaySize": [
+          1000,
+          686
+        ],
+        "referenceRect": [
+          100,
+          15,
+          655,
+          655
+        ],
+        "normalizedRect": [
+          0.1,
+          0.021865889212827987,
+          0.655,
+          0.9548104956268222
+        ],
+        "status": "proposed-not-rendered-or-exported",
+        "note": "保留城市、前景人物與天空，去除金邊；右側帳篷部分犧牲。"
+      }
     },
     {
       "id": "EW-01-R01-003",
@@ -280,12 +304,36 @@
         }
       ],
       "note": "Met 物件287058，城垛、石材、歷史影像；對應 Vol.00 城市書寫。",
-      "imageState": "discovered-reference-only",
-      "rightsStatus": "museum-public-domain-labelled",
-      "originalImageUrl": null,
+      "imageState": "institutional-image-viewed-binary-download-blocked",
+      "rightsStatus": "met-item-public-domain-cc0",
+      "originalImageUrl": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/287058/603230/main-image",
       "squareCrop": null,
       "score": null,
-      "publicationAllowed": false
+      "publicationAllowed": false,
+      "rightsEvidence": [
+        "https://www.metmuseum.org/art/collection/search/287058",
+        "https://www.metmuseum.org/hubs/open-access"
+      ],
+      "r02CropProposal": {
+        "referenceDisplaySize": [
+          689,
+          1000
+        ],
+        "referenceRect": [
+          37,
+          215,
+          621,
+          621
+        ],
+        "normalizedRect": [
+          0.05370101596516691,
+          0.215,
+          0.9013062409288825,
+          0.621
+        ],
+        "status": "proposed-not-rendered-or-exported",
+        "note": "保留塔樓、城牆、坡道；排除裝裱和題字。"
+      }
     },
     {
       "id": "EW-02-R01-001",
@@ -351,13 +399,16 @@
           "url": "https://dia.pitts.emory.edu/image_details.cfm?ID=17248"
         }
       ],
-      "note": "Exact episode Luke 24:13–16 and institutional source, source rights statement public-domain edition; commercial image-search reference not admitted. Full-bleed keep three figures and horizon.",
+      "note": "Exact episode Luke 24:13–16 and institutional source, source rights statement public-domain edition; commercial image-search reference not admitted. Full-bleed keep three figures and horizon. R02: public online edition confirmed; high-resolution request charges fees; no request placed.",
       "imageState": "discovered-reference-only",
-      "rightsStatus": "institutional-public-domain-statement",
+      "rightsStatus": "item-no-copyright-us-high-resolution-request-fee",
       "originalImageUrl": null,
       "squareCrop": null,
       "score": null,
-      "publicationAllowed": false
+      "publicationAllowed": false,
+      "rightsEvidence": [
+        "https://dia.pitts.emory.edu/image_details.cfm?ID=17248"
+      ]
     },
     {
       "id": "EW-03-R01-002",
@@ -370,12 +421,36 @@
         }
       ],
       "note": "Luke 24:30–31; actual Met open-access object, separate from Louvre painting shown as reference. Crop to central gathering; retrieve original before review.",
-      "imageState": "discovered-reference-only",
-      "rightsStatus": "museum-open-access-statement",
-      "originalImageUrl": null,
+      "imageState": "institutional-image-viewed-binary-download-blocked",
+      "rightsStatus": "met-item-public-domain-cc0",
+      "originalImageUrl": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/343143/764918/main-image",
       "squareCrop": null,
       "score": null,
-      "publicationAllowed": false
+      "publicationAllowed": false,
+      "rightsEvidence": [
+        "https://www.metmuseum.org/art/collection/search/343143",
+        "https://www.metmuseum.org/hubs/open-access"
+      ],
+      "r02CropProposal": {
+        "referenceDisplaySize": [
+          760,
+          1000
+        ],
+        "referenceRect": [
+          33,
+          288,
+          691,
+          691
+        ],
+        "normalizedRect": [
+          0.04342105263157895,
+          0.288,
+          0.9092105263157895,
+          0.691
+        ],
+        "status": "proposed-not-rendered-or-exported",
+        "note": "保留三位桌旁人物、桌面、光束；裁去部分上方帷幕和下方地板。"
+      }
     },
     {
       "id": "EW-03-R01-003",
@@ -388,12 +463,36 @@
         }
       ],
       "note": "Different small plate; Princeton public-domain image access. Compare actual image, avoid duplicated impressions by object ID and image digest.",
-      "imageState": "discovered-reference-only",
-      "rightsStatus": "institutional-open-access-statement",
-      "originalImageUrl": null,
+      "imageState": "institutional-image-viewed-binary-download-blocked",
+      "rightsStatus": "princeton-item-public-domain-free-use",
+      "originalImageUrl": "https://media.artmuseum.princeton.edu/iiif/3/collection/INV27004/full/max/0/default.jpg",
       "squareCrop": null,
       "score": null,
-      "publicationAllowed": false
+      "publicationAllowed": false,
+      "rightsEvidence": [
+        "https://artmuseum.princeton.edu/art/collections/objects/8624",
+        "https://artmuseum.princeton.edu/art/collections/objects/8624"
+      ],
+      "r02CropProposal": {
+        "referenceDisplaySize": [
+          724,
+          1000
+        ],
+        "referenceRect": [
+          19,
+          154,
+          686,
+          686
+        ],
+        "normalizedRect": [
+          0.026243093922651933,
+          0.154,
+          0.9475138121546961,
+          0.686
+        ],
+        "status": "proposed-not-rendered-or-exported",
+        "note": "保留桌旁人物、祝謝姿態及部分犬隻；不保留完整下方簽名，另附原作著錄。"
+      }
     },
     {
       "id": "EW-04-R01-001",
@@ -411,7 +510,12 @@
       "originalImageUrl": null,
       "squareCrop": null,
       "score": null,
-      "publicationAllowed": false
+      "publicationAllowed": false,
+      "r02Evidence": {
+        "state": "repository-binary-returned-not-visually-inspected",
+        "blobSha": "054fcf15892a445b88622358645de59af9ccf859",
+        "note": "Source rights unresolved."
+      }
     },
     {
       "id": "EW-04-R01-002",
@@ -615,7 +719,12 @@
       "originalImageUrl": null,
       "squareCrop": null,
       "score": null,
-      "publicationAllowed": false
+      "publicationAllowed": false,
+      "r02Evidence": {
+        "state": "archived-composite-retrieved-and-viewed",
+        "blobSha": "b62c19f0a4e25a2f49fa7dd410ef8e107ebf2f1c",
+        "note": "Existing navy-mounted double panel retrieved; city extent clipped by shallow panels. Reject square recrop of composite; need separate original model views. Correct feature URL retained; current tool could not open it."
+      }
     },
     {
       "id": "EW-08-R01-002",
@@ -628,12 +737,36 @@
         }
       ],
       "note": "Historic city depiction and inset map, not archaeologically verified reconstruction; useful historical art alternative, not a substitute for actual current model. Public domain label.",
-      "imageState": "discovered-reference-only",
-      "rightsStatus": "museum-public-domain-labelled",
-      "originalImageUrl": null,
+      "imageState": "institutional-image-viewed-binary-download-blocked",
+      "rightsStatus": "met-item-public-domain-cc0",
+      "originalImageUrl": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/360075/2491052/main-image",
       "squareCrop": null,
       "score": null,
-      "publicationAllowed": false
+      "publicationAllowed": false,
+      "rightsEvidence": [
+        "https://www.metmuseum.org/art/collection/search/360075",
+        "https://www.metmuseum.org/hubs/open-access"
+      ],
+      "r02CropProposal": {
+        "referenceDisplaySize": [
+          1000,
+          374
+        ],
+        "referenceRect": [
+          337,
+          13,
+          346,
+          346
+        ],
+        "normalizedRect": [
+          0.337,
+          0.034759358288770054,
+          0.346,
+          0.9251336898395722
+        ],
+        "status": "proposed-not-rendered-or-exported",
+        "note": "僅局部城市與聖殿；降級為長幅內頁候選，非八窗優先。"
+      }
     },
     {
       "id": "EW-08-R01-003",
@@ -646,12 +779,36 @@
         }
       ],
       "note": "Historical imaginative drawing; do not present imagined structures as factual reconstruction. Red chalk different optical voice, compare original.",
-      "imageState": "discovered-reference-only",
-      "rightsStatus": "museum-public-domain-labelled",
-      "originalImageUrl": null,
+      "imageState": "institutional-image-viewed-binary-download-blocked",
+      "rightsStatus": "met-item-public-domain-cc0",
+      "originalImageUrl": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/364540/739864/main-image",
       "squareCrop": null,
       "score": null,
-      "publicationAllowed": false
+      "publicationAllowed": false,
+      "rightsEvidence": [
+        "https://www.metmuseum.org/art/collection/search/364540",
+        "https://www.metmuseum.org/hubs/open-access"
+      ],
+      "r02CropProposal": {
+        "referenceDisplaySize": [
+          1000,
+          560
+        ],
+        "referenceRect": [
+          424,
+          7,
+          542,
+          542
+        ],
+        "normalizedRect": [
+          0.424,
+          0.0125,
+          0.542,
+          0.9678571428571429
+        ],
+        "status": "proposed-not-rendered-or-exported",
+        "note": "保留右側聖殿、城牆及線描；歷史想像作品，不替代真實項目模型。"
+      }
     }
   ],
   "refresh": {
@@ -680,5 +837,21 @@
       "privateSquareStudies": 3,
       "publicApproved": 0
     }
+  },
+  "r02": {
+    "date": "2026-12-06",
+    "baselineRegistryCommit": "630157bdd6c2e551893871a5837e82ac33b05331",
+    "branch": "research/eight-windows-r02-20261206",
+    "institutionalImagesViewed": 6,
+    "newSquareFiles": 0,
+    "publicApproved": 0,
+    "priorPrivateSquareStudies": 3,
+    "blockers": [
+      "Container DNS/download failed for external images; no new local raster files.",
+      "Cloudflare preview unavailable through current web tool.",
+      "R01 research branch ref read returned 404; new isolated research branch created from pinned R01 commit."
+    ],
+    "websiteChanged": false,
+    "paidServicesUsed": false
   }
 }
