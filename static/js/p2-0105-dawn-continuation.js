@@ -18,7 +18,7 @@
  let queued=false,at=0,entryProgress=0,entryClock=0,entryTarget=0,rafId=0;
  const embedded=new URLSearchParams(location.search).get('embed')==='1'&&parent!==window;
  const directRealm=new URLSearchParams(location.search).get('realm')==='1';
- const nativeMerci=directRealm&&embedded&&new URLSearchParams(location.search).get('entry')==='merci'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const nativeMerci=false; // Direct realm entry is settled; Merci is owned by layer two.
  let hostDistance=directRealm?(nativeMerci?27.58:28.40):0,hostLegacyProgress=directRealm?1:0,hostActive=directRealm;
  function originalLegacy(d){const x=Math.min(d,6.5),inv=vh=>vh<=3.25?.7*vh/3.25:.7+.3*(vh-3.25)/2;const vh=x<=3.0775?(x<=1.8?.1+x*(.4/1.8):.5+x-1.8):x<=4.4?2.37+(x-3.0775)/(4.4-3.0775)*.99:3.36+(x-4.4)/(6.5-4.4)*1.89;return clamp(inv(vh));}
  // R87 / one source-owned exit, one shared engraved register, then MERSI.
@@ -210,19 +210,20 @@
   g.append(copy);kinetic.append(g);return {g,shell,initial,copy};
  });
  handoff.replaceChildren(kinetic);
- let glyphReady=false;
- fetch('/images/westside-watch-lettering-v9-clean-kern.svg').then(r=>{if(!r.ok)throw Error('V9 lettering not available');return r.text()}).then(xml=>{
-  const doc=new DOMParser().parseFromString(xml,'image/svg+xml');const paths=[...doc.querySelectorAll('path[data-letter]')];
-  if(paths.length!==13||paths.map(n=>n.getAttribute('data-letter')).join('')!=='WESTSIDEWATCH')throw Error('Original V9 glyph mismatch');
-  paths.forEach(n=>letters.append(document.importNode(n,true)));glyphReady=true;stage.dataset.p205Wordmark='v9-final';
- }).catch(e=>{console.error(e);stage.dataset.p205Wordmark='unavailable'});
+ const handoffStack=window.WSSevenfoldHandoff.mount(banner);
+ banner.removeAttribute('clip-path');topRule.setAttribute('display','none');bottomRule.setAttribute('display','none');stage.dataset.p205Wordmark='sevenfold-square-mother';
  function paintHandoff(){const p=entryProgress,complete=p>=.99999;stage.dataset.p205Handoff=p.toFixed(4);
   twins.setAttribute('aria-expanded',String(complete));
   handoff.style.visibility=p>.001&&p<.63?'visible':'hidden';
   // Reveal the reading page as the retained V9 handoff leaves, not after an
   // otherwise empty intermediate frame.
-  second.style.visibility=p>.61?'visible':'hidden';
-  second.style.clipPath='none';
+  second.style.visibility=p>.58?'visible':'hidden';
+  // R96 Merci: the two opposing apertures now reveal the actual second-layer page.
+  const merciPhase=clamp((p-.58)/.40);
+  const leftMerci=ease(merciPhase/.55),rightMerci=ease((merciPhase-.52)/.48);
+  const leftBottom=100*leftMerci,rightTop=100*(1-rightMerci);
+  second.style.clipPath=merciPhase>=1?'none':`polygon(0 0,50% 0,50% ${rightTop}%,100% ${rightTop}%,100% 100%,50% 100%,50% ${leftBottom}%,0 ${leftBottom}%)`;
+  stage.dataset.p205SecondMerci=merciPhase.toFixed(4);
   second.inert=!complete;second.setAttribute('aria-hidden',complete?'false':'true');
   second.style.pointerEvents=complete?'auto':'none';
   if(p<=.001)return;
@@ -239,7 +240,7 @@
   // only after the ribbon has fully opened.
   const shift=ease((p-.35)/.25);
   const ink=hexMix(startTwinColors[0].ink,sevenInk(p),shift);
-  letters.setAttribute('fill',ink);
+  window.WSSevenfoldHandoff.paint(handoffStack,p,ink);
   topRule.setAttribute('stroke',hexMix(startTwinColors[0].ink,sevenInk(p),shift));
   bottomRule.setAttribute('stroke',hexMix(startTwinColors[1].ink,sevenInk(p),shift));
   banner.setAttribute('opacity',String(1-ease((p-.56)/.08)));
@@ -289,13 +290,13 @@
    }
   }
   entryTarget=target;
-  const from=entryProgress,start=performance.now(),duration=target?7600:0;
+  const from=entryProgress,start=performance.now(),duration=target?2600:0;
   if(!duration||matchMedia('(prefers-reduced-motion: reduce)').matches){entryClock=entryProgress=target;schedule();if(target){loadWallCovers();}return;}
   const tick=now=>{entryProgress=mix(from,target,clamp((now-start)/duration));entryClock=entryProgress;schedule();
    if(Math.abs(entryProgress-target)>.0001)rafId=requestAnimationFrame(tick);else{rafId=0;if(target){loadWallCovers();}}};
   rafId=requestAnimationFrame(tick);
  }
- twins.addEventListener('click',()=>{if(progress()<27.96||entryProgress>.001)return;if(!glyphReady){console.warn('V9 original lettering still loading');return;}animateEntry(1)});
+ twins.addEventListener('click',()=>{if(progress()<27.96||entryProgress>.001)return;animateEntry(1)});
  returnButton.addEventListener('click',()=>{resetEntry();schedule()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&entryProgress>.001)resetEntry()});
 

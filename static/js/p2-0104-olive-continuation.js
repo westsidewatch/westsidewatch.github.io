@@ -198,16 +198,8 @@
    kinetic.append(seal.group);return aperture;
   });
   sevenfold?.replaceChildren(kinetic);
-  fetch('/images/westside-watch-lettering-v9-clean-kern.svg').then(r=>{
-   if(!r.ok)throw Error('Original V9 lettering unavailable');return r.text();
-  }).then(xml=>{
-   const original=new DOMParser().parseFromString(xml,'image/svg+xml');
-   const paths=[...original.querySelectorAll('path[data-letter]')];
-   if(paths.length!==13||paths.map(node=>node.getAttribute('data-letter')).join('')!=='WESTSIDEWATCH')
-    throw Error('V9 glyph identity mismatch');
-   paths.forEach(node=>v9Letters.append(document.importNode(node,true)));
-   stage.dataset.p2Wordmark='v9-final-13-paths';
-  }).catch(error=>{stage.dataset.p2Wordmark='load-error';console.error(error)});
+  const handoffStack=window.WSSevenfoldHandoff.mount(banner);
+  banner.removeAttribute('clip-path');ruleTop.setAttribute('display','none');ruleBottom.setAttribute('display','none');stage.dataset.p2Wordmark='sevenfold-square-mother';
  function inlinePreviewColumns(){
   if(!secondIndex)return 4;
   const tracks=getComputedStyle(secondIndex).gridTemplateColumns.split(' ').filter(Boolean);
@@ -387,7 +379,7 @@
  let returnGuardUntil=0;
  const handoffTimeline=window.gsap?.timeline({paused:true,onUpdate:()=>{
   handoffProgress=handoffClock.value;schedule();
-  }})?.to(handoffClock,{value:1,duration:7.6,ease:'none'});
+  }})?.to(handoffClock,{value:1,duration:2.4,ease:'none'});
  function resetHandoff(){
   handoffTarget=0;handoffOriginD=null;handoffTimeline?.pause(0);
   handoffClock.value=0;handoffProgress=0;
@@ -551,7 +543,7 @@
    // V9 lettering begins in the masthead's gold; both moving squares retain
    // their respective olive/gold until the shared seven-color ink takes over.
    const letterInk=hexMix(sourceSquareColors[1],ink,openingColor);
-   v9Letters.setAttribute('fill',letterInk);
+   window.WSSevenfoldHandoff.paint(handoffStack,p,letterInk);
    ruleTop.setAttribute('stroke',letterInk);
    ruleBottom.setAttribute('stroke',letterInk);
    const capHeight=100*scale,letterCenterY=bannerY+54*scale;
@@ -1419,6 +1411,7 @@
   pair.style.opacity=pairedDepart?String(pairedOpacity):'';
   first.style.opacity=pairedDepart?String(pairedOpacity):'';
   paintSecondLayer();
+  if(directRealm)document.documentElement.dataset.wsDirectPaint='ready';
   status.textContent=d<T.start?'03 / 07 · EMMAUS':
    d<T.groundEnd?'04 / 07 · THE FIRST TWO':
    d<T.indexStart?'04 / 07 · TWELVE VOICES':
@@ -1457,7 +1450,7 @@
    if(event.source===parent&&event.origin===location.origin&&event.data?.type==='westside-p2-home-pose')
     window.P2ApplyHomePose(event.data);
   });
-  schedule();
+  if(directRealm)paint();else schedule();
  }else{
   const initial=Number(new URLSearchParams(location.search).get('d')??9.30);
   requestAnimationFrame(()=>requestAnimationFrame(()=>go(Number.isFinite(initial)?initial:9.30)));
