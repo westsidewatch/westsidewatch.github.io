@@ -9,3 +9,6 @@ R11: original seven standalone SVGs ported byte-for-byte from 3835ebb. Shared sy
 
 
 R12 owner correction: Daylight Café retains its ten concentric contour strokes but each contour is an exact square, centered in the existing 100×86 viewBox. Other six unchanged. Navigation closed state remains two nested squares everywhere. Clicking unfolds six depth layers from the two original square carriers, which become the front opening; closing reverses geometry. No static icon swap; reduced-motion uses settled state. Timing and optical size are provisional pending browser review.
+
+
+R12 validation repair: run 47606361069 failed on all six realm pages at obsolete `.ws-realm-pair i` CSS geometry assertions after R11 migrated menus to shared SVG. The new Chromium assertion resolves the actual same-origin sprite, checks seven distinct nonempty path/rect geometries, actual rendered SVG bounding boxes, exact ten square café contours and settled sevenfold open state. Existing content and navigation assertions remain. No production UI change or skipped gate.
