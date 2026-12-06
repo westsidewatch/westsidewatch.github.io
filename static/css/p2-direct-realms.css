@@ -46,3 +46,7 @@ body.home.ws-p2-spatial-context .sites-home-nav--floating .ws-p2-spatial-toggle{
 .ws-global-nav summary .ws-square-toggle{display:none}
 .ws-global-nav summary .ws-p2-spatial-toggle{display:block;width:40px;height:34px;filter:none;pointer-events:none}
 body.home.ws-p2-spatial-context details[open]>summary .ws-p2-spatial-toggle,.ws-global-nav[open] summary .ws-p2-spatial-toggle{transform:scaleX(-1)}
+
+/* Approved square mother V1: same geometry on every realm menu, no parent realm leakage. */
+.ws-realm-mark{display:block;flex:none;inline-size:clamp(36px,3.2vw,46px);block-size:clamp(36px,3.2vw,46px);overflow:visible;color:inherit;pointer-events:none}
+@media(max-width:700px){.ws-realm-mark{inline-size:38px;block-size:38px}}
