@@ -1,0 +1,83 @@
+name: Eight window editorial correction
+on:
+  push:
+    branches: [design/p2-eight-windows-r03-20261206]
+    paths: [.github/workflows/eight-window-correction.yml]
+permissions:
+  contents: write
+jobs:
+  correct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            static/images/p2-editorial-gallery
+            static/images/olive
+            static/p2-maquette/maquette-fallback.webp
+            static/css/ws-editorial-gallery.css
+            static/css/sevenfold-dawn.css
+            static/fonts
+            layouts/partials/watch-home-editorial.html
+          sparse-checkout-cone-mode: false
+      - name: Archive public-domain illustration and correct crops and font
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pillow
+          d=static/images/p2-editorial-gallery
+          curl -fL --retry 2 --max-time 30 -A 'WestsideWatch editorial archive (public domain illustration)' 'https://upload.wikimedia.org/wikipedia/commons/e/ed/PProg_17_p47_HisBurdenFellOffHisBack.jpg' -o "$d/pilgrim-altemus-1890-original.jpg"
+          mkdir -p static/fonts
+          python3 - <<'PY'
+          from pathlib import Path
+          import urllib.request,re
+          from PIL import Image,ImageOps
+          d=Path('static/images/p2-editorial-gallery')
+          def output(im,name):
+              im.convert('RGB').resize((720,720),Image.Resampling.LANCZOS).save(d/name,quality=91,method=6)
+          im=Image.open(d/'pilgrim-altemus-1890-original.jpg').convert('RGB')
+          output(ImageOps.fit(im,(720,720),centering=(.5,.40)), 'pilgrim-altemus-square.webp')
+          im=Image.open('static/images/olive/david-pawson-editorial.png').convert('RGBA')
+          print('Pawson source',im.size,im.getchannel('A').getextrema())
+          if im.getchannel('A').getextrema()[0]<255:
+              b=im.getchannel('A').point(lambda a: 255 if a>245 else 0).getbbox()
+              if b: im=im.crop(b)
+          im=ImageOps.fit(im,(720,720),centering=(.5,.18))
+          canvas=Image.new('RGBA',im.size,(34,38,40,255)); canvas.alpha_composite(im)
+          output(canvas,'pawson-portrait-square.webp')
+          im=Image.open('static/p2-maquette/maquette-fallback.webp').convert('RGB')
+          w,h=im.size
+          # Close architectural detail of the courtyard and cross; not a floating model on a matte.
+          edge=min(w,h)*.73
+          x=w*.51;y=h*.58
+          output(im.crop((round(x-edge/2),round(y-edge/2),round(x+edge/2),round(y+edge/2))),'church-architecture-square.webp')
+          req=urllib.request.Request('https://fonts.googleapis.com/css2?family=Bodoni+Moda+SC:wght@400&display=swap',headers={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'})
+          css=urllib.request.urlopen(req,timeout=25).read().decode()
+          match=re.search(r'/\* latin \*/\s*(@font-face\s*\{[^}]+\})',css)
+          assert match,css
+          face=match.group(1)
+          url=re.search(r'url\((https://[^)]+)\)',face).group(1)
+          data=urllib.request.urlopen(url,timeout=25).read()
+          assert data[:4]==b'wOF2'
+          Path('static/fonts/bodoni-moda-sc-latin-400.woff2').write_bytes(data)
+          p=Path('layouts/partials/watch-home-editorial.html');s=p.read_text()
+          s=s.replace('/images/p2-editorial-gallery/maquette-glass.svg','/images/p2-editorial-gallery/church-architecture-square.webp').replace('教會建築白模','教會建築 · 十字架與天井')
+          s=s.replace('/images/olive/people-transparent-v1/david-pawson.png','/images/p2-editorial-gallery/pawson-portrait-square.webp')
+          s=s.replace('/dawn-library/reading-room/assets/cover-9789577276551.jpg','/images/p2-editorial-gallery/pilgrim-altemus-square.webp').replace('《靜水流深：基督信仰靈修大師八講》原書封','《天路歷程》1890年 Henry Altemus 版插圖：卸下重擔').replace('靜水流深','天路歷程').replace('Still Waters','The Pilgrim’s Progress')
+          s=s.replace('ws-editorial-gallery.css?v=r04-song-bird','ws-editorial-gallery.css?v=r05-full-bleed').replace('sevenfold-dawn.css?v=20261205-film-boundary-r14','sevenfold-dawn.css?v=20261206-r05-type')
+          p.write_text(s)
+          p=Path('static/css/ws-editorial-gallery.css');s=p.read_text()
+          s += '\n/* R05: all eight apertures are edge-to-edge; no image mat or letterboxing. */\n.ws-gallery-work .ws-gallery-square{display:block;overflow:hidden;background:transparent}\n.ws-gallery-work .ws-gallery-square img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}\n.ws-gallery-work:is([data-gallery-kind="church"],[data-gallery-kind="olive"],[data-gallery-kind="book"]) .ws-gallery-square img{object-position:center;transform:none}\n.ws-gallery-work[data-gallery-feature] .ws-gallery-caption{color:var(--ws-ink)}\n'
+          p.write_text(s)
+          p=Path('static/css/sevenfold-dawn.css');s=p.read_text()
+          s+='\n/* R05: locally served genuine Bodoni Moda SC; preserve OS quote size and geometry. */\n@font-face{font-family:"Bodoni Moda SC";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/bodoni-moda-sc-latin-400.woff2") format("woff2")}\nbody.home .ws-dawn-scripture p.sites-home-scripture{font-family:"Bodoni Moda SC",serif!important;font-style:normal!important;font-weight:400!important;font-synthesis:none!important;font-variant:normal!important}\n'
+          p.write_text(s)
+          p=d/'open-access-sources.md';s=p.read_text()
+          s+='\n- John Bunyan, The Pilgrim’s Progress, Henry Altemus edition, 1890, Dalziel Brothers engraving, “His burden fell off his back”, public domain: https://commons.wikimedia.org/wiki/File:PProg_17_p47_HisBurdenFellOffHisBack.jpg\n- Church and Pawson: existing site assets, square crop derivatives; no new third-party portrait rights asserted.\n'
+          p.write_text(s)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add static/images/p2-editorial-gallery static/fonts/bodoni-moda-sc-latin-400.woff2 static/css/ws-editorial-gallery.css static/css/sevenfold-dawn.css layouts/partials/watch-home-editorial.html
+          git commit -m "R05: Pilgrim's Progress engraving, new full-bleed portrait and church crop, local Bodoni SC"
+          git push origin HEAD:design/p2-eight-windows-r03-20261206

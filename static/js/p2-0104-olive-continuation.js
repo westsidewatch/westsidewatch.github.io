@@ -198,16 +198,8 @@
    kinetic.append(seal.group);return aperture;
   });
   sevenfold?.replaceChildren(kinetic);
-  fetch('/images/westside-watch-lettering-v9-clean-kern.svg').then(r=>{
-   if(!r.ok)throw Error('Original V9 lettering unavailable');return r.text();
-  }).then(xml=>{
-   const original=new DOMParser().parseFromString(xml,'image/svg+xml');
-   const paths=[...original.querySelectorAll('path[data-letter]')];
-   if(paths.length!==13||paths.map(node=>node.getAttribute('data-letter')).join('')!=='WESTSIDEWATCH')
-    throw Error('V9 glyph identity mismatch');
-   paths.forEach(node=>v9Letters.append(document.importNode(node,true)));
-   stage.dataset.p2Wordmark='v9-final-13-paths';
-  }).catch(error=>{stage.dataset.p2Wordmark='load-error';console.error(error)});
+  const handoffStack=window.WSSevenfoldHandoff.mount(banner);
+  banner.removeAttribute('clip-path');ruleTop.setAttribute('display','none');ruleBottom.setAttribute('display','none');stage.dataset.p2Wordmark='sevenfold-square-mother';
  function inlinePreviewColumns(){
   if(!secondIndex)return 4;
   const tracks=getComputedStyle(secondIndex).gridTemplateColumns.split(' ').filter(Boolean);
@@ -235,7 +227,7 @@
    const flipSource=instant?null:window.Flip?.getState(img);
    secondButtons.forEach(b=>{const on=b===button;b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-expanded',String(on))});
    const back=document.createElement('button');back.type='button';
-   back.className='olive-second-layer__back';back.textContent='← 十二位講員 / THE TWELVE';
+   back.className='olive-second-layer__back';back.innerHTML='<span lang="en">The Twelve</span><small lang="zh-Hant">十二位講員</small>';
    back.addEventListener('click',()=>{
     second.dataset.view='index';detail.hidden=true;
     secondButtons.forEach(b=>{b.setAttribute('aria-pressed','false');b.setAttribute('aria-expanded','false')});
@@ -261,7 +253,7 @@
    const head=document.createElement('div');head.className='olive-second-layer__speaker-hero';
    head.append(image,hero,verses);
    const series=document.createElement('section');series.className='olive-second-layer__series';
-   const seriesHeading=document.createElement('h3');seriesHeading.textContent='系列講座 / LECTURE SERIES';
+   const seriesHeading=document.createElement('h3');seriesHeading.innerHTML='<span lang="en">Lecture Series</span><small lang="zh-Hant">系列講座</small>';
    const catalogue=document.createElement('div');catalogue.className='olive-second-layer__series-grid';
    // The lecture catalogue is the left-hand navigation, while the large
    // reserved right-hand folio is the actual, shared sermon viewing surface.
@@ -271,7 +263,7 @@
    preview.dataset.state='idle';preview.setAttribute('aria-label','講道影片預覽');
    const previewLabel=document.createElement('p');
    previewLabel.className='olive-second-layer__sermon-preview-label';
-   previewLabel.textContent='講道預覽 / SERMON PREVIEW';
+   previewLabel.innerHTML='<span lang="en">Sermon Preview</span><small lang="zh-Hant">講道預覽</small>';
    const previewTitle=document.createElement('p');
    previewTitle.className='olive-second-layer__sermon-preview-title';
    previewTitle.textContent='選擇左側講道主題';
@@ -288,8 +280,8 @@
     items.forEach((entry,i)=>{
      const article=document.createElement('article');article.className='olive-second-layer__series-card';
      const serial=document.createElement('span');serial.textContent=String(i+1).padStart(2,'0');
-     const title=document.createElement('h4');title.textContent=entry.titleZh||entry.title||'';
-     const english=document.createElement('p');english.textContent=entry.titleEn||'';
+     const title=document.createElement('h4');title.lang=entry.titleZh?'zh-Hant':(/[\u3400-\u9fff]/.test(entry.title||'')?'zh-Hant':'en');title.textContent=entry.titleZh||entry.title||'';
+     const english=document.createElement('p');english.lang='en';english.textContent=entry.titleEn||'';
      const count=document.createElement('small');
      count.textContent=Array.isArray(entry.episodes)?entry.episodes.length+' 講':'';
      article.append(serial,title,english,count);
@@ -387,7 +379,7 @@
  let returnGuardUntil=0;
  const handoffTimeline=window.gsap?.timeline({paused:true,onUpdate:()=>{
   handoffProgress=handoffClock.value;schedule();
-  }})?.to(handoffClock,{value:1,duration:7.6,ease:'none'});
+  }})?.to(handoffClock,{value:1,duration:2.4,ease:'none'});
  function resetHandoff(){
   handoffTarget=0;handoffOriginD=null;handoffTimeline?.pause(0);
   handoffClock.value=0;handoffProgress=0;
@@ -482,7 +474,7 @@
  });
  const returnToFirst=document.createElement('button');
  returnToFirst.type='button';returnToFirst.className='olive-second-layer__return-first';
- returnToFirst.textContent='← 返回 P2 第一層 / BACK TO P2';
+ returnToFirst.innerHTML='<span lang="en">Back to Olive Mountain</span><small lang="zh-Hant">返回橄欖山</small>';
  returnToFirst.setAttribute('aria-label','返回 P2 橄欖山第一層');
  second?.prepend(returnToFirst);
  returnToFirst.addEventListener('click',event=>{
@@ -551,7 +543,7 @@
    // V9 lettering begins in the masthead's gold; both moving squares retain
    // their respective olive/gold until the shared seven-color ink takes over.
    const letterInk=hexMix(sourceSquareColors[1],ink,openingColor);
-   v9Letters.setAttribute('fill',letterInk);
+   window.WSSevenfoldHandoff.paint(handoffStack,p,letterInk);
    ruleTop.setAttribute('stroke',letterInk);
    ruleBottom.setAttribute('stroke',letterInk);
    const capHeight=100*scale,letterCenterY=bannerY+54*scale;
@@ -1419,6 +1411,7 @@
   pair.style.opacity=pairedDepart?String(pairedOpacity):'';
   first.style.opacity=pairedDepart?String(pairedOpacity):'';
   paintSecondLayer();
+  if(directRealm)document.documentElement.dataset.wsDirectPaint='ready';
   status.textContent=d<T.start?'03 / 07 · EMMAUS':
    d<T.groundEnd?'04 / 07 · THE FIRST TWO':
    d<T.indexStart?'04 / 07 · TWELVE VOICES':
@@ -1457,7 +1450,7 @@
    if(event.source===parent&&event.origin===location.origin&&event.data?.type==='westside-p2-home-pose')
     window.P2ApplyHomePose(event.data);
   });
-  schedule();
+  if(directRealm)paint();else schedule();
  }else{
   const initial=Number(new URLSearchParams(location.search).get('d')??9.30);
   requestAnimationFrame(()=>requestAnimationFrame(()=>go(Number.isFinite(initial)?initial:9.30)));

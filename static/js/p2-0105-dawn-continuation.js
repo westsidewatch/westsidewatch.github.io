@@ -9,6 +9,24 @@
  const world=$('#dawn-world');
  const handoff=$('#dawn-handoff'),second=$('#dawn-second'),returnButton=$('#dawn-return');
  const scriptureFrame=$('.dawn-second__motherform');
+ // R13: the two original first-layer exhibition halves are the actual
+ // outgoing surface. Clip that surface, not the second-layer scrolling reader.
+ const merciNS='http://www.w3.org/2000/svg';
+ const merciDefsSvg=document.createElementNS(merciNS,'svg');
+ merciDefsSvg.setAttribute('aria-hidden','true');
+ merciDefsSvg.setAttribute('width','0');merciDefsSvg.setAttribute('height','0');
+ merciDefsSvg.style.cssText='position:absolute;pointer-events:none;width:0;height:0;overflow:hidden';
+ const merciDefs=document.createElementNS(merciNS,'defs');
+ const merciClip=document.createElementNS(merciNS,'clipPath');
+ merciClip.id='dawn-r13-native-merci';
+ merciClip.setAttribute('clipPathUnits','objectBoundingBox');
+ const merciCurtains=[0,.5].map(x=>{
+   const rect=document.createElementNS(merciNS,'rect');
+   rect.setAttribute('x',String(x));rect.setAttribute('width','.5');
+   rect.setAttribute('y','0');rect.setAttribute('height','1');
+   merciClip.append(rect);return rect;
+ });
+ merciDefs.append(merciClip);merciDefsSvg.append(merciDefs);stage.append(merciDefsSvg);
  const search=$('#dawn-search'),works=$('#dawn-works');
  const more=$('#dawn-more'),prevButton=$('#dawn-prev'),pageStatus=$('#dawn-page-status'),total=$('#dawn-total');
  const wall=$('#dawn-wall'),wallGrid=$('#dawn-wall-grid'),catalogue=$('#dawn-catalogue'),catalogueFocus=$('#dawn-catalogue-focus');
@@ -18,7 +36,7 @@
  let queued=false,at=0,entryProgress=0,entryClock=0,entryTarget=0,rafId=0;
  const embedded=new URLSearchParams(location.search).get('embed')==='1'&&parent!==window;
  const directRealm=new URLSearchParams(location.search).get('realm')==='1';
- const nativeMerci=directRealm&&embedded&&new URLSearchParams(location.search).get('entry')==='merci'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const nativeMerci=false; // Direct realm entry is settled; Merci is owned by layer two.
  let hostDistance=directRealm?(nativeMerci?27.58:28.40):0,hostLegacyProgress=directRealm?1:0,hostActive=directRealm;
  function originalLegacy(d){const x=Math.min(d,6.5),inv=vh=>vh<=3.25?.7*vh/3.25:.7+.3*(vh-3.25)/2;const vh=x<=3.0775?(x<=1.8?.1+x*(.4/1.8):.5+x-1.8):x<=4.4?2.37+(x-3.0775)/(4.4-3.0775)*.99:3.36+(x-4.4)/(6.5-4.4)*1.89;return clamp(inv(vh));}
  // R87 / one source-owned exit, one shared engraved register, then MERSI.
@@ -210,19 +228,34 @@
   g.append(copy);kinetic.append(g);return {g,shell,initial,copy};
  });
  handoff.replaceChildren(kinetic);
- let glyphReady=false;
- fetch('/images/westside-watch-lettering-v9-clean-kern.svg').then(r=>{if(!r.ok)throw Error('V9 lettering not available');return r.text()}).then(xml=>{
-  const doc=new DOMParser().parseFromString(xml,'image/svg+xml');const paths=[...doc.querySelectorAll('path[data-letter]')];
-  if(paths.length!==13||paths.map(n=>n.getAttribute('data-letter')).join('')!=='WESTSIDEWATCH')throw Error('Original V9 glyph mismatch');
-  paths.forEach(n=>letters.append(document.importNode(n,true)));glyphReady=true;stage.dataset.p205Wordmark='v9-final';
- }).catch(e=>{console.error(e);stage.dataset.p205Wordmark='unavailable'});
+ const handoffStack=window.WSSevenfoldHandoff.mount(banner);
+ banner.removeAttribute('clip-path');topRule.setAttribute('display','none');bottomRule.setAttribute('display','none');stage.dataset.p205Wordmark='sevenfold-square-mother';
  function paintHandoff(){const p=entryProgress,complete=p>=.99999;stage.dataset.p205Handoff=p.toFixed(4);
   twins.setAttribute('aria-expanded',String(complete));
   handoff.style.visibility=p>.001&&p<.63?'visible':'hidden';
-  // Reveal the reading page as the retained V9 handoff leaves, not after an
-  // otherwise empty intermediate frame.
-  second.style.visibility=p>.61?'visible':'hidden';
-  second.style.clipPath='none';
+  // Original R96 opposed half-page registration, transferred to layer two.
+  // The new reader is stationary and full-size beneath the old exhibition.
+  const merciStart=.45,merciEnd=.985;
+  const merciPhase=clamp((p-merciStart)/(merciEnd-merciStart));
+  const leftMerci=ease(merciPhase/.55),rightMerci=ease((merciPhase-.52)/.48);
+  second.style.visibility=p>=merciStart?'visible':'hidden';
+  second.style.setProperty('clip-path','none','important');
+  if(p>=merciStart&&p<merciEnd){
+   realm.style.setProperty('z-index','11','important');
+   realm.style.setProperty('clip-path','url(#dawn-r13-native-merci)','important');
+   merciCurtains[0].setAttribute('y',String(leftMerci));
+   merciCurtains[0].setAttribute('height',String(1-leftMerci));
+   merciCurtains[1].setAttribute('y','0');
+   merciCurtains[1].setAttribute('height',String(1-rightMerci));
+  }else{
+   realm.style.removeProperty('clip-path');
+   realm.style.removeProperty('z-index');
+   if(p>=merciEnd)realm.style.visibility='hidden';
+  }
+  stage.dataset.p205SecondMerci=merciPhase.toFixed(4);
+  stage.dataset.p205SecondMerciLeft=leftMerci.toFixed(4);
+  stage.dataset.p205SecondMerciRight=rightMerci.toFixed(4);
+  stage.dataset.p205SecondMerciState=p<merciStart?'waiting':p<merciEnd?'opposed-reveal':'settled';
   second.inert=!complete;second.setAttribute('aria-hidden',complete?'false':'true');
   second.style.pointerEvents=complete?'auto':'none';
   if(p<=.001)return;
@@ -239,7 +272,7 @@
   // only after the ribbon has fully opened.
   const shift=ease((p-.35)/.25);
   const ink=hexMix(startTwinColors[0].ink,sevenInk(p),shift);
-  letters.setAttribute('fill',ink);
+  window.WSSevenfoldHandoff.paint(handoffStack,p,ink);
   topRule.setAttribute('stroke',hexMix(startTwinColors[0].ink,sevenInk(p),shift));
   bottomRule.setAttribute('stroke',hexMix(startTwinColors[1].ink,sevenInk(p),shift));
   banner.setAttribute('opacity',String(1-ease((p-.56)/.08)));
@@ -289,13 +322,13 @@
    }
   }
   entryTarget=target;
-  const from=entryProgress,start=performance.now(),duration=target?7600:0;
+  const from=entryProgress,start=performance.now(),duration=target?Math.max(1,3600*(1-from)):0;
   if(!duration||matchMedia('(prefers-reduced-motion: reduce)').matches){entryClock=entryProgress=target;schedule();if(target){loadWallCovers();}return;}
   const tick=now=>{entryProgress=mix(from,target,clamp((now-start)/duration));entryClock=entryProgress;schedule();
    if(Math.abs(entryProgress-target)>.0001)rafId=requestAnimationFrame(tick);else{rafId=0;if(target){loadWallCovers();}}};
   rafId=requestAnimationFrame(tick);
  }
- twins.addEventListener('click',()=>{if(progress()<27.96||entryProgress>.001)return;if(!glyphReady){console.warn('V9 original lettering still loading');return;}animateEntry(1)});
+ twins.addEventListener('click',()=>{if(progress()<27.96||entryTarget||entryProgress>.001)return;animateEntry(1)});
  returnButton.addEventListener('click',()=>{resetEntry();schedule()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&entryProgress>.001)resetEntry()});
 
@@ -587,7 +620,7 @@
   sourceHint.hidden=!sourceUrl;
   sourceHint.textContent=work.editorialKey?'版本資訊於新分頁開啟。':'原書於新分頁開啟。';
   detailSource.target='_blank';detailSource.rel='noopener noreferrer';
-  detailSource.textContent=work.sourceLabel||'閱讀原書 ↗';
+  detailSource.textContent=work.sourceLabel||'閱讀原書';
   if(sourceUrl){detailSource.href=sourceUrl;detailSource.hidden=false}else{detailSource.hidden=true;detailSource.removeAttribute('href')}
   drawBookIntroduction(work,source);
   // Featured editions receive source-grounded editorial introductions; the
@@ -791,7 +824,7 @@
      '與其他作品並讀：'+entry.comparison
     ],
     sourceUrl:entry.freeChineseUrl||entry.versionUrl||null,
-    sourceLabel:entry.freeChineseUrl?'閱讀免費中文版 ↗':'查看中文版本 ↗'
+    sourceLabel:entry.freeChineseUrl?'閱讀免費中文版':'查看中文版本'
    }));
    editorialWorks=items;
    renderPortalWorks(items,'書單');
@@ -886,9 +919,7 @@
      number.textContent=String(i+1).padStart(2,'0');
      const name=document.createElement('strong');name.textContent=root.label;
      const count=document.createElement('small');count.textContent=Number(root.workCount||0).toLocaleString('en-CA')+' 部作品';
-     const arrow=document.createElement('span');arrow.className='dawn-reading-room__department-arrow';
-     arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');
-     button.append(number,name,count,arrow);
+     button.append(number,name,count);
      button.addEventListener('click',()=>{
       // Reuse the existing classification wall and return path.
       openCollection();
@@ -1770,7 +1801,7 @@
  const previewParams=new URLSearchParams(location.search);
  const requestedLayer=previewParams.get('layer')||(/^\/dawn-library\/(?:index\.html)?$/.test(location.pathname)?'second':null);
  const initial=Number(previewParams.get('d')??26.1);
- if(embedded){schedule();if(nativeMerci){let start=0;const begin=performance.now();const tick=now=>{const ready=imageSides.every(side=>side.current.complete&&side.current.naturalWidth>0);if(!start){if(!ready&&now-begin<1800){requestAnimationFrame(tick);return;}start=now;}const t=clamp((now-start)/1050);hostDistance=mix(relay.merciStart,28.40,t);paint();if(t<1)requestAnimationFrame(tick);else stage.dataset.p205DirectEntry='settled';};requestAnimationFrame(tick);}return;}
+ if(embedded){if(directRealm)paint();else schedule();if(nativeMerci){let start=0;const begin=performance.now();const tick=now=>{const ready=imageSides.every(side=>side.current.complete&&side.current.naturalWidth>0);if(!start){if(!ready&&now-begin<1800){requestAnimationFrame(tick);return;}start=now;}const t=clamp((now-start)/1050);hostDistance=mix(relay.merciStart,28.40,t);paint();if(t<1)requestAnimationFrame(tick);else stage.dataset.p205DirectEntry='settled';};requestAnimationFrame(tick);}return;}
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   // Direct review URL: enter the actual second/third reading layer without
   // asking the reviewer to discover the long scroll + 7.6s click gesture.
@@ -1778,10 +1809,18 @@
   const direct=requestedLayer==='second'||requestedLayer==='catalogue';
   jump(direct?Math.max(28.4,Number.isFinite(initial)?initial:28.4):(Number.isFinite(initial)?initial:26.1));
   if(direct){
-   entryProgress=entryClock=entryTarget=1;
    void loadWallCovers();
-   schedule();
-   if(requestedLayer==='catalogue')openCollection();
+   if(requestedLayer==='catalogue'||matchMedia('(prefers-reduced-motion: reduce)').matches){
+    entryProgress=entryClock=entryTarget=1;
+    schedule();
+    if(requestedLayer==='catalogue')openCollection();
+   }else{
+    // A direct second-layer visit starts at the same native Merci aperture,
+    // not at its finished state. Explicit catalogue links remain immediate.
+    entryProgress=entryClock=.45;
+    paint();
+    animateEntry(1);
+   }
   }
  }));
 })();

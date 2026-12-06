@@ -3326,3 +3326,14 @@
 
 /* Crop the archival print border inside the fixed, full-bleed wipe geometry. */
 #dawn-realm .dawn-world__art img{scale:1.08}
+
+/* R12: the collection, detail folio and reading-room controls are not a separate UI system. */
+@font-face{font-family:"Bodoni Moda SC";src:url("/fonts/bodoni-moda-sc-latin-400.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+#dawn-second :is(.dawn-book-detail__back,.dawn-book-detail__source,.dawn-book-detail__bookmark,.dawn-catalogue__nav label,.dawn-catalogue__nav input,.dawn-reading-room__department){font-family:var(--ws-type-display-zh);font-size:var(--ws-type-scale-ui);font-weight:var(--ws-weight-zh-standard,400);font-synthesis:none;line-height:1.5}
+#dawn-second :is(.dawn-book-detail__back,.dawn-book-detail__source,.dawn-book-detail__bookmark){min-height:44px}
+#dawn-second .dawn-book-detail__nav>span[lang="en"],#dawn-second .dawn-feature__open,#dawn-second .dawn-feature__titles em{font-family:var(--ws-type-display-en-sc);font-weight:400;font-style:normal;font-synthesis:none;font-variant-caps:normal;text-transform:none}
+#dawn-second .dawn-book-detail__text :is(p,.dawn-book-detail__paragraph){font-family:var(--ws-type-reading-zh);font-weight:400;font-size:var(--ws-type-scale-reading);line-height:1.85;overflow-wrap:break-word}
+#dawn-second .dawn-book-detail__text [lang="en"]{font-family:var(--ws-type-display-en);font-weight:400}
+#dawn-second .dawn-book-detail__return-hint,#dawn-second #dawn-book-image-caption{font-family:var(--ws-type-display-zh);font-weight:var(--ws-weight-zh-standard,400);font-size:var(--ws-type-scale-ui);line-height:1.6}
+#dawn-second .dawn-reading-list__tile .dawn-reading-list__caption>small{font-family:var(--ws-type-display-zh)!important;font-weight:var(--ws-weight-zh-standard,400)!important;font-size:var(--ws-type-scale-ui)!important;line-height:1.5}
+#dawn-second .dawn-reading-list__featured-caption>small{font-weight:var(--ws-weight-zh-standard,400);font-size:var(--ws-type-scale-ui);line-height:1.5}
