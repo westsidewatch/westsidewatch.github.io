@@ -1,0 +1,121 @@
+name: P2 direct R21 isolated preview
+on:
+  push:
+    branches: ['design/p2-sevenfold-direct-r01-20261202']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: p2-direct-r01-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/design/p2-sevenfold-direct-r01-20261202'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.167.0'
+          extended: true
+      - name: Restore original Vol.00 media producer cache
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/watch-city-vol00/hosanna/media/clips
+          key: vol00-media-v2-
+          restore-keys: |
+            vol00-media-v2-
+      - name: Restore missing original sequence on cold cache
+        timeout-minutes: 12
+        run: |
+          if python3 preview/watch-city-vol00/hosanna/verify_media.py; then exit 0; fi
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          source_dir="$RUNNER_TEMP/vol00-source"
+          clip_dir="preview/watch-city-vol00/hosanna/media/clips"
+          mkdir -p "$source_dir" "$clip_dir"
+          curl --fail --location --retry 3 --retry-delay 2 --output "$source_dir/1903.webm" 'https://upload.wikimedia.org/wikipedia/commons/5/53/Vie_et_Passion_du_Christ_%281903%29.webm'
+          curl --fail --location --retry 3 --retry-delay 2 --output "$source_dir/1912.webm" 'https://upload.wikimedia.org/wikipedia/commons/0/01/From_The_Manger_To_The_Cross_%281912%29_Best_Quality.webm'
+          curl --fail --location --retry 3 --retry-delay 2 --output "$source_dir/1927.webm" 'https://upload.wikimedia.org/wikipedia/commons/e/eb/The_King_of_Kings_%281927%29.webm'
+          curl --fail --location --retry 3 --retry-delay 2 --output "$clip_dir/dore-entry.jpg" 'https://upload.wikimedia.org/wikipedia/commons/0/0f/Gustave_Dor%C3%A9_-_Christ%27s_Entry_into_Jerusalem.jpg'
+          curl --fail --location --retry 3 --retry-delay 2 --output "$clip_dir/1873-palms.jpg" 'https://upload.wikimedia.org/wikipedia/commons/7/71/Jesus_entering_Jerusalem.jpg'
+          curl --fail --location --retry 3 --retry-delay 2 --output "$clip_dir/morgner-1912-entry.jpg" 'https://upload.wikimedia.org/wikipedia/commons/7/7d/Entry_of_Jesus_into_Jerusalem_by_Wilhelm_Morgner.jpg'
+          curl --fail --location --retry 3 --retry-delay 2 --output "$clip_dir/jruchi-12c-entry.jpg" 'https://upload.wikimedia.org/wikipedia/commons/3/3a/Entry_into_Jerusalem%2C_Jruchi_II_H-1667%2C_182r%2C_12th_c.jpg'
+          curl --fail --location --retry 3 --retry-delay 2 --output "$clip_dir/giotto-1304-entry.jpg" 'https://upload.wikimedia.org/wikipedia/commons/1/12/Giotto_di_Bondone_-_No._26_Scenes_from_the_Life_of_Christ_-_10._Entry_into_Jerusalem_-_WGA09206.jpg'
+          curl --fail --location --retry 3 --retry-delay 2 --output "$clip_dir/durer-1510-entry.jpg" 'https://upload.wikimedia.org/wikipedia/commons/1/1d/Albrecht_D%C3%BCrer_-_Christ%27s_Entry_into_Jerusalem_%28NGA_1943.3.3638%29.jpg'
+          curl --fail --location --retry 3 --retry-delay 2 --output "$clip_dir/sinai-14c-icon.jpg" 'https://upload.wikimedia.org/wikipedia/commons/5/57/Christ_entering_Jerusalem_icon.jpg'
+          curl --fail --location --retry 3 --retry-delay 2 --output "$clip_dir/flemish-17c-entry.jpg" 'https://upload.wikimedia.org/wikipedia/commons/f/f0/Entry_into_Jerusalem_flemish_17c.jpg'
+          curl --fail --location --retry 3 --retry-delay 2 --output "$clip_dir/schnorr-1860-entry.jpg" 'https://upload.wikimedia.org/wikipedia/commons/e/e3/Jesus_entry_into_Jerusalem.jpg'
+          curl --fail --location --retry 3 --retry-delay 2 --output "$clip_dir/prang-1892-entry.jpg" 'https://upload.wikimedia.org/wikipedia/commons/f/f2/Jesus%27_entry_into_Jerusalem_%28Mark_XXI-8%2C_9%29_LCCN2016652375.jpg'
+          curl --fail --location --retry 3 --retry-delay 2 --output "$clip_dir/ensor-1885-entry.jpg" 'https://upload.wikimedia.org/wikipedia/commons/4/4b/James_Ensor%2C_La_Vive_et_rayonnante_-_L%27Entr%C3%A9e_a_Jerusalem%2C_1885.jpg'
+          render_clip(){ ffmpeg -hide_banner -loglevel error -y -ss "$2" -t 6 -i "$1" -an -vf "scale='min(1920,iw*2)':-2:flags=lanczos" -c:v libvpx-vp9 -crf 24 -b:v 0 -deadline good -cpu-used 2 "$3"; }
+          render_clip "$source_dir/1912.webm" 2730 "$clip_dir/1912-approach.webm"
+          render_clip "$source_dir/1903.webm" 1466 "$clip_dir/1903-gate.webm"
+          render_clip "$source_dir/1927.webm" 3973 "$clip_dir/1927-crowd.webm"
+          render_clip "$source_dir/1912.webm" 2764 "$clip_dir/1912-hosanna.webm"
+          render_clip "$source_dir/1903.webm" 1472 "$clip_dir/1903-crowd.webm"
+          render_clip "$source_dir/1927.webm" 4004 "$clip_dir/1927-hosanna.webm"
+          ffmpeg -hide_banner -loglevel error -y -ss 1469 -i "$source_dir/1903.webm" -frames:v 1 -q:v 2 "$clip_dir/1903-entry-still.jpg"
+          ffmpeg -hide_banner -loglevel error -y -ss 2734 -i "$source_dir/1912.webm" -frames:v 1 -q:v 2 "$clip_dir/1912-entry-still.jpg"
+          ffmpeg -hide_banner -loglevel error -y -ss 4006 -i "$source_dir/1927.webm" -frames:v 1 -q:v 2 "$clip_dir/1927-entry-still.jpg"
+          python3 preview/watch-city-vol00/hosanna/verify_media.py
+      - name: Build isolated site
+        run: |
+          hugo --gc --minify --baseURL "https://westsidewatch-github-io.pages.dev/"
+          node tests/j3k-entry-routing.cjs
+          test -s public/p2/realm.html
+          mkdir -p public/preview/watch-city-vol00/hosanna/media
+          cp -a preview/watch-city-vol00/hosanna/media/clips public/preview/watch-city-vol00/hosanna/media/
+          python3 public/preview/watch-city-vol00/hosanna/verify_media.py
+      - name: Install browser
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install chromium
+      - name: Direct navigation and protected content review
+        run: |
+          python3 -m http.server 4173 --directory public >/tmp/p2-direct-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/p2/realm.html >/dev/null && break; sleep 1; done
+          node tests/p2-gallery-artworks.cjs
+
+          node tests/p2-direct-r01.cjs
+      - name: Impeccable design evidence
+        if: always()
+        run: |
+          mkdir -p artifacts/p2-direct/impeccable
+          git submodule update --init vendor/impeccable
+          test "$(git -C vendor/impeccable rev-parse HEAD)" = "d0a9235405a0e7878f6dc674679806d580fd5d8e"
+          tool=.agents/skills/impeccable/scripts/impeccable
+          "$tool" engine-probe
+          "$tool" context --target static/p2/realm.html > artifacts/p2-direct/impeccable/context.txt
+          rc=0
+          "$tool" detect --json static/p2/realm.html > artifacts/p2-direct/impeccable/source.json || rc=$?
+          test "$rc" = 0 || test "$rc" = 2
+          python3 -m json.tool artifacts/p2-direct/impeccable/source.json >/dev/null
+          rc=0
+          "$tool" detect --json layouts/partials/watch-home-editorial.html > artifacts/p2-direct/impeccable/home-editorial.json || rc=$?
+          test "$rc" = 0 || test "$rc" = 2
+          python3 -m json.tool artifacts/p2-direct/impeccable/home-editorial.json >/dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2-direct-r21-evidence
+          path: artifacts/p2-direct/
+          if-no-files-found: warn
+      - name: Publish isolated Cloudflare preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=p2-direct-r21 --commit-hash="$GITHUB_SHA" --commit-message="P2 direct isolated R21"
+          url=https://p2-direct-r21.westsidewatch-github-io.pages.dev/
+          for i in $(seq 1 20); do
+            curl -fsS -L "$url" -o /tmp/p2-home.html || true
+            curl -fsS -L "${url}p2/realm.html?section=06" -o /tmp/p2-realm.html || true
+            if grep -q 'ws-editorial-gallery.css?v=r21-reading' /tmp/p2-home.html && curl -fsS -L "${url}css/ws-editorial-gallery.css?v=r21-reading" -o /tmp/p2-gallery.css && cmp -s /tmp/p2-gallery.css public/css/ws-editorial-gallery.css && grep -q 'first-look-host.js?v=20261206-r18-logo' /tmp/p2-home.html && grep -q 'sevenfold-dawn.css?v=20261205-film-boundary-r14' /tmp/p2-home.html && curl -fsS -L "${url}p2/living-water.html" -o /tmp/p2-water.html && grep -q 'church-p2-editorial.css?v=r18-masthead' /tmp/p2-water.html && grep -q 'p2-direct-realms.css?v=r17-type' /tmp/p2-home.html && grep -q 'data-gallery-feature=jerusalem-3000' /tmp/p2-home.html && curl -fsS -L "${url}preview/watch-city-vol00/hosanna/media/clips/1912-approach.webm" -o /tmp/p2-film.webm && cmp -s /tmp/p2-film.webm public/preview/watch-city-vol00/hosanna/media/clips/1912-approach.webm && curl -fsS -L "https://feat-j3k-water-defense-regis.westsidewatch-github-io.pages.dev/preview/jerusalem-3000/herodian-road-geometry.js" -o /tmp/p2-j3k.js && grep -q 'rendered-dem-triangle-partition' /tmp/p2-j3k.js && grep -q 'href=https://feat-j3k-water-defense-regis.westsidewatch-github-io.pages.dev/preview/jerusalem-3000/' /tmp/p2-home.html && grep -q 'square-mother-v1/symbols.svg#church' /tmp/p2-home.html && curl -fsS -L "${url}images/sevenfold/square-mother-v1/symbols.svg" -o /tmp/p2-symbols.svg && cmp -s /tmp/p2-symbols.svg public/images/sevenfold/square-mother-v1/symbols.svg && grep -q '/images/church-front-elevation-glass.svg' /tmp/p2-water.html && curl -fsS -L "${url}images/church-front-elevation-glass.svg" -o /tmp/p2-glass.svg && cmp -s /tmp/p2-glass.svg public/images/church-front-elevation-glass.svg && grep -q 'p2-direct-realms.css?v=r17-type' /tmp/p2-realm.html && curl -fsS -L "${url}images/church-front-elevation-web.webp" -o /tmp/p2-elevation.webp && cmp -s /tmp/p2-elevation.webp public/images/church-front-elevation-web.webp; then echo "$url" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            sleep 3
+          done
+          exit 1

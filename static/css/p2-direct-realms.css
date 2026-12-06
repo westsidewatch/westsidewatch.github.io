@@ -1,0 +1,55 @@
+/* Shared geometry: two material planes, with the negative field as an active space.
+   Study only: do not change the approved W favicon or the Design OS. */
+.ws-realm-pair{position:relative;display:inline-block;flex:0 0 auto;inline-size:clamp(28px,2.5vw,38px);block-size:clamp(28px,2.5vw,38px);isolation:isolate;color:inherit;vertical-align:middle}
+.ws-realm-pair i{display:block;position:absolute;box-sizing:border-box;width:46%;height:46%;left:var(--a-x,4%);top:var(--a-y,27%);border:1px solid currentColor;background:transparent}
+.ws-realm-pair i+i{left:var(--b-x,50%);top:var(--b-y,27%);background:color-mix(in srgb,currentColor 15%,transparent)}
+a[data-realm="02"] .ws-realm-pair{--a-x:4%;--a-y:27%;--b-x:50%;--b-y:27%}
+a[data-realm="03"] .ws-realm-pair{--a-x:8%;--a-y:8%;--b-x:44%;--b-y:44%}
+a[data-realm="03"] .ws-realm-pair i{width:52%;height:52%}
+a[data-realm="03"] .ws-realm-pair i+i{clip-path:polygon(0 31%,31% 31%,31% 0,100% 0,100% 100%,0 100%);background:currentColor}
+a[data-realm="04"] .ws-realm-pair{--a-x:27%;--a-y:4%;--b-x:27%;--b-y:50%}
+a[data-realm="05"] .ws-realm-pair{--a-x:8%;--a-y:45%;--b-x:43%;--b-y:10%}
+a[data-realm="05"] .ws-realm-pair:before{content:"";position:absolute;inset:10% 11% 9% 8%;clip-path:polygon(0 43%,43% 0,100% 0,100% 57%,57% 100%,0 100%);background:currentColor;opacity:.14}
+/* 01 receives the exact former 06 concentric solid-square plan. */
+a[data-realm="01"] .ws-realm-pair{--a-x:6%;--a-y:6%;--b-x:48%;--b-y:48%}
+a[data-realm="01"] .ws-realm-pair i:first-child{width:88%;height:88%;background:currentColor;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,28% 28%,28% 72%,72% 72%,72% 28%,28% 28%)}
+a[data-realm="01"] .ws-realm-pair i+i{width:36%;height:36%;left:32%;top:32%;border:0;background:none}
+/* 06: directional light enters an offset square aperture, not the stable church plan. */
+a[data-realm="06"] .ws-realm-pair{--a-x:6%;--a-y:6%;--b-x:40%;--b-y:14%}
+a[data-realm="06"] .ws-realm-pair i:first-child{width:88%;height:88%;background:transparent}
+a[data-realm="06"] .ws-realm-pair i+i{width:46%;height:46%;background:transparent;border:1px solid currentColor}
+a[data-realm="06"] .ws-realm-pair::before{content:"";position:absolute;inset:7%;background:currentColor;clip-path:polygon(0 100%,39% 9%,39% 62%,100% 100%);opacity:.16;pointer-events:none}
+a[data-realm="07"] .ws-realm-pair{--a-x:6%;--a-y:9%;--b-x:48%;--b-y:47%}
+a[data-realm="07"] .ws-realm-pair:before{content:"";position:absolute;inset:9% 6% 7% 6%;background:currentColor;opacity:.2;clip-path:polygon(0 0,55% 36%,100% 100%,44% 100%,0 55%)}
+a[data-realm="07"] .ws-realm-pair i+i{background:none}
+body.home .sites-home-nav--floating .sites-home-nav__panel-links>a[data-realm]{display:flex!important;align-items:center;gap:.55em;min-width:0}
+.ws-realm-label{display:grid;min-width:0;gap:.16em;line-height:1.12}
+.ws-realm-label>span{font-family:var(--ws-type-display-zh,"Chiron Hei HK WS",sans-serif);font-weight:900}
+.ws-realm-label small{font-family:var(--ws-type-display-en-sc,"Bodoni Moda SC",serif);font-weight:400;font-size:.63em}
+html.ws-dawn-fallback body.home .sites-home-nav--floating .sites-home-nav__panel-links>a{opacity:1!important;transform:none!important}
+html.ws-dawn-fallback body.home .sites-home-nav--floating .sites-home-nav__panel{background:var(--ws-paper)!important;color:var(--ws-ink)!important}
+@media(max-width:700px){body.home .sites-home-nav--floating .sites-home-nav__panel-links>a[data-realm]{gap:.6em}.ws-realm-pair{inline-size:30px;block-size:30px}}
+
+/* R12: persistent original two square carriers become the front opening; six depth layers unfold from that opening. */
+body.home .sites-home-nav--floating .ws-spatial-morph,.ws-global-nav summary .ws-spatial-morph{display:block!important;width:30px;height:30px;overflow:visible;pointer-events:none;filter:none}
+.ws-spatial-morph rect{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke;transform-box:view-box;transform-origin:0 0;transition:transform .48s cubic-bezier(.65,0,.22,1),stroke-width .48s}
+.ws-spatial-morph .ws-square-a{transform:none}
+.ws-spatial-morph .ws-square-b{transform:none}
+.ws-spatial-morph .ws-stack-layer{opacity:0;transform:translate(var(--dx),var(--dy));transition:transform .48s cubic-bezier(.65,0,.22,1),opacity .22s ease;transition-delay:0ms}
+.ws-spatial-morph .ws-stack-depth{opacity:0;transition:opacity .24s ease}
+details[open]>summary .ws-spatial-morph rect{stroke-width:.8}
+details[open]>summary .ws-spatial-morph .ws-square-a{transform:translate(-5.0181818px,10.5818182px) scale(.65454545)}
+details[open]>summary .ws-spatial-morph .ws-square-b{transform:translate(-9.6px,6px) scale(.96)}
+details[open]>summary .ws-spatial-morph .ws-stack-layer{opacity:1;transform:none;transition-delay:var(--delay)}
+details[open]>summary .ws-spatial-morph .ws-stack-depth{opacity:1;transition-delay:.18s}
+details>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.ws-spatial-morph *{transition:none!important}}
+
+/* Approved square mother V1: same geometry on every realm menu, no parent realm leakage. */
+.ws-realm-mark{display:block;flex:none;inline-size:clamp(36px,3.2vw,46px);block-size:clamp(36px,3.2vw,46px);overflow:visible;color:inherit;pointer-events:none}
+@media(max-width:700px){.ws-realm-mark{inline-size:38px;block-size:38px}}
+
+/* R17 OS bilingual navigation: English primary, airy Chinese subordinate. */
+.ws-realm-label{display:flex;flex-direction:column;gap:.18em}
+.ws-realm-label>span{font-family:var(--ws-type-display-zh)!important;font-weight:var(--ws-weight-zh-air,200)!important;font-size:var(--ws-type-scale-ui)!important;line-height:1.2}
+.ws-realm-label>small{order:-1;font-family:var(--ws-type-display-en-sc)!important;font-weight:400!important;font-size:var(--ws-type-scale-title-sm)!important;line-height:1.05}

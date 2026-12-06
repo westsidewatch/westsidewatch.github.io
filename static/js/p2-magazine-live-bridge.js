@@ -6,7 +6,7 @@
 (()=>{'use strict';
  const query=new URLSearchParams(location.search);
  // An opt-in historical proof owns its magazine; never replace that laboratory.
- if(query.get('magazineProof')==='1')return;
+ if(query.get('magazineProof')==='1'||query.get('churchOnly')==='1')return;
  const root=document.querySelector('.showcase');
  const magazine=root?.querySelector('.p2-magazine');
  if(!root||!magazine)return;
