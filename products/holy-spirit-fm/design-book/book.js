@@ -6,14 +6,14 @@ function draw(){pending=false;const w=main.clientWidth,h=main.scrollHeight,small
 sections.forEach((s,i)=>{const v=bounds(s.querySelector('.visual')),b=bounds(s),a=visits[i]%2?1.12:1;
 const left=v.x+v.w*.06,right=v.x+v.w*.94,span=right-left;
 const y=v.y+v.h*(i===0?.49:i===1?.72:i===2?.80:.82);
-const f=i%2===1;const at=t=>f?right-span*t:left+span*t;const edge=small?w*.025:(f?w*.975:w*.025);
+const f=i%2===1;const at=t=>f?right-span*t:left+span*t;const edge=f?w*.975:w*.025;
 if(last){add(last.edge,b.y+12);add(edge,b.y+12);}else add(edge,y);
 add(edge,y);add(at(0),y);
 const shapes=[[[.18,0],[.25,-.025],[.32,.037],[.40,-.14],[.47,.12],[.56,-.036],[.66,0]],[[.15,0],[.24,-.016],[.33,.025],[.44,-.087],[.51,.073],[.62,-.026],[.72,0]],[[.12,0],[.21,-.02],[.30,.02],[.39,-.065],[.46,.051],[.57,-.018],[.67,0]],[[.20,0],[.28,-.018],[.35,.027],[.46,-.066],[.54,.048],[.65,-.014],[.78,0]]];
 const amp=Math.min(v.h,small?520:700);for(const [t,k] of shapes[i])add(at(t),y+k*amp*a);add(at(1),y);
-const exit=small?w*.975:(f?w*.025:w*.975);
+const exit=f?w*.025:w*.975;
 // Route through the top/bottom margins, never through the editorial columns.
-const boundary=b.y+b.h-15;add(at(1),boundary);add(exit,boundary);last={edge:exit};});
+const boundary=b.y+b.h-15;if(small){add(exit,y);add(exit,boundary);}else{add(at(1),boundary);add(exit,boundary);}last={edge:exit};});
 if(last)add(last.edge,h);pulse.setAttribute('d',points.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' '));}
 function requestDraw(){if(!pending){pending=true;requestAnimationFrame(draw)}}new ResizeObserver(requestDraw).observe(main);document.fonts.ready.then(requestDraw);addEventListener('resize',requestDraw);
 function onScroll(){const center=innerHeight*.5;let i=sections.findIndex(s=>{const r=s.getBoundingClientRect();return r.top<=center&&r.bottom>center});if(i<0)i=0;if(i!==visible){visible=i;visits[i]++;document.querySelector('#current').textContent=sections[i].dataset.folio+' / IX';requestDraw()}if(!reduced){const rect=sections[1].getBoundingClientRect();sections[1].style.setProperty('--wind',Math.max(-24,Math.min(24,-rect.top*.035))+'px')}}
