@@ -34,7 +34,7 @@ const port=document.querySelector('#landscape-port'),windowScene=document.queryS
 const layers=[...port.querySelectorAll('.landscape-view')],pauseButton=document.querySelector('#landscape-pause');
 const number=document.querySelector('#landscape-number'),name=document.querySelector('#landscape-name');
 let sceneIndex=0,front=0,paused=reduced,hovered=false,inView=false,changing=false,sceneTimer=0;
-function sourceFor(n){return n===10?'../images/cover-10.png':'../images/cover-'+String(n).padStart(2,'0')+'.webp'}
+function sourceFor(n){if(n===5)return '../images/cover-05.png';return n===10?'../images/cover-10.png':'../images/cover-'+String(n).padStart(2,'0')+'.webp'}
 function placeLandscape(img,s){
  const [n,title,motif,fy,z,fx]=s;
  const ratio=img.naturalWidth&&img.naturalHeight?img.naturalHeight/img.naturalWidth:3;

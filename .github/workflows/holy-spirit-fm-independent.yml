@@ -10,7 +10,6 @@ permissions:
   contents: read
 jobs:
   preview:
-    if: github.ref_name != 'release/holy-spirit-fm-r19' || contains(github.event.head_commit.added, 'products/holy-spirit-fm/images/cover-10.png') || contains(github.event.head_commit.modified, 'products/holy-spirit-fm/images/cover-10.png')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -24,6 +23,7 @@ jobs:
           cp -r products/holy-spirit-fm/. dist/
           cp static/images/holy-spirit-fm/{scroll,cover-01,cover-02,cover-03,cover-04,cover-05,cover-06,cover-07,cover-08,cover-09}.webp dist/images/
           printf '%s  %s\n' 'a482faac22288abd92fbe2d15d952ef6e3c811d3e6022578f48d66ff2cfc1f8d' 'dist/images/cover-10.png' | sha256sum -c -
+          git hash-object dist/images/cover-05.png | grep -Fx '17ec1f41bab12c262301f7405b019dc909774d66'
           node --check dist/app.js
           node --check dist/design-book/book.js
           git rev-parse HEAD > dist/design-book/revision.txt
@@ -65,6 +65,8 @@ jobs:
               grep -q 'cover-10.png' /tmp/design-book-live.html
               curl -fsSL "$origin/images/cover-10.png?commit=$(git rev-parse HEAD)" -o /tmp/cover-10-live.png
               printf '%s  %s\n' 'a482faac22288abd92fbe2d15d952ef6e3c811d3e6022578f48d66ff2cfc1f8d' '/tmp/cover-10-live.png' | sha256sum -c -
+              curl -fsSL "$origin/images/cover-05.png?commit=$(git rev-parse HEAD)" -o /tmp/cover-05-live.png
+              git hash-object /tmp/cover-05-live.png | grep -Fx '17ec1f41bab12c262301f7405b019dc909774d66'
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
             fi
