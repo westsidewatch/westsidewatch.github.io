@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Extend eight-window archive/correction jobs: rights-gated source localization for quartet pilots."""
-import json, hashlib, pathlib, urllib.request, urllib.parse, urllib.error, io, time
+import json, hashlib, pathlib, urllib.request, urllib.parse, urllib.error, io, time, sys
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone
 from PIL import Image
@@ -34,8 +34,37 @@ def fetch(url):
             if attempt == 2:
                 raise
             time.sleep(15 * (2 ** attempt))
+restore="--restore-r05" in sys.argv
+acquire="--acquire" in sys.argv
+# This immutable deployment passed the source, browser and deployment gates.
+r05_origin="https://4603a23b.westsidewatch-github-io.pages.dev"
+r05_ids={"blake","salzmann","mangerPoster","benStill","benPoster","frere","manger"}
+def verify_local(ident,a,data):
+    if a.get("localSha256"):
+        assert hashlib.sha256(data).hexdigest()==a["localSha256"], (ident,"local SHA-256")
+    if a.get("localSha1"):
+        assert hashlib.sha1(data).hexdigest()==a["localSha1"], (ident,"local SHA-1")
+    if a.get("localBytes"):
+        assert len(data)==a["localBytes"], (ident,"local bytes")
+    with Image.open(io.BytesIO(data)) as im:
+        assert min(im.size)>=250, (ident,im.size)
+        im.verify()
 for ident, a in reg["assets"].items():
+    path=root/a["src"].lstrip("/")
+    if a.get("localSha256") or a.get("localSha1"):
+        if not path.is_file():
+            if not (restore and ident in r05_ids):
+                raise FileNotFoundError(f"{ident}: locked local asset missing: {path}")
+            data=fetch(r05_origin+a["src"])
+            verify_local(ident,a,data)
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(data)
+        verify_local(ident,a,path.read_bytes())
+        print(f"Verified local archive: {ident}",flush=True)
+        continue
     if "met" not in a and "commons" not in a: continue
+    if not acquire:
+        raise RuntimeError(f"{ident}: acquire and lock new artwork separately before build")
     print(f"Localizing {ident}: {a['source']}",flush=True)
     if "met" in a:
         obj=json.loads(fetch("https://collectionapi.metmuseum.org/public/collection/v1/objects/"+str(a["met"])))

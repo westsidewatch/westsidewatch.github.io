@@ -4,7 +4,7 @@ on:
     branches: ['design/passage-resonance-r01-20261206']
     paths: ['static/js/ws-art-curation.js','static/data/ws-art-curation.json','scripts/localize-passage-art.py','static/p2/realm.html','layouts/daylight-cafe/portal.html','static/daylight-cafe/holy-spirit-fm/index.html','static/js/ws-passage-pilot-r03.js','static/css/ws-passage-pilot-r03.css','static/js/p2-0105-dawn-continuation.js','static/experiments/p2-0105-dawn-preview.html','cinema/index.html','tests/passage-pilot-r03.cjs','.github/workflows/passage-pilot-r03.yml']
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: passage-native-pilot
   cancel-in-progress: true
@@ -21,15 +21,10 @@ jobs:
         with:
           hugo-version: '0.167.0'
           extended: true
-      - name: Localize and verify the film archive still
-        run: |
-          mkdir -p static/images/passage-resonance
-          curl --fail --location --retry 3 --user-agent 'WestsideWatch editorial study (public domain 1916 film still)' --output static/images/passage-resonance/manger-1912-still.jpg 'https://upload.wikimedia.org/wikipedia/commons/b/be/From_the_Manger_to_the_Cross_%281912%29_-_2.jpg'
-          echo '9541079a28906e7b74adc15b492bf476c7f806e5  static/images/passage-resonance/manger-1912-still.jpg' | sha1sum -c -
-          test "$(stat -c %s static/images/passage-resonance/manger-1912-still.jpg)" = 195570
-      - name: Localize quartet pilot originals
+      - name: Restore missing verified R05 derivatives and validate archive
         run: |
           python3 -m pip install --quiet pillow
+          python3 scripts/localize-passage-art.py --restore-r05
           python3 scripts/localize-passage-art.py
       - name: Build real site in isolated branch
         run: |
@@ -53,13 +48,22 @@ jobs:
             artifacts/passage-pilot/
             static/images/passage-resonance/
           if-no-files-found: warn
+      - name: Permanently archive verified public display assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- static/images/passage-resonance/manger-1912-still.jpg static/images/passage-resonance/blake-cradle.webp static/images/passage-resonance/salzmann.webp static/images/passage-resonance/manger-poster.webp static/images/passage-resonance/ben-still.webp static/images/passage-resonance/ben-poster.webp static/images/passage-resonance/frere.webp
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive verified R05 public quartet display assets"
+            git push origin HEAD:design/passage-resonance-r01-20261206
+          fi
       - name: Deploy isolated native preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=passage-resonance-pilot --commit-hash="$GITHUB_SHA"
+          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=passage-resonance-pilot --commit-hash="$(git rev-parse HEAD)"
           url=https://passage-resonance-pilot.westsidewatch-github-io.pages.dev
           for i in $(seq 1 25); do
             curl -fsSL "$url/js/ws-passage-pilot-r03.js" -o /tmp/pilot.js && cmp -s /tmp/pilot.js public/js/ws-passage-pilot-r03.js && exit 0

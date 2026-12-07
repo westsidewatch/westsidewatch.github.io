@@ -51,3 +51,6 @@ R05 初次來源門禁 47734207166 拒絕 Roberts 圖版（Met API 未提供符�
 
 ## 九、R05.2 · 原作下載穩定性（2026-12-06 Toronto）
 R05.1 [Actions 47734349896](https://github.com/westsidewatch/westsidewatch.github.io/actions/runs/47734349896) 未通過：Blake、Salzmann、Manger 海報、Ben-Hur 劇照已成功下載並轉碼；Ben-Hur 海報下載收到 Wikimedia HTTP 429，Frère 尚未執行。Hugo、Chromium、Cloudflare 全部跳過，沒有 R05.1 新預覽。R05.2 不變更任何圖版、構圖、動效或權利要求；下載器增加來源逐件日誌、順序節流、最多三次嘗試及尊重 Retry-After 的有限退避，超出預算停止，保留原有公開權利、SHA-1、尺寸與四圖完整性門禁。此為隔離分支修復，尚待新 Actions 驗收；正式站與 R13 不動。下一步：實圖資產永久落庫及校驗、兩試點逐幀藝術審評，然後才擴至其餘五版塊。
+
+## 十、R05.2 通過 / R05.3 資產收束
+[Actions 47737053578](https://github.com/westsidewatch/westsidewatch.github.io/actions/runs/47737053578) 已成功：六件新增來源圖版與電影劇照通過，Hugo、兩試點 Chromium、聖靈 FM 第八冊 400×1200 解碼、Cloudflare 均通過。固定預覽 https://4603a23b.westsidewatch-github-io.pages.dev/ ，證據 artifact 16024855990。R05.3 以該已驗證固定部署恢復七件公開展示衍生圖，六 WebP SHA-256 與電影劇照 SHA-1/195570 bytes 鎖定於 registry；復原只在本地缺失時啟用，平常構建只驗證本地，外部博物館不再是構建依賴。瀏覽器通過後以原有八窗歸檔模式回存七個指定公開圖檔至隔離分支，不提交私人原圖，不強推，不改正式站。新圖版必須獨立 acquisition、權利校驗及鎖定後接入。未取得 R05.3 回存提交與部署結果前不稱完成。藝術審評仍須由真實預覽進行。
