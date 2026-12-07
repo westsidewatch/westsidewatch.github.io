@@ -1,6 +1,6 @@
 {
   "schema": "dawn.library.storefront.report.v4",
-  "generatedAt": "2026-12-06T18:06:20.865685+00:00",
+  "generatedAt": "2026-12-07T23:10:00.843088+00:00",
   "shelves": [
     {
       "id": "standard-ebooks-new",
@@ -33,6 +33,12 @@
       "source": "Project Gutenberg"
     },
     {
+      "id": "gutenberg-jewish-history-josephus",
+      "title": "猶太與第二聖殿世界",
+      "books": 2,
+      "source": "Project Gutenberg"
+    },
+    {
       "id": "gutenberg-ancient-history-archaeology",
       "title": "古代世界與考古",
       "books": 25,
@@ -51,19 +57,19 @@
       "source": "Project Gutenberg"
     }
   ],
-  "mappedBooks": 164,
-  "sourceCovers": 113,
+  "mappedBooks": 166,
+  "sourceCovers": 115,
   "directPublications": 14,
   "providers": {
     "Standard Ebooks": 14,
     "Internet Archive": 40,
-    "Project Gutenberg": 110
+    "Project Gutenberg": 112
   },
   "identity": {
-    "queriedThisRun": 1,
-    "resolved": 101,
-    "coversAdded": 59,
-    "internetArchiveLinks": 48,
+    "queriedThisRun": 0,
+    "resolved": 103,
+    "coversAdded": 61,
+    "internetArchiveLinks": 49,
     "cacheEntries": 271
   },
   "errors": [
@@ -78,11 +84,6 @@
     {
       "source": "DOAB archaeology",
       "error": "HTTPError: HTTP Error 403: Forbidden"
-    },
-    {
-      "source": "Project Gutenberg",
-      "query": "jewish history josephus",
-      "error": "HTTPError: HTTP Error 504: Gateway Time-out"
     }
   ],
   "contentDownloaded": false
