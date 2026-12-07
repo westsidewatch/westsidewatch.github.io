@@ -65,3 +65,10 @@ header.scroll-mast[data-chapter="editions"]{--paper:#e7e7df;--ink:#293832;--red:
 .window-paper .paper-rail::before,.window-paper .paper-rail::after{border-color:var(--red)}
 @media(max-width:650px){.scroll-mast .seed-seal{width:39px;height:39px;gap:2px}.seed-seal .seal-characters{font-size:12px}.scroll-mast .seed-seal span[lang=en]{font-size:9px}.scroll-mast .folio-window{width:26px;height:26px}.folio-character{font-size:12px}.scroll-mast .mustard-seed{width:13px;height:13px}}
 @media(prefers-reduced-motion:reduce){.index-thread::after,.mustard-seed svg path{transition:none!important}}
+
+/* Author reference 2026-12-07: continuous scarlet rule, four-point window, solid seed. */
+.seed-rule.seed-thread{display:flex;align-items:center;gap:0;height:auto;margin:0 0 18px;color:var(--red)}
+.seed-rule.seed-thread::before,.seed-rule.seed-thread::after{content:"";display:block;height:1px;background:currentColor;flex:1}
+.seed-rule.seed-thread svg{display:block;width:clamp(35px,8.7vw,88px);height:auto;flex:none;margin-inline:-1px;overflow:visible}
+.origin-art .seed-rule.seed-thread{margin-top:17px}
+.origin-art .seed-rule.seed-thread svg{width:clamp(27px,4.4vw,55px)}
