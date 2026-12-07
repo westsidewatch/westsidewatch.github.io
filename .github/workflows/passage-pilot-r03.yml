@@ -1,10 +1,10 @@
-name: Passage R06 direct spatial entry preview
+name: Passage R07 Holy Spirit FM native scroll preview
 on:
   push:
     branches: ['design/passage-resonance-r01-20261206']
-    paths: ['static/js/ws-art-curation.js','static/data/ws-art-curation.json','scripts/localize-passage-art.py','static/p2/realm.html','static/js/ws-global-navigation.js','layouts/partials/watch-home-editorial.html','layouts/daylight-cafe/portal.html','static/daylight-cafe/holy-spirit-fm/index.html','static/js/ws-passage-pilot-r03.js','static/css/ws-passage-pilot-r03.css','static/js/p2-0105-dawn-continuation.js','static/experiments/p2-0105-dawn-preview.html','cinema/index.html','tests/passage-pilot-r03.cjs','.github/workflows/passage-pilot-r03.yml']
+    paths: ['static/js/ws-art-curation.js','static/data/ws-art-curation.json','scripts/localize-passage-art.py','static/p2/realm.html','static/js/ws-global-navigation.js','layouts/partials/watch-home-editorial.html','layouts/daylight-cafe/portal.html','static/daylight-cafe/holy-spirit-fm/index.html','static/css/holy-spirit-fm-scroll.css','static/js/holy-spirit-fm-scroll.js','scripts/build-fm-display.py','tests/holy-spirit-fm-scroll.cjs','design-assets/fm-web-source/**','static/js/ws-passage-pilot-r03.js','static/css/ws-passage-pilot-r03.css','static/js/p2-0105-dawn-continuation.js','static/experiments/p2-0105-dawn-preview.html','cinema/index.html','tests/passage-pilot-r03.cjs','.github/workflows/passage-pilot-r03.yml']
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: passage-native-pilot
   cancel-in-progress: true
@@ -25,6 +25,7 @@ jobs:
         run: |
           python3 -m pip install --quiet pillow
           python3 scripts/localize-passage-art.py
+          python3 scripts/build-fm-display.py
       - name: Build real site in isolated branch
         run: |
           hugo --gc --minify --baseURL "https://passage-resonance-pilot.westsidewatch-github-io.pages.dev/"
@@ -39,6 +40,7 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/cinema/ -o /dev/null && break; sleep 1; done
           node tests/passage-pilot-r03.cjs
+          node tests/holy-spirit-fm-scroll.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -47,6 +49,15 @@ jobs:
             artifacts/passage-pilot/
             static/images/passage-resonance/
           if-no-files-found: warn
+      - name: Archive public WebP derivatives
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- static/images/holy-spirit-fm/scroll.webp static/images/holy-spirit-fm/cover-01.webp static/images/holy-spirit-fm/cover-02.webp static/images/holy-spirit-fm/cover-03.webp static/images/holy-spirit-fm/cover-04.webp static/images/holy-spirit-fm/cover-06.webp static/images/holy-spirit-fm/cover-07.webp
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive Holy Spirit FM public WebP display derivatives"
+            git push origin HEAD:design/passage-resonance-r01-20261206
+          fi
       - name: Deploy isolated native preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -56,7 +67,7 @@ jobs:
           npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=passage-resonance-pilot --commit-hash="$(git rev-parse HEAD)"
           url=https://passage-resonance-pilot.westsidewatch-github-io.pages.dev
           for i in $(seq 1 25); do
-            curl -fsSL "$url/js/ws-passage-pilot-r03.js" -o /tmp/pilot.js && cmp -s /tmp/pilot.js public/js/ws-passage-pilot-r03.js && exit 0
+            curl -fsSL "$url/js/holy-spirit-fm-scroll.js" -o /tmp/pilot.js && cmp -s /tmp/pilot.js public/js/holy-spirit-fm-scroll.js && exit 0
             sleep 3
           done
           exit 1
