@@ -58,3 +58,11 @@
 /* Keep material texture behind content. No filters or blended overlays on paintings,
    cover images, actual product materials or packaging rendering. */
 .mast,.hero,.section,footer{background-repeat:repeat,no-repeat,no-repeat;background-size:640px 640px,100% 100%,100% 100%}
+
+/* R19: AA master stays at its native 861:1827 aspect. No physical cover crop is inferred. */
+.scroll img[data-volume="10"],.atlas-art img[data-volume="10"],.cover img[data-volume="10"],.half-books img[data-volume="10"]{width:100%;height:100%;object-fit:contain}
+.scroll button:last-child{background:#E9DFCC}
+.half-books img[data-volume="10"]{width:9.2%;height:96%}
+.window-stage[data-volume="10"]{aspect-ratio:861/1827}
+.final-cover-strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr)) minmax(0,1.414fr);aspect-ratio:10.414/3;gap:2px;align-items:center;background:#EEE9DF;margin:16px 0}
+.final-cover-strip img{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}

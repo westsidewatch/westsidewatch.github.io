@@ -29,12 +29,12 @@ document.querySelectorAll('.cover-aperture,.cover-enter').forEach(e=>e.addEventL
 document.addEventListener('click',e=>{const close=e.target.closest('[data-close-book]');if(close){e.preventDefault();closeIndex();setBook(false);return;}const link=e.target.closest('#index a[href^="#"]');if(link&&main.dataset.bookState==='closed'){e.preventDefault();closeIndex();setBook(true,link.getAttribute('href'));}});
 
 // R18: original painting crops, individually curated. No simulated or placeholder artwork.
-const landscapeScenes=[[1,"天地有頌","古松橫枝",0.21,1.03,0.47],[1,"天地有頌","松根與臨水山石",0.77,1.04,0.45],[2,"晨光初照","木橋與行人",0.65,1.12,0.51],[2,"晨光初照","晨霧遠山",0.49,1,0.5],[3,"松竹有節","疏竹與白描",0.65,1.05,0.55],[4,"恩澤滿庭","重彩林木",0.49,1.04,0.57],[4,"恩澤滿庭","青綠溪岸",0.73,1.04,0.53],[5,"向光而行","山間瀑布",0.51,1.04,0.55],[5,"向光而行","溪流與遠山",0.69,1,0.5],[6,"清心仰望","松枝與山谷",0.53,1.04,0.56],[7,"同心成蔭","雙鉤林木與溪水",0.57,1,0.5],[8,"四時清和","紅蜻蜓",0.53,1.16,0.51],[8,"四時清和","孤舟",0.76,1.28,0.67],[8,"四時清和","濕墨雲煙",0.2,1,0.5],[9,"古道新聲","林下之貓",0.8,1.18,0.58],[9,"古道新聲","幽靜遠山",0.48,1,0.5]];
+const landscapeScenes=[[1,"天地有頌","古松橫枝",0.21,1.03,0.47],[1,"天地有頌","松根與臨水山石",0.77,1.04,0.45],[2,"晨光初照","木橋與行人",0.65,1.12,0.51],[2,"晨光初照","晨霧遠山",0.49,1,0.5],[3,"松竹有節","疏竹與白描",0.65,1.05,0.55],[4,"恩澤滿庭","重彩林木",0.49,1.04,0.57],[4,"恩澤滿庭","青綠溪岸",0.73,1.04,0.53],[5,"向光而行","山間瀑布",0.51,1.04,0.55],[5,"向光而行","溪流與遠山",0.69,1,0.5],[6,"清心仰望","松枝與山谷",0.53,1.04,0.56],[7,"同心成蔭","雙鉤林木與溪水",0.57,1,0.5],[8,"四時清和","紅蜻蜓",0.53,1.16,0.51],[8,"四時清和","孤舟",0.76,1.28,0.67],[8,"四時清和","濕墨雲煙",0.2,1,0.5],[9,"古道新聲","林下之貓",0.8,1.18,0.58],[9,"古道新聲","幽靜遠山",0.48,1,0.5],[10,"聖靈九果","山居小屋與遠山",0.345,1.48,0.77],[10,"聖靈九果","右岸果木與九果豐盛",0.52,1.35,0.72],[10,"聖靈九果","林下野果與葡萄藤",0.79,1.48,0.72]];
 const port=document.querySelector('#landscape-port'),windowScene=document.querySelector('#window');
 const layers=[...port.querySelectorAll('.landscape-view')],pauseButton=document.querySelector('#landscape-pause');
 const number=document.querySelector('#landscape-number'),name=document.querySelector('#landscape-name');
 let sceneIndex=0,front=0,paused=reduced,hovered=false,inView=false,changing=false,sceneTimer=0;
-function sourceFor(n){return '../images/cover-'+String(n).padStart(2,'0')+'.webp'}
+function sourceFor(n){return n===10?'../images/cover-10.png':'../images/cover-'+String(n).padStart(2,'0')+'.webp'}
 function placeLandscape(img,s){
  const [n,title,motif,fy,z,fx]=s;
  const ratio=img.naturalWidth&&img.naturalHeight?img.naturalHeight/img.naturalWidth:3;
