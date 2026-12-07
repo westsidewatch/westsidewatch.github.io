@@ -43,3 +43,16 @@ main{position:relative;overflow:hidden}.scene{position:relative;display:grid;gri
 ::view-transition-group(first-leaf){animation-duration:.68s;animation-timing-function:cubic-bezier(.2,.65,.15,1)}
 @media(max-width:700px){[data-book-state="closed"] #thread{min-height:calc(100svh - 64px);padding:20px 6vw}[data-book-state="closed"] #thread .line-visual{width:min(78vw,calc((100svh - 120px)/2.4),318px)}.close-book{top:38px;left:1%}}
 @media(prefers-reduced-motion:reduce){.seed-glimpse img{transition:none}::view-transition-group(first-leaf),::view-transition-old(first-leaf),::view-transition-new(first-leaf){animation-duration:0s}}
+
+/* R16: reuse the publication's actual painting + translucent cut-paper title slip.
+   A single unbroken source image lies behind the full cover and its cutout. */
+[data-book-state="closed"] #thread .line-visual{background:#E2E7DF;container-type:inline-size;box-shadow:3px 2px 0 #d9d2c0,4px 3px 0 #a79e89,7px 5px 0 #e9dfcc,8px 6px 0 #b7ad99}
+[data-book-state="closed"] #thread .seed-glimpse{inset:0;width:100%;height:100%;aspect-ratio:auto;clip-path:none;filter:none;overflow:hidden}
+[data-book-state="closed"] #thread .seed-glimpse img{height:100%;width:100%;object-fit:cover;object-position:50% 50%;transform:none}
+[data-book-state="closed"] .line-visual:has(.cover-aperture:hover) .seed-glimpse img,[data-book-state="closed"] .line-visual:has(.cover-aperture:focus-visible) .seed-glimpse img{transform:none}
+.cover-jacket{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.cover-imprint{left:56%;right:5%;top:6%;font-size:3.3cqw;letter-spacing:.1em}
+#cover-title{top:17%;right:24.5%;transform:translateX(50%);font-size:17cqw;line-height:1;letter-spacing:.09em}
+.cover-english{left:56%;right:4%;bottom:11%;font-size:6.5cqw;line-height:1.06}
+[data-book-state="closed"] .cover-aperture{top:52.5%;left:56%;width:38%;aspect-ratio:1}
+[data-book-state="closed"] .cover-enter{right:5%;bottom:4%;font-size:3.8cqw}

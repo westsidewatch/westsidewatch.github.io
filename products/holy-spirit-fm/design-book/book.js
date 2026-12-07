@@ -3,7 +3,7 @@ const main=document.querySelector('main'),heart=document.querySelector('#heart')
 let pending=false,visible=-2,visits=[0,0,0,0];
 function bounds(el){const r=el.getBoundingClientRect(),m=main.getBoundingClientRect();return {x:r.left-m.left,y:r.top-m.top,w:r.width,h:r.height}}
 function draw(){pending=false;const w=main.clientWidth,h=main.scrollHeight,small=innerWidth<=700;heart.setAttribute('viewBox','0 0 '+w+' '+h);const points=[];const add=(x,y)=>points.push([x,y]);let last=null;
-if(main.dataset.bookState==='closed'){const v=bounds(document.querySelector('#thread .line-visual')),y=v.y+v.h*.77,x=v.x,span=v.w;const shape=[[0,0],[.15,0],[.23,-.018],[.29,.025],[.36,-.1],[.43,.067],[.51,-.016],[.60,0],[1,0]];for(const [t,k] of shape)add(x+span*t,y+k*v.w);pulse.setAttribute('d',points.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' '));return;}
+if(main.dataset.bookState==='closed'){const v=bounds(document.querySelector('#thread .line-visual')),y=v.y+v.h*.775,x=v.x,span=v.w;const shape=[[0,0],[.15,0],[.23,-.018],[.29,.025],[.36,-.1],[.43,.067],[.51,-.016],[.60,0],[1,0]];for(const [t,k] of shape)add(x+span*t,y+k*v.w);pulse.setAttribute('d',points.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' '));return;}
 sections.forEach((s,i)=>{const v=bounds(s.querySelector('.visual')),b=bounds(s),a=visits[i]%2?1.12:1;
 const left=v.x+v.w*.06,right=v.x+v.w*.94,span=right-left;
 const y=v.y+v.h*(i===0?.49:i===1?.72:i===2?.80:.82);
