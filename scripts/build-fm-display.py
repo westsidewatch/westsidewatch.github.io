@@ -4,7 +4,7 @@ from pathlib import Path
 src=Path('design-assets/fm-web-source')
 dst=Path('static/images/holy-spirit-fm')
 dst.mkdir(parents=True,exist_ok=True)
-for name in ('scroll','cover-01','cover-02','cover-03','cover-04','cover-06','cover-07'):
+for name in ('scroll','cover-01','cover-02','cover-03','cover-04','cover-05','cover-06','cover-07'):
     p=src/(name+'.png')
     q=dst/(name+'.webp')
     expected=(1600,480) if name=='scroll' else (400,1200)

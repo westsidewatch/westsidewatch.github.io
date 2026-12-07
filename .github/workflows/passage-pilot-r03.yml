@@ -53,7 +53,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- static/images/holy-spirit-fm/scroll.webp static/images/holy-spirit-fm/cover-01.webp static/images/holy-spirit-fm/cover-02.webp static/images/holy-spirit-fm/cover-03.webp static/images/holy-spirit-fm/cover-04.webp static/images/holy-spirit-fm/cover-06.webp static/images/holy-spirit-fm/cover-07.webp
+          git add -- static/images/holy-spirit-fm/scroll.webp static/images/holy-spirit-fm/cover-01.webp static/images/holy-spirit-fm/cover-02.webp static/images/holy-spirit-fm/cover-03.webp static/images/holy-spirit-fm/cover-04.webp static/images/holy-spirit-fm/cover-05.webp static/images/holy-spirit-fm/cover-06.webp static/images/holy-spirit-fm/cover-07.webp
           if ! git diff --cached --quiet; then
             git commit -m "Archive Holy Spirit FM public WebP display derivatives"
             git push origin HEAD:design/passage-resonance-r01-20261206
