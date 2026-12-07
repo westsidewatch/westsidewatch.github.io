@@ -1,0 +1,4 @@
+# Holy Spirit FM independent design R01
+2026-12-07
+
+Independent root, no Westside Watch navigation or visual dependencies. Keep existing Westside internal page untouched. Public copy only includes Scripture, titles, motifs, style and techniques. V108 current title and V75 verse/motif joined by stable ID to 2026-12-06 authorized volume index; exactly 132 leaves. BM116 split titles are preserved verbatim, including source script. Cover 10 has no finalized artwork: title only, technique is proposed research direction. English fonts Cinzel / Cormorant Garamond are trial choices; Chinese retains Zhuque Fangsong. Seal is a typographic placeholder, not a completed seal design. Nine public WebP covers from existing archive. Bookmark gallery only loads actual authorized preview assets from bookmarks.json; empty until binary assets are received. No publication of print originals. No paid service changes.

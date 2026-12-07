@@ -1,0 +1,146 @@
+/* R04 · The Mustard Seed Index. A title slip, thread and six material chapters. */
+:root{--index-height:100px}
+html{scroll-padding-top:calc(var(--index-height) + 14px)}
+header.scroll-mast{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:minmax(142px,1fr) minmax(0,4.9fr) minmax(100px,.9fr);align-items:center;gap:clamp(12px,2.6vw,48px);padding:12px 5vw 11px;min-height:94px;border-bottom:1px solid var(--line);box-shadow:none;--paper:#d9cbb3;--ink:#30382f;--red:#87392e;--muted:#595346;--line:#a99b80;--surface:var(--texture-aged-silk);color:var(--ink);background-color:var(--paper);background-image:var(--surface),radial-gradient(ellipse at 15% 0%,#ffffff12,transparent 70%);background-size:640px 640px,100% 100%;background-repeat:repeat,no-repeat;transition:background-color .55s,color .4s,border-color .4s}
+header.scroll-mast[data-chapter="volumes"]{--paper:#f1efe7;--ink:#293630;--red:#903d32;--muted:#5b6057;--line:#bbbcb0;--surface:var(--texture-jade-paper)}
+header.scroll-mast[data-chapter="art"]{--paper:#e2e7df;--ink:#2b3b36;--red:#8b4034;--muted:#515e56;--line:#acb6a9;--surface:var(--texture-bamboo-paper)}
+header.scroll-mast[data-chapter="leaves"]{--paper:#344640;--ink:#f3eee3;--red:#e6b3a0;--muted:#e1ded1;--line:#708079;--surface:var(--texture-ink-silk)}
+header.scroll-mast[data-chapter="forms"]{--paper:#e9dfcc;--ink:#34392f;--red:#883d32;--muted:#59574b;--line:#b7a990;--surface:var(--texture-mulberry-paper)}
+header.scroll-mast[data-chapter="editions"]{--paper:#e7e7df;--ink:#293832;--red:#8a3e34;--muted:#555f56;--line:#afb9ae;--surface:var(--texture-plain-silk)}
+.scroll-mast .title-slip{display:flex;align-items:center;gap:12px;min-width:0;justify-self:start}
+.scroll-mast .seal{padding:6px 7px;flex-shrink:0;outline-offset:2px}
+.scroll-mast .seal span:first-child{font-size:19px}
+.scroll-mast .seal span[lang=en]{font-size:13px}
+.mast-imprint{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mast-zh{font-size:19px;line-height:1;letter-spacing:.08em;white-space:nowrap}
+.scroll-mast .wordmark{display:block;font:500 9px/1.1 var(--seal);letter-spacing:.06em;white-space:nowrap}
+.scroll-mast .scroll-index{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;align-items:stretch;justify-content:stretch;min-width:0;isolation:isolate;max-width:none}
+.index-thread{position:absolute;bottom:10px;left:0;right:0;height:1px;background:var(--line);pointer-events:none}
+.scroll-mast .index-leaf{position:relative;display:grid;grid-template-rows:11px 24px 13px 20px;justify-items:center;align-items:center;min-width:0;white-space:nowrap;color:var(--ink);padding:0 3px;line-height:1}
+.index-num{font-size:9px;color:var(--muted);letter-spacing:.17em}
+.index-zh{font-size:clamp(14px,1.55vw,21px);letter-spacing:.055em}
+.index-en{font:500 clamp(8px,.9vw,11px)/1 var(--en);color:var(--muted);letter-spacing:.04em}
+.mustard-seed{position:relative;width:5px;height:5px;border-radius:50%;border:1px solid var(--muted);background:var(--paper);transition:transform .35s,background-color .35s,border-color .35s}
+.mustard-seed::after{content:"";position:absolute;inset:-6px;border:1px solid var(--red);border-radius:50%;opacity:0;transform:scale(.6);transition:opacity .3s,transform .35s}
+.index-leaf[aria-current="location"] .mustard-seed{background:var(--red);border-color:var(--red);transform:scale(1.15)}
+.index-leaf[aria-current="location"] .mustard-seed::after,.index-leaf:hover .mustard-seed::after,.index-leaf:focus-visible .mustard-seed::after{opacity:1;transform:scale(1)}
+.scroll-mast .index-leaf[aria-current="location"] .index-zh,.scroll-mast .index-leaf:hover .index-zh{color:var(--red)}
+.scroll-mast .index-leaf:focus-visible{outline:1px solid var(--red);outline-offset:2px}
+.mast-folio{display:flex;justify-content:flex-end;align-items:center;gap:10px;color:var(--muted);white-space:nowrap}
+.folio-window{display:grid;place-items:center;width:29px;height:29px;border:1px solid var(--line);border-radius:50%;flex-shrink:0}
+.folio-window i{width:5px;height:5px;border-radius:50%;background:var(--red)}
+.folio-text{display:grid;gap:3px;font-size:11px;letter-spacing:.12em;line-height:1}
+.folio-text small{font:500 8px/1 var(--seal);letter-spacing:.04em}
+@media(max-width:980px){header.scroll-mast{grid-template-columns:auto minmax(0,1fr);gap:18px;padding:12px 4vw}.mast-folio{display:none}.scroll-mast .mast-imprint{display:none}}
+@media(max-width:650px){header.scroll-mast{grid-template-columns:1fr auto;gap:9px;padding:9px 4vw 6px;min-height:0}.scroll-mast .title-slip{gap:9px}.scroll-mast .seal{padding:3px 5px;outline-offset:1px}.scroll-mast .seal span:first-child{font-size:14px}.scroll-mast .seal span[lang=en]{font-size:9px}.scroll-mast .mast-imprint{display:flex;gap:3px}.mast-zh{font-size:14px}.scroll-mast .wordmark{font-size:8px}.mast-folio{display:flex;grid-column:2;grid-row:1;gap:6px}.folio-window{width:21px;height:21px}.folio-text{font-size:10px}.folio-text small{font-size:7px}.scroll-mast .scroll-index{grid-column:1/-1;grid-row:2}.scroll-mast .index-leaf{grid-template-rows:21px 17px;padding:0 1px}.index-num,.index-en{display:none}.index-zh{font-size:clamp(10px,3vw,15px);letter-spacing:0}.index-thread{bottom:8px}.mustard-seed{width:4px;height:4px}.mustard-seed::after{inset:-5px}}
+@media(prefers-reduced-motion:reduce){header.scroll-mast,.mustard-seed,.mustard-seed::after{transition:none!important}}
+
+/* R05 — Seed Window & Scarlet Thread. Shape traced by visual interpretation
+   of the approved packaging concept; exact die-line remains unapproved.
+   Scarlet is a semantic accent, not a decorative rope simulation. */
+.scroll-mast .seed-seal{width:61px;height:61px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;gap:3px;padding:0;border:0;outline:0;flex-shrink:0;color:var(--red)}
+.seed-seal .seal-outline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.seed-seal .seal-characters{font-size:19px;line-height:1;letter-spacing:.025em;position:relative}
+.scroll-mast .seed-seal span[lang=en]{font:500 13px/.95 var(--seal);letter-spacing:.12em;position:relative}
+.index-thread{left:8.3333%;right:8.3333%;background:var(--line)}
+.index-thread::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--thread-progress,0%);background:var(--red);transition:width .45s ease}
+.scroll-mast .mustard-seed{display:grid;place-items:center;width:16px;height:16px;border:0;border-radius:0;background:var(--paper);color:var(--muted);transform:none}
+.mustard-seed svg{width:100%;height:100%;display:block;overflow:visible}
+.mustard-seed svg path{opacity:0;transition:opacity .3s ease}
+.mustard-seed::after{display:none}
+.scroll-mast .index-leaf[aria-current="location"] .mustard-seed,.scroll-mast .index-leaf:hover .mustard-seed,.scroll-mast .index-leaf:focus-visible .mustard-seed{color:var(--red);background:var(--paper);transform:none}
+.scroll-mast .index-leaf[aria-current="location"] .mustard-seed path,.scroll-mast .index-leaf:hover .mustard-seed path,.scroll-mast .index-leaf:focus-visible .mustard-seed path{opacity:1}
+.scroll-mast .folio-window{position:relative;width:34px;height:34px;border:0;color:var(--red)}
+.folio-window svg{position:absolute;inset:0;width:100%;height:100%}
+.folio-window svg circle{display:none}
+.folio-window svg path{stroke-width:1.8}
+.folio-character{position:relative;font-size:15px;line-height:1;color:var(--ink)}
+/* The physical window's appearance is produced by a real vector aperture in
+   the digital overlay: the image beneath is never cropped or recolored. */
+.window-stage .window-paper{background:none;box-shadow:none}
+.window-paper::after{display:none}
+.window-paper .seed-aperture{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.window-paper .paper-title,.window-paper .paper-rail{z-index:1}
+.window-paper .paper-rail{background:var(--red);opacity:.72}
+.window-paper .paper-rail::before,.window-paper .paper-rail::after{border-color:var(--red)}
+@media(max-width:650px){.scroll-mast .seed-seal{width:39px;height:39px;gap:2px}.seed-seal .seal-characters{font-size:12px}.scroll-mast .seed-seal span[lang=en]{font-size:9px}.scroll-mast .folio-window{width:26px;height:26px}.folio-character{font-size:12px}.scroll-mast .mustard-seed{width:13px;height:13px}}
+@media(prefers-reduced-motion:reduce){.index-thread::after,.mustard-seed svg path{transition:none!important}}
+
+/* Author reference 2026-12-07: continuous scarlet rule, four-point window, solid seed. */
+.seed-rule.seed-thread{display:flex;align-items:center;gap:0;height:auto;margin:0 0 18px;color:var(--red)}
+.seed-rule.seed-thread::before,.seed-rule.seed-thread::after{content:"";display:block;height:1px;background:currentColor;flex:1}
+.seed-rule.seed-thread svg{display:block;width:clamp(35px,8.7vw,88px);height:auto;flex:none;margin-inline:-1px;overflow:visible}
+.origin-art .seed-rule.seed-thread{margin-top:17px}
+.origin-art .seed-rule.seed-thread svg{width:clamp(27px,4.4vw,55px)}
+
+/* R06 — the approved scarlet signature replaces all major exhibition dividers,
+   not minor reading rules, component edges, image frames or navigation tracks. */
+.section,.package,.packaging-render{position:relative;border-top:0}
+.seed-rule.seed-thread.exhibit-thread{position:absolute;top:0;left:0;right:0;transform:translateY(-50%);margin:0;z-index:1;pointer-events:none}
+.section>.exhibit-thread{left:8vw;right:8vw;transform:none;top:calc(clamp(38px,5vw,72px) * .25)}
+.seed-rule.seed-thread.exhibit-thread svg{width:clamp(36px,6.1vw,76px)}
+.seed-rule.seed-thread::before,.seed-rule.seed-thread::after{height:1.5px}
+.section>.exhibit-thread svg{width:clamp(34px,5vw,66px)}
+@media(max-width:780px){.section>.exhibit-thread{left:5vw;right:5vw;top:9px}.seed-rule.seed-thread::before,.seed-rule.seed-thread::after{height:1px}}
+
+/* R07 — final pre-publication editorial refinement. All R03 material palettes
+   and original image assets remain unchanged; the seal is a provisional mark. */
+:root{--signature-size:clamp(33px,4.25vw,60px);--chapter-gap:clamp(64px,8vw,128px);--exhibit-gap:clamp(58px,6.8vw,108px)}
+.hero{min-height:calc(100svh - var(--index-height));padding:clamp(42px,6vh,90px) 5vw clamp(42px,6vh,90px)}
+.hero-title{margin-bottom:clamp(14px,1.8vw,26px);gap:clamp(18px,3vw,48px)}
+.hero h1{font-size:clamp(48px,7.5vw,112px);letter-spacing:.1em}
+.hero .en{font-size:clamp(25px,3.6vw,58px);line-height:1.12}
+.hero .seed-rule.seed-thread{margin-bottom:clamp(14px,1.65vw,26px)}
+.seed-rule.seed-thread svg{width:var(--signature-size)}
+.seed-rule.seed-thread::before,.seed-rule.seed-thread::after{height:1px}
+.seed-rule.seed-thread.exhibit-thread svg,.section>.exhibit-thread svg{width:clamp(28px,3.5vw,48px)}
+.origin-art .seed-rule.seed-thread svg{width:clamp(24px,3vw,40px)}
+.section{padding:var(--chapter-gap) 8vw}
+.section>.exhibit-thread{top:clamp(12px,1.4vw,22px)}
+.section-head{margin-bottom:clamp(26px,3.2vw,48px)}
+.section-head .en{font-size:clamp(20px,2.3vw,30px)}
+.section-head h2{line-height:1.15}
+.spread{gap:clamp(36px,7vw,112px)}
+.volume-copy{max-width:680px}
+.volume-copy .scripture{max-width:25em}
+.leaf-heading{margin-top:clamp(42px,5vw,76px)}
+.leaves{gap:24px 18px}
+.leaf h3{min-height:0;margin:9px 0}
+.leaf p{overflow-wrap:anywhere}
+.atlas{row-gap:clamp(26px,3.5vw,50px)}
+.atlas-art::after{display:none}
+.atlas figcaption{min-height:100px}
+.gallery{column-gap:clamp(12px,1.5vw,24px);row-gap:clamp(26px,3vw,46px)}
+.gallery button{padding:0;min-width:0}
+.gallery figcaption small{opacity:.88}
+.origin-grid{margin-bottom:var(--exhibit-gap)}
+.package{min-height:0;padding:var(--exhibit-gap) 0;gap:clamp(30px,6vw,94px)}
+.package-copy{max-width:620px}
+.package-copy .en{line-height:1.25}
+.package-copy .volume-nav{row-gap:7px}
+.half-stage{height:clamp(260px,33vw,460px)}
+.packaging-render{padding-top:var(--exhibit-gap)}
+.packaging-render figcaption{padding-top:14px}
+.edition-grid{gap:clamp(14px,2vw,30px)}
+.closing-colophon{background-color:#e7e7df;background-image:var(--texture-plain-silk);color:#293832;--red:#8a3e34;text-align:center;padding:clamp(44px,6vw,90px) 8vw clamp(32px,4vw,64px)}
+.closing-colophon p{font-size:clamp(21px,3.3vw,44px);letter-spacing:.18em;line-height:1.4}
+.closing-colophon .seed-thread{max-width:740px;margin:16px auto}
+.closing-colophon .seed-thread svg{width:clamp(26px,3vw,40px)}
+.closing-colophon small{display:block;margin-top:24px;font:500 10px/1.5 var(--seal);letter-spacing:.16em;color:#555f56}
+footer{padding:26px 8vw 36px}
+#gallery-empty[hidden]{display:none}
+@media(max-width:780px){.hero{min-height:0;padding:clamp(32px,6vh,56px) 4vw 44px}.hero-title{gap:14px}.hero h1{font-size:clamp(44px,9vw,72px)}.hero .en{font-size:clamp(23px,4.5vw,38px)}.section{padding:72px 5vw 54px}.section>.exhibit-thread{top:12px}.section-head{margin-bottom:28px}.spread{gap:24px}.leaves{gap:18px 12px}.atlas figcaption{min-height:0}.origin-grid{margin-bottom:54px}.package{padding:52px 0;gap:30px}.packaging-render{padding-top:54px}.closing-colophon{padding:44px 5vw 32px}}
+@media(max-width:440px){.hero h1{font-size:44px}.hero-title{margin-bottom:12px}.hero .seed-rule.seed-thread{margin-bottom:14px}.hero .seed-rule.seed-thread svg{width:32px}.labels{font-size:9px}.spread{gap:24px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 15px}.edition-grid{gap:26px 14px}.closing-colophon small{font-size:9px;letter-spacing:.09em}}
+
+/* R08 · Directional links: scarlet thread and seed, never generic arrows. */
+.hero-foot .seed-link,footer .seed-link{display:inline-flex;align-items:center;gap:9px;color:var(--red);text-decoration:none;border:0;min-height:44px;white-space:nowrap}
+.seed-link>span:not(.link-seed){text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.32em;transition:text-decoration-color .25s}
+.link-seed{display:inline-flex;align-items:center;width:34px;flex:0 0 34px}
+.link-seed svg{width:100%;height:auto;overflow:visible;display:block}
+.link-seed svg path:first-child{transform-origin:28px 10px;transform:scaleX(.7);transition:transform .3s ease}
+.link-seed-window{opacity:0;transition:opacity .25s ease}
+.seed-link:hover>span:not(.link-seed),.seed-link:focus-visible>span:not(.link-seed){text-decoration-color:currentColor}
+.seed-link:hover .link-seed svg path:first-child,.seed-link:focus-visible .link-seed svg path:first-child{transform:scaleX(1)}
+.seed-link:hover .link-seed-window,.seed-link:focus-visible .link-seed-window{opacity:1}
+.return-seed .link-seed svg{transform:scaleX(-1)}
+@media(prefers-reduced-motion:reduce){.seed-link *{transition:none!important}}

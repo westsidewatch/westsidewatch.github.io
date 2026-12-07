@@ -1,0 +1,3 @@
+# R19 · 十冊閉環接入
+AA 正式定稿：小屋保留，861×1827，3122886 bytes，SHA256 a482faac22288abd92fbe2d15d952ef6e3c811d3e6022578f48d66ff2cfc1f8d，Git blob 5ea254df5c60433637d852a8cf2b01741672bd8b。十冊藝術定版已完成。此 staging branch 以 R18 為基準；源檔傳輸尚未成功，故不可合併主站或宣稱部署。放入 products/holy-spirit-fm/images/cover-10.png 的必須是原始 PNG，workflow 會校驗原檔及線上原檔的 SHA256。已準備首頁長卷第十冊展讀、冊頁索引、畫志、書衣、半匣和 Design Book 第四及第八折十冊全幅並置。第III折新增三個人工選景：山居小屋與遠山、右岸果木、林下野果與葡萄藤。取景依 AA 原畫觀察，仍須在瀏覽器審評。母本 V132 不改；原畫不裁切、拉伸或重新生成。合併正式上線條件：PNG 原檔歸檔，全部 Chromium 測試、Cloudflare 獨立預覽及線上原檔校驗通過，再檢查主站合併範圍。
+2026-12-07 update: Both AA and E6 are now physically present in the release branch as original PNG assets. No alteration to original bytes. Website uses exact originals for volumes V and X. Source archive complete.
