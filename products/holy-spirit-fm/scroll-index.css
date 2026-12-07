@@ -72,3 +72,13 @@ header.scroll-mast[data-chapter="editions"]{--paper:#e7e7df;--ink:#293832;--red:
 .seed-rule.seed-thread svg{display:block;width:clamp(35px,8.7vw,88px);height:auto;flex:none;margin-inline:-1px;overflow:visible}
 .origin-art .seed-rule.seed-thread{margin-top:17px}
 .origin-art .seed-rule.seed-thread svg{width:clamp(27px,4.4vw,55px)}
+
+/* R06 — the approved scarlet signature replaces all major exhibition dividers,
+   not minor reading rules, component edges, image frames or navigation tracks. */
+.section,.package,.packaging-render{position:relative;border-top:0}
+.seed-rule.seed-thread.exhibit-thread{position:absolute;top:0;left:0;right:0;transform:translateY(-50%);margin:0;z-index:1;pointer-events:none}
+.section>.exhibit-thread{left:8vw;right:8vw;transform:none;top:calc(clamp(38px,5vw,72px) * .25)}
+.seed-rule.seed-thread.exhibit-thread svg{width:clamp(36px,6.1vw,76px)}
+.seed-rule.seed-thread::before,.seed-rule.seed-thread::after{height:1.5px}
+.section>.exhibit-thread svg{width:clamp(34px,5vw,66px)}
+@media(max-width:780px){.section>.exhibit-thread{left:5vw;right:5vw;top:9px}.seed-rule.seed-thread::before,.seed-rule.seed-thread::after{height:1px}}
