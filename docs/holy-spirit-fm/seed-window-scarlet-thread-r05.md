@@ -1,0 +1,20 @@
+# 聖靈FM｜一籽一線 R05
+2026-12-07 · design prototype, not final logo or physical die-line.
+
+## Theological origin
+- Matthew 13:31–32: mustard seed, kingdom and growth.
+- Exodus 12:7,13: Passover blood as the sign on the doorposts and lintel.
+- Joshua 2:18,21: scarlet cord at Rahab's window.
+- In Christian typological interpretation, the scarlet line evokes redemption. Do not identify the two historical signs as the same event or claim a literal rope is required.
+- 点 / 線 / 窗 / 境: seed, scarlet thread, aperture, world. The line indicates continuity, connection or location, never random ornament.
+
+## Geometry
+100-unit viewBox; a nearly circular silhouette with four restrained cardinal tips, visually interpreted from PACKAGING-MUSTARD-SEED-CONCEPT-20261207.png (web derivative inspected, blob 7bf2a76b37733adf08e80a07dc890e975dbf3b1e).
+Canonical path (R05 candidate): M50 2 C53 6 55 5.8 61 7 C78 11 89 22 93 39 C94.2 45 94 47 98 50 C94 53 94.2 55 93 61 C89 78 78 89 61 93 C55 94.2 53 94 50 98 C47 94 45 94.2 39 93 C22 89 11 78 7 61 C5.8 55 6 53 2 50 C6 47 5.8 45 7 39 C11 22 22 11 39 7 C45 5.8 47 6 50 2 Z
+Logo: double outline, inner contour scaled 0.87 about center; existing Chinese text remains temporary, pending recovery of the approved seal-script outlines and dedicated FM lettering.
+Micro: central point, outline appears at current location or hover; no rope, tassel or knot icon.
+Aperture: same silhouette centered on existing book window coordinates; 64% of book width; no changes to cover images or windowY. Actual paper cutting tolerances and outer border to be proofed.
+Scarlet thread: fine continuous rule, active portion advances along chapter index. Use local R03 red tokens; muted pale scarlet on dark silk. No simulated cords in web UI. Existing physical packaging rendering untouched.
+All six R03 material palettes retained. Typography and artwork remain independent of texture.
+## Deployment scope
+Logo prototype, six chapter indices, current chapter glyph, continuous red index line, digital vellum aperture. Other section title marks, cropped-image windows, social icons and physical fabrication require further layout and scale proofing. No claim of historical authenticity or award.
