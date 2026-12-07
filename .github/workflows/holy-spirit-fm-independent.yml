@@ -20,12 +20,14 @@ jobs:
           cp -r products/holy-spirit-fm/. dist/
           cp static/images/holy-spirit-fm/{scroll,cover-01,cover-02,cover-03,cover-04,cover-05,cover-06,cover-07,cover-08,cover-09}.webp dist/images/
           node --check dist/app.js
+          node --check dist/design-book/book.js
       - name: Chromium design checks
         run: |
           npm install --no-save --no-package-lock playwright@1.55.0
           npx playwright install --with-deps chromium
           python3 -m http.server 4173 --directory dist >/tmp/fm.log 2>&1 &
           node products/holy-spirit-fm-test.cjs
+          node products/holy-spirit-fm/design-book/test.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -34,6 +36,7 @@ jobs:
             dist/
             fm-desktop.png
             fm-mobile.png
+            design-book-*.png
       - name: Deploy standalone Cloudflare Pages project
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
