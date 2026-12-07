@@ -11,3 +11,15 @@ html.ws-passage-active,html.ws-passage-active body{overflow:hidden!important;ove
 .ws-passage-stack{position:absolute;top:50%;left:50%;width:clamp(44px,12vw,160px);aspect-ratio:68/56;transform:translate(-50%,-50%);visibility:hidden;color:#b8a16c;pointer-events:none}.ws-passage-stack svg{width:100%;height:100%;display:block}
 .ws-passage[data-realm=cinema]{--passage-accent:#874a4c}.ws-passage[data-realm=cinema] .ws-passage-seal{background:#f6eee6;color:#4c3031}.ws-passage[data-realm=cinema] .ws-passage-stack{color:#b68480}
 @media(max-width:650px){.ws-passage-centre{gap:13vw}.ws-passage-seal{width:37vw;padding:8px}.ws-passage-seal strong[lang=en]{font-size:clamp(16px,4vw,24px)}.ws-passage-seal span{font-size:clamp(9px,2.5vw,13px)}.ws-passage-stack{width:12vw}}
+
+/* R04: the two shutters sample ONE viewport-sized plate, not two independent crops.
+   Only the pilot is affected; the original R13 design and typography remain owned by their pages. */
+.ws-passage .ws-passage-wing{box-sizing:border-box!important;padding:0!important;margin:0!important}
+.ws-passage .ws-passage-wing img{position:absolute!important;top:0!important;bottom:auto!important;width:var(--passage-plate-w,200%)!important;height:var(--passage-plate-h,100%)!important;min-width:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;transform:none!important;object-fit:cover!important;object-position:50% 45%!important}
+.ws-passage .ws-passage-wing.left img{left:0!important;right:auto!important}
+.ws-passage .ws-passage-wing.right img{left:var(--passage-plate-x,-100%)!important;right:auto!important}
+.ws-passage[data-realm=dawn] .ws-passage-wing{background:#e4dbc9}
+.ws-passage[data-realm=dawn] .ws-passage-wing img{object-fit:contain!important;object-position:center!important}
+html.ws-passage-active body[data-ws-passage-realm=dawn] #p205-stage{position:fixed!important;inset:0!important;width:100%!important;height:100svh!important}
+.ws-passage .ws-passage-stack{transform:translate(-50%,-50%) scale(var(--passage-depth,1));transform-origin:center;will-change:transform,opacity}
+@media(max-width:650px){.ws-passage .ws-passage-seal{padding:clamp(6px,2vw,12px);gap:5px}.ws-passage .ws-passage-seal strong[lang=zh-Hant]{font-size:clamp(13px,3.4vw,20px)}.ws-passage .ws-passage-seal span{line-height:1.35}}

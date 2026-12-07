@@ -40,3 +40,7 @@
 ## 六、R03 · The Aperture of Art
 R02 [Actions 47727436644](https://github.com/westsidewatch/westsidewatch.github.io/actions/runs/47727436644) 成功；桌面及手機尺寸驗收完成，截圖證據已產生；隔離 https://passage-resonance-study.westsidewatch-github-io.pages.dev/merci02/ 已部署。此乃工程驗收，不是藝術定稿。
 本輪不再增加純幾何實驗，兩個原作試點直接接入真實內容：Dawn 使用已有公版天路歷程；Cinema 使用 1912 影片、1916 年刊載劇照候選，來源與指紋另見 DORE-ART-01。初步構成研究，中心圖像裁切待審。圖檔下載尚未確認，CI 本地化並校驗 SHA-1，禁止外部熱鏈。共用單一原生滾動遮幕、固定雙方塊、點擊 S04 候選、直接露出真實 DOM；不重建播放器，不建立新 P2。Dawn opt-in 停用歷史直接入口動畫；Cinema opt-in 直接原站內容。僅 ?passage=1 啟用，其他路由維持 R13。既有 OS 字體；中英經文、色彩保持分版塊。提交試點程式及新瀏覽器門禁，尚待 CI 結果；只驗收同一 DOM，不宣稱第三方影片實際播放或完整書庫資產全部離線。七版塊藝術策展其餘五個未完成，聖靈FM保持研究狀態。原 R13/研究 alias 不覆蓋。
+
+## 七、R04 · Unity without Uniformity（2026-12-06 Toronto）
+R03 [Actions 47729348272](https://github.com/westsidewatch/westsidewatch.github.io/actions/runs/47729348272) success；原生 DOM 驗收通過，劇照 SHA-1 已驗證，Cloudflare 部署 https://c4350f75.westsidewatch-github-io.pages.dev ，alias 已比對 JS。原始實拍 [artifact 16021102626](https://github.com/westsidewatch/westsidewatch.github.io/actions/runs/47729348272/artifacts/16021102626) 八張圖已下載並目視審評。兩試點 1440×900 中央方塊 (395,335,230,230) 中間態零位移；612px 行程。缺陷：Dawn 版畫裁切過重、揭幕時大片空底；Cinema 同一劇照兩半重複；Sevenfold 深度不足。藝術未通過。
+R04 實作：共用單一實際像素圖版註冊，覆蓋原頁全局 img 樣式干擾，左右半幕共用同一 viewport 圖版；Dawn 改完整圖版紙面試驗（contain，不冒充最終構圖）；Cinema 保持滿幅劇照；Dawn 原生 stage 在揭幕期間固定於視窗，避免 sticky 與滾動鎖定衝突；七重疊增加輕微深度縮放，不改 S04 候選本身。新增圖版寬度/左右註冊、Dawn 底層位置、手機純滑動及截圖門禁。R04 為待驗收修正，未確認新 CI 前不提供新預覽，未正式合併，無私人原圖公開。下一步：逐張目視驗收 R04，決定書局圖版藝術構成，通過才進其餘五版塊。
