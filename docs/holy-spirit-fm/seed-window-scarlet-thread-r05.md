@@ -18,3 +18,16 @@ Scarlet thread: fine continuous rule, active portion advances along chapter inde
 All six R03 material palettes retained. Typography and artwork remain independent of texture.
 ## Deployment scope
 Logo prototype, six chapter indices, current chapter glyph, continuous red index line, digital vellum aperture. Other section title marks, cropped-image windows, social icons and physical fabrication require further layout and scale proofing. No claim of historical authenticity or award.
+
+## Morphological family — author direction accepted, 2026-12-07
+母形固定，線形可變，內外自由套嵌，依場景演化。 Do not impose a single double-outline construction on all media.
+- S01 single fine seed-window contour.
+- S02 double fine seed-window contour.
+- S03 stronger outer contour / fine inner contour.
+- S04 fine outer contour / stronger inner contour.
+- S05 seed-window with inner circle.
+- S06 seed-window with enclosing outer circle.
+- S07 seed-window between inner and outer circles.
+- S08 positive/negative solid-and-outline study for small-scale use.
+These are exploratory members of one identity family, not eight independent logos or approved production masters. Assign variants only after optical-scale, text-fit, contrast and medium-specific checks. Do not distort the parent silhouette or add ornament without purpose. Circle radii and stroke-weight relationships are open to optical adjustment.
+Preserve the concluding composition as an author-approved design direction: 一籽見天地 · 一線貫救恩. A fine horizontal scarlet rule approaches the two sides of a centered seed-window containing a seed point; the window itself interrupts the rule. Keep generous negative space, never render a literal cord by default. Treat the composition as a potential colophon, sectional transition or closing signature, not a decoration to repeat everywhere.
