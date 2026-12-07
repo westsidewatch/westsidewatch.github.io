@@ -54,3 +54,6 @@ R05.1 [Actions 47734349896](https://github.com/westsidewatch/westsidewatch.githu
 
 ## 十、R05.2 通過 / R05.3 資產收束
 [Actions 47737053578](https://github.com/westsidewatch/westsidewatch.github.io/actions/runs/47737053578) 已成功：六件新增來源圖版與電影劇照通過，Hugo、兩試點 Chromium、聖靈 FM 第八冊 400×1200 解碼、Cloudflare 均通過。固定預覽 https://4603a23b.westsidewatch-github-io.pages.dev/ ，證據 artifact 16024855990。R05.3 以該已驗證固定部署恢復七件公開展示衍生圖，六 WebP SHA-256 與電影劇照 SHA-1/195570 bytes 鎖定於 registry；復原只在本地缺失時啟用，平常構建只驗證本地，外部博物館不再是構建依賴。瀏覽器通過後以原有八窗歸檔模式回存七個指定公開圖檔至隔離分支，不提交私人原圖，不強推，不改正式站。新圖版必須獨立 acquisition、權利校驗及鎖定後接入。未取得 R05.3 回存提交與部署結果前不稱完成。藝術審評仍須由真實預覽進行。
+
+## 十一、R06 · Unity of Space（空間統一性）
+R05.3 [Actions 47738191588](https://github.com/westsidewatch/westsidewatch.github.io/actions/runs/47738191588) 通過，七件公開衍生圖已由 bot 提交 38418c34d3c794afbcdea62a2acefa536475ca8d 實際歸檔。本輪解除下載依賴，構建只校驗本地，恢復 workflow read-only。第一性原理：入口不是額外一頁，Merci/Sevenfold 是同一內容空間的兩種行為。將已通過工程驗收的黎明書局、天堂電影院試點接入真實首頁八窗及七版塊導航；舊 section=05/07 URL 直達原生內容加單一遮幕，不再嵌套舊 iframe 或串播舊 Merci。八窗的既有放大行為不改；內容內部閱讀、播放、日期操作不增加儀式。其餘五版塊保留 R13 的現有入口，直至獨立策展與實頁驗收；咖啡館聖靈 FM 保留原入口。新增首頁實際 href、舊入口直達、單一遮幕及 reduced-motion 門禁；未經新 CI 及藝術審評不得宣稱全站定稿。不改正式站、不合併。

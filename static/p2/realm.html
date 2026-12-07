@@ -19,7 +19,8 @@ const realms=[
 ];
 const pair='<span class="ws-realm-pair" aria-hidden="true"><i></i><i></i></span>';
 const selected=realms.find(r=>r[0]===new URLSearchParams(location.search).get('section'))||realms[1];
-if(selected[0]==='01'){location.replace('/#first-look-church')}else{
+const nativePassage={'05':'/dawn-library/?passage=1','07':'/cinema/?passage=1'};
+if(nativePassage[selected[0]]){location.replace(nativePassage[selected[0]])}else if(selected[0]==='01'){location.replace('/#first-look-church')}else{
 const [id,zh,en,color,src,ref,verse,eng,enref,texture]=selected;
 document.title=zh+' · Westside Watch';document.body.dataset.realm=id;document.documentElement.style.setProperty('--realm','var(--ws-'+color+')');
 
