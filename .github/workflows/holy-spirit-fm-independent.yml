@@ -40,8 +40,4 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages project list > /tmp/pages-projects.txt
-          if ! grep -q 'holy-spirit-fm' /tmp/pages-projects.txt; then
-            npx --yes wrangler@4 pages project create holy-spirit-fm --production-branch=main
-          fi
           npx --yes wrangler@4 pages deploy dist --project-name=holy-spirit-fm --branch=design-r01 --commit-hash="$(git rev-parse HEAD)"
