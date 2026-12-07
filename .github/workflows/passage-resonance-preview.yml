@@ -1,0 +1,42 @@
+name: Passage and Resonance study preview
+on:
+  push:
+    branches: ['design/passage-resonance-r01-20261206']
+    paths: ['static/experiments/passage-resonance/**','tests/passage-resonance.cjs','.github/workflows/passage-resonance-preview.yml']
+permissions:
+  contents: read
+concurrency:
+  group: passage-resonance-study
+  cancel-in-progress: true
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Validate actual study interactions
+        run: |
+          python3 -m http.server 4173 --directory static/experiments/passage-resonance >/tmp/passage-study.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/ -o /dev/null && break; sleep 1; done
+          node tests/passage-resonance.cjs
+      - name: Publish only the isolated research directory
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy static/experiments/passage-resonance --project-name=westsidewatch-github-io --branch=passage-resonance-study --commit-hash="$GITHUB_SHA"
+          url=https://passage-resonance-study.westsidewatch-github-io.pages.dev
+          for i in $(seq 1 25); do
+            curl -fsSL "$url/fm02/" -o /tmp/fm02.html && cmp -s /tmp/fm02.html static/experiments/passage-resonance/fm02/index.html && exit 0
+            sleep 3
+          done
+          exit 1
