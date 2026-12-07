@@ -3,6 +3,9 @@ on:
   push:
     branches: ['design/holy-spirit-fm-independent-r01-20261207']
     paths: ['products/holy-spirit-fm/**','.github/workflows/holy-spirit-fm-independent.yml']
+concurrency:
+  group: holy-spirit-fm-independent-design-r01
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -51,7 +54,8 @@ jobs:
           for i in $(seq 1 12); do
             actual=$(curl -fsSL -H 'Cache-Control: no-cache' "https://design-r01.holy-spirit-fm.pages.dev/design-book/revision.txt?commit=$(git rev-parse HEAD)" || true)
             if [ "$actual" = "$(git rev-parse HEAD)" ]; then
-              curl -fsSL "https://design-r01.holy-spirit-fm.pages.dev/design-book/?commit=$(git rev-parse HEAD)" | grep -q 'id="cover-jacket-mask"'
+              curl -fsSL "https://design-r01.holy-spirit-fm.pages.dev/design-book/?commit=$(git rev-parse HEAD)" -o /tmp/design-book-live.html
+              grep -q 'id="cover-jacket-mask"' /tmp/design-book-live.html
               echo "Verified live preview: https://design-r01.holy-spirit-fm.pages.dev/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
             fi
