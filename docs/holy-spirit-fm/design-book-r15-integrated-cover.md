@@ -1,0 +1,2 @@
+# R15 · 葉冊的封面
+Remove the standalone full-screen cover. The closed first leaf itself is the cover, nominal 1:2.4. Its original painting aperture and red ECG belong to the same first visual. Opening the aperture expands that leaf into the existing first editorial spread; closing restores it. No separate poster, no duplicated cover artwork; unchanged R13 theological text and subsequent scenes. Browser view transition when supported, accessible reduced-motion opening. Four-scene prototype; nine-fold full spatial system still pending. Independent preview only.
