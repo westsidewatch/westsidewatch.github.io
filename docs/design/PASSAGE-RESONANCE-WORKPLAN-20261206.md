@@ -24,7 +24,7 @@
 ## 四、工程隊列（唯一進度表）
 - [x] 批次決策記錄、基線保護、隔離研究分支。
 - [x] DORE-FM-01：平面顯影 / Canvas 微曲面實驗，原始研究 HTML 回存。
-- [ ] DORE-MOTION-01：Merci / Sevenfold 共用起止、固定中央、快速滑動、中途點擊、反向及 reduced-motion；首個研究樣本已提交，R01 首輪瀏覽器門禁通過，R02 加強驗收中。
+- [ ] DORE-MOTION-01：Merci / Sevenfold 共用起止、固定中央、快速滑動、中途點擊、反向及 reduced-motion；首個研究樣本已提交，R01 首輪瀏覽器門禁通過，R02 加強瀏覽器門禁通過；藝術審評未定稿。
 - [ ] DORE-FM-02：接縫固定曲面、方向曲率連續、獨立回落；研究樣本已提交，R01/FМ02 第一輪瀏覽器門禁通過，藝術審評與真實圖像仍待。
 - [ ] DORE-ART-01：七版塊背景原作策展，逐件來源、權利、實圖及裁切。
 - [ ] 黎明書局 / 天堂電影院 兩個實頁對照試點。
@@ -36,3 +36,7 @@
 - R01 固定提交 81b0c50a2680eb2fa206436ca008c21731d708c9；[Actions 47726573172](https://github.com/westsidewatch/westsidewatch.github.io/actions/runs/47726573172) 結果 success，Chromium 三樣本通過、Cloudflare 已部署並比對 FM02 源碼。研究入口 https://passage-resonance-study.westsidewatch-github-io.pages.dev/ 。非正式站。
 - R01 缺陷：中央只相對 sticky 容器固定、上方研究標題造成起始偏移；點擊過渡以背景透明度替代真實開口；七重疊為臨時矩形。R02 修正：第一屏頂端固定；0.68 視窗滾動距離研究值；左右圖版上下反向、略錯時；中央不移位，最後 8% 退場為研究值；點擊凍結當前 Merci 位姿，採中心裁切開口而非背景透明度。既有 S04 候選 SVG 七層，並非正式母形。已登錄公版《天路歷程》原作，左右圖版由同一圖片對位，非最終選圖。
 - 新增 R02 獨立頁 /merci02/，R01 原樣保留。測試：桌面及手機尺寸實際 wheel、回滾、中途點擊、固定位置誤差、七層、圖片解碼、原作不淡出、鍵盤 reduced-motion、截圖證據；未取得新 CI 結果前不宣稱通過。尚未接入正式版面；中文試驗字型非正式 OS，正式接入需原樣保留 OS；七背景策展與紙頁實圖仍未完成。
+
+## 六、R03 · The Aperture of Art
+R02 [Actions 47727436644](https://github.com/westsidewatch/westsidewatch.github.io/actions/runs/47727436644) 成功；桌面及手機尺寸驗收完成，截圖證據已產生；隔離 https://passage-resonance-study.westsidewatch-github-io.pages.dev/merci02/ 已部署。此乃工程驗收，不是藝術定稿。
+本輪不再增加純幾何實驗，兩個原作試點直接接入真實內容：Dawn 使用已有公版天路歷程；Cinema 使用 1912 影片、1916 年刊載劇照候選，來源與指紋另見 DORE-ART-01。初步構成研究，中心圖像裁切待審。圖檔下載尚未確認，CI 本地化並校驗 SHA-1，禁止外部熱鏈。共用單一原生滾動遮幕、固定雙方塊、點擊 S04 候選、直接露出真實 DOM；不重建播放器，不建立新 P2。Dawn opt-in 停用歷史直接入口動畫；Cinema opt-in 直接原站內容。僅 ?passage=1 啟用，其他路由維持 R13。既有 OS 字體；中英經文、色彩保持分版塊。提交試點程式及新瀏覽器門禁，尚待 CI 結果；只驗收同一 DOM，不宣稱第三方影片實際播放或完整書庫資產全部離線。七版塊藝術策展其餘五個未完成，聖靈FM保持研究狀態。原 R13/研究 alias 不覆蓋。

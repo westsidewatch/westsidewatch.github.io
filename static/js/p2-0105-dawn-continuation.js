@@ -35,7 +35,8 @@
  const mix=(a,b,t)=>a+(b-a)*t;
  let queued=false,at=0,entryProgress=0,entryClock=0,entryTarget=0,rafId=0;
  const embedded=new URLSearchParams(location.search).get('embed')==='1'&&parent!==window;
- const directRealm=new URLSearchParams(location.search).get('realm')==='1';
+ const pilotPassage=new URLSearchParams(location.search).get('passage')==='1';
+ const directRealm=pilotPassage||new URLSearchParams(location.search).get('realm')==='1';
  const nativeMerci=false; // Direct realm entry is settled; Merci is owned by layer two.
  let hostDistance=directRealm?(nativeMerci?27.58:28.40):0,hostLegacyProgress=directRealm?1:0,hostActive=directRealm;
  function originalLegacy(d){const x=Math.min(d,6.5),inv=vh=>vh<=3.25?.7*vh/3.25:.7+.3*(vh-3.25)/2;const vh=x<=3.0775?(x<=1.8?.1+x*(.4/1.8):.5+x-1.8):x<=4.4?2.37+(x-3.0775)/(4.4-3.0775)*.99:3.36+(x-4.4)/(6.5-4.4)*1.89;return clamp(inv(vh));}
@@ -1799,7 +1800,7 @@
   pageStatus.textContent='該作品仍保存於個人書房，但此閱讀頁暫時無法解析原始資料。';
  });
  const previewParams=new URLSearchParams(location.search);
- const requestedLayer=previewParams.get('layer')||(/^\/dawn-library\/(?:index\.html)?$/.test(location.pathname)?'second':null);
+ const requestedLayer=(pilotPassage?'second':null)||previewParams.get('layer')||(/^\/dawn-library\/(?:index\.html)?$/.test(location.pathname)?'second':null);
  const initial=Number(previewParams.get('d')??26.1);
  if(embedded){if(directRealm)paint();else schedule();if(nativeMerci){let start=0;const begin=performance.now();const tick=now=>{const ready=imageSides.every(side=>side.current.complete&&side.current.naturalWidth>0);if(!start){if(!ready&&now-begin<1800){requestAnimationFrame(tick);return;}start=now;}const t=clamp((now-start)/1050);hostDistance=mix(relay.merciStart,28.40,t);paint();if(t<1)requestAnimationFrame(tick);else stage.dataset.p205DirectEntry='settled';};requestAnimationFrame(tick);}return;}
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -1810,7 +1811,7 @@
   jump(direct?Math.max(28.4,Number.isFinite(initial)?initial:28.4):(Number.isFinite(initial)?initial:26.1));
   if(direct){
    void loadWallCovers();
-   if(requestedLayer==='catalogue'||matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if(pilotPassage||requestedLayer==='catalogue'||matchMedia('(prefers-reduced-motion: reduce)').matches){
     entryProgress=entryClock=entryTarget=1;
     schedule();
     if(requestedLayer==='catalogue')openCollection();

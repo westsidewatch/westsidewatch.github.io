@@ -7,10 +7,10 @@
 <script>if(parent!==window&&new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("p205-main-embedded")</script>
 <title>黎明書局 · Westside Watch</title>
 <link rel="stylesheet" href="/css/westside-design-os.css">
-<link rel="stylesheet" href="/css/p2-0105-dawn-integrated.css?v=r12-inner-os">
+<link rel="stylesheet" href="/css/p2-0105-dawn-integrated.css?v=r12-inner-os"><link rel="stylesheet" href="/css/ws-passage-pilot-r03.css">
 <style>html.p205-main-embedded,html.p205-main-embedded body{height:100%;overflow:hidden}html.p205-main-embedded .p205-track{height:100svh}html.p205-main-embedded .p205-stage{position:relative;top:auto}</style>
 </head>
-<body data-ws-scope="p2">
+<body data-ws-scope="p2" data-ws-passage-realm="dawn">
 <main class="p205-track" id="p205-track" aria-label="Westside Watch 連續閱讀">
  <div class="p205-stage" id="p205-stage">
   <!-- The complete 04 printed folio departs before either 05 image appears.
@@ -25,7 +25,7 @@
    <div class="p205-engraving-bridge__terrain"></div>
    <div class="p205-engraving-bridge__register"></div>
   </div>
-  <iframe id="p205-prior" title="Westside Watch" data-original-src="/experiments/p2-0104-olive-continuation.html?embed=1&amp;v=r95-speaker-clearance" allow="autoplay" loading="eager"></iframe><script>if(new URLSearchParams(location.search).get('realm')!=='1')document.getElementById('p205-prior').src=document.getElementById('p205-prior').dataset.originalSrc;</script>
+  <iframe id="p205-prior" title="Westside Watch" data-original-src="/experiments/p2-0104-olive-continuation.html?embed=1&amp;v=r95-speaker-clearance" allow="autoplay" loading="eager"></iframe><script>if(new URLSearchParams(location.search).get('realm')!=='1'&&new URLSearchParams(location.search).get('passage')!=='1')document.getElementById('p205-prior').src=document.getElementById('p205-prior').dataset.originalSrc;</script>
   <section class="dawn-realm" id="dawn-realm" aria-labelledby="dawn-heading" inert aria-hidden="true">
    <div class="dawn-realm__half dawn-realm__half--left" aria-hidden="true"></div>
    <div class="dawn-realm__half dawn-realm__half--right" aria-hidden="true"></div>
@@ -229,8 +229,8 @@
   </section>
  </div>
 </main>
-<script src="/js/ws-sevenfold-handoff.js?v=r11"></script>
-<script src="/js/p2-0105-dawn-continuation.js?v=r13-native-merci"></script>
+<script src="/js/ws-passage-pilot-r03.js"></script><script src="/js/ws-sevenfold-handoff.js?v=r11"></script>
+<script src="/js/p2-0105-dawn-continuation.js?v=r03-passage-pilot"></script>
 <script type="module" src="/js/p2-dawn-personal-bridge.mjs?v=r85-no-giant-top-nav-20261123"></script>
 <script type="module" src="/js/p2-dawn-editorial-art.mjs?v=r85-no-giant-top-nav-20261123"></script>
 </body>
