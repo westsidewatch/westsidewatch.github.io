@@ -30,14 +30,6 @@
       "met": 287019,
       "medium": "salted paper photograph"
     },
-    "roberts": {
-      "src": "/images/passage-resonance/roberts.webp",
-      "title": "The Destruction of Jerusalem",
-      "source": "https://www.metmuseum.org/art/collection/search/821718",
-      "rights": "Met Open Access, check API",
-      "met": 821718,
-      "medium": "colour lithograph"
-    },
     "manger": {
       "src": "/images/passage-resonance/manger-1912-still.jpg",
       "title": "From the Manger to the Cross (1912) still",
@@ -99,6 +91,14 @@
       "title": "天路歷程",
       "source": "https://commons.wikimedia.org/wiki/File:PProg_17_p47_HisBurdenFellOffHisBack.jpg",
       "rights": "public-domain"
+    },
+    "frere": {
+      "src": "/images/passage-resonance/frere.webp",
+      "title": "Jerusalem from the Mount of Olives",
+      "source": "https://www.metmuseum.org/art/collection/search/436418",
+      "rights": "Met Open Access",
+      "met": 436418,
+      "medium": "oil on canvas"
     }
   },
   "realms": {
@@ -122,7 +122,7 @@
           "plates": [
             "pilgrim",
             "blake",
-            "roberts",
+            "frere",
             "salzmann"
           ]
         }
@@ -161,6 +161,9 @@
     ],
     "jerusalem-3000": [
       "loc"
+    ],
+    "02": [
+      "frere"
     ]
   }
 }

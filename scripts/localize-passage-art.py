@@ -11,8 +11,8 @@ for ident, a in reg["assets"].items():
     if "met" not in a and "commons" not in a: continue
     if "met" in a:
         obj=json.loads(fetch("https://collectionapi.metmuseum.org/public/collection/v1/objects/"+str(a["met"])))
-        assert obj["isPublicDomain"] and (obj["primaryImageSmall"] or obj["primaryImage"]), ident
-        data=fetch(obj["primaryImageSmall"] or obj["primaryImage"])
+        assert obj["isPublicDomain"] and (obj["primaryImage"] or obj["primaryImageSmall"]), ident
+        data=fetch(obj["primaryImage"] or obj["primaryImageSmall"])
     else:
         name=a["commons"].replace(" ","_")
         h=hashlib.md5(name.encode()).hexdigest()
@@ -31,3 +31,10 @@ for realm, r in reg["realms"].items():
         assert len(s["plates"])==len(set(s["plates"]))==4
         for ident in s["plates"]:
             assert (root/reg["assets"][ident]["src"].lstrip("/")).is_file(), (realm,ident)
+
+# Registry is the only editable source; derive browser data from it at build time.
+p=root/"js/ws-art-curation.js"
+s=p.read_text()
+start=s.index("const data=")+len("const data=")
+end=s.index(";const week=",start)
+p.write_text(s[:start]+json.dumps(reg,ensure_ascii=False,separators=(",",":"))+s[end:])
