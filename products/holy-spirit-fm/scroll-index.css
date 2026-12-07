@@ -131,3 +131,16 @@ footer{padding:26px 8vw 36px}
 #gallery-empty[hidden]{display:none}
 @media(max-width:780px){.hero{min-height:0;padding:clamp(32px,6vh,56px) 4vw 44px}.hero-title{gap:14px}.hero h1{font-size:clamp(44px,9vw,72px)}.hero .en{font-size:clamp(23px,4.5vw,38px)}.section{padding:72px 5vw 54px}.section>.exhibit-thread{top:12px}.section-head{margin-bottom:28px}.spread{gap:24px}.leaves{gap:18px 12px}.atlas figcaption{min-height:0}.origin-grid{margin-bottom:54px}.package{padding:52px 0;gap:30px}.packaging-render{padding-top:54px}.closing-colophon{padding:44px 5vw 32px}}
 @media(max-width:440px){.hero h1{font-size:44px}.hero-title{margin-bottom:12px}.hero .seed-rule.seed-thread{margin-bottom:14px}.hero .seed-rule.seed-thread svg{width:32px}.labels{font-size:9px}.spread{gap:24px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 15px}.edition-grid{gap:26px 14px}.closing-colophon small{font-size:9px;letter-spacing:.09em}}
+
+/* R08 · Directional links: scarlet thread and seed, never generic arrows. */
+.hero-foot .seed-link,footer .seed-link{display:inline-flex;align-items:center;gap:9px;color:var(--red);text-decoration:none;border:0;min-height:44px;white-space:nowrap}
+.seed-link>span:not(.link-seed){text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.32em;transition:text-decoration-color .25s}
+.link-seed{display:inline-flex;align-items:center;width:34px;flex:0 0 34px}
+.link-seed svg{width:100%;height:auto;overflow:visible;display:block}
+.link-seed svg path:first-child{transform-origin:28px 10px;transform:scaleX(.7);transition:transform .3s ease}
+.link-seed-window{opacity:0;transition:opacity .25s ease}
+.seed-link:hover>span:not(.link-seed),.seed-link:focus-visible>span:not(.link-seed){text-decoration-color:currentColor}
+.seed-link:hover .link-seed svg path:first-child,.seed-link:focus-visible .link-seed svg path:first-child{transform:scaleX(1)}
+.seed-link:hover .link-seed-window,.seed-link:focus-visible .link-seed-window{opacity:1}
+.return-seed .link-seed svg{transform:scaleX(-1)}
+@media(prefers-reduced-motion:reduce){.seed-link *{transition:none!important}}
