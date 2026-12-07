@@ -56,3 +56,80 @@ main{position:relative;overflow:hidden}.scene{position:relative;display:grid;gri
 .cover-english{left:56%;right:4%;bottom:11%;font-size:6.5cqw;line-height:1.06}
 [data-book-state="closed"] .cover-aperture{top:52.5%;left:56%;width:38%;aspect-ratio:1}
 [data-book-state="closed"] .cover-enter{right:5%;bottom:4%;font-size:3.8cqw}
+
+/* R17 · The quiet bookmark cover, and an actual identity book. */
+body.book-closed .mast,body.book-closed>footer{display:none}
+body.book-closed{background:#EDE9DF}
+[data-book-state="closed"] #thread{height:100svh;min-height:100svh;padding:0 5vw;--paper:#EDE9DF;--texture:var(--texture-jade-paper)}
+[data-book-state="closed"] #thread .line-visual{width:min(80vw,calc((100svh - 110px)/2.4),318px);box-shadow:2px 3px 0 #d8cfbb,5px 7px 0 #dcd3c0,9px 12px 28px #51483825;transform:translateY(-3px);transition:transform .7s cubic-bezier(.2,.65,.2,1),box-shadow .7s}
+[data-book-state="closed"] #thread .line-visual:has(.cover-aperture:hover),[data-book-state="closed"] #thread .line-visual:has(.cover-enter:hover){transform:translateY(-6px) rotate(-.7deg);box-shadow:4px 8px 0 #d8cfbb,8px 12px 0 #dcd3c0,14px 18px 35px #51483825}
+[data-book-state="closed"] #thread .line-visual .cover-jacket{transition:transform .7s,opacity .7s;transform-origin:100% 52%}
+[data-book-state="closed"] #thread .line-visual:has(.cover-aperture:hover) .cover-jacket{transform:skewY(-.8deg);opacity:.94}
+[data-book-state="open"]{overflow:clip}
+[data-book-state="open"] .scene{align-items:start;min-height:calc(100svh - 76px);padding-top:48px;padding-bottom:60px}
+[data-book-state="open"] .visual{height:calc(100svh - 150px);min-height:420px;position:sticky;top:94px;align-self:start}
+[data-book-state="open"] .line-visual{min-height:420px}
+[data-book-state="open"] .seed-glimpse{top:20%;right:12%;width:15%}
+[data-book-state="open"] .window-layer{inset:9% 0 11%}
+[data-book-state="open"] .borrowed{width:min(102%,72svh);left:7%;top:50%}
+[data-book-state="open"] .window-outline{width:min(93%,65.7svh);left:11.5%;top:50%}
+[data-book-state="open"] .fan-object img{height:min(65svh,620px)}
+.scene-seed{--paper:#F1EFE7;--texture:var(--texture-jade-paper)}
+.scene-publication{--paper:#E9DFCC;--texture:var(--texture-mulberry-paper)}
+.scene-identity{--paper:#E7E7DF;--texture:var(--texture-plain-silk)}
+.scene-podcast{--paper:#303D39;--texture:var(--texture-ink-silk);color:#F1EFE7}
+.scene-realm{--paper:#E2E7DF;--texture:var(--texture-bamboo-paper)}
+.seed-stage{position:absolute;inset:12% 4% 12%;display:grid;place-items:center}
+.seed-stage svg{width:45%;max-width:220px}
+.seed-stage>span{position:absolute;bottom:0;font:10px var(--seal);letter-spacing:.14em}
+[data-book-state="open"] .scene-wide .visual{grid-column:1/-1;grid-row:1;position:relative;top:0;height:clamp(260px,59svh,670px);border:0;border-bottom:1px solid #35463e28;min-height:0}
+.scene-wide .editorial{grid-column:2;grid-row:2;padding-top:26px}
+.publication-art{position:absolute;inset:10% 0 12%;display:grid;align-content:center;gap:12px}
+.publication-art>img{max-height:30svh;width:100%;object-fit:contain}
+.cover-strip{display:flex;justify-content:center;gap:3px;height:22svh}
+.cover-strip img{height:100%;width:auto;max-width:10.7%;object-fit:contain}
+.identity-pair{position:absolute;inset:9% 3% 12%;display:grid;grid-template-columns:.75fr 1.25fr;align-items:center;gap:7%}
+.identity-mark,.identity-lockups{display:grid;justify-items:center;gap:10px}
+.identity-mark img{height:min(36svh,340px);width:100%;object-fit:contain}
+.identity-lockups img:first-child{height:min(15svh,160px);object-fit:contain}
+.identity-lockups img:nth-of-type(2){height:min(21svh,205px);object-fit:contain}
+.identity-pair span{font:10px var(--seal);letter-spacing:.14em;color:#586155}
+.identity-studies,.fan-study{grid-column:1/-1;grid-row:3;display:grid;gap:32px;padding:34px 0 0;position:relative;z-index:3}
+.study-plate{margin:0;display:grid;gap:10px}
+.study-plate img{width:100%;max-height:740px;object-fit:contain;background:#F1EFE7}
+.study-plate figcaption{font-size:14px;letter-spacing:.05em;padding:10px 0;border-bottom:1px solid #35463e33}
+.paired-plates{display:grid;grid-template-columns:1fr 1.45fr;gap:24px;align-items:center}
+.paired-plates img{height:clamp(200px,50svh,470px)}
+.scene-podcast .visual{border-color:#f1efe735}
+.scene-podcast .visual-folio,.scene-podcast .art-caption,.scene-podcast .deck{color:#E7E7DF}
+.scene-podcast .rubric,.scene-podcast .columns h3,.scene-podcast .read-on span{color:#E7AD91}
+.scene-podcast .article-head{border-color:#F1EFE755}
+.scene-podcast .columns{column-rule-color:#F1EFE725}
+.podcast-art{position:absolute;inset:12% 7% 12%;display:grid;place-items:center;align-content:center;gap:18px}
+.podcast-art img{width:min(100%,320px);height:auto;aspect-ratio:1;box-shadow:0 10px 28px #0006}
+.podcast-art span{font:11px var(--seal);letter-spacing:.17em;color:#E7E7DF}
+.realm-art{position:absolute;inset:8% 0 12%;display:grid;place-items:center;overflow:hidden}
+.realm-art>img{width:100%;height:100%;object-fit:cover}
+.realm-window{position:absolute;left:48%;top:0;width:45%;height:100%;display:grid;place-items:center}
+.realm-window svg{width:100%;height:100%}
+#heart{z-index:2}
+[data-book-state="closed"] #heart{z-index:4}
+@media(max-width:700px){
+[data-book-state="closed"] #thread{padding:0 5vw;min-height:100svh}
+[data-book-state="closed"] #thread .line-visual{width:min(76vw,calc((100svh - 92px)/2.4),318px)}
+[data-book-state="open"] .scene{padding-top:20px}
+[data-book-state="open"] .visual{position:relative;top:0;min-height:330px;height:54svh}
+[data-book-state="open"] .scene-wide .visual{height:52svh}
+[data-book-state="open"] .editorial{padding-top:25px}
+[data-book-state="open"] .fan-object img{height:45svh}
+.identity-studies,.fan-study{order:2;gap:20px}
+.paired-plates{grid-template-columns:1fr}
+.paired-plates img{height:auto;max-height:56svh}
+.identity-pair{grid-template-columns:.8fr 1fr;gap:4%}
+.identity-mark img{height:25svh}
+.identity-lockups img:first-child{height:12svh}
+.identity-lockups img:nth-of-type(2){height:18svh}
+.cover-strip{height:18svh}
+.podcast-art img{width:min(100%,290px)}
+}
+@media(prefers-reduced-motion:reduce){[data-book-state="closed"] #thread .line-visual,[data-book-state="closed"] #thread .line-visual .cover-jacket{transition:none}}
