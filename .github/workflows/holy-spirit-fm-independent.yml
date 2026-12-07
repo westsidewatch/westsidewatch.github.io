@@ -22,7 +22,7 @@ jobs:
           mkdir -p dist/images
           cp -r products/holy-spirit-fm/. dist/
           cp static/images/holy-spirit-fm/{scroll,cover-01,cover-02,cover-03,cover-04,cover-05,cover-06,cover-07,cover-08,cover-09}.webp dist/images/
-          printf '%s  %s\n' 'a482faac22288abd92fbe2d15d952ef6e3c811d3e6022578f48d66ff2cfc1f8d' 'dist/images/cover-10.png' | sha256sum -c -
+          printf '%s  %s\n' 'd5e2361b5e46f9d33229acae71731f6ad27f7dd2be86c012facd8999cda15486' 'dist/images/cover-10.png' | sha256sum -c -
           git hash-object dist/images/cover-05.png | grep -Fx '17ec1f41bab12c262301f7405b019dc909774d66'
           node --check dist/app.js
           node --check dist/design-book/book.js
@@ -64,7 +64,7 @@ jobs:
               grep -q 'id="cover-jacket-mask"' /tmp/design-book-live.html
               grep -q 'cover-10.png' /tmp/design-book-live.html
               curl -fsSL "$origin/images/cover-10.png?commit=$(git rev-parse HEAD)" -o /tmp/cover-10-live.png
-              printf '%s  %s\n' 'a482faac22288abd92fbe2d15d952ef6e3c811d3e6022578f48d66ff2cfc1f8d' '/tmp/cover-10-live.png' | sha256sum -c -
+              printf '%s  %s\n' 'd5e2361b5e46f9d33229acae71731f6ad27f7dd2be86c012facd8999cda15486' '/tmp/cover-10-live.png' | sha256sum -c -
               curl -fsSL "$origin/images/cover-05.png?commit=$(git rev-parse HEAD)" -o /tmp/cover-05-live.png
               git hash-object /tmp/cover-05-live.png | grep -Fx '17ec1f41bab12c262301f7405b019dc909774d66'
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
