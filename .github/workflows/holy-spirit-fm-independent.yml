@@ -21,6 +21,7 @@ jobs:
           cp static/images/holy-spirit-fm/{scroll,cover-01,cover-02,cover-03,cover-04,cover-05,cover-06,cover-07,cover-08,cover-09}.webp dist/images/
           node --check dist/app.js
           node --check dist/design-book/book.js
+          git rev-parse HEAD > dist/design-book/revision.txt
       - name: Chromium design checks
         run: |
           npm install --no-save --no-package-lock playwright@1.55.0
@@ -44,3 +45,17 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
           npx --yes wrangler@4 pages deploy dist --project-name=holy-spirit-fm --branch=design-r01 --commit-hash="$(git rev-parse HEAD)"
+
+      - name: Verify deployed Design Book revision
+        run: |
+          for i in $(seq 1 12); do
+            actual=$(curl -fsSL -H 'Cache-Control: no-cache' "https://design-r01.holy-spirit-fm.pages.dev/design-book/revision.txt?commit=$(git rev-parse HEAD)" || true)
+            if [ "$actual" = "$(git rev-parse HEAD)" ]; then
+              curl -fsSL "https://design-r01.holy-spirit-fm.pages.dev/design-book/?commit=$(git rev-parse HEAD)" | grep -q 'id="cover-jacket-mask"'
+              echo "Verified live preview: https://design-r01.holy-spirit-fm.pages.dev/design-book/?commit=$(git rev-parse HEAD)"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Live revision does not match this commit" >&2
+          exit 1
