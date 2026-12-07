@@ -2,7 +2,7 @@ name: Holy Spirit FM independent product preview
 on:
   push:
     branches: ['design/holy-spirit-fm-independent-r01-20261207', 'release/holy-spirit-fm-r19', 'main']
-    paths: ['products/holy-spirit-fm/**','.github/workflows/holy-spirit-fm-independent.yml']
+    paths: ['products/holy-spirit-fm/**','products/holy-spirit-fm-test.cjs','.github/workflows/holy-spirit-fm-independent.yml']
 concurrency:
   group: holy-spirit-fm-independent-design-r01
   cancel-in-progress: true
