@@ -1,0 +1,2 @@
+# R14 · 風過九窗
+Author direction: retain the book's main title in large vertical type on a separate cover. Seed aperture reveals the actual Book 07 artwork. Quiet, contemporary and strong. Full viewport cover, mulberry paper, ink green title in the site's established typeface, restrained continuous scarlet ECG, minimal English imprint; cover window opens the book. R13 dense editorial interiors unchanged. The four masters and unapproved seal reserve remain; this is not nine-scene final approval. No main merge.

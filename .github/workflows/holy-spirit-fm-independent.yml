@@ -1,0 +1,74 @@
+name: Holy Spirit FM independent product preview
+on:
+  push:
+    branches: ['design/holy-spirit-fm-independent-r01-20261207', 'release/holy-spirit-fm-r19', 'main']
+    paths: ['products/holy-spirit-fm/**','.github/workflows/holy-spirit-fm-independent.yml']
+concurrency:
+  group: holy-spirit-fm-independent-design-r01
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.ref_name != 'release/holy-spirit-fm-r19' || contains(github.event.head_commit.added, 'products/holy-spirit-fm/images/cover-10.png') || contains(github.event.head_commit.modified, 'products/holy-spirit-fm/images/cover-10.png')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble independent website
+        run: |
+          mkdir -p dist/images
+          cp -r products/holy-spirit-fm/. dist/
+          cp static/images/holy-spirit-fm/{scroll,cover-01,cover-02,cover-03,cover-04,cover-05,cover-06,cover-07,cover-08,cover-09}.webp dist/images/
+          printf '%s  %s\n' 'a482faac22288abd92fbe2d15d952ef6e3c811d3e6022578f48d66ff2cfc1f8d' 'dist/images/cover-10.png' | sha256sum -c -
+          node --check dist/app.js
+          node --check dist/design-book/book.js
+          git rev-parse HEAD > dist/design-book/revision.txt
+      - name: Chromium design checks
+        run: |
+          npm install --no-save --no-package-lock playwright@1.55.0
+          npx playwright install --with-deps chromium
+          python3 -m http.server 4173 --directory dist >/tmp/fm.log 2>&1 &
+          node products/holy-spirit-fm-test.cjs
+          node products/holy-spirit-fm/design-book/test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: holy-spirit-fm-independent-design
+          path: |
+            dist/
+            fm-desktop.png
+            fm-mobile.png
+            design-book-*.png
+      - name: Deploy standalone Cloudflare Pages project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          branch=design-r01
+          if [ "$GITHUB_REF_NAME" = main ]; then branch=main; fi
+          npx --yes wrangler@4 pages deploy dist --project-name=holy-spirit-fm --branch="$branch" --commit-hash="$(git rev-parse HEAD)"
+
+      - name: Verify deployed Design Book revision
+        run: |
+          origin=https://design-r01.holy-spirit-fm.pages.dev
+          if [ "$GITHUB_REF_NAME" = main ]; then origin=https://holy-spirit-fm.pages.dev; fi
+          for i in $(seq 1 12); do
+            actual=$(curl -fsSL -H 'Cache-Control: no-cache' "$origin/design-book/revision.txt?commit=$(git rev-parse HEAD)" || true)
+            if [ "$actual" = "$(git rev-parse HEAD)" ]; then
+              curl -fsSL "$origin/design-book/?commit=$(git rev-parse HEAD)" -o /tmp/design-book-live.html
+              grep -q 'id="cover-jacket-mask"' /tmp/design-book-live.html
+              grep -q 'cover-10.png' /tmp/design-book-live.html
+              curl -fsSL "$origin/images/cover-10.png?commit=$(git rev-parse HEAD)" -o /tmp/cover-10-live.png
+              printf '%s  %s\n' 'a482faac22288abd92fbe2d15d952ef6e3c811d3e6022578f48d66ff2cfc1f8d' '/tmp/cover-10-live.png' | sha256sum -c -
+              echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Live revision does not match this commit" >&2
+          exit 1
