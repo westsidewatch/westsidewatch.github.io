@@ -1,0 +1,166 @@
+{
+  "schema": "ws.art-curation.v1",
+  "policy": {
+    "minDistinct": 4,
+    "fill": "cover",
+    "contrast": "colour,medium,composition,scale,light,density; complementary and realm-specific",
+    "rotation": "whole approved sets only; weekly when multiple approved sets; session fixed"
+  },
+  "assets": {
+    "pilgrim": {
+      "src": "/images/p2-editorial-gallery/pilgrim-altemus-1890-original.jpg",
+      "title": "The Pilgrim’s Progress · His Burden Fell Off",
+      "source": "https://commons.wikimedia.org/wiki/File:PProg_17_p47_HisBurdenFellOffHisBack.jpg",
+      "rights": "public-domain",
+      "medium": "monochrome engraving"
+    },
+    "blake": {
+      "src": "/images/passage-resonance/blake-cradle.webp",
+      "title": "Songs of Innocence: A Cradle Song",
+      "source": "https://www.metmuseum.org/art/collection/search/347925",
+      "rights": "Met Open Access",
+      "met": 347925,
+      "medium": "hand-coloured relief etching"
+    },
+    "salzmann": {
+      "src": "/images/passage-resonance/salzmann.webp",
+      "title": "Jérusalem, Mosquée d'Omar, côté ouest",
+      "source": "https://www.metmuseum.org/art/collection/search/287019",
+      "rights": "Met Open Access",
+      "met": 287019,
+      "medium": "salted paper photograph"
+    },
+    "roberts": {
+      "src": "/images/passage-resonance/roberts.webp",
+      "title": "The Destruction of Jerusalem",
+      "source": "https://www.metmuseum.org/art/collection/search/821718",
+      "rights": "Met Open Access, check API",
+      "met": 821718,
+      "medium": "colour lithograph"
+    },
+    "manger": {
+      "src": "/images/passage-resonance/manger-1912-still.jpg",
+      "title": "From the Manger to the Cross (1912) still",
+      "source": "https://commons.wikimedia.org/wiki/File:From_the_Manger_to_the_Cross_(1912)_-_2.jpg",
+      "rights": "US public domain",
+      "medium": "monochrome still"
+    },
+    "mangerPoster": {
+      "src": "/images/passage-resonance/manger-poster.webp",
+      "title": "From the Manger to the Cross (1912) poster",
+      "source": "https://commons.wikimedia.org/wiki/File:From_the_Manger_to_the_Cross.jpg",
+      "rights": "US public domain",
+      "commons": "From the Manger to the Cross.jpg",
+      "sha1": "923beda9e7a8fab2fadd39c6a4d46d365fb80cdb",
+      "medium": "colour film poster"
+    },
+    "benStill": {
+      "src": "/images/passage-resonance/ben-still.webp",
+      "title": "Ben-Hur (1925) still",
+      "source": "https://commons.wikimedia.org/wiki/File:Ben-Hur_(1925)_-_1.jpg",
+      "rights": "US public domain",
+      "commons": "Ben-Hur (1925) - 1.jpg",
+      "medium": "monochrome still"
+    },
+    "benPoster": {
+      "src": "/images/passage-resonance/ben-poster.webp",
+      "title": "Ben-Hur (1925) poster",
+      "source": "https://commons.wikimedia.org/wiki/File:Poster_-_Ben-Hur,_A_Tale_of_the_Christ_01.jpg",
+      "rights": "US public domain",
+      "commons": "Poster - Ben-Hur, A Tale of the Christ 01.jpg",
+      "medium": "colour poster"
+    },
+    "church": {
+      "src": "/images/p2-editorial-gallery/church-architecture-square.webp",
+      "title": "教會建築 · 十字架與天井",
+      "source": "existing Westside Watch church architecture",
+      "rights": "existing site asset"
+    },
+    "pawson": {
+      "src": "/images/p2-editorial-gallery/pawson-portrait-square.webp",
+      "title": "David Pawson · 講道",
+      "source": "existing Westside Watch portrait",
+      "rights": "existing site asset; no expanded licence asserted"
+    },
+    "bird": {
+      "src": "/images/p2-editorial-gallery/cma-1985-371.jpg",
+      "title": "白梅與禽",
+      "source": "https://www.clevelandart.org/art/1985.371",
+      "rights": "CC0"
+    },
+    "loc": {
+      "src": "/images/p2-editorial-gallery/loc-matpc-12106.jpg",
+      "title": "大馬士革門前的人們",
+      "source": "https://www.loc.gov/item/2019702341/",
+      "rights": "no known restrictions"
+    },
+    "pilgrimSquare": {
+      "src": "/images/p2-editorial-gallery/pilgrim-altemus-square.webp",
+      "title": "天路歷程",
+      "source": "https://commons.wikimedia.org/wiki/File:PProg_17_p47_HisBurdenFellOffHisBack.jpg",
+      "rights": "public-domain"
+    }
+  },
+  "realms": {
+    "church": {
+      "sets": []
+    },
+    "magazine": {
+      "sets": []
+    },
+    "emmaus": {
+      "sets": []
+    },
+    "olive": {
+      "sets": []
+    },
+    "dawn": {
+      "sets": [
+        {
+          "id": "dawn-r05-01",
+          "status": "pilot",
+          "plates": [
+            "pilgrim",
+            "blake",
+            "roberts",
+            "salzmann"
+          ]
+        }
+      ]
+    },
+    "cafe": {
+      "sets": []
+    },
+    "cinema": {
+      "sets": [
+        {
+          "id": "cinema-r05-01",
+          "status": "pilot",
+          "plates": [
+            "manger",
+            "mangerPoster",
+            "benPoster",
+            "benStill"
+          ]
+        }
+      ]
+    }
+  },
+  "windows": {
+    "01": [
+      "church"
+    ],
+    "04": [
+      "pawson"
+    ],
+    "05": [
+      "pilgrimSquare"
+    ],
+    "06": [
+      "bird"
+    ],
+    "jerusalem-3000": [
+      "loc"
+    ]
+  }
+}

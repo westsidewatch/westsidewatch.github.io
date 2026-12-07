@@ -1,8 +1,8 @@
-name: Passage R03 native pilot preview
+name: Passage R05 quartet native pilot preview
 on:
   push:
     branches: ['design/passage-resonance-r01-20261206']
-    paths: ['static/js/ws-passage-pilot-r03.js','static/css/ws-passage-pilot-r03.css','static/js/p2-0105-dawn-continuation.js','static/experiments/p2-0105-dawn-preview.html','cinema/index.html','tests/passage-pilot-r03.cjs','.github/workflows/passage-pilot-r03.yml']
+    paths: ['static/js/ws-art-curation.js','static/data/ws-art-curation.json','scripts/localize-passage-art.py','static/p2/realm.html','layouts/daylight-cafe/portal.html','static/daylight-cafe/holy-spirit-fm/index.html','static/js/ws-passage-pilot-r03.js','static/css/ws-passage-pilot-r03.css','static/js/p2-0105-dawn-continuation.js','static/experiments/p2-0105-dawn-preview.html','cinema/index.html','tests/passage-pilot-r03.cjs','.github/workflows/passage-pilot-r03.yml']
 permissions:
   contents: read
 concurrency:
@@ -27,6 +27,10 @@ jobs:
           curl --fail --location --retry 3 --user-agent 'WestsideWatch editorial study (public domain 1916 film still)' --output static/images/passage-resonance/manger-1912-still.jpg 'https://upload.wikimedia.org/wikipedia/commons/b/be/From_the_Manger_to_the_Cross_%281912%29_-_2.jpg'
           echo '9541079a28906e7b74adc15b492bf476c7f806e5  static/images/passage-resonance/manger-1912-still.jpg' | sha1sum -c -
           test "$(stat -c %s static/images/passage-resonance/manger-1912-still.jpg)" = 195570
+      - name: Localize quartet pilot originals
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 scripts/localize-passage-art.py
       - name: Build real site in isolated branch
         run: |
           hugo --gc --minify --baseURL "https://passage-resonance-pilot.westsidewatch-github-io.pages.dev/"
@@ -44,10 +48,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: passage-r03-native-evidence
+          name: passage-r05-native-evidence
           path: |
             artifacts/passage-pilot/
-            static/images/passage-resonance/manger-1912-still.jpg
+            static/images/passage-resonance/
           if-no-files-found: warn
       - name: Deploy isolated native preview
         env:
