@@ -9,3 +9,5 @@ share.onclick=async()=>{if(!file)return;try{if(navigator.share&&navigator.canSha
 copy.onclick=async()=>{if(!png)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);say('完整圖片已複製。')}catch(e){say('瀏覽器未允許複製圖片，請開啟原圖後長按或右鍵操作。')}};
 document.querySelector('[data-art-link]').onclick=async()=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]);say('連結已複製。')}catch(e){const input=document.createElement('input');input.value=location.href;input.readOnly=true;input.setAttribute('aria-label','作品連結');status.replaceChildren(input);input.focus();input.select()}};
 })();
+
+;(()=>{const id=location.pathname.match(/\/original\/((?:cover-\d{2}|bm\d+))\/?$/)?.[1];if(!id)return;const main=document.querySelector('.original-page main');if(!main)return;let a=[...main.querySelectorAll('a')].find(x=>x.textContent==='手機壁紙生成');if(!a){a=document.createElement('a');a.className='art-back';a.textContent='手機壁紙生成';main.append(a)}a.href='../../wallpaper/?art='+encodeURIComponent(id)})();
