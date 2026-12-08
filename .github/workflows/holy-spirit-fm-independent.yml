@@ -25,6 +25,8 @@ jobs:
           printf '%s  %s\n' 'd5e2361b5e46f9d33229acae71731f6ad27f7dd2be86c012facd8999cda15486' 'dist/images/cover-10.png' | sha256sum -c -
           git hash-object dist/images/cover-05.png | grep -Fx '17ec1f41bab12c262301f7405b019dc909774d66'
           node --check dist/app.js
+          node --check dist/cross-share.js
+          node --check dist/cross-gift.js
           node --check dist/design-book/book.js
           git rev-parse HEAD > dist/design-book/revision.txt
       - name: Chromium design checks
