@@ -13,8 +13,8 @@ groups=[
 ]
 categories=[c[0] for g in groups for c in g["categories"]]
 assert len(categories)==len(set(categories))==9
-assert len(data["styles"])==318 and {x["category"] for x in data["styles"]}==set(categories)
-assert len({x["id"] for x in data["styles"]})==318
+assert len(data["styles"])==326 and {x["category"] for x in data["styles"]}==set(categories)
+assert len({x["id"] for x in data["styles"]})==326
 css="""<style>
 #atlasCategoryIndex{margin:18px 0 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0 16px}
 #atlasCategoryIndex .aci-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
@@ -77,4 +77,4 @@ js="""<script>
 </script>""".replace("GROUP_DATA",json.dumps(groups,ensure_ascii=False))
 assert s.count("</body>")==1 and 'id="atlasCategoryIndex"' not in s
 p.write_text(s.replace("</body>",css+js+"</body>"),encoding="utf-8")
-print("Category index: 318 entries, 9 categories, 3 domains")
+print("Category index: 326 entries, 9 categories, 3 domains")

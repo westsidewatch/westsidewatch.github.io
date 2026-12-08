@@ -193,6 +193,10 @@ jobs:
           python3 -m pip install Pillow
           python3 -m py_compile research/gospel-atlas-tools/revise_thumbnail_quality.py
           python3 research/gospel-atlas-tools/revise_thumbnail_quality.py atlas-public/index.html
+      - name: Append eight V027 Chinese art and craft styles
+        run: |
+          python3 -m py_compile research/gospel-atlas-tools/extend_v027.py
+          python3 research/gospel-atlas-tools/extend_v027.py atlas-public/index.html
       - name: Add complete nine-category index
         run: |
           python3 -m py_compile research/gospel-atlas-tools/add_category_index.py
@@ -200,21 +204,21 @@ jobs:
       - name: Preserve full thumbnail audit and source inventory
         uses: actions/upload-artifact@v4
         with:
-          name: atlas-thumbnail-audit-v026
+          name: atlas-thumbnail-audit-v027
           path: |
             atlas-public/thumbnail-quality-audit.json
             atlas-public/reference-thumbnail-report.json
           retention-days: 14
       - name: Record actual local coverage
         run: |
-          python3 -c 'import json; d=json.load(open("atlas-public/reference-thumbnail-report.json")); assert d["total"]==318; print("ACTUAL LOCAL THUMBNAILS", d["with_local_thumbnail"], "/ 318"); print("UNRESOLVED", d["unresolved"])'
+          python3 -c 'import json; d=json.load(open("atlas-public/reference-thumbnail-report.json")); assert d["total"]==326; print("ACTUAL LOCAL THUMBNAILS", d["with_local_thumbnail"], "/ 326"); print("UNRESOLVED", d["unresolved"])'
       - name: Deploy isolated stable Cloudflare preview, never main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V026 thumbnail quality revision"
+          npx --yes wrangler@4 pages deploy atlas-public --project-name=westsidewatch-github-io --branch=gospel-atlas --commit-hash="$GITHUB_SHA" --commit-message="Gospel Atlas V027 Chinese art style extension"
       - name: Verify fixed live URL serves exact file
         run: |
           for i in $(seq 1 12); do
@@ -235,21 +239,21 @@ jobs:
           const p=await b.newPage({viewport:{width:1440,height:1000}});
           const errors=[];p.on('pageerror',e=>errors.push(String(e)));
           await p.goto('https://gospel-atlas.westsidewatch-github-io.pages.dev/',{waitUntil:'domcontentloaded',timeout:60000});
-          await p.waitForFunction(()=>document.querySelector('#total')?.textContent.trim()==='318');
+          await p.waitForFunction(()=>document.querySelector('#total')?.textContent.trim()==='326');
           if(await p.locator('#visual').inputValue()!=='')throw Error('Default filter must show all styles');
-          if(await p.locator('#allStylePicker option').count()!==318)throw Error('Complete style picker missing');
+          if(await p.locator('#allStylePicker option').count()!==326)throw Error('Complete style picker missing');
           await p.selectOption('#allStylePicker','187');
           if(!/Brush ink comic/i.test(await p.locator('#output').inputValue()))throw Error('Comic prompt unavailable');
           await p.selectOption('#allStylePicker','318');
           if(!/adhesive tape strips/i.test(await p.locator('#output').inputValue()))throw Error('New style prompt unavailable');
           const visualCount=Number(await p.locator('#visualCount').innerText());
-          if(!Number.isInteger(visualCount)||visualCount<57||visualCount>318)throw Error('Invalid image coverage');
+          if(!Number.isInteger(visualCount)||visualCount<57||visualCount>326)throw Error('Invalid image coverage');
           const reportResponse=await p.request.get('https://gospel-atlas.westsidewatch-github-io.pages.dev/reference-thumbnail-report.json');
           if(!reportResponse.ok())throw Error('Missing thumbnail report');
           const report=await reportResponse.json();
-          if(report.total!==318||report.with_local_thumbnail!==visualCount)throw Error('Actual thumbnail coverage differs from catalogue');
+          if(report.total!==326||report.with_local_thumbnail!==visualCount)throw Error('Actual thumbnail coverage differs from catalogue');
           await p.selectOption('#visual','');
-          const expectedCategories={"手繪媒介":42,"版畫與印刷":40,"手工與立體":33,"古典繪畫":41,"地域與歷史":38,"基督教藝術與工藝":22,"現代藝術與編輯":42,"動畫與漫畫":31,"程序與數位":29};
+          const expectedCategories={"手繪媒介":44,"版畫與印刷":40,"手工與立體":33,"古典繪畫":41,"地域與歷史":44,"基督教藝術與工藝":22,"現代藝術與編輯":42,"動畫與漫畫":31,"程序與數位":29};
           await p.locator('#atlasCategoryIndex').waitFor({state:'visible'});
           if(await p.locator('#atlasCategoryIndex button[data-index-category]').count()!==10)throw Error('Incomplete category index');
           for(const [category,n] of Object.entries(expectedCategories)){
@@ -260,8 +264,8 @@ jobs:
             if(await b.getAttribute('aria-pressed')!=='true')throw Error('Selection state not synced');
           }
           await p.locator('#atlasCategoryIndex button[data-index-category=""]').click();
-          if(!(await p.locator('#count').innerText()).startsWith('318 種風格'))throw Error('All styles unavailable');
-          console.log('CATEGORY INDEX PASS: 3 domains, 9 categories, all 318 styles');
+          if(!(await p.locator('#count').innerText()).startsWith('326 種風格'))throw Error('All styles unavailable');
+          console.log('CATEGORY INDEX PASS: 3 domains, 9 categories, all 326 styles');
           const allIDs=new Set();
           for(let i=0;i<14;i++){
             const ids=await p.locator('#cards [data-act="select"]').evaluateAll(xs=>xs.map(x=>x.dataset.id));
@@ -274,9 +278,9 @@ jobs:
             }
             if(i<13)await p.locator('#pager button').last().click();
           }
-          if(allIDs.size!==318)throw Error('Incomplete visible catalogue '+allIDs.size);
+          if(allIDs.size!==326)throw Error('Incomplete visible catalogue '+allIDs.size);
           await p.locator('[data-review-filter="comicsReviewed"]').click();
-          console.log('ACTUAL THUMBNAILS '+visualCount+'/318; unresolved '+report.missing);
+          console.log('ACTUAL THUMBNAILS '+visualCount+'/326; unresolved '+report.missing);
           await p.locator('[data-review-filter="comicsReviewed"]').click();
           if(await p.locator('#cards [data-act="select"]').count()!==5)throw Error('Comic options count');
           await p.locator('#cards [data-act="select"][data-id="187"]').click();
@@ -304,14 +308,25 @@ jobs:
           await p.locator('[data-act=detail][data-id="318"]').first().click();
           await p.click('#useDetail');
           if(!/adhesive tape strips/i.test(await p.locator('#output').inputValue()))throw Error('318 prompt mismatch');
+          const newWords={'319':'motif-shaped nacre inlays','320':'fitted shell and colored stone shapes','321':'recessed metallic lines','322':'observed plant and bird forms','323':'gesture-led animal silhouettes','324':'contour-defined facial features','325':'uncolored ink-line forms','326':'direct pigment-shaped forms'};
+          await p.fill('#search','');
+          for(const [id,word] of Object.entries(newWords)){
+            await p.selectOption('#allStylePicker',id);
+            if(!(await p.locator('#output').inputValue()).includes(word))throw Error('New style prompt mismatch '+id);
+          }
+          await p.fill('#search','326');
+          await p.locator('[data-act=detail][data-id="326"]').first().click();
+          await p.click('#useDetail');
+          if(!/direct pigment-shaped forms/i.test(await p.locator('#output').inputValue()))throw Error('New catalogue search mismatch');
           if(errors.length)throw Error(errors.join('; '));
           const auditResponse=await p.request.get('https://gospel-atlas.westsidewatch-github-io.pages.dev/thumbnail-quality-audit.json');
           if(!auditResponse.ok())throw Error('Thumbnail audit unavailable');
           const quality=await auditResponse.json();
-          if(quality.inventory.length!==318)throw Error('Incomplete audit inventory');
+          if(quality.inventory.length!==326)throw Error('Incomplete audit inventory');
           console.log('QUALITY VERIFIED REPLACEMENTS '+Object.keys(quality.replacements||{}).length);
           if(quality.not_corrected.length)throw Error('Confirmed wrong thumbnails not corrected: '+quality.not_corrected.join(','));
-          if(report.missing!==0)throw Error('Thumbnail completion not achieved: '+report.with_local_thumbnail+'/318; '+JSON.stringify(report.unresolved));
-          console.log('LIVE BROWSER PASS: 318/318 local reference thumbnails and selectable styles');
+          if(report.unresolved.some(x=>Number(x.id)<=318))throw Error('Original 318 thumbnail regression: '+JSON.stringify(report.unresolved));
+          if(report.missing!==8||report.unresolved.some(x=>Number(x.id)<319||Number(x.id)>326))throw Error('New candidate thumbnail status mismatch');
+          console.log('LIVE BROWSER PASS: 326 selectable styles; 318 legacy thumbnails; 8 new reference-only candidates');
           }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
           JS
