@@ -1,0 +1,47 @@
+name: Festive Emmanuel R6 isolated web proof
+on:
+  push:
+    branches: ['design/festive-emmanuel-r6']
+    paths: ['products/holy-spirit-fm/festive-preview/**','.github/workflows/festive-emmanuel-r6-preview.yml']
+permissions:
+  contents: read
+concurrency:
+  group: festive-emmanuel-r6-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy isolated Holy Spirit FM preview (never main)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          mkdir -p dist
+          cp products/holy-spirit-fm/festive-preview/index.html dist/index.html
+          git rev-parse HEAD > dist/revision.txt
+          printf '/index.html\n  X-Robots-Tag: noindex, nofollow\n/\n  X-Robots-Tag: noindex, nofollow\n' > dist/_headers
+          npx --yes wrangler@4 pages deploy dist --project-name=holy-spirit-fm --branch=festive-emmanuel-r6 --commit-hash="$(git rev-parse HEAD)"
+      - name: Verify live page and font loading
+        run: |
+          origin=https://festive-emmanuel-r6.holy-spirit-fm.pages.dev
+          for i in $(seq 1 12); do
+            actual=$(curl -fsSL "$origin/revision.txt?commit=$(git rev-parse HEAD)" || true)
+            if [ "$actual" = "$(git rev-parse HEAD)" ]; then break; fi
+            sleep 3
+          done
+          test "$actual" = "$(git rev-parse HEAD)"
+          curl -fsSL "$origin/" -o /tmp/festive-live.html
+          grep -q 'data:image/webp;base64,' /tmp/festive-live.html
+          grep -q 'Zhuque Fangsong' /tmp/festive-live.html
+          echo "Verified live preview: $origin/"
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=15000 --dump-dom "$origin/" > /tmp/festive-rendered.html
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/festive-rendered.html').read()
+          m=re.search(r'<p id="status"[^>]*>(.*?)</p>', s)
+          print('Actual browser font result:',m.group(1) if m else 'missing status')
+          assert m and '未載入' not in m.group(1) and m.group(1).count('已載入')==3, 'Font loading gate not passed'
+          PY
