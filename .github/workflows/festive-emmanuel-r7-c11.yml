@@ -1,0 +1,54 @@
+name: Isolated Emmanuel R7 C11 proof
+on:
+  push:
+    branches: ['preview/festive-emmanuel-r7-c11-20261209']
+permissions:
+  contents: read
+concurrency:
+  group: festive-emmanuel-r7-c11-isolated
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify original and create calligraphy material proof
+        run: |
+          mkdir -p /tmp/emmanuel-preview
+          cat preview/festive-emmanuel-r7-c5/art-part-*.b64 | base64 -d > /tmp/emmanuel-preview/art.png
+          printf '%s  %s\n' '27fbe077ce6393f90a258449ab195e7326c106df93fe09c956b1f3da838ef5e4' '/tmp/emmanuel-preview/art.png' | sha256sum -c -
+          python -m pip install Pillow==11.3.0
+          python preview/festive-emmanuel-r7-c10/compose.py preview/festive-emmanuel-r7-c6 /tmp/emmanuel-preview
+          mv /tmp/emmanuel-preview/integrated.png /tmp/emmanuel-preview/c10.png
+          python preview/festive-emmanuel-r7-c11/compose.py preview/festive-emmanuel-r7-c6 /tmp/emmanuel-preview
+          cp preview/festive-emmanuel-r7-c11/index.html /tmp/emmanuel-preview/index.html
+          git rev-parse HEAD > /tmp/emmanuel-preview/revision.txt
+      - name: Deploy only C11 isolated proof
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy /tmp/emmanuel-preview --project-name=holy-spirit-fm --branch=festive-emmanuel-r7-c11 --commit-hash="$(git rev-parse HEAD)"
+      - name: Verify deployed proof
+        run: |
+          origin=https://festive-emmanuel-r7-c11.holy-spirit-fm.pages.dev
+          for i in $(seq 1 12); do
+            actual=$(curl -fsSL -H 'Cache-Control: no-cache' "$origin/revision.txt?commit=$(git rev-parse HEAD)" || true)
+            if [ "$actual" = "$(git rev-parse HEAD)" ]; then
+              for name in index.html art.png integrated.png c10.png contrast.json review.jpg bleed.png straight-scene.png; do
+                curl -fsSL "$origin/$name?commit=$(git rev-parse HEAD)" -o "/tmp/live-$name"
+                cmp "/tmp/emmanuel-preview/$name" "/tmp/live-$name"
+              done
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
