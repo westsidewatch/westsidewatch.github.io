@@ -1,0 +1,79 @@
+name: Export approved Emmanuel C12 share PNG
+on:
+  push:
+    branches: ['preview/festive-emmanuel-c12-share-export-20261209']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Capture exact approved live bookmark with real fonts
+        run: |
+          mkdir -p /tmp/c12-share
+          cat > capture.mjs <<'EOF'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          const base='https://festive-emmanuel-r7-c12.holy-spirit-fm.pages.dev';
+          const revision=(await (await fetch(base+'/revision.txt')).text()).trim();
+          if(revision!=='2a67562c82076fb86ac307496cce6288fbc3d092') throw Error('Wrong source revision '+revision);
+          const browser=await chromium.launch({headless:true});
+          const page=await browser.newPage({viewport:{width:1200,height:1400},deviceScaleFactor:2});
+          await page.goto(base+'/',{waitUntil:'networkidle',timeout:90000});
+          await page.locator('#design').waitFor();
+          await page.evaluate(async()=>{
+            const leaf=document.querySelector('#design');
+            leaf.closest('figure').style.width='362px';
+            const texts=[...leaf.querySelectorAll('.idiom span,.verse .line,.verse small')];
+            for(const el of texts){
+              const font=el.matches('small')?'Cinzel':'Zhuque Fangsong';
+              const loaded=await document.fonts.load('400 24px "'+font+'"',el.textContent);
+              if(!loaded.length||loaded.some(f=>f.status!=='loaded'))throw Error('Font not loaded '+font+' '+el.textContent);
+            }
+            await document.fonts.ready;
+            await Promise.all([...leaf.querySelectorAll('img')].map(i=>i.decode()));
+          });
+          const cdp=await page.context().newCDPSession(page);
+          await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+          const {root}=await cdp.send('DOM.getDocument');
+          const {nodeIds}=await cdp.send('DOM.querySelectorAll',{nodeId:root.nodeId,selector:'#design .idiom span,#design .verse .line,#design .verse small'});
+          if(nodeIds.length!==10)throw Error('Unexpected text node count');
+          const fonts=[];
+          for(const nodeId of nodeIds){
+            const {fonts:actual}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});
+            if(!actual.length || actual.some(f=>!f.isCustomFont))throw Error('Fallback glyphs '+JSON.stringify(actual));
+            fonts.push(actual);
+          }
+          const bounds=await page.locator('#design').boundingBox();
+          if(bounds.width!==362||bounds.height!==1086)throw Error('Wrong dimensions '+JSON.stringify(bounds));
+          await page.locator('#design').screenshot({path:'/tmp/c12-share/Emmanuel-C12-share.png',animations:'disabled',scale:'device'});
+          const bytes=fs.readFileSync('/tmp/c12-share/Emmanuel-C12-share.png');
+          if(bytes.readUInt32BE(16)!==724||bytes.readUInt32BE(20)!==2172)throw Error('Wrong PNG dimensions');
+          fs.writeFileSync('/tmp/c12-share/verification.json',JSON.stringify({source:base,revision,fonts,dimensions:[724,2172]},null,2));
+          console.log(JSON.stringify({revision,fonts,dimensions:[724,2172]}));
+          await browser.close();
+          EOF
+          node capture.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Emmanuel-C12-share-verified
+          path: /tmp/c12-share/
+      - name: Deploy export only to separate preview alias
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4 pages deploy /tmp/c12-share --project-name=holy-spirit-fm --branch=festive-emmanuel-c12-share --commit-hash="$GITHUB_SHA"
+          for i in $(seq 1 12); do
+            if curl -fsSL "https://festive-emmanuel-c12-share.holy-spirit-fm.pages.dev/Emmanuel-C12-share.png?commit=$GITHUB_SHA" -o /tmp/remote.png && cmp /tmp/remote.png /tmp/c12-share/Emmanuel-C12-share.png; then exit 0; fi
+            sleep 5
+          done
+          exit 1
