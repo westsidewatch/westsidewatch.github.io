@@ -39,3 +39,22 @@ Marketing 課程的網站製作、數字營銷、品牌傳播、SEO、社交媒�
 ## 初版狀態
 
 已整理 Day 01–07；現站逐頁自查及實際改造尚未執行。後續課程持續更新本入口或其下分冊，並將驗證成果回寫相關工程及編輯規範。
+
+## Day 08｜E-commerce Website Development
+
+日期：2026-12-09（Toronto）｜增補 v1.1
+
+來源：Day 08-WPC Review Quiz 20 題；未回讀課堂簡報，PayPal 為選項推定答案。以下為知識轉化建議，尚未實施或驗證。
+
+| 知識 | 西望／聖靈 FM 應用 |
+|---|---|
+| Catalog / listing / categories | 十冊及節慶書籤目錄；按冊、主題、經文分類；展示名稱、價格（如已確定）、正反面、尺寸、材質及真實圖像 |
+| Inventory | 單張、單冊、套裝、批次與可售庫存；避免超賣 |
+| Store setup / shipping / tax | 明確 CAD、配送區域、固定費率適用範圍、取貨、稅務適用性；結帳前公開總費用 |
+| Cart / checkout / payment gateway | 如獲批准開通銷售，採安全託管支付、可見購物車、簡潔結帳；不自行保存卡號 |
+| Product page / lifestyle images | 真實產品照片、書籤在聖經或書籍中的使用情境；清楚介紹讀者價值及經文背景 |
+| Trust / SSL-TLS | HTTPS、真實出版資訊、透明價格與配送政策；安全標誌須有事實依據 |
+| CTA / mobile / abandonment | 手機可操作、購買入口清楚、減少結帳摩擦及隱藏費用；匿名分析須符合隱私要求 |
+| Upselling / cross-selling | 單張升級整冊屬 upselling；浪子回頭與耶和華是我的產業屬關聯推薦，神學與福音價值優先，不強迫購買 |
+
+WooCommerce 與 WordPress 為課程案例，不構成西望平台遷移決策。現階段先完善出版品資料模型與展示規範；支付、稅務、庫存及配送須在正式銷售前另行確認並測試。本次僅知識歸檔，不開通交易、不設定售價、不變更公開網站。
