@@ -1,0 +1,49 @@
+name: Isolated Emmanuel R7 C5 preview
+on:
+  push:
+    branches: ['preview/festive-emmanuel-r7-c5-20261209']
+    paths: ['preview/festive-emmanuel-r7-c5/**', '.github/workflows/festive-emmanuel-r7-c5.yml']
+permissions:
+  contents: read
+concurrency:
+  group: festive-emmanuel-r7-c5-isolated
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble and verify unchanged artwork
+        run: |
+          mkdir -p /tmp/emmanuel-preview
+          cat preview/festive-emmanuel-r7-c5/art-part-*.b64 | base64 -d > /tmp/emmanuel-preview/art.png
+          printf '%s  %s\n' '27fbe077ce6393f90a258449ab195e7326c106df93fe09c956b1f3da838ef5e4' '/tmp/emmanuel-preview/art.png' | sha256sum -c -
+          cp preview/festive-emmanuel-r7-c5/index.html /tmp/emmanuel-preview/index.html
+          git rev-parse HEAD > /tmp/emmanuel-preview/revision.txt
+      - name: Deploy only the isolated bookmark preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy /tmp/emmanuel-preview --project-name=holy-spirit-fm --branch=festive-emmanuel-r7-c5 --commit-hash="$(git rev-parse HEAD)"
+      - name: Verify live new revision and actual artwork
+        run: |
+          origin=https://festive-emmanuel-r7-c5.holy-spirit-fm.pages.dev
+          for i in $(seq 1 12); do
+            actual=$(curl -fsSL -H 'Cache-Control: no-cache' "$origin/revision.txt?commit=$(git rev-parse HEAD)" || true)
+            if [ "$actual" = "$(git rev-parse HEAD)" ]; then
+              curl -fsSL "$origin/?commit=$(git rev-parse HEAD)" -o /tmp/live-index.html
+              cmp /tmp/emmanuel-preview/index.html /tmp/live-index.html
+              curl -fsSL "$origin/art.png?commit=$(git rev-parse HEAD)" -o /tmp/live-art.png
+              cmp /tmp/emmanuel-preview/art.png /tmp/live-art.png
+              echo "Verified new live preview: $origin/"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
