@@ -31,7 +31,7 @@ jobs:
           await page.locator('#design').waitFor();
           await page.evaluate(async()=>{
             const leaf=document.querySelector('#design');
-            leaf.closest('figure').style.width='362px';
+            Object.assign(leaf.closest('figure').style,{width:'362px',position:'absolute',left:'0px',top:'0px',margin:'0px'});
             const texts=[...leaf.querySelectorAll('.idiom span,.verse .line,.verse small')];
             for(const el of texts){
               const font=el.matches('small')?'Cinzel':'Zhuque Fangsong';
@@ -54,9 +54,10 @@ jobs:
           }
           const bounds=await page.locator('#design').boundingBox();
           if(bounds.width!==362||bounds.height!==1086)throw Error('Wrong dimensions '+JSON.stringify(bounds));
-          await page.locator('#design').screenshot({path:'/tmp/c12-share/Emmanuel-C12-share.png',animations:'disabled',scale:'device'});
+          if(bounds.x!==0||bounds.y!==0)throw Error('Noninteger capture origin '+JSON.stringify(bounds));
+          await page.screenshot({path:'/tmp/c12-share/Emmanuel-C12-share.png',clip:{x:0,y:0,width:362,height:1086},animations:'disabled',scale:'device'});
           const bytes=fs.readFileSync('/tmp/c12-share/Emmanuel-C12-share.png');
-          if(bytes.readUInt32BE(16)!==724||bytes.readUInt32BE(20)!==2172)throw Error('Wrong PNG dimensions');
+          if(bytes.readUInt32BE(16)!==724||bytes.readUInt32BE(20)!==2172)throw Error('Wrong PNG dimensions '+bytes.readUInt32BE(16)+'x'+bytes.readUInt32BE(20));
           fs.writeFileSync('/tmp/c12-share/verification.json',JSON.stringify({source:base,revision,fonts,dimensions:[724,2172]},null,2));
           console.log(JSON.stringify({revision,fonts,dimensions:[724,2172]}));
           await browser.close();
