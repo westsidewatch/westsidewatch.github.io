@@ -29,7 +29,7 @@ async function decodeImage(locator) {
       for(const id of ['bp-1-01','bp-1-02']){
         await og.goto('http://127.0.0.1:4173/festive/'+id+'/share-card.html',{waitUntil:'load'});
         await og.evaluate(async()=>{const img=new Image();img.src='/images/festive/five-flower-corners.webp';await img.decode();await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]);});
-        await og.locator('.festive-social-card').screenshot({path:'dist/images/festive/share-'+id+'.png',timeout:15000});
+        await decodeImage(og.locator('.festive-social-composition img'));await og.locator('.festive-social-card').screenshot({path:'dist/images/festive/share-'+id+'.png',timeout:15000});
       }
     } finally {await og.close()}
     for (const width of [1440, 390]) {
@@ -47,9 +47,9 @@ async function decodeImage(locator) {
         assert((await page.locator('.festive-recommendation .festive-corner-art span').first().evaluate(el=>getComputedStyle(el).backgroundImage)).includes('five-flower-corners.webp'));
         assert.equal(await page.locator('#festive .festive-scripture blockquote p').count(),5);
         assert((await page.locator('#festive .festive-scripture').innerText()).includes('是不能奪去的'));
-        assert.equal(await page.locator('#festive .festive-pearl-rule').count(),2);
+        assert.equal(await page.locator('#festive .festive-pearl-rule').count(),5);
         assert((await page.locator('#festive .festive-essay').innerText()).includes('馬大！馬大！'));
-        assert.equal(await page.locator('#festive img').count(),2);
+        assert.equal(await page.locator('#festive img').count(),2);assert.equal(await page.locator('#festive img[src$="-front.jpg"]').count(),2);assert(!(await page.locator('#festive .festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
         assert.equal(await page.locator('#festive .festive-type').count(),18);
         for (const img of await page.locator('#festive img').all()) await decodeImage(img);
         console.log('festive navigation', width);
@@ -79,6 +79,18 @@ async function decodeImage(locator) {
         console.log('festive sharing', width);
         await page.locator('#festive .cross-share-button').first().click();
         assert(await page.locator('.festive-share-reading').isVisible());
+        const dlg=page.locator('#hs-platform-share');
+        assert.equal(await dlg.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(144, 61, 50)');
+        assert.equal(await dlg.locator('.hs-card').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(144, 61, 50)');
+        assert.equal(await dlg.locator('.hs-floral-icon').count(),10);
+        assert.equal(await dlg.locator('.hs-festive-rule').count(),3);
+        assert.equal(await dlg.locator('.hs-festive-spread img').count(),2);
+        assert(!(await dlg.locator('.festive-share-reading').innerText()).includes('—— 路加福音 10:38–42'));
+        for(const im of await dlg.locator('.hs-festive-spread img').all())await decodeImage(im);
+        assert(await dlg.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+        await dlg.screenshot({path:'festive-dialog-'+width+'.png',timeout:15000});
+        await dlg.evaluate(e=>e.scrollTop=e.querySelector('.hs-festive-actions').offsetTop);
+        await dlg.screenshot({path:'festive-dialog-platforms-'+width+'.png',timeout:15000});
         assert.equal(await page.locator('.festive-share-reading .festive-scripture blockquote p').count(),5);
         assert.equal(await page.locator('.festive-share-banner .festive-corner-art span').count(),4);
         assert((await page.locator('.festive-share-reading').innerText()).includes('我們都是主所愛的馬大'));
@@ -92,7 +104,7 @@ async function decodeImage(locator) {
         for (const id of ['bp-1-01','bp-1-02']) {
           console.log('festive detail', width, id);
           await page.goto('http://127.0.0.1:4173/festive/'+id+'/', {waitUntil:'domcontentloaded'});
-          await decodeImage(page.locator('.festive-original'));
+          await decodeImage(page.locator('.festive-bookmark-front'));await decodeImage(page.locator('.festive-bookmark-back'));assert.equal(await page.locator('.festive-original').count(),0);assert(!(await page.locator('.festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
           assert.equal(await page.locator('.festive-share-hero .festive-corner-art span').count(),4);
           assert((await page.locator('.festive-share-hero .festive-corner-art span').first().evaluate(el=>getComputedStyle(el).backgroundImage)).includes('five-flower-corners.webp'));
           assert.equal(await page.locator('main .festive-scripture blockquote p').count(),5);

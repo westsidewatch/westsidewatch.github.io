@@ -53,3 +53,61 @@
 .festive-social-card .kicker{color:#F1EFE7;font-size:19px;letter-spacing:.13em}
 .festive-social-card .card-verse{font-size:18px;color:#ead2aa}
 @media(max-width:650px){.festive-recommendation{min-height:350px;padding:72px 8%}.festive-heading{max-width:75vw}.festive-share-hero{min-height:320px;padding:70px 12%}.festive-corner-art span{width:44%}.festive-pearl-exhibit{left:5vw;right:5vw;top:10px}.festive-scripture blockquote{padding:0}.festive-share-banner .festive-corner-art span{width:42%}}
+
+/* R04 — full red-lacquer festive share edition, using approved inlay flowers. */
+#hs-platform-share.is-festive{--card-red:#F1EFE7;--card-green:#F1EFE7;--card-paper:#903D32;--card-gold:#d7b778;width:min(92vw,790px);max-width:92vw;max-height:92dvh;background:#903D32;background-image:none;color:#F1EFE7;border:1px solid #d7b778;border-radius:6px;scrollbar-color:#d7b778 #903D32}
+#hs-platform-share.is-festive::backdrop{background:#281512cf}
+#hs-platform-share.is-festive .hs-card{margin:7px;padding:clamp(15px,3vw,34px);border:1px solid #d7b778;border-radius:2px;background:#903D32;color:#F1EFE7}
+#hs-platform-share.is-festive .hs-card:before{border:1px solid #d7b77855;border-radius:0;inset:4px}
+#hs-platform-share.is-festive .hs-close{color:#F1EFE7;background:#903D32;border:1px solid #d7b778;border-radius:50%;width:44px;height:44px;top:10px;right:10px}
+#hs-platform-share.is-festive .hs-heading h2{font-size:clamp(17px,2.5vw,23px);color:#F1EFE7;letter-spacing:.12em;margin:.4em auto}
+#hs-platform-share.is-festive :is(.hs-name,.hs-crown,.hs-thread-top,.hs-thread-knot,.hs-seed-sprig,.hs-botanical){display:none}
+#hs-platform-share.is-festive .festive-share-banner{min-height:clamp(180px,36vw,270px);padding:36px 19%;margin:0 auto 1.3em;width:100%;box-sizing:border-box}
+#hs-platform-share.is-festive .festive-share-banner p{position:relative;color:#F1EFE7}
+#hs-platform-share.is-festive .festive-share-banner p:first-of-type{font-size:clamp(10px,1.8vw,14px);letter-spacing:.12em}
+#hs-platform-share.is-festive .festive-share-banner p:last-of-type{font-size:clamp(30px,5vw,54px);letter-spacing:.12em;line-height:1.3}
+#hs-platform-share.is-festive .hs-festive-works{display:grid;grid-template-columns:minmax(130px,.75fr) 1fr;gap:clamp(12px,3vw,32px);align-items:center;margin:0 auto 1.6rem}
+#hs-platform-share.is-festive .hs-festive-spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:190px;margin:auto}
+#hs-platform-share.is-festive .hs-festive-spread img{display:block;width:100%;height:auto;aspect-ratio:1/3;object-fit:contain;box-shadow:0 3px 9px #34171066}
+#hs-platform-share.is-festive .hs-festive-summary h3{color:#F1EFE7;font-weight:400;font-size:clamp(18px,3vw,25px);margin:0 0 .6em}
+#hs-platform-share.is-festive .hs-festive-summary p{font-size:clamp(14px,1.8vw,17px);line-height:1.8}
+#hs-platform-share.is-festive :is(.hs-festive-summary a,.hs-editions a,.festive-share-reading button){color:#F1EFE7;border:1px solid #d7b778;border-radius:2px;background:transparent;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.45em .8em;text-decoration:none}
+#hs-platform-share.is-festive .hs-editions a[hidden]{display:none}
+#hs-platform-share.is-festive .hs-festive-rule{margin:1.4rem auto;max-width:none}
+#hs-platform-share.is-festive .hs-festive-rule svg{width:32px}
+#hs-platform-share.is-festive .hs-label{color:#ead2aa;letter-spacing:.11em;margin:.4em 0 .8em}
+#hs-platform-share.is-festive .hs-label:before,#hs-platform-share.is-festive .hs-label:after{background:linear-gradient(to right,transparent,#d7b778)}
+#hs-platform-share.is-festive .hs-grid a,#hs-platform-share.is-festive .hs-grid button{color:#F1EFE7!important;background:transparent!important;min-height:96px;border:0;box-shadow:none;font-size:clamp(11px,1.5vw,14px);gap:5px}
+#hs-platform-share.is-festive .hs-floral-icon{position:relative;isolation:isolate;width:clamp(65px,10vw,88px);height:clamp(64px,10vw,86px);display:grid;place-items:center;flex:none}
+#hs-platform-share.is-festive .hs-floral-icon:before,#hs-platform-share.is-festive .hs-floral-icon:after{content:"";position:absolute;width:78%;aspect-ratio:1734/907;background-image:url('images/festive/five-flower-corners.webp');background-size:200% 200%;background-repeat:no-repeat;pointer-events:none;z-index:1}
+#hs-platform-share.is-festive .hs-floral-icon:before{left:-4%;top:0;background-position:left top}
+#hs-platform-share.is-festive .hs-floral-icon:after{right:-4%;bottom:0;background-position:right bottom}
+#hs-platform-share.is-festive .hs-floral-icon[data-flower="1"]:before{background-position:right top}
+#hs-platform-share.is-festive .hs-floral-icon[data-flower="1"]:after{background-position:left bottom}
+#hs-platform-share.is-festive .hs-floral-icon[data-flower="2"]:before{background-position:left bottom}
+#hs-platform-share.is-festive .hs-floral-icon[data-flower="2"]:after{background-position:right top}
+#hs-platform-share.is-festive .hs-floral-icon[data-flower="3"]:before{background-position:right bottom}
+#hs-platform-share.is-festive .hs-floral-icon[data-flower="3"]:after{background-position:left top}
+#hs-platform-share.is-festive .hs-seed-icon{width:76%;height:76%;color:#F1EFE7;position:relative;z-index:2;stroke-width:3.4}
+#hs-platform-share.is-festive .hs-seed-icon>path:first-child,#hs-platform-share.is-festive .hs-seed-icon>path:nth-child(2){stroke:#d7b778}
+#hs-platform-share.is-festive .hs-mini-landscape{display:none}
+#hs-platform-share.is-festive .festive-share-reading{color:#F1EFE7;font-size:clamp(15px,2vw,18px);line-height:1.95;max-width:42em;margin:auto;padding:.6em .3em}
+#hs-platform-share.is-festive .festive-share-reading h3{text-align:center;font-size:clamp(22px,3vw,30px);font-weight:400}
+#hs-platform-share.is-festive .festive-share-reading .festive-scripture{font-size:1em;margin:1.7em auto}
+#hs-platform-share.is-festive .festive-scripture figcaption,#hs-platform-share.is-festive .festive-scripture sup{color:#ead2aa}
+#hs-platform-share.is-festive .festive-share-reading details{border-block:1px solid #d7b77888;padding:.75em 0}
+#hs-platform-share.is-festive .festive-share-reading summary{color:#ead2aa}
+#hs-platform-share.is-festive :is(.hs-motto,.hs-motto small,.hs-status){color:#F1EFE7}
+#hs-platform-share.is-festive .hs-festive-footer{font-size:11px;text-align:center;letter-spacing:.13em;margin:1.4em auto .5em;color:#ead2aa}
+#hs-platform-share.is-festive :is(input,textarea){background:#903D32;color:#F1EFE7;border:1px solid #d7b778;width:100%;box-sizing:border-box}
+.festive-volume h3{border-bottom:0;padding-bottom:0}.festive-volume-rule{max-width:none;margin:1.4rem auto 2rem}
+.festive-bookmark-display{text-align:center;margin:2.5rem auto 3rem}
+.festive-bookmark-spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,4vw,40px);max-width:650px;margin:1.5rem auto}
+.festive-bookmark-spread figure{margin:0;min-width:0}
+.festive-bookmark-spread img{display:block;width:100%;height:auto;aspect-ratio:1/3;object-fit:contain;box-shadow:0 6px 22px #34171066}
+.festive-bookmark-spread figcaption{color:#ead2aa;font-size:clamp(12px,1.5vw,15px);margin:.6rem auto}
+.festive-art-link{display:inline-block;margin:1rem auto;padding:.5rem 1rem;border:1px solid #d7b778;text-decoration:none}
+.festive-social-card{padding:70px 140px}
+.festive-social-composition{display:grid;grid-template-columns:150px 1fr;gap:45px;align-items:center;position:relative}
+.festive-social-composition>img{width:150px;height:450px;object-fit:contain;box-shadow:0 4px 20px #34171066}
+@media(max-width:600px){#hs-platform-share.is-festive{width:calc(100% - 12px);max-width:calc(100% - 12px);max-height:94dvh}#hs-platform-share.is-festive .hs-card{margin:4px;padding:13px 10px 20px}#hs-platform-share.is-festive .hs-festive-works{grid-template-columns:1fr;gap:14px}#hs-platform-share.is-festive .hs-festive-spread{max-width:155px}#hs-platform-share.is-festive .hs-festive-summary{text-align:center}#hs-platform-share.is-festive .hs-floral-icon{width:61px;height:61px}#hs-platform-share.is-festive .hs-grid a,#hs-platform-share.is-festive .hs-grid button{min-height:81px}}
