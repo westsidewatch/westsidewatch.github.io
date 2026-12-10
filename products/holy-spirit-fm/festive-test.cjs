@@ -93,6 +93,24 @@ async function decodeImage(locator) {
         assert.equal(await dlg.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(144, 61, 50)');
         assert.equal(await dlg.locator('.hs-card').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(144, 61, 50)');
         assert.equal(await dlg.locator('.hs-floral-icon').count(),10);
+        await page.waitForFunction(()=>document.querySelector('#hs-platform-share [data-hs-save]')?.href?.startsWith('blob:'));
+        const assist=dlg.locator('.hs-share-assist');
+        await page.evaluate(()=>{Object.defineProperty(navigator,'share',{value:undefined,configurable:true});Object.defineProperty(navigator,'canShare',{value:()=>false,configurable:true});Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.__festiveCopied=t},write:async()=>{throw Error('denied')}},configurable:true})});
+        await dlg.locator('[data-hs-native]').click();
+        assert(await assist.isVisible());
+        assert((await assist.innerText()).includes('不支援直接分享圖片'));
+        assert((await assist.locator('a[download]').getAttribute('href')).startsWith('blob:'));
+        await dlg.locator('[data-hs-wechat]').click();
+        assert((await assist.innerText()).includes('網頁不能直接代為發布朋友圈'));
+        await assist.getByRole('button',{name:'複製福音文案與連結'}).click();
+        await page.waitForFunction(()=>window.__festiveCopied?.includes('不可少的只有一件')&&window.__festiveCopied?.includes('http'));
+        await assist.getByRole('button',{name:'複製分享圖片'}).click();
+        assert((await assist.innerText()).includes('不允許複製圖片'));
+        await page.evaluate(()=>{Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});Object.defineProperty(navigator,'share',{value:async data=>{window.__festiveNative=[data.files[0].size,data.text,data.url]},configurable:true})});
+        await dlg.locator('[data-hs-native]').click();
+        await page.waitForFunction(()=>window.__festiveNative?.[0]>0&&window.__festiveNative[1].includes('不可少的只有一件'));
+        assert((await assist.innerText()).includes('已完成系統分享操作'));
+        await page.screenshot({path:'festive-share-assist-'+width+'.png',timeout:15000});
         assert(await dlg.locator('.hs-seed-icon').evaluateAll(icons=>icons.every(svg=>{
           const outer=svg.querySelector('path'),mark=svg.querySelector('path:nth-of-type(3)');
           return mark&&getComputedStyle(outer).transform==='none'&&Math.abs(new DOMMatrix(getComputedStyle(mark).transform).a-.8)<.01;

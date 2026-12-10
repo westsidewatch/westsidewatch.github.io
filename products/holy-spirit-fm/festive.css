@@ -118,3 +118,13 @@
 @media(max-width:780px){#volumes>.festive-boundary-rule{left:5vw;right:5vw}}
 /* The platform mark is subordinate to the lacquer flower and seed window. */
 #hs-platform-share.is-festive .hs-seed-icon>path:nth-of-type(n+3),#hs-platform-share.is-festive .hs-seed-icon>circle{transform:translate(10px,10.4px) scale(.8);transform-origin:0 0;transform-box:view-box;stroke-width:3.4}
+
+/* R06 — immediately visible sharing assistance, scoped to festive edition. */
+#hs-platform-share.is-festive .hs-share-assist:not([hidden]){border:1px solid #d7b778;margin:.8rem 0 1.2rem;padding:clamp(12px,2vw,20px);text-align:left;color:#F1EFE7}
+#hs-platform-share .hs-share-assist[hidden],#hs-platform-share .hs-share-assist textarea[hidden]{display:none}
+#hs-platform-share.is-festive .hs-share-assist h3{font-size:1.05rem;font-weight:400;color:#ead2aa;margin:0 0 .6em}
+#hs-platform-share.is-festive .hs-share-assist p{font-size:.86rem;line-height:1.7;margin:.5em 0}
+#hs-platform-share.is-festive .hs-assist-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#hs-platform-share.is-festive .hs-assist-actions :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border:1px solid #d7b778;background:transparent;color:#F1EFE7;font:inherit;font-size:.78rem;text-decoration:none}
+#hs-platform-share.is-festive .hs-assist-actions :is(a[aria-disabled="true"],button:disabled){opacity:.45;pointer-events:none}
+#hs-platform-share.is-festive .hs-share-assist textarea{min-height:100px;margin-top:10px;font:inherit;font-size:.8rem}
