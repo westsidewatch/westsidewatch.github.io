@@ -24,6 +24,14 @@ async function decodeImage(locator) {
 (async () => {
   const browser = await chromium.launch();
   try {
+    const og=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
+    try {
+      for(const id of ['bp-1-01','bp-1-02']){
+        await og.goto('http://127.0.0.1:4173/festive/'+id+'/share-card.html',{waitUntil:'load'});
+        await og.evaluate(async()=>{const img=new Image();img.src='/images/festive/five-flower-corners.webp';await img.decode();await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]);});
+        await og.locator('.festive-social-card').screenshot({path:'dist/images/festive/share-'+id+'.png',timeout:15000});
+      }
+    } finally {await og.close()}
     for (const width of [1440, 390]) {
       console.log('festive viewport', width);
       const page = await browser.newPage({viewport:{width,height:900}});
@@ -35,7 +43,11 @@ async function decodeImage(locator) {
         assert.equal(await page.locator('.scroll-index .index-leaf').nth(1).getAttribute('href'),'#festive');
         assert(await page.evaluate(()=>document.querySelector('#festive').compareDocumentPosition(document.querySelector('#volumes')) & Node.DOCUMENT_POSITION_FOLLOWING));
         assert.equal(await page.locator('#festive').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(144, 61, 50)');
-        assert((await page.locator('.festive-recommendation').evaluate(el=>getComputedStyle(el).backgroundImage)).includes('pearl-starlight.svg'));
+        assert.equal(await page.locator('.festive-recommendation .festive-corner-art span').count(),4);
+        assert((await page.locator('.festive-recommendation .festive-corner-art span').first().evaluate(el=>getComputedStyle(el).backgroundImage)).includes('five-flower-corners.webp'));
+        assert.equal(await page.locator('#festive .festive-scripture blockquote p').count(),5);
+        assert((await page.locator('#festive .festive-scripture').innerText()).includes('是不能奪去的'));
+        assert.equal(await page.locator('#festive .festive-pearl-rule').count(),2);
         assert((await page.locator('#festive .festive-essay').innerText()).includes('馬大！馬大！'));
         assert.equal(await page.locator('#festive img').count(),2);
         assert.equal(await page.locator('#festive .festive-type').count(),18);
@@ -67,6 +79,8 @@ async function decodeImage(locator) {
         console.log('festive sharing', width);
         await page.locator('#festive .cross-share-button').first().click();
         assert(await page.locator('.festive-share-reading').isVisible());
+        assert.equal(await page.locator('.festive-share-reading .festive-scripture blockquote p').count(),5);
+        assert.equal(await page.locator('.festive-share-banner .festive-corner-art span').count(),4);
         assert((await page.locator('.festive-share-reading').innerText()).includes('我們都是主所愛的馬大'));
         assert((await page.locator('.festive-share-reading').innerText()).includes('馬大！馬大！'));
         assert((await page.locator('[data-platform="whatsapp"]').getAttribute('href')).includes(encodeURIComponent('不可少的只有一件')));
@@ -79,7 +93,10 @@ async function decodeImage(locator) {
           console.log('festive detail', width, id);
           await page.goto('http://127.0.0.1:4173/festive/'+id+'/', {waitUntil:'domcontentloaded'});
           await decodeImage(page.locator('.festive-original'));
-          assert((await page.locator('.festive-share-hero').evaluate(el=>getComputedStyle(el).backgroundImage)).includes('pearl-starlight.svg'));
+          assert.equal(await page.locator('.festive-share-hero .festive-corner-art span').count(),4);
+          assert((await page.locator('.festive-share-hero .festive-corner-art span').first().evaluate(el=>getComputedStyle(el).backgroundImage)).includes('five-flower-corners.webp'));
+          assert.equal(await page.locator('main .festive-scripture blockquote p').count(),5);
+          await page.locator('.festive-share-hero').screenshot({path:'festive-share-'+id+'-'+width+'.png',timeout:15000});
           assert((await page.locator('.festive-essay').innerText()).includes('馬大！馬大！'));
           await page.locator('.cross-share-button').click();
           assert(await page.locator('.festive-share-reading').isVisible());
@@ -87,11 +104,7 @@ async function decodeImage(locator) {
         console.log('festive viewport passed',width);
       } finally { await page.close(); }
     }
-    const og=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
-    try {
-      await og.goto('http://127.0.0.1:4173/images/festive/pearl-starlight.svg');
-      await og.screenshot({path:'dist/images/festive/share-background.png',timeout:15000});
-    } finally { await og.close(); }
+    // Social cards are rendered before the exhibition checks below, using the same live art/CSS.
   } finally { await browser.close(); }
   console.log('Radiance desktop/mobile exhibition and Gospel share checks passed');
 })().catch(error=>{console.error(error);process.exit(1)});

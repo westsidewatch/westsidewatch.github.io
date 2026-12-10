@@ -17,3 +17,39 @@
 .festive-share-hero p{margin:.35rem 0;color:#F1EFE7}
 .festive-share-page main{width:min(92%,860px)}
 @media(max-width:650px){.festive-recommendation{margin:0 -3vw 2rem;min-height:300px;background-size:auto 100%;padding:40px 10px}.festive-heading{max-width:68vw}.festive-heading .kicker{font-size:10px}.festive-heading h2{font-size:58px}.festive-share-hero{background-size:auto 100%;padding:30px 18%;min-height:270px}.festive-share-hero .kicker{font-size:11px}}
+
+/* R03: actual author-approved five-flower inlay artwork; independent corner scale. */
+.festive-recommendation,.festive-share-hero,.festive-share-banner,.festive-social-card{background:#903D32;isolation:isolate;position:relative;overflow:hidden;color:#F1EFE7}
+.festive-recommendation,.festive-share-hero{background-image:none}
+.festive-corner-art{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.festive-corner-art span{position:absolute;width:min(46%,540px);aspect-ratio:1734/907;background-image:url('images/festive/five-flower-corners.webp');background-repeat:no-repeat;background-size:200% 200%;opacity:1}
+.festive-corner-art span:nth-child(1){top:0;left:0;background-position:0 0}
+.festive-corner-art span:nth-child(2){top:0;right:0;background-position:100% 0}
+.festive-corner-art span:nth-child(3){bottom:0;left:0;background-position:0 100%}
+.festive-corner-art span:nth-child(4){bottom:0;right:0;background-position:100% 100%}
+.festive-recommendation{min-height:clamp(310px,44vw,590px);padding:64px 15%}
+.festive-heading{max-width:46vw}
+.festive-share-hero{min-height:clamp(285px,44vw,430px);padding:65px 22%}
+.festive-share-hero>p,.festive-share-hero>h1{position:relative}
+.festive-pearl-rule{display:flex;align-items:center;gap:0;color:#d7b778;margin:2.1rem auto;max-width:760px;pointer-events:none}
+.festive-pearl-rule:before,.festive-pearl-rule:after{content:"";display:block;flex:1;height:1px;background:#d7b778}
+.festive-pearl-rule svg{width:clamp(30px,4vw,48px);height:auto;display:block;flex:none;margin-inline:-1px}
+.festive-pearl-exhibit{position:absolute;left:8vw;right:8vw;top:14px;margin:0;max-width:none}
+.festive-scripture{margin:0 auto 2rem;max-width:42em;text-align:left;font-size:clamp(16px,1.5vw,20px);line-height:2;color:inherit}
+.festive-scripture figcaption{font-size:.82em;letter-spacing:.1em;color:#ead2aa;margin-bottom:1em;text-align:center}
+.festive-scripture figcaption span{font-size:.8em;margin-inline:.6em}
+.festive-scripture blockquote{margin:0;padding:0 clamp(6px,1.8vw,18px);border:0}
+.festive-scripture p{margin:.55em 0}
+.festive-scripture sup{display:inline-block;vertical-align:super;font-size:.65em;line-height:1;margin-right:.45em;color:#ead2aa}
+#hs-platform-share.is-festive .festive-share-banner{text-align:center;padding:32px 20%;min-height:200px;display:grid;place-content:center;margin:.5rem 0}
+#hs-platform-share.is-festive .festive-share-banner p{margin:.25rem 0;color:#F1EFE7;font-size:1rem}
+#hs-platform-share.is-festive .hs-botanical{display:none}
+#hs-platform-share.is-festive .festive-scripture{font-size:.9em;margin:1rem 0}
+#hs-platform-share.is-festive .festive-scripture figcaption,#hs-platform-share.is-festive .festive-scripture sup{color:#903D32}
+.festive-social-card{width:1200px;height:630px;display:grid;place-content:center;text-align:center;padding:120px 305px;box-sizing:border-box;font-family:var(--zh,serif)}
+.festive-social-card .festive-corner-art span{width:46%;max-width:none}
+.festive-social-card h1{font-size:60px;font-weight:400;letter-spacing:.13em;margin:.35em 0}
+.festive-social-card p{font-size:25px;line-height:1.65;margin:.35em 0}
+.festive-social-card .kicker{color:#F1EFE7;font-size:19px;letter-spacing:.13em}
+.festive-social-card .card-verse{font-size:18px;color:#ead2aa}
+@media(max-width:650px){.festive-recommendation{min-height:350px;padding:72px 8%}.festive-heading{max-width:75vw}.festive-share-hero{min-height:320px;padding:70px 12%}.festive-corner-art span{width:44%}.festive-pearl-exhibit{left:5vw;right:5vw;top:10px}.festive-scripture blockquote{padding:0}.festive-share-banner .festive-corner-art span{width:42%}}

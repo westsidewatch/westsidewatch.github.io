@@ -34,6 +34,9 @@ jobs:
             rm "$tmp"
             echo "27fbe077ce6393f90a258449ab195e7326c106df93fe09c956b1f3da838ef5e4  dist/images/festive/emmanuel.png" | sha256sum -c -
             echo "6265227f693636ff99b9e2cfb12db2e9f4a2346ef999d81bbe26ce6fc36b9319  dist/images/festive/five-blessings.webp" | sha256sum -c -
+            if [ -f dist/images/festive/five-flower-corners.webp ]; then
+              echo "ba2090f30bb34897402739c6491bf4f50d91bf229b16ca3cc662d8b0bd05aa01  dist/images/festive/five-flower-corners.webp" | sha256sum -c -
+            fi
             node --check dist/festive.js
             node --check dist/festive-data.js
           fi
