@@ -58,3 +58,28 @@ Marketing 課程的網站製作、數字營銷、品牌傳播、SEO、社交媒�
 | Upselling / cross-selling | 單張升級整冊屬 upselling；浪子回頭與耶和華是我的產業屬關聯推薦，神學與福音價值優先，不強迫購買 |
 
 WooCommerce 與 WordPress 為課程案例，不構成西望平台遷移決策。現階段先完善出版品資料模型與展示規範；支付、稅務、庫存及配送須在正式銷售前另行確認並測試。本次僅知識歸檔，不開通交易、不設定售價、不變更公開網站。
+
+## Day 09｜Search Engine Optimization
+
+日期：2026-12-10（Toronto）｜增補 v1.2
+
+來源：Day 09-WPC Review Quiz 20 題。以下為課程知識轉化及待驗證工程規範，不代表現站已實施。
+
+| 知識 | 西望應用與驗收 |
+|---|---|
+| Organic traffic / keywords | 研究中文與英文福音搜尋意圖；以原創、有價值內容回應，不堆砌關鍵詞 |
+| Title / meta description / headings | 每個可索引頁面具獨立描述性 title、摘要及語義標題；H1 不必改變既有視覺語言 |
+| Clean URLs / internal links | 穩定網址、經文與書卷關聯、死鏈檢查；改址須規劃重定向 |
+| XML sitemap / crawling / indexing | 檢查各正式站 sitemap、robots、canonical、HTTP 狀態及索引策略；排除隔離預覽與不宜公開內容；sitemap 不保證索引 |
+| Images / alt / performance | 描述性替代文字，裝飾圖使用空 alt；響應式圖像、適當壓縮、保留藝術原檔；測量 Core Web Vitals，避免犧牲藝術品質 |
+| Mobile / HTTPS | 實測手機閱讀、鍵盤與觸控、TLS、混合內容及正式網址 |
+| Search Console / Analytics | 經授權核查站點所有權、索引及搜尋成效；匿名流量分析須符合隱私與同意要求；不擅自加入追蹤 |
+| Metrics / continuous SEO | 以曝光、點擊、CTR、自然搜尋流量、索引及效能建立基線，持續核查；不以商業轉化率取代福音事工宗旨 |
+
+### 產品映射
+
+主站：教會資訊及本地搜尋；ONE 查經：書卷章節及主題；以馬忤斯：史地與釋經；橄欖山：講員與講道；黎明書局：書籍與作者；聖靈 FM：靈修、Podcast、書籤及藝術；Gospel Illustration Atlas：插畫風格與原典。實際公開路由及索引資格須逐一核驗。
+
+### 工程精確性
+
+Meta description 並非直接排名因素；網站速度不保證排名；SSL 是通俗名稱，現代 HTTPS 使用 TLS；自然流量指非付費搜尋訪問，不表示 SEO 無成本。Yoast 為 WordPress 課程案例，不構成平台遷移決策。維持 GitHub + Cloudflare Pages。先審計既有 Hugo 模板、各獨立產品站及部署，再制定修復清單；本次只歸檔，不改公開網站、不開通分析追蹤、不宣稱索引或排名成果。
