@@ -111,3 +111,10 @@
 .festive-social-composition{display:grid;grid-template-columns:150px 1fr;gap:45px;align-items:center;position:relative}
 .festive-social-composition>img{width:150px;height:450px;object-fit:contain;box-shadow:0 4px 20px #34171066}
 @media(max-width:600px){#hs-platform-share.is-festive{width:calc(100% - 12px);max-width:calc(100% - 12px);max-height:94dvh}#hs-platform-share.is-festive .hs-card{margin:4px;padding:13px 10px 20px}#hs-platform-share.is-festive .hs-festive-works{grid-template-columns:1fr;gap:14px}#hs-platform-share.is-festive .hs-festive-spread{max-width:155px}#hs-platform-share.is-festive .hs-festive-summary{text-align:center}#hs-platform-share.is-festive .hs-floral-icon{width:61px;height:61px}#hs-platform-share.is-festive .hs-grid a,#hs-platform-share.is-festive .hs-grid button{min-height:81px}}
+
+/* R05 — replace the existing seam signature, not the colophon rule. */
+#volumes>.festive-boundary-rule{position:absolute;top:0;left:8vw;right:8vw;z-index:5;transform:translateY(-50%);height:auto;max-width:none;margin:0;color:#d7b778;overflow:visible}
+#volumes>.festive-boundary-rule svg{overflow:visible;width:clamp(30px,4vw,48px)}
+@media(max-width:780px){#volumes>.festive-boundary-rule{left:5vw;right:5vw}}
+/* The platform mark is subordinate to the lacquer flower and seed window. */
+#hs-platform-share.is-festive .hs-seed-icon>path:nth-of-type(n+3),#hs-platform-share.is-festive .hs-seed-icon>circle{transform:translate(10px,10.4px) scale(.8);transform-origin:0 0;transform-box:view-box;stroke-width:3.4}

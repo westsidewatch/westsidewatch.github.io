@@ -47,7 +47,17 @@ async function decodeImage(locator) {
         assert((await page.locator('.festive-recommendation .festive-corner-art span').first().evaluate(el=>getComputedStyle(el).backgroundImage)).includes('five-flower-corners.webp'));
         assert.equal(await page.locator('#festive .festive-scripture blockquote p').count(),5);
         assert((await page.locator('#festive .festive-scripture').innerText()).includes('是不能奪去的'));
-        assert.equal(await page.locator('#festive .festive-pearl-rule').count(),5);
+        assert.equal(await page.locator('#festive .festive-pearl-rule').count(),4);
+        assert.equal(await page.locator('#volumes > .festive-boundary-rule').count(),1);
+        assert.equal(await page.locator('#volumes > .exhibit-thread').count(),1);
+        assert(await page.evaluate(()=>{
+          const a=document.querySelector('#festive'),b=document.querySelector('#volumes'),r=b.querySelector('.festive-boundary-rule'),svg=r.querySelector('svg');
+          const seam=b.getBoundingClientRect().top,box=svg.getBoundingClientRect();
+          return a.lastElementChild.matches('.festive-colophon')&&Math.abs(a.getBoundingClientRect().bottom-seam)<2&&Math.abs((box.top+box.bottom)/2-seam)<2&&box.top<seam&&box.bottom>seam&&r.querySelector('circle').getAttribute('fill')==='url(#pearl-festive-boundary)';
+        }));
+        await page.locator('#festive .festive-colophon').scrollIntoViewIfNeeded();
+        await page.evaluate(()=>{const b=document.querySelector('#volumes').getBoundingClientRect();scrollBy(0,b.top-innerHeight/2)});
+        await page.screenshot({path:'festive-boundary-'+width+'.png',timeout:15000});
         assert((await page.locator('#festive .festive-essay').innerText()).includes('馬大！馬大！'));
         assert.equal(await page.locator('#festive img').count(),2);assert.equal(await page.locator('#festive img[src$="-front.jpg"]').count(),2);assert(!(await page.locator('#festive .festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
         assert.equal(await page.locator('#festive .festive-type').count(),18);
@@ -83,6 +93,10 @@ async function decodeImage(locator) {
         assert.equal(await dlg.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(144, 61, 50)');
         assert.equal(await dlg.locator('.hs-card').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(144, 61, 50)');
         assert.equal(await dlg.locator('.hs-floral-icon').count(),10);
+        assert(await dlg.locator('.hs-seed-icon').evaluateAll(icons=>icons.every(svg=>{
+          const outer=svg.querySelector('path'),mark=svg.querySelector('path:nth-of-type(3)');
+          return mark&&getComputedStyle(outer).transform==='none'&&Math.abs(new DOMMatrix(getComputedStyle(mark).transform).a-.8)<.01;
+        })));
         assert.equal(await dlg.locator('.hs-festive-rule').count(),3);
         assert.equal(await dlg.locator('.hs-festive-spread img').count(),2);
         assert(!(await dlg.locator('.festive-share-reading').innerText()).includes('—— 路加福音 10:38–42'));
