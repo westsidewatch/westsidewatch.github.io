@@ -42,14 +42,36 @@ jobs:
           node --check dist/cross-gift.js
           node --check dist/design-book/book.js
           git rev-parse HEAD > dist/design-book/revision.txt
-      - name: Chromium design checks
+      - name: Install Chromium
+        timeout-minutes: 4
         run: |
           npm install --no-save --no-package-lock playwright@1.55.0
           npx playwright install --with-deps chromium
-          python3 -m http.server 4173 --directory dist >/tmp/fm.log 2>&1 &
-          node products/holy-spirit-fm-test.cjs
-          node products/holy-spirit-fm/design-book/test.cjs
-          if [ -f dist/festive-data.js ]; then node products/holy-spirit-fm/festive-test.cjs; fi
+      - name: Holy Spirit FM regression checks
+        timeout-minutes: 4
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/fm.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 -fsS http://127.0.0.1:4173/ -o /dev/null
+          timeout --kill-after=10s 180s node products/holy-spirit-fm-test.cjs
+      - name: Design Book regression checks
+        timeout-minutes: 3
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/fm.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 -fsS http://127.0.0.1:4173/ -o /dev/null
+          timeout --kill-after=10s 120s node products/holy-spirit-fm/design-book/test.cjs
+      - name: Radiance festive exhibition checks
+        timeout-minutes: 3
+        run: |
+          if [ ! -f dist/festive-data.js ]; then exit 0; fi
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/fm.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 -fsS http://127.0.0.1:4173/ -o /dev/null
+          timeout --kill-after=10s 120s node products/holy-spirit-fm/festive-test.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,1 +1,62 @@
-const a=require('node:assert/strict');const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();for(const width of [1440,390]){const p=await b.newPage({viewport:{width,height:900}});await p.goto('http://127.0.0.1:4173/');a.equal(await p.locator('#festive .festive-leaf').count(),20);a.equal(await p.locator('#festive img').count(),2);a.equal(await p.locator('#festive .festive-type').count(),18);for(const img of await p.locator('#festive img').all())a(await img.evaluate(async x=>{await x.decode();return x.naturalWidth>0}));await p.locator('.scroll-index [href="#festive"]').click();await p.waitForFunction(()=>document.querySelector('.scroll-mast').dataset.chapter==='festive');await p.locator('#festive .cross-share-button').first().click();a(await p.locator('.festive-share-reading').isVisible());a((await p.locator('.festive-share-reading').innerText()).includes('我們都是主所愛的馬大'));a((await p.locator('[data-platform="whatsapp"]').getAttribute('href')).includes(encodeURIComponent('不可少的只有一件')));await p.locator('#hs-platform-share [aria-label="關閉分享"]').click();a(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.locator('#festive').screenshot({path:'festive-'+width+'.png'});for(const id of ['bp-1-01','bp-1-02']){await p.goto('http://127.0.0.1:4173/festive/'+id+'/');a(await p.locator('.festive-original').evaluate(async x=>{await x.decode();return x.naturalWidth>0}));await p.locator('.cross-share-button').click();a(await p.locator('.festive-share-reading').isVisible())}await p.close()}await b.close()})().catch(e=>{console.error(e);process.exit(1)});
+'use strict';
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+
+async function decodeImage(locator) {
+  const src = await locator.getAttribute('src');
+  console.log('decode start', src);
+  await locator.evaluate(async img => {
+    img.loading = 'eager';
+    let timer;
+    try {
+      await Promise.race([
+        img.decode(),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('Image decode timeout: ' + img.src)), 8000);
+        })
+      ]);
+      if (!img.naturalWidth) throw new Error('Empty image: ' + img.src);
+    } finally { clearTimeout(timer); }
+  });
+  console.log('decode passed', src);
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    for (const width of [1440, 390]) {
+      console.log('festive viewport', width);
+      const page = await browser.newPage({viewport:{width,height:900}});
+      page.setDefaultTimeout(12000);
+      page.setDefaultNavigationTimeout(15000);
+      try {
+        await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
+        assert.equal(await page.locator('#festive .festive-leaf').count(),20);
+        assert.equal(await page.locator('#festive img').count(),2);
+        assert.equal(await page.locator('#festive .festive-type').count(),18);
+        for (const img of await page.locator('#festive img').all()) await decodeImage(img);
+        console.log('festive navigation', width);
+        await page.locator('.scroll-index [href="#festive"]').click();
+        await page.waitForFunction(()=>document.querySelector('.scroll-mast').dataset.chapter==='festive');
+        console.log('festive sharing', width);
+        await page.locator('#festive .cross-share-button').first().click();
+        assert(await page.locator('.festive-share-reading').isVisible());
+        assert((await page.locator('.festive-share-reading').innerText()).includes('我們都是主所愛的馬大'));
+        assert((await page.locator('[data-platform="whatsapp"]').getAttribute('href')).includes(encodeURIComponent('不可少的只有一件')));
+        await page.locator('#hs-platform-share [aria-label="關閉分享"]').click();
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+        console.log('festive screenshot', width);
+        await page.locator('#festive').screenshot({path:'festive-'+width+'.png',timeout:20000});
+        for (const id of ['bp-1-01','bp-1-02']) {
+          console.log('festive detail', width, id);
+          await page.goto('http://127.0.0.1:4173/festive/'+id+'/', {waitUntil:'domcontentloaded'});
+          await decodeImage(page.locator('.festive-original'));
+          await page.locator('.cross-share-button').click();
+          assert(await page.locator('.festive-share-reading').isVisible());
+        }
+        console.log('festive viewport passed',width);
+      } finally { await page.close(); }
+    }
+  } finally { await browser.close(); }
+  console.log('Radiance desktop/mobile exhibition and Gospel share checks passed');
+})().catch(error=>{console.error(error);process.exit(1)});
