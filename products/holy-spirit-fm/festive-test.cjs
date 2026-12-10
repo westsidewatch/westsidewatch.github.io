@@ -36,8 +36,29 @@ async function decodeImage(locator) {
         assert.equal(await page.locator('#festive .festive-type').count(),18);
         for (const img of await page.locator('#festive img').all()) await decodeImage(img);
         console.log('festive navigation', width);
+        await page.locator('#gallery figure').last().waitFor();
+        await page.waitForFunction(()=>document.querySelectorAll('#gallery figure').length===14);
+        await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]));
         await page.locator('.scroll-index [href="#festive"]').click();
-        await page.waitForFunction(()=>document.querySelector('.scroll-mast').dataset.chapter==='festive');
+        try {
+          await page.waitForFunction(()=>{
+            const mast=document.querySelector('.scroll-mast');
+            const target=document.querySelector('#festive');
+            const y=target.getBoundingClientRect().top;
+            return mast.dataset.chapter==='festive' &&
+              document.querySelector('.scroll-index [href="#festive"]').getAttribute('aria-current')==='location' &&
+              Math.abs(y-(mast.offsetHeight+14))<25;
+          });
+        } catch(error) {
+          console.error('navigation geometry',await page.evaluate(()=>({
+            hash:location.hash,chapter:document.querySelector('.scroll-mast').dataset.chapter,
+            scrollY,header:document.querySelector('.scroll-mast').offsetHeight,
+            festiveTop:document.querySelector('#festive').getBoundingClientRect().top,
+            galleryCount:document.querySelectorAll('#gallery figure').length
+          })));
+          await page.screenshot({path:'festive-navigation-failure-'+width+'.png'}).catch(()=>{});
+          throw error;
+        }
         console.log('festive sharing', width);
         await page.locator('#festive .cross-share-button').first().click();
         assert(await page.locator('.festive-share-reading').isVisible());
