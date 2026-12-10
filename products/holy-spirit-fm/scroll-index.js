@@ -17,7 +17,7 @@
     current=id;mast.dataset.chapter=id;
     mast.style.setProperty('--thread-progress',String(n/(links.length-1)*100)+'%');
     const glyph=mast.querySelector('.folio-character');
-    if(glyph)glyph.textContent=['卷','讀','畫','葉','星','器','藏'][n];
+    if(glyph)glyph.textContent=({top:'卷',festive:'星',volumes:'讀',art:'畫',leaves:'葉',forms:'器',editions:'藏'})[id];
     links.forEach((a,i)=>{if(i===n)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
   }
   function schedule(){if(!raf)raf=requestAnimationFrame(sync)}
