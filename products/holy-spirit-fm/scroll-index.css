@@ -14,7 +14,7 @@ header.scroll-mast[data-chapter="editions"]{--paper:#e7e7df;--ink:#293832;--red:
 .mast-imprint{display:flex;flex-direction:column;gap:4px;min-width:0}
 .mast-zh{font-size:19px;line-height:1;letter-spacing:.08em;white-space:nowrap}
 .scroll-mast .wordmark{display:block;font:500 9px/1.1 var(--seal);letter-spacing:.06em;white-space:nowrap}
-.scroll-mast .scroll-index{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;align-items:stretch;justify-content:stretch;min-width:0;isolation:isolate;max-width:none}
+.scroll-mast .scroll-index{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;align-items:stretch;justify-content:stretch;min-width:0;isolation:isolate;max-width:none}
 .index-thread{position:absolute;bottom:10px;left:0;right:0;height:1px;background:var(--line);pointer-events:none}
 .scroll-mast .index-leaf{position:relative;display:grid;grid-template-rows:11px 24px 13px 20px;justify-items:center;align-items:center;min-width:0;white-space:nowrap;color:var(--ink);padding:0 3px;line-height:1}
 .index-num{font-size:9px;color:var(--muted);letter-spacing:.17em}
@@ -42,7 +42,7 @@ header.scroll-mast[data-chapter="editions"]{--paper:#e7e7df;--ink:#293832;--red:
 .seed-seal .seal-outline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .seed-seal .seal-characters{font-size:19px;line-height:1;letter-spacing:.025em;position:relative}
 .scroll-mast .seed-seal span[lang=en]{font:500 13px/.95 var(--seal);letter-spacing:.12em;position:relative}
-.index-thread{left:8.3333%;right:8.3333%;background:var(--line)}
+.index-thread{left:7.142857%;right:7.142857%;background:var(--line)}
 .index-thread::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--thread-progress,0%);background:var(--red);transition:width .45s ease}
 .scroll-mast .mustard-seed{display:grid;place-items:center;width:16px;height:16px;border:0;border-radius:0;background:var(--paper);color:var(--muted);transform:none}
 .mustard-seed svg{width:100%;height:100%;display:block;overflow:visible}
@@ -144,3 +144,5 @@ footer{padding:26px 8vw 36px}
 .seed-link:hover .link-seed-window,.seed-link:focus-visible .link-seed-window{opacity:1}
 .return-seed .link-seed svg{transform:scaleX(-1)}
 @media(prefers-reduced-motion:reduce){.seed-link *{transition:none!important}}
+
+header.scroll-mast[data-chapter="festive"]{--paper:#17242e;--ink:#f2e7d0;--red:#e7ba8d;--muted:#e2d2b8;--line:#81765e;--surface:var(--texture-ink-silk)}
