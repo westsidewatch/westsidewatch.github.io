@@ -128,3 +128,6 @@
 #hs-platform-share.is-festive .hs-assist-actions :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border:1px solid #d7b778;background:transparent;color:#F1EFE7;font:inherit;font-size:.78rem;text-decoration:none}
 #hs-platform-share.is-festive .hs-assist-actions :is(a[aria-disabled="true"],button:disabled){opacity:.45;pointer-events:none}
 #hs-platform-share.is-festive .hs-share-assist textarea{min-height:100px;margin-top:10px;font:inherit;font-size:.8rem}
+
+/* R07 — each work has its own reading before the series essay. */
+.festive-work-description{margin:2rem auto 3rem;max-width:42em;line-height:1.9;text-align:center}.festive-work-description h2,.festive-work-description h3{font-weight:400;color:#ead2aa;margin:0 0 1.3rem}.festive-work-poem{white-space:pre-line;text-align:center;line-height:2.05;letter-spacing:.05em;margin:1.2em auto 1.8em}.festive-share-reading .festive-work-description{border-bottom:1px solid #d7b778;padding-bottom:1.7em}.festive-social-card .card-work{font-size:27px;line-height:1.45;color:#F1EFE7}.festive-social-card .card-theme{font-size:22px;color:#ead2aa}

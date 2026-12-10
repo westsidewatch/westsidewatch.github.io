@@ -89,6 +89,9 @@ async function decodeImage(locator) {
         console.log('festive sharing', width);
         await page.locator('#festive .cross-share-button').first().click();
         assert(await page.locator('.festive-share-reading').isVisible());
+        assert((await page.locator('.festive-share-reading .festive-work-poem').innerText()).includes('道成肉身'));
+        assert(await page.locator('.festive-share-reading').evaluate(e=>e.querySelector('.festive-work-description').compareDocumentPosition(e.querySelector('.festive-scripture')) & Node.DOCUMENT_POSITION_FOLLOWING));
+        assert(await page.evaluate(()=>window.HSFestive.items.find(x=>x.id==='bp-1-03').description.includes('王蒙章法')));
         const dlg=page.locator('#hs-platform-share');
         assert.equal(await dlg.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(144, 61, 50)');
         assert.equal(await dlg.locator('.hs-card').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(144, 61, 50)');
@@ -142,7 +145,10 @@ async function decodeImage(locator) {
           assert.equal(await page.locator('main .festive-scripture blockquote p').count(),5);
           await page.locator('.festive-share-hero').screenshot({path:'festive-share-'+id+'-'+width+'.png',timeout:15000});
           assert((await page.locator('.festive-essay').innerText()).includes('馬大！馬大！'));
+          const expected=id==='bp-1-01'?'道成肉身':'五旬節';
+          assert((await page.locator('main .festive-work-poem').innerText()).includes(expected));
           await page.locator('.cross-share-button').click();
+          assert((await page.locator('.festive-share-reading .festive-work-poem').innerText()).includes(expected));
           assert(await page.locator('.festive-share-reading').isVisible());
         }
         console.log('festive viewport passed',width);
