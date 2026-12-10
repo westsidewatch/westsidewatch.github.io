@@ -91,7 +91,9 @@ async function decodeImage(locator) {
         assert(await page.locator('.festive-share-reading').isVisible());
         assert((await page.locator('.festive-share-reading .festive-work-poem').innerText()).includes('道成肉身'));
         assert(await page.locator('.festive-share-reading').evaluate(e=>e.querySelector('.festive-work-description').compareDocumentPosition(e.querySelector('.festive-scripture')) & Node.DOCUMENT_POSITION_FOLLOWING));
-        assert(await page.evaluate(()=>window.HSFestive.items.find(x=>x.id==='bp-1-03').description.includes('王蒙章法')));
+        assert(await page.evaluate(()=>{const items=window.HSFestive.items;return items.length===20&&new Set(items.map(x=>x.description)).size===20&&new Set(items.map(x=>x.conclusion)).size===20&&items.every(x=>x.verse&&x.description&&/^不可少的只有一件，是.+耶穌基督。$/.test(x.conclusion)&&!/王蒙|章法|裁鈿|碎鈿|細鈿|平脫|描金|立骨|分染/.test(x.description))}));
+        assert.equal(await page.locator('.festive-share-reading .festive-work-description > :last-child').getAttribute('class'),'festive-work-conclusion');
+        assert((await page.locator('.festive-share-reading .festive-work-conclusion').innerText()).endsWith('耶穌基督。'));
         const dlg=page.locator('#hs-platform-share');
         assert.equal(await dlg.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(144, 61, 50)');
         assert.equal(await dlg.locator('.hs-card').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(144, 61, 50)');
@@ -147,6 +149,7 @@ async function decodeImage(locator) {
           assert((await page.locator('.festive-essay').innerText()).includes('馬大！馬大！'));
           const expected=id==='bp-1-01'?'道成肉身':'五旬節';
           assert((await page.locator('main .festive-work-poem').innerText()).includes(expected));
+          assert((await page.locator('main .festive-work-conclusion').innerText()).endsWith('耶穌基督。'));
           await page.locator('.cross-share-button').click();
           assert((await page.locator('.festive-share-reading .festive-work-poem').innerText()).includes(expected));
           assert(await page.locator('.festive-share-reading').isVisible());
