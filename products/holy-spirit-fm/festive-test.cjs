@@ -26,7 +26,7 @@ async function decodeImage(locator) {
   try {
     const og=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
     try {
-      for(const id of ['bp-1-01','bp-1-02']){
+      for(const id of ['bp-1-01','bp-1-02','bp-1-03']){
         await og.goto('http://127.0.0.1:4173/festive/'+id+'/share-card.html',{waitUntil:'load'});
         await og.evaluate(async()=>{const img=new Image();img.src='/images/festive/five-flower-corners.webp';await img.decode();await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]);});
         await decodeImage(og.locator('.festive-social-composition img'));await og.locator('.festive-social-card').screenshot({path:'dist/images/festive/share-'+id+'.png',timeout:15000});
@@ -59,8 +59,8 @@ async function decodeImage(locator) {
         await page.evaluate(()=>{const b=document.querySelector('#volumes').getBoundingClientRect();scrollBy(0,b.top-innerHeight/2)});
         await page.screenshot({path:'festive-boundary-'+width+'.png',timeout:15000});
         assert((await page.locator('#festive .festive-essay').innerText()).includes('馬大！馬大！'));
-        assert.equal(await page.locator('#festive img').count(),2);assert.equal(await page.locator('#festive img[src$="-front.jpg"]').count(),2);assert(!(await page.locator('#festive .festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
-        assert.equal(await page.locator('#festive .festive-type').count(),18);
+        assert.equal(await page.locator('#festive img').count(),3);assert.equal(await page.locator('#festive img[src$="-front.jpg"]').count(),3);assert(!(await page.locator('#festive .festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
+        assert.equal(await page.locator('#festive .festive-type').count(),17);
         for (const img of await page.locator('#festive img').all()) await decodeImage(img);
         console.log('festive navigation', width);
         await page.locator('#gallery figure').last().waitFor();
@@ -138,7 +138,7 @@ async function decodeImage(locator) {
         console.log('festive screenshot', width);
         await page.locator('.festive-recommendation').screenshot({path:'festive-recommendation-'+width+'.png',timeout:20000});
         await page.locator('#festive').screenshot({path:'festive-'+width+'.png',timeout:20000});
-        for (const id of ['bp-1-01','bp-1-02']) {
+        for (const id of ['bp-1-01','bp-1-02','bp-1-03']) {
           console.log('festive detail', width, id);
           await page.goto('http://127.0.0.1:4173/festive/'+id+'/', {waitUntil:'domcontentloaded'});
           await decodeImage(page.locator('.festive-bookmark-front'));await decodeImage(page.locator('.festive-bookmark-back'));assert.equal(await page.locator('.festive-original').count(),0);assert(!(await page.locator('.festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
@@ -147,12 +147,13 @@ async function decodeImage(locator) {
           assert.equal(await page.locator('main .festive-scripture blockquote p').count(),5);
           await page.locator('.festive-share-hero').screenshot({path:'festive-share-'+id+'-'+width+'.png',timeout:15000});
           assert((await page.locator('.festive-essay').innerText()).includes('馬大！馬大！'));
-          const expected=id==='bp-1-01'?'道成肉身':'五旬節';
+          const expected=id==='bp-1-01'?'道成肉身':id==='bp-1-02'?'五旬節':'利河伯';
           assert((await page.locator('main .festive-work-poem').innerText()).includes(expected));
           assert((await page.locator('main .festive-work-conclusion').innerText()).endsWith('耶穌基督。'));
           await page.locator('.cross-share-button').click();
           assert((await page.locator('.festive-share-reading .festive-work-poem').innerText()).includes(expected));
           assert(await page.locator('.festive-share-reading').isVisible());
+          if(id==='bp-1-03'){assert((await page.locator('.festive-share-reading .festive-work-poem').innerText()).includes('謙讓'));assert((await page.locator('[data-platform="whatsapp"]').getAttribute('href')).includes(encodeURIComponent('利河伯')));}
         }
         console.log('festive viewport passed',width);
       } finally { await page.close(); }
