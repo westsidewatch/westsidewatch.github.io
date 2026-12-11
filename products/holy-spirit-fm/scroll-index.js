@@ -51,6 +51,7 @@
     e.preventDefault();navigate(link.dataset.chapter,true);
   }));
   for(const event of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(event,cancel,{passive:true});
+  document.getElementById('scroll')?.addEventListener('pointerenter',cancel,{passive:true});
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',syncHeight,{passive:true});
   window.addEventListener('load',()=>{

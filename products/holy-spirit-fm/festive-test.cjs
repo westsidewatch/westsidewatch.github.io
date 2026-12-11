@@ -36,6 +36,7 @@ async function decodeImage(locator) {
       console.log('festive viewport', width);
       const page = await browser.newPage({viewport:{width,height:900}});
       page.setDefaultTimeout(12000);
+      await page.clock.setFixedTime(new Date('2026-12-11T21:00:00Z'));
       page.setDefaultNavigationTimeout(15000);
       try {
         await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
