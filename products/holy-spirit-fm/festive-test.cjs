@@ -109,6 +109,7 @@ async function decodeImage(locator) {
         assert((await assist.innerText()).includes('網頁不能直接代為發布朋友圈'));
         await assist.getByRole('button',{name:'複製福音文案與連結'}).click();
         await page.waitForFunction(()=>window.__festiveCopied?.includes('不可少的只有一件')&&window.__festiveCopied?.includes('http'));
+        assert((await page.evaluate(()=>window.__festiveCopied)).endsWith('https://holy-spirit-fm.pages.dev/festive/bp-1-01/'));
         await assist.getByRole('button',{name:'複製分享圖片'}).click();
         assert((await assist.innerText()).includes('不允許複製圖片'));
         await page.evaluate(()=>{Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});Object.defineProperty(navigator,'share',{value:async data=>{window.__festiveNative=[data.files[0].size,data.text,data.url]},configurable:true})});
