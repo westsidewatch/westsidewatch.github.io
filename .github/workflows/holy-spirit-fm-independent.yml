@@ -49,6 +49,11 @@ jobs:
         timeout-minutes: 4
         run: |
           npm install --no-save --no-package-lock playwright@1.55.0
+          # The hosted runner's unrelated Microsoft APT feed returned HTTP 403.
+          # Disable that feed only in this ephemeral runner; retain Playwright dependency installation.
+          for source in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            if [ -f "$source" ] && grep -q 'packages.microsoft.com/ubuntu/' "$source"; then sudo mv "$source" "$source.disabled"; fi
+          done
           npx playwright install --with-deps chromium
       - name: Holy Spirit FM regression checks
         timeout-minutes: 4
