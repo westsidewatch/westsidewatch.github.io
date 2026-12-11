@@ -1,0 +1,99 @@
+name: Holy Spirit FM historical link redirects
+on:
+  push:
+    branches: ['release/holy-spirit-fm']
+    paths: ['.github/workflows/holy-spirit-fm-legacy-redirects.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: holy-spirit-fm-legacy-redirects
+  cancel-in-progress: false
+jobs:
+  redirect:
+    if: github.ref_name == 'release/holy-spirit-fm'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Apply narrowly scoped historical redirects
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error, time
+          from urllib.parse import urlsplit
+          host = 'holy-spirit-fm.pages.dev'
+          target = 'https://' + host + '/'
+          aliases = ['d12493ea','0e3b3fdc','49a75086','ea397bd7','festive-exhibit-r01']
+          sources = [a + '.' + host for a in aliases]
+          name = 'holy_spirit_fm_legacy'
+          base = 'https://api.cloudflare.com/client/v4/accounts/' + os.environ['CLOUDFLARE_ACCOUNT_ID']
+          def api(path, method='GET', payload=None, missing=False):
+              request = urllib.request.Request(base+path, data=None if payload is None else json.dumps(payload).encode(), headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN'],'Content-Type':'application/json'}, method=method)
+              try:
+                  with urllib.request.urlopen(request, timeout=20) as response:
+                      data=json.load(response)
+              except urllib.error.HTTPError as e:
+                  if missing and e.code == 404:
+                      return None
+                  data=json.load(e)
+                  raise RuntimeError(f'Cloudflare HTTP {e.code}: '+json.dumps(data.get('errors',[]))) from None
+              if not data.get('success'):
+                  raise RuntimeError('Cloudflare API rejected operation: '+json.dumps(data.get('errors',[])))
+              return data['result']
+          # Read existing account configuration before making any changes.
+          lists=api('/rules/lists')
+          phase=api('/rulesets/phases/http_request_redirect/entrypoint',missing=True)
+          matches=[x for x in lists if x['name']==name]
+          if matches:
+              listing=matches[0]
+              if listing['kind']!='redirect':
+                  raise RuntimeError('Existing dedicated list has an unexpected kind')
+          else:
+              listing=api('/rules/lists','POST',{'name':name,'kind':'redirect','description':'Holy Spirit FM previously distributed exhibition URLs only'})
+          path='/rules/lists/'+listing['id']+'/items'
+          expected=[{'redirect':{'source_url':s+'/','target_url':target,'status_code':301,'preserve_query_string':True,'subpath_matching':True,'preserve_path_suffix':True,'include_subdomains':False}} for s in sources]
+          current=api(path+'?per_page=100')
+          # Only our dedicated list may be modified; never replace unrelated rules or lists.
+          def normalized(r):
+              return {k:r.get(k,False) for k in ['source_url','target_url','status_code','preserve_query_string','subpath_matching','preserve_path_suffix','include_subdomains']}
+          if any(x.get('redirect',{}).get('source_url','').rstrip('/') not in sources for x in current):
+              raise RuntimeError('Dedicated list contains unexpected sources; refusing to overwrite')
+          if sorted([normalized(x['redirect']) for x in current],key=lambda x:x['source_url']) != sorted([normalized(x['redirect']) for x in expected],key=lambda x:x['source_url']):
+              op=api(path,'PUT',expected)['operation_id']
+              for _ in range(20):
+                  status=api('/rules/lists/bulk_operations/'+op)['status']
+                  if status=='completed': break
+                  if status=='failed': raise RuntimeError('Redirect list operation failed')
+                  time.sleep(2)
+              else: raise RuntimeError('Redirect list operation did not complete')
+          rule={'ref':'enable_holy_spirit_fm_legacy','description':'Redirect historical Holy Spirit FM links only','expression':'http.request.full_uri in $'+name,'action':'redirect','action_parameters':{'from_list':{'name':name,'key':'http.request.full_uri'}},'enabled':True}
+          if phase is None:
+              api('/rulesets','POST',{'name':'Account bulk redirects','kind':'root','phase':'http_request_redirect','rules':[rule]})
+          else:
+              existing=[x for x in phase.get('rules',[]) if x.get('ref')==rule['ref'] or x.get('action_parameters',{}).get('from_list',{}).get('name')==name]
+              if not existing:
+                  api('/rulesets/'+phase['id']+'/rules','POST',rule)
+              elif len(existing)!=1 or not existing[0].get('enabled',True) or existing[0].get('expression')!=rule['expression']:
+                  raise RuntimeError('Unexpected existing dedicated rule; refusing to overwrite')
+          print('Dedicated redirect rule configured for '+', '.join(sources))
+          PY
+      - name: Verify every historical URL and preserve paths
+        run: |
+          set -euo pipefail
+          origin=https://holy-spirit-fm.pages.dev
+          curl -fsS "$origin/" -o /dev/null
+          for alias in d12493ea 0e3b3fdc 49a75086 ea397bd7 festive-exhibit-r01; do
+            for path in / '/festive/bp-1-01/?redirect_check=1'; do
+              url="https://$alias.holy-spirit-fm.pages.dev$path"
+              ok=0
+              for attempt in $(seq 1 8); do
+                actual=$(curl --max-time 10 -sS -o /dev/null -w '%{http_code} %{redirect_url}' "$url" || true)
+                if [ "$actual" = "301 $origin$path" ]; then ok=1; break; fi
+                sleep 3
+              done
+              echo "$url -> $actual"
+              test "$ok" = 1
+            done
+          done
