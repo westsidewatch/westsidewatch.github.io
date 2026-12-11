@@ -48,6 +48,8 @@ async function decodeImage(locator) {
         assert.equal(await page.locator('#hs-order-total').innerText(),'10 枚 · CAD $20.00');
         assert((await page.locator('#hs-order-message').inputValue()).includes('https://holy-spirit-fm.pages.dev/#festive-order'));
         assert.equal(await page.locator('.hs-christmas-hero img').count(),3);
+        assert.equal(await page.locator('.hs-christmas-cta .hs-promo-seed').count(),1);
+        assert(!(await page.locator('.hs-christmas-cta,.hs-christmas-teaser a').allTextContents()).some(t=>/[←↑→↓↖↗↘↙↩↪➜➝➞➔➤❯›»⌄⌃]/u.test(t)));
         assert(await page.locator('.hs-christmas-hero').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
         await page.locator('.hs-christmas-hero').screenshot({path:'festive-christmas-banner-'+width+'.png',timeout:15000});
         await page.locator('#festive-order').screenshot({path:'festive-christmas-order-'+width+'.png',timeout:15000});
