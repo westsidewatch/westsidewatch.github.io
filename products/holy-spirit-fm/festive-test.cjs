@@ -40,6 +40,17 @@ async function decodeImage(locator) {
       try {
         await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
         assert.equal(await page.locator('#festive .festive-leaf').count(),20);
+        await page.locator('#hs-order-quantity').fill('20');
+        assert.equal(await page.locator('#hs-order-total').innerText(),'200 枚 · CAD $250.00');
+        await page.locator('#hs-order-quantity').fill('5');
+        assert.equal(await page.locator('#hs-order-total').innerText(),'50 枚 · CAD $90.00');
+        await page.locator('#hs-order-quantity').fill('1');
+        assert.equal(await page.locator('#hs-order-total').innerText(),'10 枚 · CAD $20.00');
+        assert((await page.locator('#hs-order-message').inputValue()).includes('https://holy-spirit-fm.pages.dev/#festive-order'));
+        assert.equal(await page.locator('.hs-christmas-hero img').count(),3);
+        assert(await page.locator('.hs-christmas-hero').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        await page.locator('.hs-christmas-hero').screenshot({path:'festive-christmas-banner-'+width+'.png',timeout:15000});
+        await page.locator('#festive-order').screenshot({path:'festive-christmas-order-'+width+'.png',timeout:15000});
         assert.equal(await page.locator('.scroll-index .index-leaf').nth(1).getAttribute('href'),'#festive');
         assert(await page.evaluate(()=>document.querySelector('#festive').compareDocumentPosition(document.querySelector('#volumes')) & Node.DOCUMENT_POSITION_FOLLOWING));
         assert.equal(await page.locator('#festive').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(144, 61, 50)');
@@ -142,6 +153,7 @@ async function decodeImage(locator) {
         for (const id of ['bp-1-01','bp-1-02','bp-1-03']) {
           console.log('festive detail', width, id);
           await page.goto('http://127.0.0.1:4173/festive/'+id+'/', {waitUntil:'domcontentloaded'});
+          assert.equal(await page.locator('.hs-christmas-notice a').getAttribute('href'),'https://holy-spirit-fm.pages.dev/#festive-order');
           await decodeImage(page.locator('.festive-bookmark-front'));await decodeImage(page.locator('.festive-bookmark-back'));assert.equal(await page.locator('.festive-original').count(),0);assert(!(await page.locator('.festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
           assert.equal(await page.locator('.festive-share-hero .festive-corner-art span').count(),4);
           assert((await page.locator('.festive-share-hero .festive-corner-art span').first().evaluate(el=>getComputedStyle(el).backgroundImage)).includes('five-flower-corners.webp'));
