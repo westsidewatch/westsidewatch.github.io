@@ -1,0 +1,76 @@
+name: Holy Spirit FM legacy branch alias redirect
+on:
+  push:
+    branches: ['release/holy-spirit-fm']
+    paths: ['.github/workflows/holy-spirit-fm-legacy-alias.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: holy-spirit-fm-legacy-alias
+  cancel-in-progress: false
+jobs:
+  redirect-alias:
+    if: github.ref_name == 'release/holy-spirit-fm'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare branch-alias-only redirect
+        run: |
+          mkdir -p legacy-dist
+          cat > legacy-dist/_worker.js <<'JS'
+          export default {
+            async fetch(request) {
+              const url = new URL(request.url);
+              // Never redirect production or unrelated aliases to themselves.
+              if (url.hostname !== 'festive-exhibit-r01.holy-spirit-fm.pages.dev') {
+                return new Response('This deployment is a legacy alias redirect.', {status: 404});
+              }
+              url.hostname = 'holy-spirit-fm.pages.dev';
+              url.protocol = 'https:';
+              return Response.redirect(url.toString(), 301);
+            }
+          };
+          JS
+          printf '%s\n' '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>聖靈FM</title><a href="https://holy-spirit-fm.pages.dev/">聖靈FM正式網站</a></html>' > legacy-dist/index.html
+          printf '%s\n' '{"version":1,"include":["/*"],"exclude":[]}' > legacy-dist/_routes.json
+          cp legacy-dist/_worker.js /tmp/legacy-worker.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import worker from 'file:///tmp/legacy-worker.mjs';
+          for (const path of ['/', '/festive/bp-1-01/?redirect_check=1']) {
+            const r = await worker.fetch(new Request('https://festive-exhibit-r01.holy-spirit-fm.pages.dev'+path));
+            assert.equal(r.status,301);
+            assert.equal(r.headers.get('location'),'https://holy-spirit-fm.pages.dev'+path);
+          }
+          assert.equal((await worker.fetch(new Request('https://holy-spirit-fm.pages.dev/'))).status,404);
+          JS
+      - name: Deploy only the legacy branch alias, never production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          project_url="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/holy-spirit-fm"
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$project_url" | python3 -c 'import json,sys; x=json.load(sys.stdin); assert x["success"] and x["result"]["production_branch"] != "festive-exhibit-r01", "Refusing to deploy to production"'
+          npx --yes wrangler@4 pages deploy legacy-dist --project-name=holy-spirit-fm --branch=festive-exhibit-r01
+      - name: Confirm live alias redirects and production remains available
+        run: |
+          set -euo pipefail
+          origin=https://holy-spirit-fm.pages.dev
+          curl -fsS "$origin/" -o /dev/null
+          for path in / '/festive/bp-1-01/?redirect_check=1'; do
+            ok=0
+            for attempt in $(seq 1 10); do
+              actual=$(curl --max-time 10 -sS -o /dev/null -w '%{http_code} %{redirect_url}' "https://festive-exhibit-r01.holy-spirit-fm.pages.dev$path" || true)
+              if [ "$actual" = "301 $origin$path" ]; then ok=1; break; fi
+              sleep 3
+            done
+            echo "$path -> $actual"
+            test "$ok" = 1
+            curl -fsS "$origin$path" -o /dev/null
+          done
