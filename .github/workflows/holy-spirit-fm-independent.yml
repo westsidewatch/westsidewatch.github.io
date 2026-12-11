@@ -1,7 +1,7 @@
 name: Holy Spirit FM independent product preview
 on:
   push:
-    branches: ['design/holy-spirit-fm-independent-r01-20261207', 'release/holy-spirit-fm-r19', 'design/holy-spirit-fm-festive-exhibit-r01', 'main']
+    branches: ['design/holy-spirit-fm-independent-r01-20261207', 'release/holy-spirit-fm-r19', 'design/holy-spirit-fm-festive-exhibit-r01', 'release/holy-spirit-fm', 'main']
     paths: ['products/holy-spirit-fm/**','products/holy-spirit-fm-test.cjs','.github/workflows/holy-spirit-fm-independent.yml']
 concurrency:
   group: holy-spirit-fm-independent-design-r01
@@ -98,14 +98,14 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
           branch=design-r01
           if [ "$GITHUB_REF_NAME" = design/holy-spirit-fm-festive-exhibit-r01 ]; then branch=festive-exhibit-r01; fi
-          if [ "$GITHUB_REF_NAME" = main ]; then branch=main; fi
+          if [ "$GITHUB_REF_NAME" = main ] || [ "$GITHUB_REF_NAME" = release/holy-spirit-fm ]; then branch=main; fi
           npx --yes wrangler@4 pages deploy dist --project-name=holy-spirit-fm --branch="$branch" --commit-hash="$(git rev-parse HEAD)"
 
       - name: Verify deployed Design Book revision
         run: |
           origin=https://design-r01.holy-spirit-fm.pages.dev
           if [ "$GITHUB_REF_NAME" = design/holy-spirit-fm-festive-exhibit-r01 ]; then origin=https://festive-exhibit-r01.holy-spirit-fm.pages.dev; fi
-          if [ "$GITHUB_REF_NAME" = main ]; then origin=https://holy-spirit-fm.pages.dev; fi
+          if [ "$GITHUB_REF_NAME" = main ] || [ "$GITHUB_REF_NAME" = release/holy-spirit-fm ]; then origin=https://holy-spirit-fm.pages.dev; fi
           for i in $(seq 1 12); do
             actual=$(curl -fsSL -H 'Cache-Control: no-cache' "$origin/design-book/revision.txt?commit=$(git rev-parse HEAD)" || true)
             if [ "$actual" = "$(git rev-parse HEAD)" ]; then
