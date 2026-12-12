@@ -1,0 +1,164 @@
+'use strict';
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+
+async function decodeImage(locator) {
+  const src = await locator.getAttribute('src');
+  console.log('decode start', src);
+  await locator.evaluate(async img => {
+    img.loading = 'eager';
+    let timer;
+    try {
+      await Promise.race([
+        img.decode(),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('Image decode timeout: ' + img.src)), 8000);
+        })
+      ]);
+      if (!img.naturalWidth) throw new Error('Empty image: ' + img.src);
+    } finally { clearTimeout(timer); }
+  });
+  console.log('decode passed', src);
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const og=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
+    try {
+      for(const id of ['bp-1-01','bp-1-02','bp-1-03']){
+        await og.goto('http://127.0.0.1:4173/festive/'+id+'/share-card.html',{waitUntil:'load'});
+        await og.evaluate(async()=>{const img=new Image();img.src='/images/festive/five-flower-corners.webp';await img.decode();await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]);});
+        await decodeImage(og.locator('.festive-social-composition img'));await og.locator('.festive-social-card').screenshot({path:'dist/images/festive/share-'+id+'.png',timeout:15000});
+      }
+    } finally {await og.close()}
+    for (const width of [1440, 390]) {
+      console.log('festive viewport', width);
+      const page = await browser.newPage({viewport:{width,height:900}});
+      page.setDefaultTimeout(12000);
+      page.setDefaultNavigationTimeout(15000);
+      try {
+        await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
+        assert.equal(await page.locator('#festive .festive-leaf').count(),20);
+        assert.equal(await page.locator('.scroll-index .index-leaf').nth(1).getAttribute('href'),'#festive');
+        assert(await page.evaluate(()=>document.querySelector('#festive').compareDocumentPosition(document.querySelector('#volumes')) & Node.DOCUMENT_POSITION_FOLLOWING));
+        assert.equal(await page.locator('#festive').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(144, 61, 50)');
+        assert.equal(await page.locator('.festive-recommendation .festive-corner-art span').count(),4);
+        assert((await page.locator('.festive-recommendation .festive-corner-art span').first().evaluate(el=>getComputedStyle(el).backgroundImage)).includes('five-flower-corners.webp'));
+        assert.equal(await page.locator('#festive .festive-scripture blockquote p').count(),5);
+        assert((await page.locator('#festive .festive-scripture').innerText()).includes('是不能奪去的'));
+        assert.equal(await page.locator('#festive .festive-pearl-rule').count(),4);
+        assert.equal(await page.locator('#volumes > .festive-boundary-rule').count(),1);
+        assert.equal(await page.locator('#volumes > .exhibit-thread').count(),1);
+        assert(await page.evaluate(()=>{
+          const a=document.querySelector('#festive'),b=document.querySelector('#volumes'),r=b.querySelector('.festive-boundary-rule'),svg=r.querySelector('svg');
+          const seam=b.getBoundingClientRect().top,box=svg.getBoundingClientRect();
+          return a.lastElementChild.matches('.festive-colophon')&&Math.abs(a.getBoundingClientRect().bottom-seam)<2&&Math.abs((box.top+box.bottom)/2-seam)<2&&box.top<seam&&box.bottom>seam&&r.querySelector('circle').getAttribute('fill')==='url(#pearl-festive-boundary)';
+        }));
+        await page.locator('#festive .festive-colophon').scrollIntoViewIfNeeded();
+        await page.evaluate(()=>{const b=document.querySelector('#volumes').getBoundingClientRect();scrollBy(0,b.top-innerHeight/2)});
+        await page.screenshot({path:'festive-boundary-'+width+'.png',timeout:15000});
+        assert((await page.locator('#festive .festive-essay').innerText()).includes('馬大！馬大！'));
+        assert.equal(await page.locator('#festive img').count(),3);assert.equal(await page.locator('#festive img[src$="-front.jpg"]').count(),3);assert(!(await page.locator('#festive .festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
+        assert.equal(await page.locator('#festive .festive-type').count(),17);
+        for (const img of await page.locator('#festive img').all()) await decodeImage(img);
+        console.log('festive navigation', width);
+        await page.locator('#gallery figure').last().waitFor();
+        await page.waitForFunction(()=>document.querySelectorAll('#gallery figure').length===14);
+        await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]));
+        await page.locator('.scroll-index [href="#festive"]').click();
+        try {
+          await page.waitForFunction(()=>{
+            const mast=document.querySelector('.scroll-mast');
+            const target=document.querySelector('#festive');
+            const y=target.getBoundingClientRect().top;
+            return mast.dataset.chapter==='festive' &&
+              document.querySelector('.scroll-index [href="#festive"]').getAttribute('aria-current')==='location' &&
+              Math.abs(y-(mast.offsetHeight+14))<25;
+          });
+        } catch(error) {
+          console.error('navigation geometry',await page.evaluate(()=>({
+            hash:location.hash,chapter:document.querySelector('.scroll-mast').dataset.chapter,
+            scrollY,header:document.querySelector('.scroll-mast').offsetHeight,
+            festiveTop:document.querySelector('#festive').getBoundingClientRect().top,
+            galleryCount:document.querySelectorAll('#gallery figure').length
+          })));
+          await page.screenshot({path:'festive-navigation-failure-'+width+'.png'}).catch(()=>{});
+          throw error;
+        }
+        console.log('festive sharing', width);
+        await page.locator('#festive .cross-share-button').first().click();
+        assert(await page.locator('.festive-share-reading').isVisible());
+        assert((await page.locator('.festive-share-reading .festive-work-poem').innerText()).includes('道成肉身'));
+        assert(await page.locator('.festive-share-reading').evaluate(e=>e.querySelector('.festive-work-description').compareDocumentPosition(e.querySelector('.festive-scripture')) & Node.DOCUMENT_POSITION_FOLLOWING));
+        assert(await page.evaluate(()=>{const items=window.HSFestive.items;return items.length===20&&new Set(items.map(x=>x.description)).size===20&&new Set(items.map(x=>x.conclusion)).size===20&&items.every(x=>x.verse&&x.description&&/^不可少的只有一件，是.+耶穌基督。$/.test(x.conclusion)&&!/王蒙|章法|裁鈿|碎鈿|細鈿|平脫|描金|立骨|分染/.test(x.description))}));
+        assert.equal(await page.locator('.festive-share-reading .festive-work-description > :last-child').getAttribute('class'),'festive-work-conclusion');
+        assert((await page.locator('.festive-share-reading .festive-work-conclusion').innerText()).endsWith('耶穌基督。'));
+        const dlg=page.locator('#hs-platform-share');
+        assert.equal(await dlg.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(144, 61, 50)');
+        assert.equal(await dlg.locator('.hs-card').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(144, 61, 50)');
+        assert.equal(await dlg.locator('.hs-floral-icon').count(),10);
+        await page.waitForFunction(()=>document.querySelector('#hs-platform-share [data-hs-save]')?.href?.startsWith('blob:'));
+        const assist=dlg.locator('.hs-share-assist');
+        await page.evaluate(()=>{Object.defineProperty(navigator,'share',{value:undefined,configurable:true});Object.defineProperty(navigator,'canShare',{value:()=>false,configurable:true});Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.__festiveCopied=t},write:async()=>{throw Error('denied')}},configurable:true})});
+        await dlg.locator('[data-hs-native]').click();
+        assert(await assist.isVisible());
+        assert((await assist.innerText()).includes('不支援直接分享圖片'));
+        assert((await assist.locator('a[download]').getAttribute('href')).startsWith('blob:'));
+        await dlg.locator('[data-hs-wechat]').click();
+        assert((await assist.innerText()).includes('網頁不能直接代為發布朋友圈'));
+        await assist.getByRole('button',{name:'複製福音文案與連結'}).click();
+        await page.waitForFunction(()=>window.__festiveCopied?.includes('不可少的只有一件')&&window.__festiveCopied?.includes('http'));
+        await assist.getByRole('button',{name:'複製分享圖片'}).click();
+        assert((await assist.innerText()).includes('不允許複製圖片'));
+        await page.evaluate(()=>{Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});Object.defineProperty(navigator,'share',{value:async data=>{window.__festiveNative=[data.files[0].size,data.text,data.url]},configurable:true})});
+        await dlg.locator('[data-hs-native]').click();
+        await page.waitForFunction(()=>window.__festiveNative?.[0]>0&&window.__festiveNative[1].includes('不可少的只有一件'));
+        assert((await assist.innerText()).includes('已完成系統分享操作'));
+        await page.screenshot({path:'festive-share-assist-'+width+'.png',timeout:15000});
+        assert(await dlg.locator('.hs-seed-icon').evaluateAll(icons=>icons.every(svg=>{
+          const outer=svg.querySelector('path'),mark=svg.querySelector('path:nth-of-type(3)');
+          return mark&&getComputedStyle(outer).transform==='none'&&Math.abs(new DOMMatrix(getComputedStyle(mark).transform).a-.8)<.01;
+        })));
+        assert.equal(await dlg.locator('.hs-festive-rule').count(),3);
+        assert.equal(await dlg.locator('.hs-festive-spread img').count(),2);
+        assert(!(await dlg.locator('.festive-share-reading').innerText()).includes('—— 路加福音 10:38–42'));
+        for(const im of await dlg.locator('.hs-festive-spread img').all())await decodeImage(im);
+        assert(await dlg.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+        await dlg.screenshot({path:'festive-dialog-'+width+'.png',timeout:15000});
+        await dlg.evaluate(e=>e.scrollTop=e.querySelector('.hs-festive-actions').offsetTop);
+        await dlg.screenshot({path:'festive-dialog-platforms-'+width+'.png',timeout:15000});
+        assert.equal(await page.locator('.festive-share-reading .festive-scripture blockquote p').count(),5);
+        assert.equal(await page.locator('.festive-share-banner .festive-corner-art span').count(),4);
+        assert((await page.locator('.festive-share-reading').innerText()).includes('我們都是主所愛的馬大'));
+        assert((await page.locator('.festive-share-reading').innerText()).includes('馬大！馬大！'));
+        assert((await page.locator('[data-platform="whatsapp"]').getAttribute('href')).includes(encodeURIComponent('不可少的只有一件')));
+        await page.locator('#hs-platform-share [aria-label="關閉分享"]').click();
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+        console.log('festive screenshot', width);
+        await page.locator('.festive-recommendation').screenshot({path:'festive-recommendation-'+width+'.png',timeout:20000});
+        await page.locator('#festive').screenshot({path:'festive-'+width+'.png',timeout:20000});
+        for (const id of ['bp-1-01','bp-1-02','bp-1-03']) {
+          console.log('festive detail', width, id);
+          await page.goto('http://127.0.0.1:4173/festive/'+id+'/', {waitUntil:'domcontentloaded'});
+          await decodeImage(page.locator('.festive-bookmark-front'));await decodeImage(page.locator('.festive-bookmark-back'));assert.equal(await page.locator('.festive-original').count(),0);assert(!(await page.locator('.festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
+          assert.equal(await page.locator('.festive-share-hero .festive-corner-art span').count(),4);
+          assert((await page.locator('.festive-share-hero .festive-corner-art span').first().evaluate(el=>getComputedStyle(el).backgroundImage)).includes('five-flower-corners.webp'));
+          assert.equal(await page.locator('main .festive-scripture blockquote p').count(),5);
+          await page.locator('.festive-share-hero').screenshot({path:'festive-share-'+id+'-'+width+'.png',timeout:15000});
+          assert((await page.locator('.festive-essay').innerText()).includes('馬大！馬大！'));
+          const expected=id==='bp-1-01'?'道成肉身':id==='bp-1-02'?'五旬節':'利河伯';
+          assert((await page.locator('main .festive-work-poem').innerText()).includes(expected));
+          assert((await page.locator('main .festive-work-conclusion').innerText()).endsWith('耶穌基督。'));
+          await page.locator('.cross-share-button').click();
+          assert((await page.locator('.festive-share-reading .festive-work-poem').innerText()).includes(expected));
+          assert(await page.locator('.festive-share-reading').isVisible());
+          if(id==='bp-1-03'){assert((await page.locator('.festive-share-reading .festive-work-poem').innerText()).includes('謙讓'));assert((await page.locator('[data-platform="whatsapp"]').getAttribute('href')).includes(encodeURIComponent('利河伯')));}
+        }
+        console.log('festive viewport passed',width);
+      } finally { await page.close(); }
+    }
+    // Social cards are rendered before the exhibition checks below, using the same live art/CSS.
+  } finally { await browser.close(); }
+  console.log('Radiance desktop/mobile exhibition and Gospel share checks passed');
+})().catch(error=>{console.error(error);process.exit(1)});

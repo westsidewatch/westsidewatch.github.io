@@ -1,0 +1,136 @@
+.festive-exhibit{background:#14232e;color:#f2e8d5;--ink:#f2e8d5;--muted:#d4c6ad;--red:#d5b378;--line:#796c55}.festive-exhibit .kicker,.festive-exhibit .en{color:#d5b378}.festive-prologue{max-width:760px;margin:clamp(30px,6vw,90px) auto;text-align:center}.festive-prologue h3{font-size:clamp(28px,5vw,64px);font-weight:400;letter-spacing:.08em;margin:1.1rem 0 2rem}.festive-essay{font-size:clamp(16px,1.5vw,20px);line-height:2;text-align:left;max-width:42em;margin:auto}.festive-essay p{margin:0 0 1.4em}.festive-essay p:first-child,.festive-essay p:nth-last-child(-n+3){text-align:center;color:#e9cf9b}.festive-notes{border-top:1px solid #796c55;text-align:left;padding:1.2rem 0;margin-top:2rem;font-size:15px;line-height:1.9;overflow-wrap:anywhere}.festive-notes summary{cursor:pointer;color:#e9cf9b}.festive-volume{margin:4rem 0}.festive-volume h3{font-size:clamp(21px,3vw,32px);font-weight:400;border-bottom:1px solid #796c55;padding-bottom:1rem}.festive-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,2vw,30px)}.festive-leaf{min-width:0;scroll-margin-top:calc(var(--index-height,100px) + 24px)}.festive-frame{aspect-ratio:1/3;border:1px solid #796c55;background:#21323b;display:grid;place-items:center;overflow:hidden}.festive-frame a{width:100%;height:100%;display:block}.festive-frame img{display:block;width:100%;height:100%;object-fit:contain}.festive-type{writing-mode:vertical-rl;letter-spacing:.18em;font-size:clamp(18px,2.4vw,31px);color:#e5d2ab}.festive-leaf p{font-size:12px;line-height:1.5;margin:.3em 0}.festive-leaf h4{font-weight:400;font-size:1rem;margin:.3em 0;overflow-wrap:anywhere}.festive-status,.festive-number{color:#d5b378}.festive-leaf .cross-share-button,.festive-share-page .cross-share-button{position:static;display:inline-flex;color:#e5c58d;margin-top:.5em}.festive-colophon{text-align:center;line-height:2;color:#e5c58d}.festive-share-reading{text-align:left;line-height:1.85;padding:.8em 0;max-width:100%;overflow-wrap:anywhere}.festive-share-reading h3{font-size:1.15em;margin:.7em 0}.festive-share-reading p{margin:.7em 0}.festive-share-reading details{margin:1rem 0}.festive-share-reading summary{cursor:pointer}.festive-share-reading button{font:inherit;cursor:pointer;margin:.8rem 0;padding:.55em 1em;border:1px solid currentColor;background:transparent;color:inherit}.festive-share-page{margin:0;background:#14232e;color:#f2e8d5}.festive-share-page main{width:min(90%,760px);margin:3rem auto;line-height:1.9}.festive-share-page h1{font-size:2.4rem;font-weight:400}.festive-share-page img.festive-original{display:block;width:min(100%,270px);margin:2rem auto;height:auto}.festive-share-page a{color:#e9cf9b}@media(max-width:650px){.festive-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.festive-type{font-size:24px}.scroll-mast .index-zh{font-size:clamp(9px,2.6vw,13px)}}
+/* R02 — Design Book V, core brand colours. Decorative artwork is a separate layer. */
+.festive-exhibit,.festive-share-page{background-color:#903D32;color:#F1EFE7;--ink:#F1EFE7;--muted:#F1EFE7;--red:#F1EFE7;--line:#c49a83}
+.festive-exhibit .kicker,.festive-exhibit .en,.festive-exhibit .festive-status,.festive-exhibit .festive-number,.festive-exhibit .festive-type,.festive-exhibit .festive-colophon,.festive-exhibit .festive-essay p,.festive-exhibit .festive-notes summary,.festive-share-page a,.festive-share-page .kicker,.festive-share-page .festive-essay p,.festive-share-page .festive-notes summary{color:#F1EFE7}
+.festive-recommendation,.festive-share-hero{background-color:#903D32;background-image:url('images/festive/pearl-starlight.svg');background-position:center;background-size:cover;background-repeat:no-repeat;position:relative;isolation:isolate;text-align:center;display:grid;place-content:center;min-height:clamp(270px,42vw,500px);padding:48px 24px;margin:0 auto 2rem;color:#F1EFE7}
+.festive-recommendation{margin:0 -4vw 2.4rem}
+.festive-heading{position:relative;max-width:54vw;margin:auto}
+.festive-heading h2{font-weight:400;font-size:clamp(52px,8vw,112px);line-height:1.15;letter-spacing:.16em;margin:.1em 0}
+.festive-heading .en{font-style:normal;font-size:clamp(16px,2.3vw,28px);letter-spacing:.16em;margin:.4rem 0}
+.festive-heading .kicker,.festive-share-hero .kicker{letter-spacing:.09em}
+.festive-subtitle{font-size:clamp(16px,2vw,24px);letter-spacing:.1em;margin:1.1rem 0 0}
+.festive-exhibit .festive-prologue{margin:2rem auto 4rem}
+.festive-exhibit .festive-frame{background:#903D32;border-color:#d2aa96}
+.festive-exhibit .festive-leaf .cross-share-button,.festive-share-page .cross-share-button{color:#F1EFE7}
+.festive-share-hero{background-image:url('../../images/festive/pearl-starlight.svg');min-height:clamp(240px,50vw,400px);padding:36px 22%;margin:1.25rem 0 2rem}
+.festive-share-hero h1{margin:.3rem 0;font-size:clamp(30px,5vw,60px);line-height:1.2}
+.festive-share-hero p{margin:.35rem 0;color:#F1EFE7}
+.festive-share-page main{width:min(92%,860px)}
+@media(max-width:650px){.festive-recommendation{margin:0 -3vw 2rem;min-height:300px;background-size:auto 100%;padding:40px 10px}.festive-heading{max-width:68vw}.festive-heading .kicker{font-size:10px}.festive-heading h2{font-size:58px}.festive-share-hero{background-size:auto 100%;padding:30px 18%;min-height:270px}.festive-share-hero .kicker{font-size:11px}}
+
+/* R03: actual author-approved five-flower inlay artwork; independent corner scale. */
+.festive-recommendation,.festive-share-hero,.festive-share-banner,.festive-social-card{background:#903D32;isolation:isolate;position:relative;overflow:hidden;color:#F1EFE7}
+.festive-recommendation,.festive-share-hero{background-image:none}
+.festive-corner-art{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.festive-corner-art span{position:absolute;width:min(46%,540px);aspect-ratio:1734/907;background-image:url('images/festive/five-flower-corners.webp');background-repeat:no-repeat;background-size:200% 200%;opacity:1}
+.festive-corner-art span:nth-child(1){top:0;left:0;background-position:0 0}
+.festive-corner-art span:nth-child(2){top:0;right:0;background-position:100% 0}
+.festive-corner-art span:nth-child(3){bottom:0;left:0;background-position:0 100%}
+.festive-corner-art span:nth-child(4){bottom:0;right:0;background-position:100% 100%}
+.festive-recommendation{min-height:clamp(310px,44vw,590px);padding:64px 15%}
+.festive-heading{max-width:46vw}
+.festive-share-hero{min-height:clamp(285px,44vw,430px);padding:65px 22%}
+.festive-share-hero>p,.festive-share-hero>h1{position:relative}
+.festive-pearl-rule{display:flex;align-items:center;gap:0;color:#d7b778;margin:2.1rem auto;max-width:760px;pointer-events:none}
+.festive-pearl-rule:before,.festive-pearl-rule:after{content:"";display:block;flex:1;height:1px;background:#d7b778}
+.festive-pearl-rule svg{width:clamp(30px,4vw,48px);height:auto;display:block;flex:none;margin-inline:-1px}
+.festive-pearl-exhibit{position:absolute;left:8vw;right:8vw;top:14px;margin:0;max-width:none}
+.festive-scripture{margin:0 auto 2rem;max-width:42em;text-align:left;font-size:clamp(16px,1.5vw,20px);line-height:2;color:inherit}
+.festive-scripture figcaption{font-size:.82em;letter-spacing:.1em;color:#ead2aa;margin-bottom:1em;text-align:center}
+.festive-scripture figcaption span{font-size:.8em;margin-inline:.6em}
+.festive-scripture blockquote{margin:0;padding:0 clamp(6px,1.8vw,18px);border:0}
+.festive-scripture p{margin:.55em 0}
+.festive-scripture sup{display:inline-block;vertical-align:super;font-size:.65em;line-height:1;margin-right:.45em;color:#ead2aa}
+#hs-platform-share.is-festive .festive-share-banner{text-align:center;padding:32px 20%;min-height:200px;display:grid;place-content:center;margin:.5rem 0}
+#hs-platform-share.is-festive .festive-share-banner p{margin:.25rem 0;color:#F1EFE7;font-size:1rem}
+#hs-platform-share.is-festive .hs-botanical{display:none}
+#hs-platform-share.is-festive .festive-scripture{font-size:.9em;margin:1rem 0}
+#hs-platform-share.is-festive .festive-scripture figcaption,#hs-platform-share.is-festive .festive-scripture sup{color:#903D32}
+.festive-social-card{width:1200px;height:630px;display:grid;place-content:center;text-align:center;padding:120px 305px;box-sizing:border-box;font-family:var(--zh,serif)}
+.festive-social-card .festive-corner-art span{width:46%;max-width:none}
+.festive-social-card h1{font-size:60px;font-weight:400;letter-spacing:.13em;margin:.35em 0}
+.festive-social-card p{font-size:25px;line-height:1.65;margin:.35em 0}
+.festive-social-card .kicker{color:#F1EFE7;font-size:19px;letter-spacing:.13em}
+.festive-social-card .card-verse{font-size:18px;color:#ead2aa}
+@media(max-width:650px){.festive-recommendation{min-height:350px;padding:72px 8%}.festive-heading{max-width:75vw}.festive-share-hero{min-height:320px;padding:70px 12%}.festive-corner-art span{width:44%}.festive-pearl-exhibit{left:5vw;right:5vw;top:10px}.festive-scripture blockquote{padding:0}.festive-share-banner .festive-corner-art span{width:42%}}
+
+/* R04 — full red-lacquer festive share edition, using approved inlay flowers. */
+#hs-platform-share.is-festive{--card-red:#F1EFE7;--card-green:#F1EFE7;--card-paper:#903D32;--card-gold:#d7b778;width:min(92vw,790px);max-width:92vw;max-height:92dvh;background:#903D32;background-image:none;color:#F1EFE7;border:1px solid #d7b778;border-radius:6px;scrollbar-color:#d7b778 #903D32}
+#hs-platform-share.is-festive::backdrop{background:#281512cf}
+#hs-platform-share.is-festive .hs-card{margin:7px;padding:clamp(15px,3vw,34px);border:1px solid #d7b778;border-radius:2px;background:#903D32;color:#F1EFE7}
+#hs-platform-share.is-festive .hs-card:before{border:1px solid #d7b77855;border-radius:0;inset:4px}
+#hs-platform-share.is-festive .hs-close{color:#F1EFE7;background:#903D32;border:1px solid #d7b778;border-radius:50%;width:44px;height:44px;top:10px;right:10px}
+#hs-platform-share.is-festive .hs-heading h2{font-size:clamp(17px,2.5vw,23px);color:#F1EFE7;letter-spacing:.12em;margin:.4em auto}
+#hs-platform-share.is-festive :is(.hs-name,.hs-crown,.hs-thread-top,.hs-thread-knot,.hs-seed-sprig,.hs-botanical){display:none}
+#hs-platform-share.is-festive .festive-share-banner{min-height:clamp(180px,36vw,270px);padding:36px 19%;margin:0 auto 1.3em;width:100%;box-sizing:border-box}
+#hs-platform-share.is-festive .festive-share-banner p{position:relative;color:#F1EFE7}
+#hs-platform-share.is-festive .festive-share-banner p:first-of-type{font-size:clamp(10px,1.8vw,14px);letter-spacing:.12em}
+#hs-platform-share.is-festive .festive-share-banner p:last-of-type{font-size:clamp(30px,5vw,54px);letter-spacing:.12em;line-height:1.3}
+#hs-platform-share.is-festive .hs-festive-works{display:grid;grid-template-columns:minmax(130px,.75fr) 1fr;gap:clamp(12px,3vw,32px);align-items:center;margin:0 auto 1.6rem}
+#hs-platform-share.is-festive .hs-festive-spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:190px;margin:auto}
+#hs-platform-share.is-festive .hs-festive-spread img{display:block;width:100%;height:auto;aspect-ratio:1/3;object-fit:contain;box-shadow:0 3px 9px #34171066}
+#hs-platform-share.is-festive .hs-festive-summary h3{color:#F1EFE7;font-weight:400;font-size:clamp(18px,3vw,25px);margin:0 0 .6em}
+#hs-platform-share.is-festive .hs-festive-summary p{font-size:clamp(14px,1.8vw,17px);line-height:1.8}
+#hs-platform-share.is-festive :is(.hs-festive-summary a,.hs-editions a,.festive-share-reading button){color:#F1EFE7;border:1px solid #d7b778;border-radius:2px;background:transparent;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.45em .8em;text-decoration:none}
+#hs-platform-share.is-festive .hs-editions a[hidden]{display:none}
+#hs-platform-share.is-festive .hs-festive-rule{margin:1.4rem auto;max-width:none}
+#hs-platform-share.is-festive .hs-festive-rule svg{width:32px}
+#hs-platform-share.is-festive .hs-label{color:#ead2aa;letter-spacing:.11em;margin:.4em 0 .8em}
+#hs-platform-share.is-festive .hs-label:before,#hs-platform-share.is-festive .hs-label:after{background:linear-gradient(to right,transparent,#d7b778)}
+#hs-platform-share.is-festive .hs-grid a,#hs-platform-share.is-festive .hs-grid button{color:#F1EFE7!important;background:transparent!important;min-height:96px;border:0;box-shadow:none;font-size:clamp(11px,1.5vw,14px);gap:5px}
+#hs-platform-share.is-festive .hs-floral-icon{position:relative;isolation:isolate;width:clamp(65px,10vw,88px);height:clamp(64px,10vw,86px);display:grid;place-items:center;flex:none}
+#hs-platform-share.is-festive .hs-floral-icon:before,#hs-platform-share.is-festive .hs-floral-icon:after{content:"";position:absolute;width:78%;aspect-ratio:1734/907;background-image:url('images/festive/five-flower-corners.webp');background-size:200% 200%;background-repeat:no-repeat;pointer-events:none;z-index:1}
+#hs-platform-share.is-festive .hs-floral-icon:before{left:-4%;top:0;background-position:left top}
+#hs-platform-share.is-festive .hs-floral-icon:after{right:-4%;bottom:0;background-position:right bottom}
+#hs-platform-share.is-festive .hs-floral-icon[data-flower="1"]:before{background-position:right top}
+#hs-platform-share.is-festive .hs-floral-icon[data-flower="1"]:after{background-position:left bottom}
+#hs-platform-share.is-festive .hs-floral-icon[data-flower="2"]:before{background-position:left bottom}
+#hs-platform-share.is-festive .hs-floral-icon[data-flower="2"]:after{background-position:right top}
+#hs-platform-share.is-festive .hs-floral-icon[data-flower="3"]:before{background-position:right bottom}
+#hs-platform-share.is-festive .hs-floral-icon[data-flower="3"]:after{background-position:left top}
+#hs-platform-share.is-festive .hs-seed-icon{width:76%;height:76%;color:#F1EFE7;position:relative;z-index:2;stroke-width:3.4}
+#hs-platform-share.is-festive .hs-seed-icon>path:first-child,#hs-platform-share.is-festive .hs-seed-icon>path:nth-child(2){stroke:#d7b778}
+#hs-platform-share.is-festive .hs-mini-landscape{display:none}
+#hs-platform-share.is-festive .festive-share-reading{color:#F1EFE7;font-size:clamp(15px,2vw,18px);line-height:1.95;max-width:42em;margin:auto;padding:.6em .3em}
+#hs-platform-share.is-festive .festive-share-reading h3{text-align:center;font-size:clamp(22px,3vw,30px);font-weight:400}
+#hs-platform-share.is-festive .festive-share-reading .festive-scripture{font-size:1em;margin:1.7em auto}
+#hs-platform-share.is-festive .festive-scripture figcaption,#hs-platform-share.is-festive .festive-scripture sup{color:#ead2aa}
+#hs-platform-share.is-festive .festive-share-reading details{border-block:1px solid #d7b77888;padding:.75em 0}
+#hs-platform-share.is-festive .festive-share-reading summary{color:#ead2aa}
+#hs-platform-share.is-festive :is(.hs-motto,.hs-motto small,.hs-status){color:#F1EFE7}
+#hs-platform-share.is-festive .hs-festive-footer{font-size:11px;text-align:center;letter-spacing:.13em;margin:1.4em auto .5em;color:#ead2aa}
+#hs-platform-share.is-festive :is(input,textarea){background:#903D32;color:#F1EFE7;border:1px solid #d7b778;width:100%;box-sizing:border-box}
+.festive-volume h3{border-bottom:0;padding-bottom:0}.festive-volume-rule{max-width:none;margin:1.4rem auto 2rem}
+.festive-bookmark-display{text-align:center;margin:2.5rem auto 3rem}
+.festive-bookmark-spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,4vw,40px);max-width:650px;margin:1.5rem auto}
+.festive-bookmark-spread figure{margin:0;min-width:0}
+.festive-bookmark-spread img{display:block;width:100%;height:auto;aspect-ratio:1/3;object-fit:contain;box-shadow:0 6px 22px #34171066}
+.festive-bookmark-spread figcaption{color:#ead2aa;font-size:clamp(12px,1.5vw,15px);margin:.6rem auto}
+.festive-art-link{display:inline-block;margin:1rem auto;padding:.5rem 1rem;border:1px solid #d7b778;text-decoration:none}
+.festive-social-card{padding:70px 140px}
+.festive-social-composition{display:grid;grid-template-columns:150px 1fr;gap:45px;align-items:center;position:relative}
+.festive-social-composition>img{width:150px;height:450px;object-fit:contain;box-shadow:0 4px 20px #34171066}
+@media(max-width:600px){#hs-platform-share.is-festive{width:calc(100% - 12px);max-width:calc(100% - 12px);max-height:94dvh}#hs-platform-share.is-festive .hs-card{margin:4px;padding:13px 10px 20px}#hs-platform-share.is-festive .hs-festive-works{grid-template-columns:1fr;gap:14px}#hs-platform-share.is-festive .hs-festive-spread{max-width:155px}#hs-platform-share.is-festive .hs-festive-summary{text-align:center}#hs-platform-share.is-festive .hs-floral-icon{width:61px;height:61px}#hs-platform-share.is-festive .hs-grid a,#hs-platform-share.is-festive .hs-grid button{min-height:81px}}
+
+/* R05 — replace the existing seam signature, not the colophon rule. */
+#volumes>.festive-boundary-rule{position:absolute;top:0;left:8vw;right:8vw;z-index:5;transform:translateY(-50%);height:auto;max-width:none;margin:0;color:#d7b778;overflow:visible}
+#volumes>.festive-boundary-rule svg{overflow:visible;width:clamp(30px,4vw,48px)}
+@media(max-width:780px){#volumes>.festive-boundary-rule{left:5vw;right:5vw}}
+/* The platform mark is subordinate to the lacquer flower and seed window. */
+#hs-platform-share.is-festive .hs-seed-icon>path:nth-of-type(n+3),#hs-platform-share.is-festive .hs-seed-icon>circle{transform:translate(10px,10.4px) scale(.8);transform-origin:0 0;transform-box:view-box;stroke-width:3.4}
+
+/* R06 — immediately visible sharing assistance, scoped to festive edition. */
+#hs-platform-share.is-festive .hs-share-assist:not([hidden]){border:1px solid #d7b778;margin:.8rem 0 1.2rem;padding:clamp(12px,2vw,20px);text-align:left;color:#F1EFE7}
+#hs-platform-share .hs-share-assist[hidden],#hs-platform-share .hs-share-assist textarea[hidden]{display:none}
+#hs-platform-share.is-festive .hs-share-assist h3{font-size:1.05rem;font-weight:400;color:#ead2aa;margin:0 0 .6em}
+#hs-platform-share.is-festive .hs-share-assist p{font-size:.86rem;line-height:1.7;margin:.5em 0}
+#hs-platform-share.is-festive .hs-assist-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#hs-platform-share.is-festive .hs-assist-actions :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border:1px solid #d7b778;background:transparent;color:#F1EFE7;font:inherit;font-size:.78rem;text-decoration:none}
+#hs-platform-share.is-festive .hs-assist-actions :is(a[aria-disabled="true"],button:disabled){opacity:.45;pointer-events:none}
+#hs-platform-share.is-festive .hs-share-assist textarea{min-height:100px;margin-top:10px;font:inherit;font-size:.8rem}
+
+/* R07 — each work has its own reading before the series essay. */
+.festive-work-description{margin:2rem auto 3rem;max-width:42em;line-height:1.9;text-align:center}.festive-work-description h2,.festive-work-description h3{font-weight:400;color:#ead2aa;margin:0 0 1.3rem}.festive-work-poem{white-space:pre-line;text-align:center;line-height:2.05;letter-spacing:.05em;margin:1.2em auto 1.8em}.festive-share-reading .festive-work-description{border-bottom:1px solid #d7b778;padding-bottom:1.7em}.festive-social-card .card-work{font-size:27px;line-height:1.45;color:#F1EFE7}.festive-social-card .card-theme{font-size:22px;color:#ead2aa}
+
+/* R08 — public Gospel reading, independent Christ-centred conclusion. */
+.festive-work-verse{color:#ead2aa;font-size:.83em;letter-spacing:.04em;margin:.8em auto}.festive-work-poem{white-space:pre-wrap;letter-spacing:.015em;text-align:left;line-height:1.95;max-width:36em}.festive-work-conclusion{color:#F1EFE7;font-size:clamp(17px,2vw,22px);line-height:1.7;text-align:center;margin:1.6em auto .5em}.festive-social-card .card-theme{font-size:22px;line-height:1.6}.festive-social-card .card-work{font-size:25px}.festive-social-composition>div{min-width:0}
