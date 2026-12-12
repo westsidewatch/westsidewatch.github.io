@@ -42,11 +42,13 @@ async function decodeImage(locator) {
         await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
         assert.equal(await page.locator('#festive .festive-leaf').count(),20);
         await page.locator('#hs-order-quantity').fill('20');
-        assert.equal(await page.locator('#hs-order-total').innerText(),'200 枚 · CAD $250.00');
+        assert.equal(await page.locator('#hs-order-total').innerText(),'200 枚 · 已選 20 套');
         await page.locator('#hs-order-quantity').fill('5');
-        assert.equal(await page.locator('#hs-order-total').innerText(),'50 枚 · CAD $90.00');
+        assert.equal(await page.locator('#hs-order-total').innerText(),'50 枚 · 已選 5 套');
         await page.locator('#hs-order-quantity').fill('1');
-        assert.equal(await page.locator('#hs-order-total').innerText(),'10 枚 · CAD $20.00');
+        assert.equal(await page.locator('#hs-order-total').innerText(),'10 枚 · 已選 1 套');
+          assert(!/CAD\s*\$|\$\s*\d/.test(await page.locator('#festive-order').innerText()),'Order section must not display prices');
+          assert(!/CAD\s*\$|\$\s*\d|書籤金額/.test(await page.locator('#hs-order-message').inputValue()),'Inquiry must not include prices');
         assert((await page.locator('#hs-order-message').inputValue()).includes('https://holy-spirit-fm.pages.dev/#festive-order'));
         assert.equal(await page.locator('.hs-christmas-hero img').count(),3);
         assert(!(await page.locator('.hs-christmas-hero,.hs-christmas-teaser').allTextContents()).some(s=>/CAD\s*\$|\$\s*\d/.test(s)),'Public Christmas banners must not display prices');
