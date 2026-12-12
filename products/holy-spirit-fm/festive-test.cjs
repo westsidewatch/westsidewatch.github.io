@@ -49,6 +49,7 @@ async function decodeImage(locator) {
         assert.equal(await page.locator('#hs-order-total').innerText(),'10 枚 · CAD $20.00');
         assert((await page.locator('#hs-order-message').inputValue()).includes('https://holy-spirit-fm.pages.dev/#festive-order'));
         assert.equal(await page.locator('.hs-christmas-hero img').count(),3);
+        assert(!(await page.locator('.hs-christmas-hero,.hs-christmas-teaser').allTextContents()).some(s=>/CAD\s*\$|\$\s*\d/.test(s)),'Public Christmas banners must not display prices');
         assert.equal(await page.locator('.hs-christmas-cta .hs-promo-seed').count(),1);
         assert(!(await page.locator('.hs-christmas-cta,.hs-christmas-teaser a').allTextContents()).some(t=>/[←↑→↓↖↗↘↙↩↪➜➝➞➔➤❯›»⌄⌃]/u.test(t)));
         assert(await page.locator('.hs-christmas-hero').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
@@ -157,6 +158,7 @@ async function decodeImage(locator) {
           console.log('festive detail', width, id);
           await page.goto('http://127.0.0.1:4173/festive/'+id+'/', {waitUntil:'domcontentloaded'});
           assert.equal(await page.locator('.hs-christmas-notice a').getAttribute('href'),'https://holy-spirit-fm.pages.dev/#festive-order');
+          assert(!/CAD\s*\$|\$\s*\d/.test(await page.locator('.hs-christmas-notice').innerText()),'Detail-page banner must not display prices');
           await decodeImage(page.locator('.festive-bookmark-front'));await decodeImage(page.locator('.festive-bookmark-back'));assert.equal(await page.locator('.festive-original').count(),0);assert(!(await page.locator('.festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
           assert.equal(await page.locator('.festive-share-hero .festive-corner-art span').count(),4);
           assert((await page.locator('.festive-share-hero .festive-corner-art span').first().evaluate(el=>getComputedStyle(el).backgroundImage)).includes('five-flower-corners.webp'));
