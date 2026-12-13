@@ -1,12 +1,41 @@
-# GC｜生成詞控制系統 V1.3
+# GC｜生成詞控制系統 V1.4
 Generator Prompt Control System — Holy Spirit FM Bookmark Production Standard
 
 **地位：聖靈FM全部書籤製作的通用工作規範。** 適用於現有及未來所有系列、66書卷書籤、《斒斕》、特別紀念版及相關書籤插畫；跨作品、跨書籤、跨對話沿用，不因新作品而重置。此文件為可攜式工作規範，不是特定作品的生成詞。2026-12-10 Toronto。
 
 每次新建書籤、修訂原畫或編譯生成詞之前，先讀本規範及相應作品的歷史記錄。作品獨立建立自己的網格與藝術母本。**GC 僅管控生成詞的研究、編譯、審查與交付；不管控圖像生成器、出圖、原生尺寸能力或原畫驗收。** 本規範銜接既定書法、排版、印刷出血、正背面、網絡分享及出版驗收流程；不取代其規範，不自行修改已定版的出版資產。
 
+## 0. GC-CORE / GC-FORMAT-LOCK — 通用畫幅硬鎖（最高優先級，不可豁免）
+
+所有系列、所有書籤、所有版本的正式生成詞必須遵守同一唯一畫幅規格：
+
+- 直幅寬:高 = 1:3（精確比例）。
+- 目標畫布 724 × 2172 px（2172 = 3 × 724）。
+- 成品尺寸 50 × 150 mm（150 = 3 × 50）。
+- 先立畫幅，再立畫境，再立藝術元素。畫幅是全局不可變量；物象尺度、構圖、工藝、留白、網格、層次均在既定畫幅內成立。
+- GC-SERIES、GC-BOOKMARK、GC-REVISION 及歷史母詞不得覆蓋或豁免 GC-FORMAT-LOCK。切換書籤不解除此鎖。只有使用者明確要求修訂 GC-CORE 通用規範時才可變更本全局規格，不允許單作品例外。
+
+所有正式生成詞必須先建立 00 OUTPUT FORMAT，並使用以下固定畫幅核心文字（在任何藝術命題、作品識別或構圖內容之前；依已授權的輸入方式和輸出數補充相應指令）：
+
+```text
+Vertical aspect ratio 1:3.
+Target canvas 724 × 2172 pixels.
+Finished bookmark format 50 × 150 mm.
+
+CANVAS FIRST.
+PICTORIAL WORLD SECOND.
+ARTISTIC ELEMENTS THIRD.
+
+The canvas is an immutable geometric invariant. All pictorial forms develop entirely within the predetermined canvas. Adapt their scale, depth, position and overlap to the established narrow space.
+```
+
+**雙重門禁：** 編譯前先鎖定上述規格，未鎖定不得進入藝術生成詞編譯；交付前對最終完整生成詞重新檢查固定核心文字、位置、數值、方向、唯一性及全文構圖一致性。不能僅因包含「1:3」即判 PASS。不得有替代畫幅、相互競爭的全幅尺寸或與直幅構成矛盾的語義；局部物象比例及網格可依作品設計，但必須清楚限定作用域，不得被誤寫為全幅規格。
+
+任一項失敗或未確認：BLOCKED，返回內部修正，重新全量審查；不得輸出任何正式可複製生成詞、不得以草稿或試出圖繞過。GC-FORMAT-LOCK 鎖定的是提示詞規格及交付准入，不是外部生成器的實際像素輸出；不要求調用生成器或以出圖結果作為門禁條件。
+
 ## 1. 固定流程
 
+0. 首先執行 GC-FORMAT-LOCK：鎖定全局唯一畫幅及固定核心文字；未通過不得編譯。
 1. 先解析系列 ID、書籤 ID、書籤序號、作品名稱及版本，依第 3 節隔離作用域。只回讀本書籤的歷史最佳原畫、使用者驗收結論及原始成功母詞；其他作品只作有明確適用理由的方法參照。缺失須明示，不以版號代替圖像描述。
 2. 第一性原理自審：指出本輪最重要的問題，確定固定量、可變量與自由量。
 3. 選取必要 GC 模組，建立空間骨架、形態、關係、材料與色光的作用域；避免無必要的長篇限制。
@@ -19,6 +48,7 @@ Generator Prompt Control System — Holy Spirit FM Bookmark Production Standard
 
 | 模組 | 控制責任 |
 |---|---|
+| GC-FORMAT-LOCK | 全局最高優先級，強制 1:3、724×2172 px、50×150 mm；編譯前及交付前硬門禁 |
 | GC02-GRID | 欄列網格、全幅百分比、完整輪廓邊界、中心錨點、相對位置、佔幅；網格不顯示於成圖 |
 | SILHOUETTE | 外部形態、輪廓錨點、姿態與動勢 |
 | TOPOLOGY | 內部結構、分叉、接合、連續性 |
@@ -40,7 +70,7 @@ Generator Prompt Control System — Holy Spirit FM Bookmark Production Standard
 
 | 層級 | 責任 | 生效範圍 |
 |---|---|---|
-| GC-CORE | 第一性原理、編譯架構、方法、提示詞准入 | 全部書籤 |
+| GC-CORE | GC-FORMAT-LOCK 全局不可變畫幅、第一性原理、編譯架構、方法、提示詞准入 | 全部書籤，任何下級作用域不得覆蓋 |
 | GC-SERIES | 已批准的系列共用藝術規範及出版規格 | 指定系列 ID |
 | GC-BOOKMARK | 神學命題、構圖、物象、網格、尺度、工藝作用域、成功母詞、失敗限制 | 指定系列 ID + 書籤 ID |
 | GC-REVISION | 本輪固定量、可變量、自由量及修訂 | 指定系列 ID + 書籤 ID + 版本 ID |
@@ -53,7 +83,7 @@ Generator Prompt Control System — Holy Spirit FM Bookmark Production Standard
 
 ### 3.2 按身份分別歸檔
 
-每份母詞、固定／可變／自由量、局部控制、失敗案例、成功案例、差異及准入記錄均須標明其作用域與身份。以系列 ID + 書籤 ID + 版本 ID 定位迭代記錄，保留歷史，不覆寫其他作品。GC-CORE 不收錄單張作品的具體藝術限制作為通用強制指令。未確定身份或發現跨書籤污染時，返回 GC 內部修正，禁止交付。
+每份母詞、固定／可變／自由量、局部控制、失敗案例、成功案例、差異及准入記錄均須標明其作用域與身份。以系列 ID + 書籤 ID + 版本 ID 定位迭代記錄，保留歷史，不覆寫其他作品。GC-CORE 不收錄單張作品的具體藝術限制作為通用強制指令；GC-FORMAT-LOCK 是全部作品共用的不可變量，必須始終繼承。未確定身份或發現跨書籤污染時，返回 GC 內部修正，禁止交付。
 
 ## 4. 證據與保護
 
@@ -65,6 +95,7 @@ Generator Prompt Control System — Holy Spirit FM Bookmark Production Standard
 ## 5. 每輪簡明驗收記錄
 
 系列 ID／書籤 ID（序號）／作品名稱／版本 ID：
+GC-FORMAT-LOCK（編譯前鎖定／交付前全文核驗，PASS 或 BLOCKED 及證據）：
 本輪有效作用域與來源：
 跨作品參照（如有，記錄適用理由）：
 母圖／母詞版本：
@@ -92,7 +123,7 @@ Divide the full vertical 1:3 composition into a four-column, twelve-row coordina
 
 藝術原畫通過使用者驗收後，才進入既定書籤出版流程。未定版試樣不得替換已發布的正面原畫、書法、印刷檔、分享圖或背面。每一系列均可新增適用的工法模組，但共享本標準；版本遞增更新並保留歷史證據。後續工作不需要使用者重複提醒使用 GC。
 
-## 8. GC-PROMPT-GATE — 提示詞強制准入（V1.3）
+## 8. GC-PROMPT-GATE — 提示詞強制准入（V1.4）
 
 **強制、失敗即封鎖（fail closed）。** 任何正式提示詞的交付、複製用生成稿或跨對話提示詞交接，必須在 GC 內部完成編譯及准入審查。不得先交付使用者試出圖，再以提示詞本身不合格為由拒絕生成。此門禁適用於新作、修訂、零圖輸入及其他經使用者授權的生成方式。
 
@@ -100,7 +131,7 @@ Divide the full vertical 1:3 composition into a four-column, twelve-row coordina
 
 | 區塊 | 必要責任 |
 |---|---|
-| 00 OUTPUT FORMAT | 單次輸出數、輸入方式、唯一畫幅及目標尺寸；先立畫幅再立畫境 |
+| 00 OUTPUT FORMAT | 強制包含第 0 節 GC-FORMAT-LOCK 固定核心文字，唯一全幅比例與尺寸、單次輸出數、輸入方式；先立畫幅再立畫境 |
 | 01 ARTISTIC THESIS | 中文藝術命題、神學／概念依據、核心視覺意圖 |
 | 02 COMPOSITIONAL ARCHITECTURE | 整體構成、視覺錨點、比例、正負形、主次 |
 | 03 ARTISTIC IDENTITY | 成功風格母詞、材料、工藝、繪畫語言 |
@@ -119,7 +150,7 @@ Divide the full vertical 1:3 composition into a four-column, twelve-row coordina
 
 0. SCOPE-ID：核驗系列、書籤序號及版本身份，生成詞明確標識目標書籤；檢查每項限制的來源與生效作用域，排除未授權的跨書籤繼承。沒有適用依據的其他作品限制必須移除。
 1. SOURCE：回讀實際批准原畫、成功母詞與最新使用者指令；迭代所必需的來源缺失不得假稱通過。新作無母本須如實記錄。
-2. FORMAT：唯一畫幅與輸出方式；書籤 1:3、724×2172 px、50×150 mm，除非使用者明確另定。檢查提示詞中畫幅及尺寸在數學上自洽、指令唯一且無競爭；不核驗生成接口原生尺寸能力，不以實際出圖尺寸作為准入條件。
+2. FORMAT（GC-FORMAT-LOCK，強制無豁免）：核驗第 0 節固定核心文字置於開首 00 OUTPUT FORMAT、唯一全幅直幅 1:3、724×2172 px、50×150 mm，數學自洽；逐段檢查全文，排除替代畫幅、競爭尺寸、方向衝突及構圖與既定畫幅矛盾。未通過即 BLOCKED，不得交付生成詞；不核驗生成接口原生尺寸能力，不以實際出圖尺寸作為准入條件。
 3. STRUCTURE：十二區塊覆蓋及優先順序合格；無殘留佔位、無多個互斥方案、單一完整可直接複製提示詞。
 4. INHERIT：與成功母詞逐項比對，固定量不被未授權修改；可變量均有本輪指令依據；自由量不侵入固定量。
 5. GEOMETRY：GC02-GRID 等必要模組已執行；尺度閉合、位置、輪廓、留白、遮擋無可知的構成矛盾。
@@ -131,9 +162,9 @@ Divide the full vertical 1:3 composition into a four-column, twelve-row coordina
 
 ### 8.3 狀態機與責任
 
-DRAFT → COMPILE → PRECHECK → PASS / BLOCKED。任一適用必檢項 FAIL 或無法確認即 BLOCKED；返回內部編譯修正後重新全量審查。只有 PASS 可以 RELEASE（交付可複製提示詞）。交付文本再修改即撤銷 PASS 並重新審查。禁止繞過、先交付後補審、將使用者出圖視作提示詞結構檢查、將內部半成品偽裝成正式提示詞。確實無法解除阻塞時，只交代具體阻塞與未完成事項，不交付不合格生成詞，也不要求使用者替 GC 試錯。
+FORMAT-LOCK → DRAFT → COMPILE → PRECHECK（含 FORMAT-LOCK 全文複驗）→ PASS / BLOCKED。任一適用必檢項 FAIL 或無法確認即 BLOCKED；返回內部編譯修正後重新全量審查。只有 PASS 可以 RELEASE（交付可複製提示詞）。交付文本再修改即撤銷 PASS 並重新審查。禁止繞過、先交付後補審、將使用者出圖視作提示詞結構檢查、將內部半成品偽裝成正式提示詞。確實無法解除阻塞時，只交代具體阻塞與未完成事項，不交付不合格生成詞，也不要求使用者替 GC 試錯。
 
 PASS 僅表示提示詞已通過交付前的文字工程要求。GC 的終點是合格生成詞交付；生成器能力、實際出圖、原畫像素與藝術驗收由獨立工序處理。不得以尚未出圖、生成器能力未知或無法保證成圖結果為由封鎖已合格的生成詞。此文件為提示詞工作規範，並非外部圖像接口攔截器。
 
 研究依據：[歷史案例與控制研究](gc-control-research.md)。
-規範版本：V1.3（2026-12-13 Toronto）。保留 V1.0–V1.2 歷史；維持十二區塊與強制准入，新增四級作用域、書籤身份識別、獨立歸檔及 SCOPE-ID 門禁。GC 僅控制生成詞，終點為合格生成詞交付；不包含出圖、生成接口、API、計費或原畫驗收。未宣稱所有控制模組已完成實驗驗證。
+規範版本：V1.4（2026-12-13 Toronto）。保留 V1.0–V1.3 歷史；維持十二區塊、四級作用域及 SCOPE-ID 門禁；新增 GC-CORE 最高優先級 GC-FORMAT-LOCK、固定畫幅核心文字及編譯前／交付前雙重門禁，移除單作品比例例外。GC 僅控制生成詞，終點為合格生成詞交付；不包含出圖、生成接口、API、計費或原畫驗收。未宣稱所有控制模組已完成實驗驗證。
