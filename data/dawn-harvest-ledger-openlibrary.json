@@ -3,8 +3,8 @@
   "provider": "Open Library Search API",
   "cursors": {
     "chi:Bible": {
-      "nextPage": 3,
-      "lastPage": 2,
+      "nextPage": 5,
+      "lastPage": 4,
       "exhausted": false
     },
     "chi:Theology": {
@@ -18,8 +18,8 @@
       "exhausted": true
     },
     "eng:Bible": {
-      "nextPage": 740,
-      "lastPage": 739,
+      "nextPage": 741,
+      "lastPage": 740,
       "exhausted": false
     },
     "eng:Theology": {
@@ -84,11 +84,11 @@
     }
   },
   "metrics": {
-    "existingWorks": 78059,
+    "existingWorks": 78160,
     "newWorks": 101,
     "scannedRecords": 300,
     "requests": 3,
-    "totalWorks": 78160
+    "totalWorks": 78261
   },
-  "updatedAt": 1797169013
+  "updatedAt": 1797169393
 }
