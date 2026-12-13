@@ -129,13 +129,17 @@ jobs:
                 test -s /tmp/bp-1-08-share.png
               fi
               if [ "$GITHUB_REF_NAME" = release/holy-spirit-fm ]; then
-                curl -fsSL "$origin/festive-data.js?commit=$(git rev-parse HEAD)" -o /tmp/festive-live.js
+                curl -fsSL -H 'Cache-Control: no-cache' "$origin/festive-data.js" -o /tmp/festive-live.js
                 cmp dist/festive-data.js /tmp/festive-live.js
-                curl -fsSL "$origin/christmas-promo.js?commit=$(git rev-parse HEAD)" -o /tmp/christmas-live.js
+                curl -fsSL -H 'Cache-Control: no-cache' "$origin/christmas-promo.js" -o /tmp/christmas-live.js
                 cmp dist/christmas-promo.js /tmp/christmas-live.js
-                curl -fsSL "$origin/images/festive/shared-reverse.png?commit=$(git rev-parse HEAD)" -o /tmp/reverse-live.png
-                cmp dist/images/festive/shared-reverse.png /tmp/reverse-live.png
-                echo "Canonical production recovery verified: all current festive data, promotion and original reverse"
+                curl -fsSL -H 'Cache-Control: no-cache' "$origin/images/festive/shared-reverse-qr-c.svg" -o /tmp/reverse-live.svg
+                cmp dist/images/festive/shared-reverse-qr-c.svg /tmp/reverse-live.svg
+                for item in 01 02 03 08; do
+                  curl -fsSL -H 'Cache-Control: no-cache' "$origin/festive/bp-1-$item/" -o "/tmp/bp-1-$item-live.html"
+                  grep -q 'shared-reverse-qr-c.svg' "/tmp/bp-1-$item-live.html"
+                done
+                echo "Canonical production verified: four current bookmarks, Christmas promotion and edited shared C QR reverse at permanent URL"
               fi
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
