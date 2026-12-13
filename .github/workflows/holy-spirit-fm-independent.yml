@@ -118,6 +118,16 @@ jobs:
               printf '%s  %s\n' 'd5e2361b5e46f9d33229acae71731f6ad27f7dd2be86c012facd8999cda15486' '/tmp/cover-10-live.png' | sha256sum -c -
               curl -fsSL "$origin/images/cover-05.png?commit=$(git rev-parse HEAD)" -o /tmp/cover-05-live.png
               git hash-object /tmp/cover-05-live.png | grep -Fx '17ec1f41bab12c262301f7405b019dc909774d66'
+              if [ -f dist/images/festive/bp-1-08-front.jpg ]; then
+                curl -fsSL "$origin/festive/bp-1-08/?commit=$(git rev-parse HEAD)" -o /tmp/bp-1-08.html
+                grep -q '夜訪真光' /tmp/bp-1-08.html
+                curl -fsSL "$origin/images/festive/bp-1-08-front.jpg?commit=$(git rev-parse HEAD)" -o /tmp/bp-1-08-front.jpg
+                echo '6b758e89cbc8be8789fd7fec680dd98ea7843b89a16387242035a30aedaf24f4  /tmp/bp-1-08-front.jpg' | sha256sum -c -
+                curl -fsSL "$origin/images/festive/born-of-the-spirit.webp?commit=$(git rev-parse HEAD)" -o /tmp/bp-1-08-original.webp
+                echo 'd45d16da0e0d2475fac0039ec3fd28e0dbb8def185e4651601e7f83421a14d88  /tmp/bp-1-08-original.webp' | sha256sum -c -
+                curl -fsSL "$origin/images/festive/share-bp-1-08.png?commit=$(git rev-parse HEAD)" -o /tmp/bp-1-08-share.png
+                test -s /tmp/bp-1-08-share.png
+              fi
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
             fi
