@@ -1,10 +1,10 @@
-name: Holy Spirit FM independent product preview
+name: Holy Spirit FM independent production release
 on:
   push:
-    branches: ['design/holy-spirit-fm-independent-r01-20261207', 'release/holy-spirit-fm-r19', 'design/holy-spirit-fm-festive-exhibit-r01', 'main']
+    branches: ['release/holy-spirit-fm-production']
     paths: ['products/holy-spirit-fm/**','products/holy-spirit-fm-test.cjs','.github/workflows/holy-spirit-fm-independent.yml']
 concurrency:
-  group: holy-spirit-fm-independent-design-r01
+  group: holy-spirit-fm-independent-production
   cancel-in-progress: true
 permissions:
   contents: read
@@ -98,14 +98,14 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
           branch=design-r01
           if [ "$GITHUB_REF_NAME" = design/holy-spirit-fm-festive-exhibit-r01 ]; then branch=festive-exhibit-r01; fi
-          if [ "$GITHUB_REF_NAME" = main ]; then branch=main; fi
+          if [ "$GITHUB_REF_NAME" = release/holy-spirit-fm-production ]; then branch=main; fi
           npx --yes wrangler@4 pages deploy dist --project-name=holy-spirit-fm --branch="$branch" --commit-hash="$(git rev-parse HEAD)"
 
       - name: Verify deployed Design Book revision
         run: |
           origin=https://design-r01.holy-spirit-fm.pages.dev
           if [ "$GITHUB_REF_NAME" = design/holy-spirit-fm-festive-exhibit-r01 ]; then origin=https://festive-exhibit-r01.holy-spirit-fm.pages.dev; fi
-          if [ "$GITHUB_REF_NAME" = main ]; then origin=https://holy-spirit-fm.pages.dev; fi
+          if [ "$GITHUB_REF_NAME" = release/holy-spirit-fm-production ]; then origin=https://holy-spirit-fm.pages.dev; fi
           for i in $(seq 1 12); do
             actual=$(curl -fsSL -H 'Cache-Control: no-cache' "$origin/design-book/revision.txt?commit=$(git rev-parse HEAD)" || true)
             if [ "$actual" = "$(git rev-parse HEAD)" ]; then
@@ -116,7 +116,11 @@ jobs:
               printf '%s  %s\n' 'd5e2361b5e46f9d33229acae71731f6ad27f7dd2be86c012facd8999cda15486' '/tmp/cover-10-live.png' | sha256sum -c -
               curl -fsSL "$origin/images/cover-05.png?commit=$(git rev-parse HEAD)" -o /tmp/cover-05-live.png
               git hash-object /tmp/cover-05-live.png | grep -Fx '17ec1f41bab12c262301f7405b019dc909774d66'
-              echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
+              curl -fsSL "$origin/images/festive/shared-reverse-qr-c.svg?commit=$(git rev-parse HEAD)" -o /tmp/reverse-live.svg
+              cmp dist/images/festive/shared-reverse-qr-c.svg /tmp/reverse-live.svg
+              curl -fsSL "$origin/festive/bp-1-01/?commit=$(git rev-parse HEAD)" -o /tmp/bookmark-live.html
+              grep -q 'shared-reverse-qr-c.svg' /tmp/bookmark-live.html
+              echo "Verified independent production: $origin/festive/bp-1-01/?commit=$(git rev-parse HEAD)"
               exit 0
             fi
             sleep 5
