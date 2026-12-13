@@ -1,4 +1,4 @@
-# GC｜生成詞控制系統 V1.4
+# GC｜生成詞控制系統 V1.5
 Generator Prompt Control System — Holy Spirit FM Bookmark Production Standard
 
 **地位：聖靈FM全部書籤製作的通用工作規範。** 適用於現有及未來所有系列、66書卷書籤、《斒斕》、特別紀念版及相關書籤插畫；跨作品、跨書籤、跨對話沿用，不因新作品而重置。此文件為可攜式工作規範，不是特定作品的生成詞。2026-12-10 Toronto。
@@ -38,7 +38,7 @@ The canvas is an immutable geometric invariant. All pictorial forms develop enti
 0. 首先執行 GC-FORMAT-LOCK：鎖定全局唯一畫幅及固定核心文字；未通過不得編譯。
 1. 先解析系列 ID、書籤 ID、書籤序號、作品名稱及版本，依第 3 節隔離作用域。只回讀本書籤的歷史最佳原畫、使用者驗收結論及原始成功母詞；其他作品只作有明確適用理由的方法參照。缺失須明示，不以版號代替圖像描述。
 2. 第一性原理自審：指出本輪最重要的問題，確定固定量、可變量與自由量。
-3. 選取必要 GC 模組，建立空間骨架、形態、關係、材料與色光的作用域；避免無必要的長篇限制。
+3. 強制執行 GC02-GRID：先建立 12列×36行等方格、全幅空間預算及各物象的獨立輪廓錨點；核驗幾何成立後才編譯生成詞。再選取必要 GC 模組建立形態、關係、材料與色光作用域；避免無必要的長篇限制。
 4. 繼承成功母詞，僅修改必要段落；檢查相互競爭的語義、尺度、優先級與否定指令是否有正向替代。
 5. 按第 8 節標準架構編譯中文藝術命題及單一完整可複製英文生成詞；先通過 GC-PROMPT-GATE 才准交付。不合格在 GC 內部修正，禁止把提示詞試錯轉嫁給使用者。
 6. 獨立出圖與原畫驗收工序提供歷史證據供 GC 回讀；GC 不負責執行或阻擋該工序。
@@ -49,7 +49,7 @@ The canvas is an immutable geometric invariant. All pictorial forms develop enti
 | 模組 | 控制責任 |
 |---|---|
 | GC-FORMAT-LOCK | 全局最高優先級，強制 1:3、724×2172 px、50×150 mm；編譯前及交付前硬門禁 |
-| GC02-GRID | 欄列網格、全幅百分比、完整輪廓邊界、中心錨點、相對位置、佔幅；網格不顯示於成圖 |
+| GC02-GRID | GC-CORE 強制前置；12列×36行等方格轉畫、空間預算、完整輪廓錨點、相對尺度、正負形、遮擋；網格不顯示於成圖 |
 | SILHOUETTE | 外部形態、輪廓錨點、姿態與動勢 |
 | TOPOLOGY | 內部結構、分叉、接合、連續性 |
 | RELATION | 遮擋、圍合、連接、相對尺度及負形 |
@@ -70,7 +70,7 @@ The canvas is an immutable geometric invariant. All pictorial forms develop enti
 
 | 層級 | 責任 | 生效範圍 |
 |---|---|---|
-| GC-CORE | GC-FORMAT-LOCK 全局不可變畫幅、第一性原理、編譯架構、方法、提示詞准入 | 全部書籤，任何下級作用域不得覆蓋 |
+| GC-CORE | GC-FORMAT-LOCK 全局不可變畫幅、GC02-GRID 12×36 通用等方格、第一性原理、編譯架構、方法、提示詞准入 | 全部書籤，任何下級作用域不得覆蓋 |
 | GC-SERIES | 已批准的系列共用藝術規範及出版規格 | 指定系列 ID |
 | GC-BOOKMARK | 神學命題、構圖、物象、網格、尺度、工藝作用域、成功母詞、失敗限制 | 指定系列 ID + 書籤 ID |
 | GC-REVISION | 本輪固定量、可變量、自由量及修訂 | 指定系列 ID + 書籤 ID + 版本 ID |
@@ -96,6 +96,7 @@ The canvas is an immutable geometric invariant. All pictorial forms develop enti
 
 系列 ID／書籤 ID（序號）／作品名稱／版本 ID：
 GC-FORMAT-LOCK（編譯前鎖定／交付前全文核驗，PASS 或 BLOCKED 及證據）：
+GC02-GRID（12×36 網格、母本來源、物象獨立錨點與外接框、空間預算、幾何驗收及證據）：
 本輪有效作用域與來源：
 跨作品參照（如有，記錄適用理由）：
 母圖／母詞版本：
@@ -109,21 +110,50 @@ GC-PROMPT-GATE（區塊映射、逐項證據、PASS／BLOCKED）：
 可復用控制語義及證據等級：
 原畫及母詞存檔位置：
 
-## 6. GC02-GRID 操作規範
+## 6. GC02-GRID 操作規範 — 等方格轉畫（GC-CORE 強制）
 
-先以左上角為原點，向右為 X、向下為 Y，整幅歸一化為 0–100%。1:3 畫幅可先採 4列×12行等方格（724×2172 px 時每格181×181 px）。此為候選標準，不宣稱歷史成功案例使用相同格數。每件物象同時記錄格號、中心、完整輪廓外接範圍（含延伸部分）、寬高、方向與相鄰物象的關係。非矩形負形另記邊界轉折、圍合與遮擋。根據原圖實測建立錨點；無原圖時將數據標記為設計目標。生成後量測偏差，網格不出現在成圖。
+採用傳統壁畫、大幅海報等方格轉畫的幾何原理：來源與目標使用同一比例的方格座標，藉由格內相對位置、輪廓穿越格線的交點與特徵錨點，將整體構成轉換為可計算的局部幾何。GC 將此原理用於生成詞的內部建模及編譯；文字約束不同於畫師逐格描繪或實際像素轉畫，不宣稱外部生成器可精確執行。
 
-英文可復用模板（按作品修改）：
+### 6.1 唯一通用網格
+
+- **12 列 × 36 行，432 個等方格。** 全幅直式 1:3，與 GC-FORMAT-LOCK 一致。橫列標識 A–L（由左至右），縱行標識 01–36（由上至下）。
+- 左上角為原點 (0,0)，右下角 (12,36)；以格邊長為共同座標單位，X 向右、Y 向下，格內允許小數座標。網格為邏輯連續座標，不強制每格整數像素。
+- 724×2172 px 畫布的每格邊長為 724/12 = 2172/36 = 60⅓ px；50×150 mm 成品的每格邊長為 50/12 = 150/36 = 4⅙ mm。全幅座標換算使用精確分數，不逐格四捨五入累加。
+- 4×12 宏觀分區可由每 3×3 個細格聚合而成，僅為同一網格的視圖，不替代 12×36 精細模型。物象坐標不必取整至格線。
+- 所有書籤必須沿用此通用網格；具體物象位置、輪廓及比例屬於各自 GC-BOOKMARK，不得跨書籤自動繼承。
+
+### 6.2 母本轉畫與新作建模
+
+1. 先完成 GC-FORMAT-LOCK；回讀對應書籤成功原畫、成功母詞與使用者驗收。只選擇確已批准或有據的局部成果，記錄其版本及來源。
+2. 原畫比例正確時，依統一格座標測量；原畫比例不合格時，先記錄實際尺寸與偏差，不得把異比例原畫直接拉伸為 12×36 等方格，也不得將變形後的輪廓冒稱原始實測。採等比局部測量，再依目標構成重新定位，明示哪些是實測、哪些是設計目標。新作直接在目標網格建模。
+3. 全幅先分配宏觀構成區、物象群、景深層及保護區，建立空間容量預算。每個主要物象和具獨立身份的重複物象各有 ID，記錄其格區、中心、完整外接框、方向、結構及相鄰關係。細小裝飾可按有明確邊界的物象群統計，不必逐片葉子設定坐標。
+4. **不僅定位中心，還要轉移輪廓。** 按需要記錄輪廓極值、轉折、格線交點及格內分數位置；曲線記錄關鍵錨點與曲率方向；結構接合、分叉、關節、孔洞與負形同樣建立錨點。星光等延伸形態納入其完整外接範圍。
+5. 同一物象的外形、內部開口與裝飾帶分開控制；物象拓撲先於工藝。材質與鏤空不得破壞需保護的完整輪廓。記錄各景深層的有意遮擋與禁止侵入的保護區。
+6. 使用獨立需求模型（使用者指令、原畫與母詞、品牌規範、歷史失敗）審查所有幾何資料，而非以候選生成詞自身作為合格標準。必要依賴及獲授權變更須記錄；未獲批准的藝術限制不得自動升格。
+
+### 6.3 比例、位置與空間核驗（強制門禁）
+
+格座標轉像素：(x×724/12, y×2172/36)；轉全幅百分比：(100x/12, 100y/36)。外接框格寬 Δx、格高 Δy 的物理寬高比為 Δx:Δy。若使用百分比寬 p、百分比高 q，則物理寬高比為 p:3q；例如等寬等高物象的百分比高必須是百分比寬的三分之一。
+
+逐項核驗：12×36 等方格不變；全幅比例與尺寸一致；輪廓錨點及外接框在合法區域；物象自身比例正確；個體與物象群的尺度一致；負形與保護區完整；相同景深中無未授權交疊；有意遮擋在適當景深成立；全幅容量可容納所有主要物象。畫幅空間不足時調整獲授權的局部尺度、錯落、位置及遮擋，不改全局畫幅。不得以單一中心點、粗略區域或候選稿相等代替幾何核驗。
+
+局部修訂須先修改需求模型與相關錨點，對相鄰物象、遮擋、保護區及尺度作依賴分析，再重新全量檢查。固定量從歷史已批准成果繼承，不盲目鎖定上一失敗版。任何必檢幾何項目不成立或缺乏必要證據，GC02-GRID = BLOCKED，返回內部修正，禁止交付正式生成詞。
+
+### 6.4 編譯為生成語言
+
+正式生成詞在 00 OUTPUT FORMAT 的固定畫幅核心文字之後、02 COMPOSITIONAL ARCHITECTURE 的具體構成之前，使用以下通用網格核心文字一次，並將必要的物象位置、比例、輪廓錨點與空間關係編譯至適當區塊。完整細格清單與內部計算表不盲目堆入生成詞；不得重複或以競爭座標表達同一物象。
 
 ```text
-Divide the full vertical 1:3 composition into a four-column, twelve-row coordinate grid. Columns run A–D from left to right; rows run 1–12 from top to bottom. All percentage coordinates are measured from the upper-left corner of the entire canvas. Place each object within its specified cells and normalized bounding region. Preserve its complete silhouette, relative scale, orientation, and spatial relationships with adjacent objects. Keep protected regions outside the scope of the current artistic revision. The grid is a compositional guide only; render no visible grid, coordinates, or labels.
+Construct the composition on an invisible grid of twelve columns and thirty-six rows of equal square cells. The grid spans the entire predetermined vertical bookmark canvas. Use the same unit length horizontally and vertically. Establish the overall spatial arrangement first, then place each principal form by its relative position, complete silhouette, proportional size and spatial relationships. Preserve the fixed canvas and protected areas. Render no visible grid, coordinates or labels.
 ```
+
+此為提示詞構成骨架；不要求生成端提供格線，不使用網格圖作為零圖輸入的參考圖，不調用生成器。外部原畫的後續量測僅作 GC 控制語義的改進證據，不是生成詞交付前的出圖條件。
 
 ## 7. 出版接續與更新規則
 
 藝術原畫通過使用者驗收後，才進入既定書籤出版流程。未定版試樣不得替換已發布的正面原畫、書法、印刷檔、分享圖或背面。每一系列均可新增適用的工法模組，但共享本標準；版本遞增更新並保留歷史證據。後續工作不需要使用者重複提醒使用 GC。
 
-## 8. GC-PROMPT-GATE — 提示詞強制准入（V1.4）
+## 8. GC-PROMPT-GATE — 提示詞強制准入（V1.5）
 
 **強制、失敗即封鎖（fail closed）。** 任何正式提示詞的交付、複製用生成稿或跨對話提示詞交接，必須在 GC 內部完成編譯及准入審查。不得先交付使用者試出圖，再以提示詞本身不合格為由拒絕生成。此門禁適用於新作、修訂、零圖輸入及其他經使用者授權的生成方式。
 
@@ -153,7 +183,7 @@ Divide the full vertical 1:3 composition into a four-column, twelve-row coordina
 2. FORMAT（GC-FORMAT-LOCK，強制無豁免）：核驗第 0 節固定核心文字置於開首 00 OUTPUT FORMAT、唯一全幅直幅 1:3、724×2172 px、50×150 mm，數學自洽；逐段檢查全文，排除替代畫幅、競爭尺寸、方向衝突及構圖與既定畫幅矛盾。未通過即 BLOCKED，不得交付生成詞；不核驗生成接口原生尺寸能力，不以實際出圖尺寸作為准入條件。
 3. STRUCTURE：十二區塊覆蓋及優先順序合格；無殘留佔位、無多個互斥方案、單一完整可直接複製提示詞。
 4. INHERIT：與成功母詞逐項比對，固定量不被未授權修改；可變量均有本輪指令依據；自由量不侵入固定量。
-5. GEOMETRY：GC02-GRID 等必要模組已執行；尺度閉合、位置、輪廓、留白、遮擋無可知的構成矛盾。
+5. GEOMETRY（GC02-GRID，強制無豁免）：依第 6 節完成 12×36 等方格建模、空間容量預算、物象外接框與輪廓錨點、比例換算、保護區與遮擋核驗；核對生成詞包含通用網格核心文字且與獨立幾何需求模型一致。不合格即 BLOCKED。
 6. SEMANTICS：物象數量、身份、姿態、關係與神學及創作者要求一致。
 7. MATERIAL：工藝由材料與構成機制推導，作用域清楚，沒有混用相互矛盾的風格指令。
 8. CONFLICT：檢查尺寸競爭、語義矛盾、重複、未授權變更、歷史已診斷的失敗模式；有可行正向替代時採正向描述。
@@ -162,9 +192,9 @@ Divide the full vertical 1:3 composition into a four-column, twelve-row coordina
 
 ### 8.3 狀態機與責任
 
-FORMAT-LOCK → DRAFT → COMPILE → PRECHECK（含 FORMAT-LOCK 全文複驗）→ PASS / BLOCKED。任一適用必檢項 FAIL 或無法確認即 BLOCKED；返回內部編譯修正後重新全量審查。只有 PASS 可以 RELEASE（交付可複製提示詞）。交付文本再修改即撤銷 PASS 並重新審查。禁止繞過、先交付後補審、將使用者出圖視作提示詞結構檢查、將內部半成品偽裝成正式提示詞。確實無法解除阻塞時，只交代具體阻塞與未完成事項，不交付不合格生成詞，也不要求使用者替 GC 試錯。
+FORMAT-LOCK → SCOPE-ID → GRID-MODEL → GRID-CHECK → DRAFT → COMPILE → PRECHECK（含 FORMAT-LOCK 與 GRID 全文複驗）→ PASS / BLOCKED。任一適用必檢項 FAIL 或無法確認即 BLOCKED；返回內部編譯修正後重新全量審查。只有 PASS 可以 RELEASE（交付可複製提示詞）。交付文本再修改即撤銷 PASS 並重新審查。禁止繞過、先交付後補審、將使用者出圖視作提示詞結構檢查、將內部半成品偽裝成正式提示詞。確實無法解除阻塞時，只交代具體阻塞與未完成事項，不交付不合格生成詞，也不要求使用者替 GC 試錯。
 
 PASS 僅表示提示詞已通過交付前的文字工程要求。GC 的終點是合格生成詞交付；生成器能力、實際出圖、原畫像素與藝術驗收由獨立工序處理。不得以尚未出圖、生成器能力未知或無法保證成圖結果為由封鎖已合格的生成詞。此文件為提示詞工作規範，並非外部圖像接口攔截器。
 
 研究依據：[歷史案例與控制研究](gc-control-research.md)。
-規範版本：V1.4（2026-12-13 Toronto）。保留 V1.0–V1.3 歷史；維持十二區塊、四級作用域及 SCOPE-ID 門禁；新增 GC-CORE 最高優先級 GC-FORMAT-LOCK、固定畫幅核心文字及編譯前／交付前雙重門禁，移除單作品比例例外。GC 僅控制生成詞，終點為合格生成詞交付；不包含出圖、生成接口、API、計費或原畫驗收。未宣稱所有控制模組已完成實驗驗證。
+規範版本：V1.5（2026-12-13 Toronto）。保留 V1.0–V1.4 歷史；維持全局畫幅鎖、十二區塊、四級作用域與強制准入；將 GC02-GRID 升級為通用 12×36 等方格轉畫及前置幾何門禁，新增輪廓錨點、精確比例換算、空間容量預算及獨立需求核驗。GC 僅控制生成詞，終點為合格生成詞交付；不包含出圖、生成接口、API、計費或原畫驗收。未宣稱所有控制模組已完成實驗驗證。
