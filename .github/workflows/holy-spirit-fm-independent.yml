@@ -128,6 +128,15 @@ jobs:
                 curl -fsSL "$origin/images/festive/share-bp-1-08.png?commit=$(git rev-parse HEAD)" -o /tmp/bp-1-08-share.png
                 test -s /tmp/bp-1-08-share.png
               fi
+              if [ "$GITHUB_REF_NAME" = release/holy-spirit-fm ]; then
+                curl -fsSL "$origin/festive-data.js?commit=$(git rev-parse HEAD)" -o /tmp/festive-live.js
+                cmp dist/festive-data.js /tmp/festive-live.js
+                curl -fsSL "$origin/christmas-promo.js?commit=$(git rev-parse HEAD)" -o /tmp/christmas-live.js
+                cmp dist/christmas-promo.js /tmp/christmas-live.js
+                curl -fsSL "$origin/images/festive/shared-reverse.png?commit=$(git rev-parse HEAD)" -o /tmp/reverse-live.png
+                cmp dist/images/festive/shared-reverse.png /tmp/reverse-live.png
+                echo "Canonical production recovery verified: all current festive data, promotion and original reverse"
+              fi
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
             fi
