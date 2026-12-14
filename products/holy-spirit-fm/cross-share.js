@@ -3,7 +3,7 @@ window.HSShare=(()=>{
  const icon='<svg viewBox="0 0 24 38" aria-hidden="true" focusable="false"><path d="M12 0V38" stroke="currentColor" stroke-width=".5" opacity=".45"/><path d="M12 5V33 M3 14H21" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
  function button(onClick,subject='這枚書籤'){const b=document.createElement('button');b.type='button';b.className='cross-share-button';b.innerHTML=icon;b.setAttribute('aria-label','點擊十字架，分享'+subject);b.title='分享'+subject;b.setAttribute('aria-haspopup','dialog');b.addEventListener('click',onClick);return b}
  function publicURL(value) {
-   const url = new URL(value, document.baseURI);
+   const url = new URL(window.HSI18N?.english ? window.HSI18N.languageURL(value,'en') : value, document.baseURI);
    return 'https://holy-spirit-fm.pages.dev' + url.pathname + url.search + url.hash;
  }
  function leafURL(x){const m=x.src.match(/\/(bm\d+)\.webp$/i);if(!m)throw new Error('Unregistered leaf');return new URL('share/'+m[1].toLowerCase()+'/',document.baseURI).href}
@@ -130,6 +130,7 @@ window.HSShare=(()=>{
  const foot=document.createElement('div');foot.className='hs-festive-footer';foot.textContent='聖靈FM · HOLY SPIRIT FM';q('.hs-card').append(foot);
  }
  function open(opts){
+  opts=window.HSI18N?.share(opts)||opts;
   const d=platformDialog(),rev=++serial,q=x=>d.querySelector(x),status=q('.hs-status'),input=q('.hs-url'),gift=q('.hs-gift'),wall=q('.hs-wall'),art=q('.hs-art'),native=q('[data-hs-native]'),wechat=q('[data-hs-wechat]'),copy=q('[data-hs-copy]'),save=q('[data-hs-save]');
   let file=opts.file||null,png=opts.png||null;
   if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}

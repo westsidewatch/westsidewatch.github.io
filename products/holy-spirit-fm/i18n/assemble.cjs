@@ -13,6 +13,7 @@ for(const x of f.items){const e=items[x.id];if(!e)throw Error('Missing English r
  const zh=x.conclusion.replace(/^不可少的只有一件，/,'');dict[zh]=e.conclusion.replace(/^Only one thing is needed: /,'');
 }
 dict['不可少的只有一件，']='Only one thing is needed:';
+dict[f.scriptureRef]='Luke 10:38–42 (English rendering of the Chinese Union Version)';
 const translate=require(path.join(dir,'translator.cjs'))(dict);
 const mapParas=s=>s.split(/\n\s*\n/).map(p=>p.split('\n').map(x=>translate(x)).join('\n')).join('\n\n');
 const body=mapParas(f.body),notes=mapParas(f.notes),scripture=f.scripture.map(x=>translate(x)),scriptureRef=translate(f.scriptureRef);
@@ -30,7 +31,7 @@ for(const file of pages){
  html=html.replace(/<\/head>/i,add+'</head>');fs.writeFileSync(file,html);
  let en=html.replace(/<html\b([^>]*?)lang="[^"]+"([^>]*?)>/i,'<html$1lang="en"$2>').replace(/<head\b[^>]*>/i,m=>m+'<base href="'+base+'">');
  // The original artwork and inline vector paths are immutable; text is translated independently.
- en=en.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>|>([^<>]*[\u3400-\u9fff][^<>]*)</gi,(all,tag,txt)=>tag?all:'>'+esc(translate(txt))+'<');
+ en=en.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>|>([^<>]*[\u3400-\u9fff][^<>]*)</gi,(all,tag,txt)=>tag||translate(txt)===txt?all:'>'+esc(translate(txt))+'<');
  en=en.replace(/(<meta\b[^>]*(?:name="description"|property="og:(?:title|description)")\s+content=")([^"]*)(")/gi,(all,a,b,c)=>a+esc(translate(b))+c);
  en=en.replace(/(<meta\b[^>]*property="og:image"\s+content="[^"]*\/share-bp-[12]-\d{2})\.png(")/gi,'$1-en.png$2');
  const dest=path.join(root,'en',path.relative(root,file));fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,en);

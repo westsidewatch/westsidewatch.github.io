@@ -1,0 +1,56 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {chromium}=require('playwright');
+const origin='http://127.0.0.1:4173';
+const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),'utf8')).items;
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+  const card=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
+  try{for(const id of Object.keys(english).filter(id=>id.startsWith('bp-1-'))){
+   await card.goto(origin+'/en/festive/'+id+'/share-card.html',{waitUntil:'load'});
+   await card.locator('.festive-social-composition img').evaluate(i=>i.decode());
+   assert.equal(await card.locator('.festive-social-card h1').innerText(),english[id].title);
+   await card.locator('.festive-social-card').screenshot({path:'dist/images/festive/share-'+id+'-en.png',timeout:15000});
+  }}finally{await card.close()}
+  for(const width of [1440,390]){
+   const page=await browser.newPage({viewport:{width,height:900}});
+   page.setDefaultTimeout(15000);await page.clock.setFixedTime(new Date('2026-12-14T13:00:00Z'));
+   try{
+    await page.goto(origin+'/en/',{waitUntil:'domcontentloaded'});
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    assert.equal(await page.locator('.hs-language-control a[aria-current=page]').innerText(),'English');
+    await page.locator('#hs-order-quantity').fill('5');await page.waitForFunction(()=>document.querySelector('#hs-order-message').value.includes('Sets requested: 5 (50 bookmarks)'));
+    assert((await page.locator('#hs-order-message').inputValue()).includes('/en/#festive-order'));
+    await page.locator('#festive-order').screenshot({path:'festive-bilingual-order-'+width+'.png'});
+    for(const id of Object.keys(english).filter(id=>id.startsWith('bp-1-'))){
+      const e=english[id];
+      await page.goto(origin+'/en/festive/'+id+'/',{waitUntil:'domcontentloaded'});
+      await page.locator('main .festive-work-poem').waitFor();
+      assert.equal(await page.locator('main .festive-work-poem').innerText(),e.description);
+      assert.equal(await page.locator('main .festive-work-conclusion').innerText(),e.conclusion);
+      assert((await page.locator('meta[property="og:image"]').getAttribute('content')).endsWith(id+'-en.png'));
+      const four=['bp-1-04','bp-1-05','bp-1-06','bp-1-10'].includes(id);
+      if(four){assert.equal(await page.locator('.festive-full-art .gc-r07-art-title').innerText(),'Only One Thing Is Needed');await page.locator('.festive-full-art img').evaluate(i=>i.decode());}
+      await page.locator('.cross-share-button').click();
+      assert.equal(await page.locator('.festive-share-reading .festive-work-poem').innerText(),e.description);
+      const whats=decodeURIComponent(await page.locator('[data-platform="whatsapp"]').getAttribute('href'));
+      assert(whats.includes(e.message)&&whats.includes('/en/festive/'+id+'/'));
+      if(four){assert.equal(await page.locator('.hs-festive-full-art .gc-r07-art-title').innerText(),'Only One Thing Is Needed');await page.locator('#hs-platform-share').screenshot({path:'festive-bilingual-'+id+'-'+width+'.png'});}
+    }
+    await page.goto(origin+'/en/design-book/',{waitUntil:'domcontentloaded'});
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    await page.locator('.cover-enter').click();
+    assert((await page.locator('body').innerText()).includes('The History of Salvation'));
+    assert((await page.locator('body').innerText()).includes('The Holy Spirit Is Lord'));
+    await page.locator('.hs-language-control a[lang="zh-Hant"]').click();
+    await page.waitForURL(origin+'/design-book/');
+    assert.equal(await page.locator('html').getAttribute('lang'),'zh-Hant');
+   }finally{await page.close()}
+  }
+  // Every published route has a Chinese and English HTML counterpart.
+  const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()&&!['en','images','i18n'].includes(e.name)?walk(path.join(dir,e.name)):e.isFile()&&e.name==='index.html'?[path.join(dir,e.name)]:[]);
+  for(const file of walk('dist')){const counterpart=path.join('dist','en',path.relative('dist',file));assert(fs.existsSync(counterpart),counterpart);}
+  console.log('Bilingual routes, independent readings, English share cards, order inquiry and Design Book passed');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});
