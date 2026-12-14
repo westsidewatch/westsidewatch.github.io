@@ -122,11 +122,11 @@ jobs:
                 curl -fsSL "$origin/festive/bp-1-08/?commit=$(git rev-parse HEAD)" -o /tmp/bp-1-08.html
                 grep -q '夜訪真光' /tmp/bp-1-08.html
                 curl -fsSL "$origin/images/festive/bp-1-08-front.jpg?commit=$(git rev-parse HEAD)" -o /tmp/bp-1-08-front.jpg
-                echo '6b758e89cbc8be8789fd7fec680dd98ea7843b89a16387242035a30aedaf24f4  /tmp/bp-1-08-front.jpg' | sha256sum -c -
+                echo '7f9c1dfedc475f0c67427ed982a536b1a7c8fe6e730b0aefc6c4362aa7d36aee  /tmp/bp-1-08-front.jpg' | sha256sum -c -
                 curl -fsSL "$origin/images/festive/born-of-the-spirit.webp?commit=$(git rev-parse HEAD)" -o /tmp/bp-1-08-original.webp
                 echo 'd45d16da0e0d2475fac0039ec3fd28e0dbb8def185e4651601e7f83421a14d88  /tmp/bp-1-08-original.webp' | sha256sum -c -
                 curl -fsSL "$origin/images/festive/share-bp-1-08.png?commit=$(git rev-parse HEAD)" -o /tmp/bp-1-08-share.png
-                test -s /tmp/bp-1-08-share.png
+                cmp dist/images/festive/share-bp-1-08.png /tmp/bp-1-08-share.png
               fi
               if [ "$GITHUB_REF_NAME" = release/holy-spirit-fm ]; then
                 curl -fsSL -H 'Cache-Control: no-cache' "$origin/festive-data.js" -o /tmp/festive-live.js
@@ -142,6 +142,7 @@ jobs:
                 curl -fsSL "$origin/festive/bp-1-09/?commit=$(git rev-parse HEAD)" -o /tmp/bp-1-09.html
                 grep -q '恩典盈溢' /tmp/bp-1-09.html
                 grep -q '永恆福分' /tmp/bp-1-09.html
+                echo "0e33c0c30d3b8b3e0876b53153df821c7286ca9e273ba282e3faf01f88137065  dist/images/festive/bp-1-09-front.jpg" | sha256sum -c -
                 for asset in bp-1-09-front.jpg psalm23.webp share-bp-1-09.png; do
                   curl -fsSL "$origin/images/festive/$asset?commit=$(git rev-parse HEAD)" -o "/tmp/$asset"
                   cmp "dist/images/festive/$asset" "/tmp/$asset"
