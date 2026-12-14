@@ -1,6 +1,6 @@
 {
   "schema": "dore.runtime.telemetry.v0.9",
-  "published_at": "2026-12-14T13:46:13.375507+00:00",
+  "published_at": "2026-12-14T13:48:38.661994+00:00",
   "runtime": "dore.resident-runtime.v0.10",
   "ownership": {
     "supervisor": "launchd",
@@ -12,7 +12,7 @@
     "ok": true,
     "schema": "dore.a2a-supervision.v0.2",
     "supervisor": "dore.a2a-supervisor.v0.2",
-    "at": "2026-12-14T13:46:06.186984+00:00",
+    "at": "2026-12-14T13:48:31.090195+00:00",
     "authority": {
       "higher_loop": "Doré <-> ChatGPT asynchronous A2A",
       "supervised_loop": "project continuation loop",
@@ -40,7 +40,7 @@
       "driver_returncode": null,
       "stderr_tail": ""
     },
-    "previous_a2a_state": "A2A_ATTENTION",
+    "previous_a2a_state": "A2A_HEALTHY",
     "user_gate": false
   },
   "agent_core": "dore.agent-core.v0.6",
@@ -6660,7 +6660,7 @@
   },
   "heartbeat": {
     "runtime": "dore.resident-runtime.v0.10",
-    "at": "2026-12-14T13:46:12.279713+00:00",
+    "at": "2026-12-14T13:48:37.394595+00:00",
     "state": "AGENT_ERROR",
     "coordination_state": "SPAWNED",
     "a2a_state": "A2A_HEALTHY",
@@ -6684,12 +6684,12 @@
     "driver_passed": false,
     "last_progress_at": "2026-09-01T09:42:43.382585+00:00",
     "last_progress_epoch": 1788255763.382598,
-    "last_self_update_check_epoch": 1797255603.4640691,
-    "last_self_update_check_at": "2026-12-14T13:40:03.464073+00:00",
-    "last_telemetry_epoch": 1797251797.456241,
-    "last_telemetry_at": "2026-12-14T12:36:37.456249+00:00",
+    "last_self_update_check_epoch": 1797256007.0004082,
+    "last_self_update_check_at": "2026-12-14T13:46:47.000440+00:00",
+    "last_telemetry_epoch": 1797255976.8708322,
+    "last_telemetry_at": "2026-12-14T13:46:16.870858+00:00",
     "telemetry_branch": "dore-runtime-telemetry",
-    "last_tick_at": "2026-12-14T13:46:11.736850+00:00",
+    "last_tick_at": "2026-12-14T13:48:36.725132+00:00",
     "last_agent_state": "AGENT_ERROR",
     "last_agent_result": {
       "ok": false,
@@ -6709,57 +6709,12 @@
     "last_coordination_result": {
       "ok": true,
       "state": "SPAWNED",
-      "pid": 67116
+      "pid": 69990
     }
   },
   "a2a_task": null,
   "research_job": null,
   "events": [
-    {
-      "at": "2026-12-14T13:09:10.811076+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "OSError(28, 'No space left on device')"
-    },
-    {
-      "at": "2026-12-14T13:09:44.196911+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "OSError(28, 'No space left on device')"
-    },
-    {
-      "at": "2026-12-14T13:10:17.057220+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "OSError(28, 'No space left on device')"
-    },
-    {
-      "at": "2026-12-14T13:10:50.036479+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "OSError(28, 'No space left on device')"
-    },
-    {
-      "at": "2026-12-14T13:11:24.419312+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "OSError(28, 'No space left on device')"
-    },
-    {
-      "at": "2026-12-14T13:11:58.174584+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "OSError(28, 'No space left on device')"
-    },
-    {
-      "at": "2026-12-14T13:12:34.340506+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "OSError(28, 'No space left on device')"
-    },
-    {
-      "at": "2026-12-14T13:13:07.467699+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "OSError(28, 'No space left on device')"
-    },
-    {
-      "at": "2026-12-14T13:13:40.487346+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "OSError(28, 'No space left on device')"
-    },
     {
       "at": "2026-12-14T13:14:13.364092+00:00",
       "event": "RUNTIME_ERROR",
@@ -7044,6 +6999,67 @@
     },
     {
       "at": "2026-12-14T13:46:12.284509+00:00",
+      "event": "A2A_SUPERVISION",
+      "a2a_state": "A2A_HEALTHY",
+      "action": "NONE",
+      "peer_required": false,
+      "peer_blocking": null,
+      "unchanged_cycles": 1
+    },
+    {
+      "at": "2026-12-14T13:46:50.956977+00:00",
+      "event": "WAKE",
+      "reason": "NO_USER_INPUT_CONTINUE"
+    },
+    {
+      "at": "2026-12-14T13:46:50.960680+00:00",
+      "event": "COORDINATION_OBSERVATION",
+      "ok": true,
+      "state": "SPAWNED",
+      "pid": 68970
+    },
+    {
+      "at": "2026-12-14T13:47:27.849053+00:00",
+      "event": "AGENT_OBSERVATION",
+      "state": "RESEARCH_QUEUED",
+      "ok": true,
+      "returncode": 0
+    },
+    {
+      "at": "2026-12-14T13:47:27.849685+00:00",
+      "event": "A2A_SUPERVISION",
+      "a2a_state": "A2A_HEALTHY",
+      "action": "NONE",
+      "peer_required": false,
+      "peer_blocking": null,
+      "unchanged_cycles": 1
+    },
+    {
+      "at": "2026-12-14T13:47:37.985262+00:00",
+      "event": "RUNTIME_ERROR",
+      "error": "OSError(28, 'No space left on device')"
+    },
+    {
+      "at": "2026-12-14T13:48:15.586226+00:00",
+      "event": "WAKE",
+      "reason": "NO_USER_INPUT_CONTINUE"
+    },
+    {
+      "at": "2026-12-14T13:48:15.605433+00:00",
+      "event": "COORDINATION_OBSERVATION",
+      "ok": true,
+      "state": "SPAWNED",
+      "pid": 69990
+    },
+    {
+      "at": "2026-12-14T13:48:37.395766+00:00",
+      "event": "AGENT_OBSERVATION",
+      "state": "AGENT_ERROR",
+      "ok": false,
+      "returncode": 2
+    },
+    {
+      "at": "2026-12-14T13:48:37.396064+00:00",
       "event": "A2A_SUPERVISION",
       "a2a_state": "A2A_HEALTHY",
       "action": "NONE",
