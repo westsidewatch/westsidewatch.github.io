@@ -135,11 +135,18 @@ jobs:
                 cmp dist/christmas-promo.js /tmp/christmas-live.js
                 curl -fsSL -H 'Cache-Control: no-cache' "$origin/images/festive/shared-reverse-qr-c.svg" -o /tmp/reverse-live.svg
                 cmp dist/images/festive/shared-reverse-qr-c.svg /tmp/reverse-live.svg
-                for item in 01 02 03 08; do
+                for item in 01 02 03 08 09; do
                   curl -fsSL -H 'Cache-Control: no-cache' "$origin/festive/bp-1-$item/" -o "/tmp/bp-1-$item-live.html"
                   grep -q 'shared-reverse-qr-c.svg' "/tmp/bp-1-$item-live.html"
                 done
-                echo "Canonical production verified: four current bookmarks, Christmas promotion and edited shared C QR reverse at permanent URL"
+                curl -fsSL "$origin/festive/bp-1-09/?commit=$(git rev-parse HEAD)" -o /tmp/bp-1-09.html
+                grep -q '恩典盈溢' /tmp/bp-1-09.html
+                grep -q '永恆福分' /tmp/bp-1-09.html
+                for asset in bp-1-09-front.jpg psalm23.webp share-bp-1-09.png; do
+                  curl -fsSL "$origin/images/festive/$asset?commit=$(git rev-parse HEAD)" -o "/tmp/$asset"
+                  cmp "dist/images/festive/$asset" "/tmp/$asset"
+                done
+                echo "Canonical production verified: five current bookmarks, Christmas promotion and edited shared C QR reverse at permanent URL"
               fi
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
