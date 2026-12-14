@@ -27,13 +27,19 @@ function baseURL(file){let rel=path.relative(root,path.dirname(file)).split(path
 for(const file of pages){
  let html=fs.readFileSync(file,'utf8'),base=baseURL(file);
  if(html.includes('i18n/bilingual.js'))throw Error('Repeated bilingual assembly');
- const add='<link rel="stylesheet" href="/i18n/bilingual.css"><script src="/i18n/bilingual.js"></script>';
+ const cssVersion=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(dir,'bilingual.css'))).digest('hex').slice(0,12);
+ const add='<link rel="stylesheet" href="/i18n/bilingual.css?v='+cssVersion+'"><script src="/i18n/bilingual.js"></script>';
  html=html.replace(/<\/head>/i,add+'</head>');fs.writeFileSync(file,html);
  let en=html.replace(/<html\b([^>]*?)lang="[^"]+"([^>]*?)>/i,'<html$1lang="en"$2>').replace(/<head\b[^>]*>/i,m=>m+'<base href="'+base+'">');
  // The original artwork and inline vector paths are immutable; text is translated independently.
  en=en.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>|>([^<>]*[\u3400-\u9fff][^<>]*)</gi,(all,tag,txt)=>tag||translate(txt)===txt?all:'>'+esc(translate(txt))+'<');
  en=en.replace(/(<meta\b[^>]*(?:name="description"|property="og:(?:title|description)")\s+content=")([^"]*)(")/gi,(all,a,b,c)=>a+esc(translate(b))+c);
  en=en.replace(/(<meta\b[^>]*property="og:image"\s+content="[^"]*\/share-bp-[12]-\d{2})\.png(")/gi,'$1-en.png$2');
+ if(base==='/design-book/'&&path.basename(file)==='index.html'){
+   const title=/<h1 id="cover-title">[^<]*<\/h1>/;
+   if(!title.test(en))throw Error('English design book cover title missing');
+   en=en.replace(title,'<h1 id="cover-title" aria-label="Wind through Nine Windows"><span class="en-cover-word">Wind</span> <span class="en-cover-word">through</span> <span class="en-cover-word">Nine</span> <span class="en-cover-word">Windows</span></h1>');
+ }
  const dest=path.join(root,'en',path.relative(root,file));fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,en);
 }
 console.log('Bilingual assembly:',pages.length,'Chinese pages and',pages.length,'English pages; '+Object.keys(items).length+' individual readings');

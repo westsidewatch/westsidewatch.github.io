@@ -2,6 +2,27 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
 const origin='http://127.0.0.1:4173';
+async function verifyEnglishCover(page,width){
+ await page.locator('#cover-title').waitFor({state:'visible'});
+ await page.evaluate(()=>document.fonts.ready);
+ const layout=await page.evaluate(()=>{
+   const el=document.querySelector('#cover-title'),cover=document.querySelector('#thread .line-visual'),aperture=document.querySelector('.cover-aperture'),imprint=document.querySelector('.cover-imprint'),subtitle=document.querySelector('.cover-english');
+   const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
+   const words=[...el.querySelectorAll('.en-cover-word')].map(e=>{const range=document.createRange();range.selectNodeContents(e);const r=range.getBoundingClientRect();return {word:e.textContent,left:r.left,right:r.right,top:r.top,bottom:r.bottom};});
+   return {mode:getComputedStyle(el).writingMode,title:rect(el),cover:rect(cover),aperture:rect(aperture),imprint:rect(imprint),subtitle:rect(subtitle),words};
+ });
+ assert.equal(layout.mode,'horizontal-tb');
+ assert.deepEqual(layout.words.map(w=>w.word),['Wind','through','Nine','Windows']);
+ assert(layout.title.left>=layout.cover.left+layout.cover.width*.51-1,'title leaves paper jacket');
+ assert(layout.title.top>=layout.imprint.bottom+2,'title overlaps imprint');
+ assert(layout.title.bottom<=layout.aperture.top-2,'title overlaps aperture: '+JSON.stringify(layout));
+ assert(layout.title.bottom<layout.subtitle.top,'title overlaps subtitle');
+ for(const [i,w] of layout.words.entries()){
+   assert(w.left>=layout.title.left-1&&w.right<=layout.title.right+1,'word overflows jacket: '+JSON.stringify(w));
+   if(i)assert(w.top>=layout.words[i-1].bottom-2,'words overlap: '+JSON.stringify(layout.words));
+ }
+ await page.locator('#thread .line-visual').screenshot({path:'design-book-en-cover-r03-'+width+'.png'});
+}
 const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),'utf8')).items;
 (async()=>{
  const browser=await chromium.launch();
@@ -40,6 +61,7 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
     }
     await page.goto(origin+'/en/design-book/',{waitUntil:'domcontentloaded'});
     assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    await verifyEnglishCover(page,width);
     await page.locator('.cover-enter').click();
     // Opening the book uses document.startViewTransition(); its update callback is asynchronous.
     await page.waitForFunction(()=>document.querySelector('main').dataset.bookState==='open');
@@ -55,6 +77,7 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
     await page.locator('.hs-language-control a[lang="zh-Hant"]').click();
     await page.waitForURL(origin+'/design-book/');
     assert.equal(await page.locator('html').getAttribute('lang'),'zh-Hant');
+    assert.equal(await page.locator('#cover-title').evaluate(e=>getComputedStyle(e).writingMode),'vertical-rl');
    }finally{await page.close()}
   }
 
@@ -83,13 +106,18 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
       await page.locator('#hs-platform-share').screenshot({path:'festive-en-mobile-share-'+width+'.png'});
       await page.goto(origin+'/en/design-book/',{waitUntil:'domcontentloaded'});
       await within('#cover-title');
-      assert.equal(await page.locator('#cover-title').evaluate(e=>getComputedStyle(e).writingMode),'horizontal-tb');
+      await verifyEnglishCover(page,width);
       await page.locator('.cover-enter').click();
       await page.waitForFunction(()=>document.querySelector('main').dataset.bookState==='open');
       await within('#first-reading .article-head');
       assert.equal(await page.locator('#first-reading .columns').evaluate(e=>getComputedStyle(e).columnCount),'1');
       await page.screenshot({path:'design-book-en-mobile-'+width+'.png'});
     }finally{await page.close();}
+  }
+  for(const width of [768,1024,1920]){
+    const page=await browser.newPage({viewport:{width,height:900}});
+    try{await page.goto(origin+'/en/design-book/',{waitUntil:'domcontentloaded'});await verifyEnglishCover(page,width);}
+    finally{await page.close();}
   }
   // Every published route has a Chinese and English HTML counterpart.
   const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()&&!['en','images','i18n'].includes(e.name)?walk(path.join(dir,e.name)):e.isFile()&&e.name==='index.html'?[path.join(dir,e.name)]:[]);
