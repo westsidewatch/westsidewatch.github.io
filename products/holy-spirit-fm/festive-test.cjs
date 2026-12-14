@@ -26,7 +26,7 @@ async function decodeImage(locator) {
   try {
     const og=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
     try {
-      for(const id of ['bp-1-01','bp-1-02','bp-1-03','bp-1-08','bp-1-09']){
+      for(const id of ['bp-1-01','bp-1-02','bp-1-03','bp-1-08','bp-1-09','bp-1-07']){
         await og.goto('http://127.0.0.1:4173/festive/'+id+'/share-card.html',{waitUntil:'load'});
         await og.evaluate(async()=>{const img=new Image();img.src='/images/festive/five-flower-corners.webp';await img.decode();await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]);});
         await decodeImage(og.locator('.festive-social-composition img'));await og.locator('.festive-social-card').screenshot({path:'dist/images/festive/share-'+id+'.png',timeout:15000});
@@ -89,8 +89,8 @@ async function decodeImage(locator) {
         await page.evaluate(()=>{const b=document.querySelector('#volumes').getBoundingClientRect();scrollBy(0,b.top-innerHeight/2)});
         await page.screenshot({path:'festive-boundary-'+width+'.png',timeout:15000});
         assert((await page.locator('#festive .festive-essay').innerText()).includes('馬大！馬大！'));
-        assert.equal(await page.locator('#festive img').count(),5);assert.equal(await page.locator('#festive img[src$="-front.jpg"]').count(),5);assert(!(await page.locator('#festive .festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
-        assert.equal(await page.locator('#festive .festive-type').count(),15);
+        assert.equal(await page.locator('#festive img').count(),6);assert.equal(await page.locator('#festive img[src$="-front.jpg"],#festive img[src$="-front.png"]').count(),6);assert(!(await page.locator('#festive .festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
+        assert.equal(await page.locator('#festive .festive-type').count(),14);
         for (const img of await page.locator('#festive img').all()) await decodeImage(img);
         console.log('festive navigation', width);
         await page.locator('#gallery figure').last().waitFor();
@@ -169,7 +169,7 @@ async function decodeImage(locator) {
         console.log('festive screenshot', width);
         await page.locator('.festive-recommendation').screenshot({path:'festive-recommendation-'+width+'.png',timeout:20000});
         await page.locator('#festive').screenshot({path:'festive-'+width+'.png',timeout:20000});
-        for (const id of ['bp-1-01','bp-1-02','bp-1-03','bp-1-08','bp-1-09']) {
+        for (const id of ['bp-1-01','bp-1-02','bp-1-03','bp-1-08','bp-1-09','bp-1-07']) {
           console.log('festive detail', width, id);
           await page.goto('http://127.0.0.1:4173/festive/'+id+'/', {waitUntil:'domcontentloaded'});
           assert.equal(await page.locator('.hs-christmas-notice a').getAttribute('href'),'https://holy-spirit-fm.pages.dev/#festive-order');
@@ -180,7 +180,7 @@ async function decodeImage(locator) {
           assert.equal(await page.locator('main .festive-scripture blockquote p').count(),5);
           await page.locator('.festive-share-hero').screenshot({path:'festive-share-'+id+'-'+width+'.png',timeout:15000});
           assert((await page.locator('.festive-essay').innerText()).includes('馬大！馬大！'));
-          const expected=id==='bp-1-01'?'道成肉身':id==='bp-1-02'?'五旬節':id==='bp-1-03'?'利河伯':id==='bp-1-08'?'尼哥底母':'福杯滿溢';
+          const expected=id==='bp-1-01'?'道成肉身':id==='bp-1-02'?'五旬節':id==='bp-1-03'?'利河伯':id==='bp-1-08'?'尼哥底母':id==='bp-1-07'?'復活的基督':'福杯滿溢';
           assert((await page.locator('main .festive-work-poem').innerText()).includes(expected));
           assert((await page.locator('main .festive-work-conclusion').innerText()).endsWith('耶穌基督。'));
           await page.locator('.cross-share-button').click();
@@ -188,6 +188,7 @@ async function decodeImage(locator) {
           assert(await page.locator('.festive-share-reading').isVisible());
           if(id==='bp-1-08'){assert((await page.locator('.festive-share-reading .festive-work-poem').innerText()).includes('尼哥底母'));assert((await page.locator('[data-platform="whatsapp"]').getAttribute('href')).includes(encodeURIComponent('夜訪真光')));assert.equal(await page.locator('.festive-bookmark-front').evaluate(i=>i.naturalWidth),724);assert.equal(await page.locator('.festive-bookmark-front').evaluate(i=>i.naturalHeight),2172);}
           if(id==='bp-1-09'){assert((await page.locator('.festive-share-reading .festive-work-poem').innerText()).includes('好牧人'));assert((await page.locator('[data-platform="whatsapp"]').getAttribute('href')).includes(encodeURIComponent('恩典盈溢')));assert.equal(await page.locator('.festive-bookmark-front').evaluate(i=>i.naturalWidth),720);assert.equal(await page.locator('.festive-bookmark-front').evaluate(i=>i.naturalHeight),2160);}
+          if(id==='bp-1-07'){assert((await page.locator('.festive-share-reading .festive-work-poem').innerText()).includes('第三日從死裡復活'));assert((await page.locator('[data-platform="whatsapp"]').getAttribute('href')).includes(encodeURIComponent('復活得勝')));assert.equal(await page.locator('.festive-bookmark-front').evaluate(i=>i.naturalWidth),682);assert.equal(await page.locator('.festive-bookmark-front').evaluate(i=>i.naturalHeight),2048);}
           if(id==='bp-1-03'){assert((await page.locator('.festive-share-reading .festive-work-poem').innerText()).includes('謙讓'));assert((await page.locator('[data-platform="whatsapp"]').getAttribute('href')).includes(encodeURIComponent('利河伯')));}
         }
         console.log('festive viewport passed',width);

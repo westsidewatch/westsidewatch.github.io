@@ -135,7 +135,7 @@ jobs:
                 cmp dist/christmas-promo.js /tmp/christmas-live.js
                 curl -fsSL -H 'Cache-Control: no-cache' "$origin/images/festive/shared-reverse-qr-c.svg" -o /tmp/reverse-live.svg
                 cmp dist/images/festive/shared-reverse-qr-c.svg /tmp/reverse-live.svg
-                for item in 01 02 03 08 09; do
+                for item in 01 02 03 07 08 09; do
                   curl -fsSL -H 'Cache-Control: no-cache' "$origin/festive/bp-1-$item/" -o "/tmp/bp-1-$item-live.html"
                   grep -q 'shared-reverse-qr-c.svg' "/tmp/bp-1-$item-live.html"
                 done
@@ -152,7 +152,14 @@ jobs:
                   curl -fsSL "$origin/images/festive/$asset?commit=$(git rev-parse HEAD)" -o "/tmp/$asset"
                   cmp "dist/images/festive/$asset" "/tmp/$asset"
                 done
-                echo "Canonical production verified: five current bookmarks, Christmas promotion and edited shared C QR reverse at permanent URL"
+                grep -q '復活得勝' /tmp/bp-1-07-live.html
+                grep -q '第三日從死裡復活' /tmp/bp-1-07-live.html
+                echo "f87033a4bf990cff8d28fbf0d7c399940119d46ff0f3872fa6d62358541b2ed9  dist/images/festive/bp-1-07-front.png" | sha256sum -c -
+                for asset in bp-1-07-front.png ascension.webp share-bp-1-07.png; do
+                  curl -fsSL "$origin/images/festive/$asset?commit=$(git rev-parse HEAD)" -o "/tmp/$asset"
+                  cmp "dist/images/festive/$asset" "/tmp/$asset"
+                done
+                echo "Canonical production verified: six current bookmarks with individual shares, Christmas promotion and edited shared C QR reverse at permanent URL"
               fi
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
