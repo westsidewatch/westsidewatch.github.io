@@ -143,6 +143,11 @@ jobs:
                 grep -q '恩典盈溢' /tmp/bp-1-09.html
                 grep -q '永恆福分' /tmp/bp-1-09.html
                 echo "0e33c0c30d3b8b3e0876b53153df821c7286ca9e273ba282e3faf01f88137065  dist/images/festive/bp-1-09-front.jpg" | sha256sum -c -
+                echo "4d7666a3bf00f795a6ff7164348079d1241b549eb50bb373719a62da97874207  dist/images/festive/bp-1-03-front.jpg" | sha256sum -c -
+                for asset in bp-1-03-front.jpg share-bp-1-03.png; do
+                  curl -fsSL "$origin/images/festive/$asset?commit=$(git rev-parse HEAD)" -o "/tmp/$asset"
+                  cmp "dist/images/festive/$asset" "/tmp/$asset"
+                done
                 for asset in bp-1-09-front.jpg psalm23.webp share-bp-1-09.png; do
                   curl -fsSL "$origin/images/festive/$asset?commit=$(git rev-parse HEAD)" -o "/tmp/$asset"
                   cmp "dist/images/festive/$asset" "/tmp/$asset"
