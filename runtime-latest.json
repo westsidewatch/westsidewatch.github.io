@@ -1,6 +1,6 @@
 {
   "schema": "dore.runtime.telemetry.v0.9",
-  "published_at": "2026-12-14T12:36:34.693011+00:00",
+  "published_at": "2026-12-14T13:46:13.375507+00:00",
   "runtime": "dore.resident-runtime.v0.10",
   "ownership": {
     "supervisor": "launchd",
@@ -12,7 +12,7 @@
     "ok": true,
     "schema": "dore.a2a-supervision.v0.2",
     "supervisor": "dore.a2a-supervisor.v0.2",
-    "at": "2026-12-14T12:36:32.781621+00:00",
+    "at": "2026-12-14T13:46:06.186984+00:00",
     "authority": {
       "higher_loop": "Doré <-> ChatGPT asynchronous A2A",
       "supervised_loop": "project continuation loop",
@@ -40,7 +40,7 @@
       "driver_returncode": null,
       "stderr_tail": ""
     },
-    "previous_a2a_state": "A2A_INTERVENE",
+    "previous_a2a_state": "A2A_ATTENTION",
     "user_gate": false
   },
   "agent_core": "dore.agent-core.v0.6",
@@ -6660,7 +6660,7 @@
   },
   "heartbeat": {
     "runtime": "dore.resident-runtime.v0.10",
-    "at": "2026-12-14T12:36:33.939132+00:00",
+    "at": "2026-12-14T13:46:12.279713+00:00",
     "state": "AGENT_ERROR",
     "coordination_state": "SPAWNED",
     "a2a_state": "A2A_HEALTHY",
@@ -6684,12 +6684,12 @@
     "driver_passed": false,
     "last_progress_at": "2026-09-01T09:42:43.382585+00:00",
     "last_progress_epoch": 1788255763.382598,
-    "last_self_update_check_epoch": 1797251781.8308868,
-    "last_self_update_check_at": "2026-12-14T12:36:21.830908+00:00",
-    "last_telemetry_epoch": 1797228858.003148,
-    "last_telemetry_at": "2026-12-14T06:14:18.003159+00:00",
+    "last_self_update_check_epoch": 1797255603.4640691,
+    "last_self_update_check_at": "2026-12-14T13:40:03.464073+00:00",
+    "last_telemetry_epoch": 1797251797.456241,
+    "last_telemetry_at": "2026-12-14T12:36:37.456249+00:00",
     "telemetry_branch": "dore-runtime-telemetry",
-    "last_tick_at": "2026-12-14T12:36:33.847478+00:00",
+    "last_tick_at": "2026-12-14T13:46:11.736850+00:00",
     "last_agent_state": "AGENT_ERROR",
     "last_agent_result": {
       "ok": false,
@@ -6709,333 +6709,341 @@
     "last_coordination_result": {
       "ok": true,
       "state": "SPAWNED",
-      "pid": 33024
+      "pid": 67116
     }
   },
   "a2a_task": null,
   "research_job": null,
   "events": [
     {
-      "at": "2026-12-14T12:01:08.862963+00:00",
+      "at": "2026-12-14T13:09:10.811076+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:01:45.171498+00:00",
+      "at": "2026-12-14T13:09:44.196911+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:02:21.398852+00:00",
+      "at": "2026-12-14T13:10:17.057220+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:02:57.713107+00:00",
+      "at": "2026-12-14T13:10:50.036479+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:03:33.471042+00:00",
+      "at": "2026-12-14T13:11:24.419312+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:04:07.782133+00:00",
+      "at": "2026-12-14T13:11:58.174584+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:04:42.418139+00:00",
+      "at": "2026-12-14T13:12:34.340506+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:05:17.155318+00:00",
+      "at": "2026-12-14T13:13:07.467699+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:05:52.372748+00:00",
+      "at": "2026-12-14T13:13:40.487346+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:06:28.398735+00:00",
+      "at": "2026-12-14T13:14:13.364092+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:07:05.097948+00:00",
+      "at": "2026-12-14T13:14:47.576549+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:07:41.779551+00:00",
+      "at": "2026-12-14T13:15:21.822438+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:08:18.450283+00:00",
+      "at": "2026-12-14T13:15:56.046067+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:08:54.880777+00:00",
+      "at": "2026-12-14T13:16:30.241169+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:09:30.999254+00:00",
+      "at": "2026-12-14T13:17:03.902183+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:10:07.716045+00:00",
+      "at": "2026-12-14T13:17:38.215068+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:10:42.967849+00:00",
+      "at": "2026-12-14T13:18:11.149545+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:11:18.631499+00:00",
+      "at": "2026-12-14T13:18:44.355702+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:11:53.243635+00:00",
+      "at": "2026-12-14T13:19:18.646117+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:12:27.921438+00:00",
+      "at": "2026-12-14T13:19:52.111230+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:13:03.169209+00:00",
+      "at": "2026-12-14T13:20:25.336956+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:13:38.699639+00:00",
+      "at": "2026-12-14T13:21:00.179969+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:14:13.291613+00:00",
+      "at": "2026-12-14T13:21:34.021547+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:14:48.255737+00:00",
+      "at": "2026-12-14T13:22:07.127035+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:15:22.621967+00:00",
+      "at": "2026-12-14T13:22:40.173951+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:15:57.253699+00:00",
+      "at": "2026-12-14T13:23:13.587699+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:16:31.978585+00:00",
+      "at": "2026-12-14T13:23:47.339416+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:17:06.659191+00:00",
+      "at": "2026-12-14T13:24:20.499409+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:17:41.277152+00:00",
+      "at": "2026-12-14T13:24:53.498191+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:18:16.101242+00:00",
+      "at": "2026-12-14T13:25:27.961088+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:18:51.279267+00:00",
+      "at": "2026-12-14T13:26:00.738805+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:19:25.995041+00:00",
+      "at": "2026-12-14T13:26:33.955372+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:20:00.826831+00:00",
+      "at": "2026-12-14T13:27:10.023608+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:20:35.690684+00:00",
+      "at": "2026-12-14T13:27:43.289545+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:21:10.438412+00:00",
+      "at": "2026-12-14T13:28:16.166288+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:21:45.248381+00:00",
+      "at": "2026-12-14T13:28:49.260329+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:22:21.524641+00:00",
+      "at": "2026-12-14T13:29:22.100472+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:22:57.431866+00:00",
+      "at": "2026-12-14T13:29:55.276314+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:23:33.704677+00:00",
+      "at": "2026-12-14T13:30:30.123700+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:24:10.387526+00:00",
+      "at": "2026-12-14T13:31:03.077528+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:24:46.906909+00:00",
+      "at": "2026-12-14T13:31:36.801608+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:25:21.943464+00:00",
+      "at": "2026-12-14T13:32:10.785684+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:25:56.490389+00:00",
+      "at": "2026-12-14T13:32:44.793030+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:26:32.018973+00:00",
+      "at": "2026-12-14T13:33:18.702440+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:27:05.826176+00:00",
+      "at": "2026-12-14T13:33:52.248099+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:27:40.920310+00:00",
+      "at": "2026-12-14T13:34:25.107908+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:28:15.809869+00:00",
+      "at": "2026-12-14T13:34:58.050123+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:28:50.538433+00:00",
+      "at": "2026-12-14T13:35:31.342414+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:29:25.306675+00:00",
+      "at": "2026-12-14T13:36:07.502989+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:30:00.018747+00:00",
+      "at": "2026-12-14T13:36:43.590741+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:30:34.431463+00:00",
+      "at": "2026-12-14T13:37:16.490002+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:31:10.262925+00:00",
+      "at": "2026-12-14T13:37:50.070881+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:31:45.920134+00:00",
+      "at": "2026-12-14T13:38:22.938562+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:32:21.992173+00:00",
+      "at": "2026-12-14T13:38:56.757046+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:32:57.081888+00:00",
+      "at": "2026-12-14T13:39:32.636314+00:00",
       "event": "RUNTIME_ERROR",
       "error": "OSError(28, 'No space left on device')"
     },
     {
-      "at": "2026-12-14T12:33:32.098056+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "OSError(28, 'No space left on device')"
-    },
-    {
-      "at": "2026-12-14T12:34:06.595051+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "OSError(28, 'No space left on device')"
-    },
-    {
-      "at": "2026-12-14T12:34:41.330506+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "OSError(28, 'No space left on device')"
-    },
-    {
-      "at": "2026-12-14T12:35:16.121022+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "OSError(28, 'No space left on device')"
-    },
-    {
-      "at": "2026-12-14T12:35:50.626704+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "OSError(28, 'No space left on device')"
-    },
-    {
-      "at": "2026-12-14T12:36:29.569317+00:00",
+      "at": "2026-12-14T13:40:11.925166+00:00",
       "event": "WAKE",
       "reason": "NO_USER_INPUT_CONTINUE"
     },
     {
-      "at": "2026-12-14T12:36:29.581015+00:00",
+      "at": "2026-12-14T13:40:11.940490+00:00",
       "event": "COORDINATION_OBSERVATION",
       "ok": true,
       "state": "SPAWNED",
-      "pid": 33024
+      "pid": 65950
     },
     {
-      "at": "2026-12-14T12:36:33.940393+00:00",
+      "at": "2026-12-14T13:42:03.073225+00:00",
+      "event": "AGENT_OBSERVATION",
+      "state": "RESEARCH_QUEUED",
+      "ok": true,
+      "returncode": 0
+    },
+    {
+      "at": "2026-12-14T13:42:03.074208+00:00",
+      "event": "A2A_SUPERVISION",
+      "a2a_state": "A2A_ATTENTION",
+      "action": "WATCH_INFORMATION_GAIN",
+      "peer_required": false,
+      "peer_blocking": null,
+      "unchanged_cycles": 2
+    },
+    {
+      "at": "2026-12-14T13:42:04.843156+00:00",
+      "event": "RUNTIME_ERROR",
+      "error": "RuntimeError('telemetry_checkout_failed')"
+    },
+    {
+      "at": "2026-12-14T13:42:41.476395+00:00",
+      "event": "WAKE",
+      "reason": "NO_USER_INPUT_CONTINUE"
+    },
+    {
+      "at": "2026-12-14T13:42:41.535641+00:00",
+      "event": "COORDINATION_OBSERVATION",
+      "ok": true,
+      "state": "SPAWNED",
+      "pid": 67116
+    },
+    {
+      "at": "2026-12-14T13:46:12.283822+00:00",
       "event": "AGENT_OBSERVATION",
       "state": "AGENT_ERROR",
       "ok": false,
       "returncode": 2
     },
     {
-      "at": "2026-12-14T12:36:33.940972+00:00",
+      "at": "2026-12-14T13:46:12.284509+00:00",
       "event": "A2A_SUPERVISION",
       "a2a_state": "A2A_HEALTHY",
       "action": "NONE",
