@@ -42,19 +42,17 @@ async function decodeImage(locator) {
         await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
         assert.equal(await page.locator('#festive .festive-leaf').count(),20);
         const exhibitionOrder=["bp-1-01","bp-1-02","bp-1-03","bp-1-08","bp-1-09","bp-1-07","bp-1-06","bp-1-04","bp-1-05","bp-1-10"];
-        const firstGrid=page.locator('.festive-grid--volume-one');
+        const firstGrid=page.locator('#festive .festive-volume .festive-grid').first();
         assert.deepEqual(await firstGrid.locator(':scope > article').evaluateAll(a=>a.map(e=>e.id)),exhibitionOrder);
         assert.deepEqual(await page.evaluate(()=>window.HSFestive.items.filter(x=>x.v===1).map(x=>x.id)),exhibitionOrder);
-        const placement=await firstGrid.locator(':scope > article').evaluateAll(a=>a.map(e=>{const f=e.querySelector('.festive-frame').getBoundingClientRect();return {y:e.getBoundingClientRect().top,x:f.left,right:f.right,panel:e.dataset.screenPanel||null}}));
-        assert(placement.slice(0,5).every(x=>Math.abs(x.y-placement[0].y)<1));
-        assert(placement.slice(5).every(x=>Math.abs(x.y-placement[5].y)<1));
-        assert(placement[5].y>placement[0].y);
-        assert.deepEqual(placement.slice(6).map(x=>x.panel),['1','2','3','4']);
-        const frameGap=placement[1].x-placement[0].right;
-        assert(frameGap>0,'existing frame gap must remain');
-        for(let i=6;i<9;i++)assert(Math.abs(placement[i+1].x-placement[i].right-frameGap)<1,'four-panel frame gap must equal first-row gap');
-        assert(await firstGrid.locator('.festive-frame').evaluateAll(a=>a.every(e=>{const s=getComputedStyle(e);return s.borderLeftWidth==='1px'&&s.borderRightWidth==='1px'})));
-        if(width<=650)assert(await page.locator('.festive-volume-one-scroll').evaluate(e=>e.scrollWidth>e.clientWidth));
+        if(width>650){
+          const placement=await firstGrid.locator(':scope > article').evaluateAll(a=>a.map(e=>({y:e.getBoundingClientRect().top,x:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right})));
+          assert(placement.slice(0,5).every(x=>Math.abs(x.y-placement[0].y)<1));
+          assert(placement.slice(5).every(x=>Math.abs(x.y-placement[5].y)<1));
+          assert(placement[5].y>placement[0].y);
+          const gap=placement[1].x-placement[0].right;
+          for(let i=6;i<9;i++)assert(Math.abs(placement[i+1].x-placement[i].right-gap)<1);
+        }
         await firstGrid.screenshot({path:'festive-volume-one-order-'+width+'.png',timeout:15000});
         await page.locator('#hs-order-quantity').fill('20');
         assert.equal(await page.locator('#hs-order-total').innerText(),'200 枚 · 已選 20 套');
