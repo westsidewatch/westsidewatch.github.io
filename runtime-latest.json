@@ -1,6 +1,6 @@
 {
   "schema": "dore.runtime.telemetry.v0.9",
-  "published_at": "2026-12-14T21:37:39.922850+00:00",
+  "published_at": "2026-12-14T21:39:36.715064+00:00",
   "runtime": "dore.resident-runtime.v0.10",
   "ownership": {
     "supervisor": "launchd",
@@ -12,7 +12,7 @@
     "ok": true,
     "schema": "dore.a2a-supervision.v0.2",
     "supervisor": "dore.a2a-supervisor.v0.2",
-    "at": "2026-12-14T21:37:38.536965+00:00",
+    "at": "2026-12-14T21:39:34.366951+00:00",
     "authority": {
       "higher_loop": "Doré <-> ChatGPT asynchronous A2A",
       "supervised_loop": "project continuation loop",
@@ -6660,7 +6660,7 @@
   },
   "heartbeat": {
     "runtime": "dore.resident-runtime.v0.10",
-    "at": "2026-12-14T21:37:38.578747+00:00",
+    "at": "2026-12-14T21:39:34.405583+00:00",
     "state": "AGENT_ERROR",
     "coordination_state": "SPAWNED",
     "a2a_state": "A2A_HEALTHY",
@@ -6686,10 +6686,10 @@
     "last_progress_epoch": 1788255763.382598,
     "last_self_update_check_epoch": 1797284076.255744,
     "last_self_update_check_at": "2026-12-14T21:34:36.255808+00:00",
-    "last_telemetry_epoch": 1797284117.266748,
-    "last_telemetry_at": "2026-12-14T21:35:17.267580+00:00",
+    "last_telemetry_epoch": 1797284266.3913631,
+    "last_telemetry_at": "2026-12-14T21:37:46.391414+00:00",
     "telemetry_branch": "dore-runtime-telemetry",
-    "last_tick_at": "2026-12-14T21:37:38.577098+00:00",
+    "last_tick_at": "2026-12-14T21:39:34.403161+00:00",
     "last_agent_state": "AGENT_ERROR",
     "last_agent_result": {
       "ok": false,
@@ -6709,73 +6709,12 @@
     "last_coordination_result": {
       "ok": true,
       "state": "SPAWNED",
-      "pid": 46154
+      "pid": 46943
     }
   },
   "a2a_task": null,
   "research_job": null,
   "events": [
-    {
-      "at": "2026-12-14T21:24:03.480030+00:00",
-      "event": "A2A_SUPERVISION",
-      "a2a_state": "A2A_INTERVENE",
-      "action": "AUTONOMOUS_RECOVERY_REQUIRED",
-      "peer_required": false,
-      "peer_blocking": null,
-      "unchanged_cycles": 5
-    },
-    {
-      "at": "2026-12-14T21:24:36.767363+00:00",
-      "event": "WAKE",
-      "reason": "NO_USER_INPUT_CONTINUE"
-    },
-    {
-      "at": "2026-12-14T21:24:36.772692+00:00",
-      "event": "COORDINATION_OBSERVATION",
-      "ok": true,
-      "state": "SPAWNED",
-      "pid": 39137
-    },
-    {
-      "at": "2026-12-14T21:24:48.652189+00:00",
-      "event": "AGENT_OBSERVATION",
-      "state": "EXPERIMENTING",
-      "ok": true,
-      "returncode": 0
-    },
-    {
-      "at": "2026-12-14T21:24:48.652357+00:00",
-      "event": "A2A_SUPERVISION",
-      "a2a_state": "A2A_INTERVENE",
-      "action": "AUTONOMOUS_RECOVERY_REQUIRED",
-      "peer_required": false,
-      "peer_blocking": null,
-      "unchanged_cycles": 6
-    },
-    {
-      "at": "2026-12-14T21:24:49.490531+00:00",
-      "event": "RUNTIME_ERROR",
-      "error": "RuntimeError('telemetry_checkout_failed')"
-    },
-    {
-      "at": "2026-12-14T21:25:19.517517+00:00",
-      "event": "WAKE",
-      "reason": "NO_USER_INPUT_CONTINUE"
-    },
-    {
-      "at": "2026-12-14T21:25:19.564961+00:00",
-      "event": "COORDINATION_OBSERVATION",
-      "ok": true,
-      "state": "SPAWNED",
-      "pid": 39621
-    },
-    {
-      "at": "2026-12-14T21:25:33.712629+00:00",
-      "event": "AGENT_OBSERVATION",
-      "state": "EXPERIMENTING",
-      "ok": true,
-      "returncode": 0
-    },
     {
       "at": "2026-12-14T21:25:33.714026+00:00",
       "event": "A2A_SUPERVISION",
@@ -7152,6 +7091,67 @@
     },
     {
       "at": "2026-12-14T21:37:38.580934+00:00",
+      "event": "A2A_SUPERVISION",
+      "a2a_state": "A2A_HEALTHY",
+      "action": "NONE",
+      "peer_required": false,
+      "peer_blocking": null,
+      "unchanged_cycles": 1
+    },
+    {
+      "at": "2026-12-14T21:38:16.424991+00:00",
+      "event": "WAKE",
+      "reason": "NO_USER_INPUT_CONTINUE"
+    },
+    {
+      "at": "2026-12-14T21:38:16.435230+00:00",
+      "event": "COORDINATION_OBSERVATION",
+      "ok": true,
+      "state": "SPAWNED",
+      "pid": 46628
+    },
+    {
+      "at": "2026-12-14T21:38:25.799539+00:00",
+      "event": "AGENT_OBSERVATION",
+      "state": "EXPERIMENTING",
+      "ok": true,
+      "returncode": 0
+    },
+    {
+      "at": "2026-12-14T21:38:25.799953+00:00",
+      "event": "A2A_SUPERVISION",
+      "a2a_state": "A2A_HEALTHY",
+      "action": "NONE",
+      "peer_required": false,
+      "peer_blocking": null,
+      "unchanged_cycles": 1
+    },
+    {
+      "at": "2026-12-14T21:38:26.693025+00:00",
+      "event": "RUNTIME_ERROR",
+      "error": "RuntimeError('telemetry_checkout_failed')"
+    },
+    {
+      "at": "2026-12-14T21:38:56.722636+00:00",
+      "event": "WAKE",
+      "reason": "NO_USER_INPUT_CONTINUE"
+    },
+    {
+      "at": "2026-12-14T21:38:56.841446+00:00",
+      "event": "COORDINATION_OBSERVATION",
+      "ok": true,
+      "state": "SPAWNED",
+      "pid": 46943
+    },
+    {
+      "at": "2026-12-14T21:39:34.409028+00:00",
+      "event": "AGENT_OBSERVATION",
+      "state": "AGENT_ERROR",
+      "ok": false,
+      "returncode": 2
+    },
+    {
+      "at": "2026-12-14T21:39:34.409769+00:00",
       "event": "A2A_SUPERVISION",
       "a2a_state": "A2A_HEALTHY",
       "action": "NONE",
