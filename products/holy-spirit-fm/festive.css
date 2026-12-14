@@ -137,3 +137,7 @@
 
 /* GC-R07: shared unlettered full artwork above the individual bookmark spread. */
 .festive-full-art,.hs-festive-full-art{display:block;width:100%;margin:1.25rem auto;box-sizing:border-box}.festive-full-art img,.hs-festive-full-art img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}.hs-festive-full-art{max-width:100%;min-width:0}
+
+/* GC-R07 share-only title: preserve original image bytes and aspect ratio. */
+.festive-full-art,.hs-festive-full-art{position:relative;container-type:inline-size}
+.gc-r07-art-title{position:absolute;left:50%;top:18%;transform:translate(-50%,-50%);font-family:"Zhuque Fangsong","朱雀仿宋",serif!important;font-weight:400;font-size:6cqw;line-height:1.2;letter-spacing:.10em;color:#493025;white-space:nowrap;pointer-events:none;text-align:center;text-decoration:none;z-index:1}
