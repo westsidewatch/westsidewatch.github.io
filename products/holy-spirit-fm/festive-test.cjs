@@ -41,6 +41,18 @@ async function decodeImage(locator) {
       try {
         await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
         assert.equal(await page.locator('#festive .festive-leaf').count(),20);
+        const exhibitionOrder=["bp-1-01","bp-1-02","bp-1-03","bp-1-08","bp-1-09","bp-1-07","bp-1-06","bp-1-04","bp-1-05","bp-1-10"];
+        const firstGrid=page.locator('.festive-grid--volume-one');
+        assert.deepEqual(await firstGrid.locator(':scope > article').evaluateAll(a=>a.map(e=>e.id)),exhibitionOrder);
+        assert.deepEqual(await page.evaluate(()=>window.HSFestive.items.filter(x=>x.v===1).map(x=>x.id)),exhibitionOrder);
+        const placement=await firstGrid.locator(':scope > article').evaluateAll(a=>a.map(e=>{const f=e.querySelector('.festive-frame').getBoundingClientRect();return {y:e.getBoundingClientRect().top,x:f.left,right:f.right,panel:e.dataset.screenPanel||null}}));
+        assert(placement.slice(0,5).every(x=>Math.abs(x.y-placement[0].y)<1));
+        assert(placement.slice(5).every(x=>Math.abs(x.y-placement[5].y)<1));
+        assert(placement[5].y>placement[0].y);
+        assert.deepEqual(placement.slice(6).map(x=>x.panel),['1','2','3','4']);
+        for(let i=6;i<9;i++)assert(Math.abs(placement[i].right-placement[i+1].x)<1,'four-panel artwork must abut');
+        if(width<=650)assert(await page.locator('.festive-volume-one-scroll').evaluate(e=>e.scrollWidth>e.clientWidth));
+        await firstGrid.screenshot({path:'festive-volume-one-order-'+width+'.png',timeout:15000});
         await page.locator('#hs-order-quantity').fill('20');
         assert.equal(await page.locator('#hs-order-total').innerText(),'200 枚 · 已選 20 套');
         await page.locator('#hs-order-quantity').fill('5');

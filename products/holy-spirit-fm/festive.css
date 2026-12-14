@@ -134,3 +134,14 @@
 
 /* R08 — public Gospel reading, independent Christ-centred conclusion. */
 .festive-work-verse{color:#ead2aa;font-size:.83em;letter-spacing:.04em;margin:.8em auto}.festive-work-poem{white-space:pre-wrap;letter-spacing:.015em;text-align:left;line-height:1.95;max-width:36em}.festive-work-conclusion{color:#F1EFE7;font-size:clamp(17px,2vw,22px);line-height:1.7;text-align:center;margin:1.6em auto .5em}.festive-social-card .card-theme{font-size:22px;line-height:1.6}.festive-social-card .card-work{font-size:25px}.festive-social-composition>div{min-width:0}
+
+/* First festive volume: exhibition sequence is independent of permanent leaf IDs. */
+.festive-volume-one-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#796c55 transparent;padding-bottom:6px}
+.festive-grid.festive-grid--volume-one{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:0;row-gap:clamp(16px,2.5vw,36px);direction:ltr;--festive-leaf-gutter:clamp(6px,1vw,15px)}
+.festive-grid--volume-one>.festive-leaf{padding-inline:var(--festive-leaf-gutter)}
+.festive-grid--volume-one>.festive-screen-panel{padding-inline:0}
+.festive-grid--volume-one>.festive-screen-panel .festive-frame{border-inline:0}
+.festive-grid--volume-one>[data-screen-panel="1"] .festive-frame{border-inline-start:1px solid #796c55}
+.festive-grid--volume-one>[data-screen-panel="4"] .festive-frame{border-inline-end:1px solid #796c55}
+.festive-grid--volume-one>.festive-screen-panel>:not(.festive-frame){margin-inline:var(--festive-leaf-gutter)}
+@media(max-width:650px){.festive-grid.festive-grid--volume-one{min-width:580px;grid-template-columns:repeat(5,minmax(0,1fr));--festive-leaf-gutter:7px}}
