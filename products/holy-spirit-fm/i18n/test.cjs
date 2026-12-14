@@ -57,6 +57,40 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
     assert.equal(await page.locator('html').getAttribute('lang'),'zh-Hant');
    }finally{await page.close()}
   }
+
+  // R02: narrow English mobile layouts, including the smallest 320px phone.
+  for(const width of [320,430]){
+    const page=await browser.newPage({viewport:{width,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+    page.setDefaultTimeout(15000);
+    const within=async selector=>{
+      const el=page.locator(selector).first();await el.waitFor({state:'visible'});
+      const box=await el.boundingBox();
+      assert(box&&box.x>=-2&&box.x+box.width<=width+2,selector+' exceeds '+width+'px viewport: '+JSON.stringify(box));
+    };
+    try{
+      await page.goto(origin+'/en/',{waitUntil:'domcontentloaded'});
+      await within('.scroll-mast .scroll-index');await within('.hero h1');
+      assert.equal(await page.locator('.scroll-index .index-en:visible').count(),7);
+      assert.equal(await page.locator('.scroll-index .index-zh:visible').count(),0);
+      await within('.hs-language-control');await within('#hs-order-title');
+      await within('.hs-order-table');await within('#hs-order-copy');
+      await page.locator('header.scroll-mast').screenshot({path:'festive-en-mobile-mast-'+width+'.png'});
+      await page.locator('#festive-order').screenshot({path:'festive-en-mobile-order-'+width+'.png'});
+      await page.goto(origin+'/en/festive/bp-1-07/',{waitUntil:'domcontentloaded'});
+      await within('.festive-share-hero h1');await within('.festive-bookmark-spread');await within('.festive-work-poem');
+      await page.locator('.cross-share-button').click();
+      await within('#hs-platform-share');
+      await page.locator('#hs-platform-share').screenshot({path:'festive-en-mobile-share-'+width+'.png'});
+      await page.goto(origin+'/en/design-book/',{waitUntil:'domcontentloaded'});
+      await within('#cover-title');
+      assert.equal(await page.locator('#cover-title').evaluate(e=>getComputedStyle(e).writingMode),'horizontal-tb');
+      await page.locator('.cover-enter').click();
+      await page.waitForFunction(()=>document.querySelector('main').dataset.bookState==='open');
+      await within('#first-reading .article-head');
+      assert.equal(await page.locator('#first-reading .columns').evaluate(e=>getComputedStyle(e).columnCount),'1');
+      await page.screenshot({path:'design-book-en-mobile-'+width+'.png'});
+    }finally{await page.close();}
+  }
   // Every published route has a Chinese and English HTML counterpart.
   const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()&&!['en','images','i18n'].includes(e.name)?walk(path.join(dir,e.name)):e.isFile()&&e.name==='index.html'?[path.join(dir,e.name)]:[]);
   for(const file of walk('dist')){const counterpart=path.join('dist','en',path.relative('dist',file));assert(fs.existsSync(counterpart),counterpart);}
