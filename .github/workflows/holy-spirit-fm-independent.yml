@@ -74,14 +74,14 @@ jobs:
           curl --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 -fsS http://127.0.0.1:4173/ -o /dev/null
           timeout --kill-after=10s 120s node products/holy-spirit-fm/design-book/test.cjs
       - name: Radiance festive exhibition checks
-        timeout-minutes: 3
+        timeout-minutes: 5
         run: |
           if [ ! -f dist/festive-data.js ]; then exit 0; fi
           python3 -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/fm.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 -fsS http://127.0.0.1:4173/ -o /dev/null
-          timeout --kill-after=10s 120s node products/holy-spirit-fm/festive-test.cjs
+          timeout --kill-after=10s 240s node products/holy-spirit-fm/festive-test.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -159,7 +159,18 @@ jobs:
                   curl -fsSL "$origin/images/festive/$asset?commit=$(git rev-parse HEAD)" -o "/tmp/$asset"
                   cmp "dist/images/festive/$asset" "/tmp/$asset"
                 done
-                echo "Canonical production verified: six current bookmarks with individual shares, Christmas promotion and edited shared C QR reverse at permanent URL"
+                for item in 06 04 05 10; do
+                  curl -fsSL "$origin/festive/bp-1-$item/?commit=$(git rev-parse HEAD)" -o "/tmp/bp-1-$item-live.html"
+                  grep -q 'gc-r07-four-panel-art.webp' "/tmp/bp-1-$item-live.html"
+                  grep -q 'shared-reverse-qr-c.svg' "/tmp/bp-1-$item-live.html"
+                  for asset in bp-1-$item-front.webp bp-1-$item-art.webp share-bp-1-$item.png; do
+                    curl -fsSL "$origin/images/festive/$asset?commit=$(git rev-parse HEAD)" -o "/tmp/$asset"
+                    cmp "dist/images/festive/$asset" "/tmp/$asset"
+                  done
+                done
+                curl -fsSL "$origin/images/festive/gc-r07-four-panel-art.webp?commit=$(git rev-parse HEAD)" -o /tmp/gc-r07-four-panel-art.webp
+                cmp dist/images/festive/gc-r07-four-panel-art.webp /tmp/gc-r07-four-panel-art.webp
+                echo "Canonical production verified: ten first-volume bookmarks; four independent GC-R07 E10 shares and shared unlettered artwork"
               fi
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
