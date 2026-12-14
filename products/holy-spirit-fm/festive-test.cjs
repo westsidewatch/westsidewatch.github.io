@@ -50,7 +50,10 @@ async function decodeImage(locator) {
         assert(placement.slice(5).every(x=>Math.abs(x.y-placement[5].y)<1));
         assert(placement[5].y>placement[0].y);
         assert.deepEqual(placement.slice(6).map(x=>x.panel),['1','2','3','4']);
-        for(let i=6;i<9;i++)assert(Math.abs(placement[i].right-placement[i+1].x)<1,'four-panel artwork must abut');
+        const frameGap=placement[1].x-placement[0].right;
+        assert(frameGap>0,'existing frame gap must remain');
+        for(let i=6;i<9;i++)assert(Math.abs(placement[i+1].x-placement[i].right-frameGap)<1,'four-panel frame gap must equal first-row gap');
+        assert(await firstGrid.locator('.festive-frame').evaluateAll(a=>a.every(e=>{const s=getComputedStyle(e);return s.borderLeftWidth==='1px'&&s.borderRightWidth==='1px'})));
         if(width<=650)assert(await page.locator('.festive-volume-one-scroll').evaluate(e=>e.scrollWidth>e.clientWidth));
         await firstGrid.screenshot({path:'festive-volume-one-order-'+width+'.png',timeout:15000});
         await page.locator('#hs-order-quantity').fill('20');
