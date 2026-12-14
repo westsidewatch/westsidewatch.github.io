@@ -41,8 +41,17 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
     await page.goto(origin+'/en/design-book/',{waitUntil:'domcontentloaded'});
     assert.equal(await page.locator('html').getAttribute('lang'),'en');
     await page.locator('.cover-enter').click();
-    assert((await page.locator('body').innerText()).includes('The History of Salvation'));
-    assert((await page.locator('body').innerText()).includes('The Holy Spirit Is Lord'));
+    // Opening the book uses document.startViewTransition(); its update callback is asynchronous.
+    await page.waitForFunction(()=>document.querySelector('main').dataset.bookState==='open');
+    await page.locator('#first-reading').waitFor({state:'visible'});
+    const first=page.locator('#first-reading h3').filter({hasText:'The History of Salvation'});
+    const last=page.locator('#end h3').filter({hasText:'The Holy Spirit Is Lord'});
+    await first.waitFor({state:'visible'});await last.waitFor({state:'visible'});
+    assert.equal(await first.innerText(),'The History of Salvation');
+    assert.equal(await last.innerText(),'The Holy Spirit Is Lord');
+    assert.equal(await page.locator('main .scene').count(),9);
+    assert(await page.locator('#first-reading .columns').evaluate(e=>!/[\u3400-\u9fff]/.test(e.innerText)));
+    await page.screenshot({path:'design-book-bilingual-'+width+'.png'});
     await page.locator('.hs-language-control a[lang="zh-Hant"]').click();
     await page.waitForURL(origin+'/design-book/');
     assert.equal(await page.locator('html').getAttribute('lang'),'zh-Hant');
