@@ -41,7 +41,7 @@ async function decodeImage(locator) {
       try {
         await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
         assert.equal(await page.locator('#festive .festive-leaf').count(),20);
-        const exhibitionOrder=["bp-1-01","bp-1-02","bp-1-03","bp-1-08","bp-1-09","bp-1-07","bp-1-06","bp-1-04","bp-1-05","bp-1-10"];
+        const exhibitionOrder=["bp-1-01","bp-1-08","bp-1-02","bp-1-03","bp-1-09","bp-1-07","bp-1-06","bp-1-04","bp-1-05","bp-1-10"];
         const firstGrid=page.locator('#festive .festive-volume .festive-grid').first();
         assert.deepEqual(await firstGrid.locator(':scope > article').evaluateAll(a=>a.map(e=>e.id)),exhibitionOrder);
         assert.deepEqual(await page.evaluate(()=>window.HSFestive.items.filter(x=>x.v===1).map(x=>x.id)),exhibitionOrder);
