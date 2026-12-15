@@ -888,3 +888,13 @@ export function assetReleaseMatch(v,manifest){
  const row=manifest.items?.[v.sku];if(!row?.ready||row.issues?.length!==0)return false;
  return ['front','back','original'].every(k=>row.assets?.[k]?.sha256===v[k+'_sha256']&&typeof row.assets[k].path==='string'&&row.assets[k].path.startsWith('/images/'));
 }
+
+// R30: preserve unknown status; do not count absent reports as completed or zero operational activity.
+export function summarizeAssets(manifest){
+ const valid=manifest?.schema===1&&manifest.mode==='assembled_independent_site'&&/^[a-f0-9]{40}$/.test(manifest.revision||'');
+ const rows=PUBLICATION_ITEMS.filter(x=>x.kind==='bookmark').map(x=>{
+  const row=valid?manifest.items?.[x.id]:null;
+  return {sku:x.id,volume_id:x.volume_id,status:row?(row.ready===true&&Array.isArray(row.issues)&&row.issues.length===0?'passed':'blocked'):'unknown',issues:row&&Array.isArray(row.issues)?row.issues.filter(y=>typeof y==='string').slice(0,20):[],assets:row?Object.fromEntries(['front','back','original'].map(k=>[k,row.assets?.[k]?{width:row.assets[k].width,height:row.assets[k].height,format:row.assets[k].format}:null])):null};
+ });
+ return {revision:valid?manifest.revision:null,mode:valid?'assembled_independent_site':'unverified',rows,total:rows.length,passed:rows.filter(x=>x.status==='passed').length,blocked:rows.filter(x=>x.status==='blocked').length,unknown:rows.filter(x=>x.status==='unknown').length};
+}

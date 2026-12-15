@@ -37,3 +37,5 @@ fieldset{min-inline-size:0}button:focus-visible,a:focus-visible,input:focus-visi
 #inventory-register{margin:.75rem 0}#inventory-register button{min-height:44px}#inventory-register select{max-width:100%}
 
 #store-collection{max-width:100%;min-height:44px}#collection-note{margin:.7rem 0}.store-product a{overflow-wrap:anywhere}.store-product .store-set-art{flex-shrink:0}
+
+.control-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:.65rem}.control-metrics article{border:1px solid #d7b778;padding:.8rem;overflow-wrap:anywhere}.control-metrics strong{font-size:1.35rem}.control-metrics p{margin:.4rem 0 0;font-size:.85rem}.control-block{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;border-bottom:1px solid #d7b778;padding:.6rem 0}#control-content .small{overflow-wrap:anywhere}

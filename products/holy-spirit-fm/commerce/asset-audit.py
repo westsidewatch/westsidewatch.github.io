@@ -67,3 +67,7 @@ encoded=json.dumps(manifest,ensure_ascii=False,sort_keys=True,separators=(",",":
 (root/"publication-assets.json").write_text(encoded+"\n")
 (root/"asset-manifest.mjs").write_text("export const ASSET_MANIFEST="+encoded+";\n")
 print("R29 asset audit:",len(rows),"works;",sum(x["ready"] for x in rows.values()),"pass technical checks; remaining explicitly blocked")
+
+from collections import Counter
+print('R30 asset issue summary:', json.dumps(dict(Counter(issue for row in rows.values() for issue in row['issues'])),sort_keys=True))
+for sku,row in sorted(rows.items()): print('R30 asset',sku,','.join(row['issues']) or 'PASS')

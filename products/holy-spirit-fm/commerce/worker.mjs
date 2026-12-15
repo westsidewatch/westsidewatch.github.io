@@ -1,4 +1,4 @@
-import {readPlans,savePlan,commercialReview,releaseHistory,saveRelease,releasedSingles,assetReleaseMatch} from './publishing.mjs';
+import {readPlans,savePlan,commercialReview,releaseHistory,saveRelease,releasedSingles,assetReleaseMatch,PUBLICATION_ITEMS,PUBLICATION_SERIES,PUBLICATION_VOLUMES,summarizeAssets} from './publishing.mjs';
 import {dashboard} from './dashboard.mjs';
 import {cases,details,newCase,updateCase,recordRefund,receiveReturn} from './service.mjs';
 import {hostedMethods,hostedReady,createHosted,verifyHosted,verifyStripeEvent} from './hosted.mjs';
@@ -69,6 +69,11 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
     if(r.method==='POST')return json({plan:await savePlan(db,await body(r)),commercial_enabled:false});
    }catch(x){if(x.status)throw x;if(x.message==='invalid_publication_plan')fail(400,x.message);if(x.message==='revision_conflict')fail(409,x.message);if(/no such table.*publication_plans/i.test(x.message))fail(503,'publication_migration_required');throw x}
    fail(405,'method');
+  }
+  if(p==='/api/commerce/admin/control'){
+   if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'control_not_configured');
+   await admin(r,e);if(r.method!=='GET')fail(405,'method');
+   return json(await controlStatus(db,e));
   }
   if(p==='/api/commerce/admin/setup'){
    if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'setup_not_configured');
@@ -401,4 +406,32 @@ async function setupStatus(db,e){
   captcha:present(e.TURNSTILE_SITE_KEY)&&present(e.TURNSTILE_SECRET_KEY)
  };
  return {as_of:new Date(now).toISOString(),mode:'configuration_only',checks,catalog:{listed_singles:single,total_singles:10,listed_set:set},sales:{mode:s.mode,revision:s.revision,orders_allowed:s.orders_allowed,deadline:s.deadline,coupon_enabled:s.coupon_enabled},payment:paymentConfig,carriers:providerStatus(shipping,e).map(x=>({id:x.id,implemented:x.implemented,configured:x.ready})),switches:{orders:e.ORDER_OPEN==='1',payments:e.ORDER_PAYMENT_ENABLED==='1',mail:e.ORDER_MAIL_ENABLED==='1'},external_verification_required:true};
+}
+
+// R30 unified read-only owner control; independent failures remain unknown, not zero.
+async function controlStatus(db,e){
+ const now=new Date(),day=now.toISOString().slice(0,10),assets=summarizeAssets(e._publication_asset_manifest);
+ const parts=await Promise.allSettled([setupStatus(db,e),readPlans(db),releaseHistory(db),inventoryData(db),dashboard(db,day.slice(0,8)+'01',day,0,{pricing:e._settings}),releasedSingles(db,e._publication_asset_manifest||{})]);
+ const get=i=>parts[i].status==='fulfilled'?parts[i].value:null;
+ const setup=get(0),plans=get(1),history=get(2),inventory=get(3),dash=get(4),released=get(5);
+ const latest=new Map();for(const x of history||[])if(!latest.has(x.sku))latest.set(x.sku,x);
+ const byPlan=new Map((plans||[]).map(x=>[x.id,x])),byStock=new Map((inventory?.totals||[]).map(x=>[x.sku,x]));
+ const approved=new Set((released||[]).map(x=>x.sku));
+ const groups=PUBLICATION_VOLUMES.map(v=>{
+  const works=PUBLICATION_ITEMS.filter(x=>x.volume_id===v.id&&x.kind!=='bundle'),rows=assets.rows.filter(x=>x.volume_id===v.id);
+  return {id:v.id,series_id:v.series_id,works:works.length,asset_passed:rows.length?rows.filter(x=>x.status==='passed').length:null,asset_blocked:rows.length?rows.filter(x=>x.status==='blocked').length:null,asset_unknown:rows.length?rows.filter(x=>x.status==='unknown').length:null,physical_registered:inventory?works.filter(x=>byStock.has(x.id)).length:null,plan_review:plans?works.filter(x=>byPlan.get(x.id)?.stage==='in_review').length:null,release_eligible:released?works.filter(x=>approved.has(x.id)).length:null};
+ });
+ const launch=e._launch_state||null;
+ const setupChecks=setup?.checks||null;
+ const blockers=[];
+ if(!launch?.approved)blockers.push({code:'launch_gate',target:'setup'});
+ if(!setup)blockers.push({code:'setup_unknown',target:'setup'});
+ else for(const [k,v] of Object.entries(setupChecks))if(!v)blockers.push({code:'setup_'+k,target:'setup'});
+ if(assets.blocked||assets.unknown)blockers.push({code:'asset_audit',target:'releases',count:assets.blocked+assets.unknown});
+ if(!plans||!history||!inventory||!released)blockers.push({code:'publication_data_unknown',target:'publications'});
+ if(!dash)blockers.push({code:'operations_unknown',target:'dashboard'});
+ if(e.ORDER_NEW_PUBLICATION_ENABLED!=='1')blockers.push({code:'new_publication_switch',target:'releases'});
+ const first=setup?.catalog||null;
+ return {as_of:now.toISOString(),mode:'owner_read_only',period:{from:day.slice(0,8)+'01',to:day,basis:'UTC'},registry:{series:PUBLICATION_SERIES.length,volumes:PUBLICATION_VOLUMES.length,items:PUBLICATION_ITEMS.length},assets,groups,sections:{setup:!!setup,plans:!!plans,releases:!!history,inventory:!!inventory,operations:!!dash,release_eligibility:!!released},launch,configuration:setupChecks,first_volume_catalog:first,switches:setup?{orders:e.ORDER_OPEN==='1',payments:e.ORDER_PAYMENT_ENABLED==='1',new_publications:e.ORDER_NEW_PUBLICATION_ENABLED==='1',effective_orders:!!launch?.approved&&open(e),effective_new_publications:!!launch?.approved&&e.ORDER_NEW_PUBLICATION_ENABLED==='1'&&e.ORDER_SETTINGS_ENABLED==='1'&&e.ORDER_TAX_ENABLED==='1'&&['stock','preorder'].includes(inventoryMode(e))&&open(e)}:null,
+ publications:{plans_in_review:plans?plans.filter(x=>x.stage==='in_review').length:null,latest_approved:history?[...latest.values()].filter(x=>x.action==='approve').length:null,asset_matched:released?released.length:null},inventory:inventory?{registered:inventory.totals.length,on_hand:inventory.totals.reduce((a,x)=>a+x.on_hand,0),reserved:inventory.totals.reduce((a,x)=>a+x.reserved,0),preorder_demand:inventory.totals.reduce((a,x)=>a+x.preorder_demand,0),bundles:inventory.bundles}:null,queue:dash?.queue||null,finance:dash?{collected:dash.finance.collected,refunded:dash.finance.refunded,contribution_cents:dash.finance.contribution_cents}:null,blockers,external_verification_required:true};
 }

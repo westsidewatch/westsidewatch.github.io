@@ -85,6 +85,12 @@ jobs:
           python3 products/holy-spirit-fm/commerce/asset-audit.py dist "$(git rev-parse HEAD)"
           node --check dist/asset-manifest.mjs
           test -s dist/publication-assets.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hsfm-publication-asset-audit
+          path: |
+            dist/publication-assets.json
+            dist/store-revision.txt
       - name: R20 browser acceptance (isolated local fixtures)
         run: |
           export HSFM_TEST_DEPS="$RUNNER_TEMP/hsfm-r20"

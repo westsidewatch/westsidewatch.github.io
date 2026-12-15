@@ -95,6 +95,15 @@ try{
  assert.equal((await run('admin/releases','POST',key,JSON.stringify({sku:'BP-2-01',revision:1,action:'withdraw',reason:'fixture',confirm:true}))).status,200);
  assert.equal((await (await run('admin/releases','GET',key)).json()).history.length,2);
  console.log('PASS R28 owner approval, stale revision, evidence format, withdrawal, immutable history and global launch lock');
+ // R30 owner-only control snapshot, no private details, real schema completeness gate.
+ assert.equal((await run('admin/control')).status,401);
+ assert.equal((await run('admin/control','GET',viewer)).status,403);
+ assert.equal((await run('admin/control','POST',key,'{}')).status,503);
+ const control=await run('admin/control','GET',key,undefined,se);assert.equal(control.status,200);const co=await control.json();
+ assert.equal(co.registry.items,33);assert.equal(co.assets.unknown,20);assert.equal(co.assets.passed,0);assert.equal(co.launch.approved,false);assert.equal(co.switches.orders,true);assert.equal(co.switches.effective_orders,false);assert.equal(co.inventory.registered,11);assert(co.blockers.some(x=>x.code==='asset_audit'));assert(!JSON.stringify(co).includes('PRIVATE-R24'));assert(!JSON.stringify(co).includes('fixture@example.invalid'));
+ sql.exec('DROP TRIGGER publication_order_guard');assert.equal((await readiness(approved)).gates.schema_complete,false);assert.equal((await readiness(approved)).approved,false);
+ sql.exec(fs.readFileSync(new URL('./migrations/012-publication-releases.sql',import.meta.url),'utf8'));assert.equal((await readiness(approved)).approved,true);
+ console.log('PASS R30 owner control, redaction, unknown asset state and schema completeness guard');
  // Exercise the current migration separately and prove a local backup can be restored.
  sql.exec('DROP TABLE release_metadata');assert.equal((await readiness(approved)).approved,false);sql.exec(migration);assert.equal((await readiness(approved)).approved,true);
  sql.exec("INSERT INTO customer_profiles(email,category,organization,revision,updated_at) VALUES ('fixture@example.invalid','individual','',1,'2026-12-15T00:00:00Z')");
