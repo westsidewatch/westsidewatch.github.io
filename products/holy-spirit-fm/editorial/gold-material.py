@@ -1,100 +1,101 @@
-"""Use the existing approved four-panel artwork's gold CLOUD surface, not a simulated gradient."""
+"""GC-MATERIAL-R03: source-derived, non-periodic exhibition material fields.
+No mirrored tiles, recognizable motifs, generated artwork, or artwork edits.
+"""
 from pathlib import Path
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter
 import hashlib, json, sys
 import numpy as np
 
 root=Path(sys.argv[1] if len(sys.argv)>1 else 'dist')
-source=root/'images/festive/tosa-r10/gc-r07-four-panel-art.webp'
-original=source.read_bytes()
-# The lower-right cloud interior was visually inspected in the full panorama.
-# Bounds are at native 2896 × 2172, excluding all branch, cloud rim and figures.
-box=(2636,1912,2892,2168)
-art=Image.open(source).convert('RGB')
-assert art.size==(2896,2172), art.size
-patch=art.crop(box)
-a=np.asarray(patch).astype(np.int16)
-r,g,b=a[:,:,0],a[:,:,1],a[:,:,2]
-gold=(r>135)&(g>80)&(r>g)&(g>b)&((r-b)>45)
-assert gold.mean()>.985, ('source crop contains non-gold pixels',float(gold.mean()))
-# Only repeat/reflection of source pixels: no recolouring, blur, gradients,
-# generative filling or replacement texture. Reflected edges form a repeatable tile.
-w,h=patch.size
-tile=Image.new('RGB',(2*w,2*h))
-tile.paste(patch,(0,0))
-tile.paste(ImageOps.mirror(patch),(w,0))
-tile.paste(ImageOps.flip(patch),(0,h))
-tile.paste(ImageOps.flip(ImageOps.mirror(patch)),(w,h))
-dest=root/'editorial/materials';dest.mkdir(parents=True,exist_ok=True)
-out=dest/'gold-cloud-foil.webp'
-tile.save(out,format='WEBP',lossless=True,method=6)
-assert Image.open(out).convert('RGB').tobytes()==tile.tobytes()
-assert source.read_bytes()==original
-manifest={'source':str(source.relative_to(root)),'source_sha256':hashlib.sha256(original).hexdigest(),'source_size':list(art.size),'crop_box':list(box),'tile_size':list(tile.size),'method':'native gold-cloud pixels, reflected seamless repeat; no recolouring','gold_pixel_fraction':float(gold.mean()),'tile_sha256':hashlib.sha256(out.read_bytes()).hexdigest()}
-(dest/'gold-cloud-foil.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
-background='background-color:#d6ad55;background-image:url("/editorial/materials/gold-cloud-foil.webp");background-repeat:repeat;background-size:512px 512px;'
-# Identical material and native pixel scale in the homepage, editorial index and reading page.
-for file,selector in [('exhibition.css','#editorial-entry .feature-gold'),('unit.css','.collection.gold,.topic-grid a.gold')]:
-    css=root/'editorial'/file
-    with css.open('a',encoding='utf-8') as f:
-        f.write('\n/* GC-MATERIAL-R01 — original gold-cloud foil texture */\n'+selector+'{'+background+'color:#352517;}\n')
-for relative in ['index.html','en/index.html','editorial/index.html','en/editorial/index.html','editorial/faithfulness/index.html','en/editorial/faithfulness/index.html']:
-    p=root/relative
-    html=p.read_text().replace('/editorial/exhibition.css?v=R05.1','/editorial/exhibition.css?v=GC-MATERIAL-R01').replace('/editorial/unit.css?v=R04-fonts','/editorial/unit.css?v=GC-MATERIAL-R01')
-    p.write_text(html)
-print('GC-MATERIAL-R01 original cloud gold-foil texture:',json.dumps(manifest))
+dest=root/'editorial/materials'
+dest.mkdir(parents=True,exist_ok=True)
+W,H=1536,2048
 
-# GC-MATERIAL-R02 — distinguish the three exhibition surfaces without altering art.
-# Gold retains its exact R01 tile; a flat, translucent presentation veil reduces
-# its visual dominance. Red and spring use actual blank areas of published art.
-def make_surface(name, relative, bounds, expected_size, contrast=1.0):
-    p=root/relative
-    original=p.read_bytes()
-    im=Image.open(p).convert('RGB')
+def field(name,relative,box,expected_size,seed,base_mix,ink,contrast):
+    source=root/relative
+    original=source.read_bytes()
+    im=Image.open(source).convert('RGB')
     assert im.size==expected_size,(name,im.size)
-    patch=im.crop(bounds)
-    pixels=np.asarray(patch).astype(np.float32)
-    if name=='banlan-red-paper':
-        assert ((pixels[:,:,0]>pixels[:,:,1]+35)&(pixels[:,:,0]>pixels[:,:,2]+35)).mean()>.98,name
+    patch=im.crop(box)
+    a=np.asarray(patch,dtype=np.float32)
+    if name=='gold-cloud-foil':
+        r,g,b=a.transpose(2,0,1)
+        assert ((r>135)&(g>80)&(r>g)&(g>b)&(r-b>45)).mean()>.985
+    elif name=='banlan-red-paper':
+        assert ((a[:,:,0]>a[:,:,1]+35)&(a[:,:,0]>a[:,:,2]+35)).mean()>.98
     else:
-        assert (pixels.min(axis=2)>170).mean()>.98,name
-    if contrast!=1:
-        # Presentation-only tonal detail enhancement around the source paper's
-        # own mean. No generated grain, no change to the source artwork.
-        mean=pixels.mean(axis=(0,1),keepdims=True)
-        patch=Image.fromarray(np.clip(mean+(pixels-mean)*contrast,0,255).astype(np.uint8))
-    w,h=patch.size
-    surface=Image.new('RGB',(w*2,h*2))
-    for xy,part in [((0,0),patch),((w,0),ImageOps.mirror(patch)),((0,h),ImageOps.flip(patch)),((w,h),ImageOps.flip(ImageOps.mirror(patch)))]:
-        surface.paste(part,xy)
+        assert (a.min(axis=2)>170).mean()>.98
+    # Isolate fine material structure rather than transferring distinctive
+    # source marks, shadows, or large-scale compositional elements.
+    low=np.asarray(patch.filter(ImageFilter.GaussianBlur(6)),dtype=np.float32)
+    detail=a-low
+    detail-=detail.mean(axis=(0,1),keepdims=True)
+    gray=detail.mean(axis=2)
+    sh,sw=gray.shape
+    window=np.hanning(sh)[:,None]*np.hanning(sw)[None,:]
+    power=np.abs(np.fft.fft2(gray*window))**2
+    # Measure the source's radial spatial spectrum, then create a completely
+    # new, independently phased realization over a full presentation field.
+    # No copy, reflection, stamping, or repeated source patch is used.
+    freq=np.hypot(np.fft.fftfreq(sh)[:,None],np.fft.fftfreq(sw)[None,:])
+    n=min(sh,sw)
+    bins=np.minimum((freq*n).astype(int),n-1)
+    counts=np.bincount(bins.ravel(),minlength=n)
+    sums=np.bincount(bins.ravel(),weights=power.ravel(),minlength=n)
+    valid=counts>0
+    spectrum=np.interp(np.arange(n),np.flatnonzero(valid),sums[valid]/counts[valid])
+    spectrum=np.convolve(np.pad(spectrum,(1,1),mode='edge'),[.25,.5,.25],mode='valid')
+    yy=np.fft.fftfreq(H)[:,None]
+    xx=np.fft.rfftfreq(W)[None,:]
+    radius=np.hypot(yy,xx)
+    amplitude=np.sqrt(np.maximum(np.interp(radius*n,np.arange(n),spectrum),0))
+    amplitude*=1-np.exp(-(radius/.035)**2)
+    amplitude[0,0]=0
+    rng=np.random.default_rng(seed)
+    noise=rng.standard_normal((H,W),dtype=np.float32)
+    f=np.fft.irfft2(np.fft.rfft2(noise)*amplitude,s=(H,W),axes=(0,1))
+    f=(f-f.mean())/max(f.std(),1e-8)
+    f=np.clip(f,-3.5,3.5).astype(np.float32)
+    mean=a.mean(axis=(0,1))
+    if base_mix is not None:
+        rgb,opacity=base_mix
+        mean=(1-opacity)*mean+opacity*np.asarray(rgb)
+    # Preserve source-derived channel relationships, controlling only
+    # exhibition-scale contrast. The original artwork remains byte-identical.
+    gain=detail.std(axis=(0,1))
+    gain=gain/max(gain.mean(),1e-8)
+    surface=np.clip(mean[None,None,:]+f[:,:,None]*gain[None,None,:]*contrast,0,255).astype(np.uint8)
     output=dest/(name+'.webp')
-    surface.save(output,format='WEBP',lossless=True,method=6)
-    assert p.read_bytes()==original
-    (dest/(name+'.json')).write_text(json.dumps({'source':relative,'source_sha256':hashlib.sha256(original).hexdigest(),'crop_box':bounds,'tile_size':surface.size,'presentation_contrast':contrast,'tile_sha256':hashlib.sha256(output.read_bytes()).hexdigest()},indent=2))
-make_surface('banlan-red-paper','images/festive/psalm23.webp',(320,4,384,68),(720,2160))
-make_surface('spring-paper','images/leaves/bm010.webp',(32,28,128,124),(260,724),contrast=3.0)
+    Image.fromarray(surface).save(output,format='WEBP',lossless=True,method=4)
+    assert source.read_bytes()==original
+    # Explicit anti-periodicity checks at old tile dimensions and other lags.
+    z=surface.mean(axis=2).astype(np.float32); z-=z.mean()
+    correlations={}
+    for lag in [64,96,128,192,256,320,512]:
+        for axis in [0,1]:
+            x,y=(z[:-lag,:],z[lag:,:]) if axis==0 else (z[:,:-lag],z[:,lag:])
+            corr=float((x*y).mean()/max(float(z.var()),1e-8))
+            correlations[f'{axis}:{lag}']=corr
+            assert abs(corr)<.12,(name,axis,lag,corr)
+    manifest={'source':relative,'source_sha256':hashlib.sha256(original).hexdigest(),'crop_box':list(box),'source_size':list(im.size),'field_size':[W,H],'method':'source fine-detail spectrum, independent random phase, full non-repeating field','seed':seed,'presentation_contrast':contrast,'autocorrelation':correlations,'field_sha256':hashlib.sha256(output.read_bytes()).hexdigest()}
+    (dest/(name+'.json')).write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
+    print(name,'non-periodic field',W,H,'max tested correlation',max(abs(x) for x in correlations.values()))
+    return 'background-color:rgb('+','.join(str(int(v)) for v in mean)+');background-image:url("/editorial/materials/'+name+'.webp");background-repeat:no-repeat;background-size:cover;background-position:center;color:#'+ink+';'
 
-# A single solid-colour veil, not a gradient or a replacement texture.
-def veil(color,opacity):
-    return "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' fill='%23"+color+"' fill-opacity='"+str(opacity)+"'/%3E%3C/svg%3E\")"
-def surface_css(name,color,ink,scale,opacity=0):
-    asset='url("/editorial/materials/'+name+'.webp")'
-    if opacity:
-        return 'background-color:#'+color+';background-image:'+veil(color,opacity)+','+asset+';background-size:100% 100%,'+str(scale)+'px '+str(scale)+'px;background-repeat:no-repeat,repeat;color:#'+ink+';'
-    return 'background-color:#'+color+';background-image:'+asset+';background-size:'+str(scale)+'px '+str(scale)+'px;background-repeat:repeat;color:#'+ink+';'
 themes={
-    'gold':surface_css('gold-cloud-foil','dfcca0','47361d',320,.70),
-    'red':surface_css('banlan-red-paper','903d32','fff1d7',180,.40),
-    'spring':surface_css('spring-paper','f2efe4','394832',240),
+ 'gold':field('gold-cloud-foil','images/festive/tosa-r10/gc-r07-four-panel-art.webp',(2636,1912,2892,2168),(2896,2172),731,([223,204,160],.70),'47361d',5.0),
+ 'red':field('banlan-red-paper','images/festive/psalm23.webp',(320,4,384,68),(720,2160),732,([144,61,50],.40),'fff1d7',4.5),
+ 'spring':field('spring-paper','images/leaves/bm010.webp',(32,28,128,124),(260,724),733,None,'394832',3.2),
 }
 for file,selectors in [('exhibition.css',lambda t:'#editorial-entry .feature-'+t),('unit.css',lambda t:'.collection.'+t+',.topic-grid a.'+t)]:
     with (root/'editorial'/file).open('a',encoding='utf-8') as f:
-        f.write('\n/* GC-MATERIAL-R02 — foil, red paper, spring paper */\n')
+        f.write('\n/* GC-MATERIAL-R03 — continuous non-periodic surfaces */\n')
         for theme,declaration in themes.items():
             f.write(selectors(theme)+'{'+declaration+'}\n')
-# Invalidate the style URL consistently for all Chinese and English pages.
 for p in [root/'index.html',root/'en/index.html',*list((root/'editorial').rglob('index.html')),*list((root/'en/editorial').rglob('index.html'))]:
     html=p.read_text()
-    html=html.replace('/editorial/exhibition.css?v=GC-MATERIAL-R01','/editorial/exhibition.css?v=GC-MATERIAL-R02').replace('/editorial/unit.css?v=GC-MATERIAL-R01','/editorial/unit.css?v=GC-MATERIAL-R02').replace('/editorial/unit.css?v=R04-fonts','/editorial/unit.css?v=GC-MATERIAL-R02')
+    for version in ['R05.1','R04-fonts','GC-MATERIAL-R01','GC-MATERIAL-R02']:
+        for css in ['exhibition.css','unit.css']:
+            html=html.replace('/editorial/'+css+'?v='+version,'/editorial/'+css+'?v=GC-MATERIAL-R03')
     p.write_text(html)
-print('GC-MATERIAL-R02: three distinct original-art surfaces; gold presentation veil only')
+print('GC-MATERIAL-R03: no tile, no mirroring, no periodic pattern')
