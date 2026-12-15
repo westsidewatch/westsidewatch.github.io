@@ -1,3 +1,4 @@
+import {cases,details,newCase,updateCase,recordRefund,receiveReturn} from './service.mjs';
 import {hostedMethods,hostedReady,createHosted,verifyHosted,verifyStripeEvent} from './hosted.mjs';
 import {customers,saveCustomer,mailReady,notificationList,queueReminder,sendNotification} from './customers.mjs';
 import {blankTax,readTax,saveTax,taxQuote,receipt,financeReport} from './finance.mjs';
@@ -49,6 +50,19 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
    e={...e,_settings:s,ORDER_INVENTORY_MODE:s.mode==='closed'?'off':s.mode};
   }
   const pricing=e._settings;
+  if(['/api/commerce/admin/service','/api/commerce/admin/service/update','/api/commerce/admin/service/refund','/api/commerce/admin/service/return'].includes(p)){
+   if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'service_not_configured');
+   await admin(r,e);
+   if(r.method==='POST'&&r.headers.get('origin')!==u.origin)fail(403,'origin');
+   if(p==='/api/commerce/admin/service'&&r.method==='GET'){
+    const list=await cases(db);return json({cases:await Promise.all(list.map(async c=>({...c,...await details(db,c.order_id)})))});
+   }
+   if(r.method!=='POST')fail(405,'method');
+   const v=await body(r);
+   if(p==='/api/commerce/admin/service/update'){await updateCase(db,v);return json({updated:true})}
+   if(p==='/api/commerce/admin/service/refund')return json({id:await recordRefund(db,v)},201);
+   if(p==='/api/commerce/admin/service/return')return json({id:await receiveReturn(db,v)},201);
+  }
   if(['/api/commerce/admin/customers','/api/commerce/admin/notifications','/api/commerce/admin/notifications/remind','/api/commerce/admin/notifications/send'].includes(p)){
    if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'customers_not_configured');
    await admin(r,e);
@@ -193,6 +207,12 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
    return json({id,state:'requested',quantity:v.quantity,cart,inventory_mode:inv,inventory_state:'unallocated',delivery:v.delivery,shipping_service:v.delivery==='shipping'?v.shipping_service:'pickup',shipping_confirmed:false},201)
   }
   if(p==='/api/commerce/receipt'&&r.method==='GET'){const o=await customer(r,db);try{return json(receipt(o))}catch{fail(409,'receipt_unavailable')}}
+  if(p==='/api/commerce/service'){
+   const o=await customer(r,db);
+   if(r.method==='GET')return json({cases:await cases(db,o.id),...await details(db,o.id)});
+   if(r.method==='POST')return json({id:await newCase(db,o,await body(r))},201);
+   fail(405,'method');
+  }
   if(p==='/api/commerce/status'&&r.method==='GET'){const o=await customer(r,db);return json(publicOrder(o))}
   if(p==='/api/commerce/accept'&&r.method==='POST'){
    const o=await customer(r,db),v=await body(r);
@@ -212,6 +232,7 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
   }
   if(p==='/api/commerce/checkout'&&r.method==='POST'){
    const o=await customer(r,db),v=await body(r);
+   if(await db.prepare("SELECT id FROM service_cases WHERE order_id=? AND kind='cancel' AND state IN ('open','approved')").bind(o.id).first())fail(409,'service_hold');
    if(!hostedMethods.includes(v.method))fail(400,'invalid_method');
    if(!payReady(e)||!hostedReady(e,v.method))fail(503,'provider_not_connected');
    if(o.state!=='accepted'||o.payment_method!==v.method||o.shipping_confirmed!==1)fail(409,'checkout_state');
@@ -307,6 +328,6 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
    await admin(r,e);const v=await body(r);await change(db,"UPDATE orders SET state='cancelled',inventory_state=CASE WHEN inventory_mode<>'off' THEN 'released' ELSE inventory_state END WHERE id=? AND state IN ('requested','quoted')",[v.id]);return json({state:'cancelled'})
   }
   fail(404,'not_found')
- }catch(x){const inventoryError=['insufficient_inventory','inventory_transition','inventory_not_reserved'].find(c=>String(x.message).includes(c));if(inventoryError)return json({error:inventoryError},409);return json({error:x.status?x.message:'operation_failed'},x.status||500)}
+ }catch(x){const serviceError=['invalid_case','invalid_refund','invalid_return','service_state','service_conflict','refund_state','refund_exceeds_original','cancel_requires_full_remaining','return_receipt_required','service_hold','return_state','return_exceeds_original','service_not_resolved'].find(c=>String(x.message).includes(c));if(serviceError)return json({error:serviceError},serviceError.startsWith('invalid_')?400:409);if(String(x.message).includes('UNIQUE constraint failed: refund_records.reference'))return json({error:'duplicate_refund_reference'},409);const inventoryError=['insufficient_inventory','inventory_transition','inventory_not_reserved'].find(c=>String(x.message).includes(c));if(inventoryError)return json({error:inventoryError},409);return json({error:x.status?x.message:'operation_failed'},x.status||500)}
 }
 export default {fetch(r,e){const p=new URL(r.url).pathname;if(p.startsWith('/api/commerce/'))return api(r,e);return e.ASSETS.fetch(r)}};

@@ -1,7 +1,7 @@
 import fs from 'node:fs';import path from 'node:path';
 const root=path.resolve(process.argv[2]||'commerce-preview'),src=path.resolve('products/holy-spirit-fm/commerce');
 fs.mkdirSync(root,{recursive:true});
-for(const f of ['commerce.css','commerce.js','fees.mjs','shipping.mjs','carrier-rates.mjs','catalog.mjs','cart.mjs','inventory.mjs','settings.mjs','finance.mjs','customers.mjs','hosted.mjs'])fs.copyFileSync(path.join(src,f),path.join(root,f));
+for(const f of ['commerce.css','commerce.js','fees.mjs','shipping.mjs','carrier-rates.mjs','catalog.mjs','cart.mjs','inventory.mjs','settings.mjs','finance.mjs','customers.mjs','hosted.mjs','service.mjs'])fs.copyFileSync(path.join(src,f),path.join(root,f));
 // This build is strictly a preview: even if the Pages project inherits
 // production bindings, do not expose or write them. The production worker
 // must be packaged separately after the launch checklist is approved.

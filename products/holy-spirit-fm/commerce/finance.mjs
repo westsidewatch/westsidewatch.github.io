@@ -40,6 +40,9 @@ export async function financeReport(db,from,to){
  const start=from+'T00:00:00.000Z',end=new Date(Date.parse(to)+86400000).toISOString();
  const r=await db.prepare("SELECT COUNT(*) orders,COALESCE(SUM(total),0) collected,COALESCE(SUM(subtotal),0) merchandise,COALESCE(SUM(shipping),0) shipping_collected,COALESCE(SUM(tax),0) tax_collected,COALESCE(SUM(actual_fee_cents),0) fees_known,COUNT(actual_fee_cents) fees_count,COALESCE(SUM(CASE WHEN delivery='pickup' THEN 0 ELSE actual_shipping_cents END),0) shipping_cost_known,SUM(CASE WHEN delivery='pickup' OR actual_shipping_cents IS NOT NULL THEN 1 ELSE 0 END) shipping_count,COALESCE(SUM(cogs_cents),0) cogs_known,COUNT(cogs_cents) cogs_count FROM orders WHERE state IN ('paid','fulfilled') AND paid_at>=? AND paid_at<?").bind(start,end).first();
  const b=await db.prepare('SELECT COUNT(*) batches,COUNT(cost_cents) known_batches,COALESCE(SUM(cost_cents),0) known_print_cost FROM print_batches WHERE received_at>=? AND received_at<?').bind(start,end).first();
- const complete=r.orders===r.fees_count&&r.orders===(r.shipping_count||0)&&r.orders===r.cogs_count;
- return {from,to,basis:'paid_at_UTC',currency:'CAD',...r,...b,contribution_cents:complete?r.merchandise+r.shipping_collected-r.fees_known-r.shipping_cost_known-r.cogs_known:null};
+ const refunds=await db.prepare("SELECT COUNT(*) refund_count,COALESCE(SUM(merchandise_cents),0) merchandise_refunded,COALESCE(SUM(tax_cents),0) tax_refunded,COALESCE(SUM(shipping_cents),0) shipping_refunded FROM refund_records WHERE verified_at>=? AND verified_at<?").bind(start,end).first();
+ const refundTotal=refunds.merchandise_refunded+refunds.tax_refunded+refunds.shipping_refunded;
+ const affected=await db.prepare("SELECT COUNT(*) n FROM refund_records f JOIN orders o ON o.id=f.order_id WHERE o.paid_at>=? AND o.paid_at<?").bind(start,end).first();
+ const complete=!refunds.refund_count&&!affected.n&&r.orders===r.fees_count&&r.orders===(r.shipping_count||0)&&r.orders===r.cogs_count;
+ return {from,to,basis:'paid_at_UTC',currency:'CAD',...r,...b,...refunds,refund_total_cents:refundTotal,net_collected_cents:r.collected-refundTotal,net_tax_collected_cents:r.tax_collected-refunds.tax_refunded,contribution_cents:complete?r.merchandise+r.shipping_collected-r.fees_known-r.shipping_cost_known-r.cogs_known:null};
 }
