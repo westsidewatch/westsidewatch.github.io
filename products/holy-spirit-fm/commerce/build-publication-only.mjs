@@ -1,5 +1,5 @@
 // R37: a separate publication-only candidate, no account bindings or commercial worker imports.
-import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {PUBLICATION_ITEMS} from './publishing.mjs';
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {PUBLICATION_ITEMS} from './publishing.mjs';import {polish} from './publication-presentation.mjs';
 const [source,target,handoverPath]=process.argv.slice(2);if(!handoverPath)throw Error('source target handover required');
 const input=path.resolve(source),out=path.resolve(target);
 if(input===out||out.startsWith(input+path.sep)||input.startsWith(out+path.sep)||fs.existsSync(out))throw Error('new separate directory required');
@@ -62,6 +62,7 @@ for(const dir of ['', 'en/']){
 const config={open:false,payments:false,cart_enabled:false,catalog_admin:false,mode:'publication_only'};
 write('_worker.js',"const configuration="+JSON.stringify(config)+";\nconst json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});\nexport default {fetch(r,e){const p=new URL(r.url).pathname;if(p==='/api/commerce/config'&&r.method==='GET')return json(configuration);if(p.startsWith('/api/commerce/'))return json({error:'publication_only'},503);return e.ASSETS.fetch(r)}};\n");
 write('_routes.json',JSON.stringify({version:1,include:['/api/commerce/*'],exclude:[]}));
+polish(out);
 const files=[];function walk(d=''){for(const e of fs.readdirSync(path.join(out,d),{withFileTypes:true})){const n=d?d+'/'+e.name:e.name;if(e.isSymbolicLink())throw Error('symlink');if(e.isDirectory())walk(n);else if(e.isFile()){const b=fs.readFileSync(path.join(out,n));files.push({path:n,bytes:b.length,sha256:crypto.createHash('sha256').update(b).digest('hex')})}else throw Error('unexpected file')}}walk();files.sort((a,b)=>a.path<b.path?-1:1);
 write('publication-release-manifest.json',JSON.stringify({schema:1,classification:'publication_only_not_authorized',deployment_authorized:false,transactions_possible:false,publication_policy:{published:'view_share_free',unpublished:'not_public',printed_products_free:false},commerce_revision:revision,exhibition_revision:exhibition,files},null,2)+'\n');
 console.log('R37 publication-only candidate '+files.length+' files; no order, payment, admin or database runtime; NOT AUTHORIZED');

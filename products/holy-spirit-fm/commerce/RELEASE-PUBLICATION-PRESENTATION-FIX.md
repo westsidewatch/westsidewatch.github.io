@@ -1,0 +1,2 @@
+# 正式站 banner 及公開文案修正
+2026-12-15 作者要求不生成圖片，直接修正變形與移除工程用語。已發布的 free-sharing 候選 4e799e89... 中，將原 banner 的 star/seed/image 直接拼接造成失去原有 .hs-christmas-copy、.hs-christmas-art、figure 容器及尺寸約束。恢復原設計：文案在左、以馬內利在右，桌面圖寬最多170px、手機132px，1:3，object-fit contain，保留原 SVG、原圖、金線及品牌色。中英文使用簡潔福音文案、作品欣賞與免費分享，公開頁移除「不收集個人資料」「不接收管理憑證」等工程措辭。以原已驗收封存包為基線，只修改指定 HTML，更新 manifest，逐檔確認其餘內容完全相同，保留 share-card、圖片、API 閉鎖及歷史路徑。Chromium 390/650/1024/1440 兩語實測比例、欄位排列及溢出，成功才發布正式獨立站；canonical 變更時拒絕覆蓋。正式支付保持關閉。另在 build-publication-only.mjs 接入 presentation module 防止未來重建回歸。

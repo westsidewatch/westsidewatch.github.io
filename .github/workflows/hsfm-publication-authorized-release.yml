@@ -1,4 +1,4 @@
-name: Holy Spirit FM authorized publication-only production release
+name: Holy Spirit FM publication banner and public-copy correction
 on:
   push:
     branches: ['release/hsfm-publication-share-only-20261215']
@@ -49,6 +49,19 @@ jobs:
           cmp approved-package/publication-release-manifest.json publication-candidate/publication-release-manifest.json
           node -e 'const m=require("./publication-candidate/publication-release-manifest.json");if(m.classification!=="publication_only_not_authorized"||m.transactions_possible!==false||m.deployment_authorized!==false||m.commerce_revision!=="4e799e89c358658d51ccd123483889d6a121f5f3"||m.exhibition_revision!=="962f0930d78603416410a3d02c4952250a067323"||m.publication_policy.published!=="view_share_free"||m.publication_policy.unpublished!=="not_public")process.exit(1)'
           node products/holy-spirit-fm/commerce/publication-only-test.mjs publication-candidate
+      - name: Restore banner layout and remove engineering language
+        run: |
+          node products/holy-spirit-fm/commerce/publication-presentation-hotfix.mjs publication-candidate
+          node products/holy-spirit-fm/commerce/publication-only-test.mjs publication-candidate
+      - name: Verify desktop and mobile rendered banner proportions
+        run: |
+          export HSFM_TEST_DEPS="$RUNNER_TEMP/hsfm-presentation"
+          npm install --prefix "$HSFM_TEST_DEPS" --no-audit --no-fund playwright@1.51.1
+          "$HSFM_TEST_DEPS/node_modules/.bin/playwright" install --with-deps chromium
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory publication-candidate >/tmp/hsfm-presentation.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
+          node products/holy-spirit-fm/commerce/publication-presentation-test.mjs
       - name: Confirm canonical source and production branch immediately before release
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -60,12 +73,14 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          npx --yes wrangler@4 pages deploy publication-candidate --project-name=holy-spirit-fm --branch=main --commit-hash="4e799e89c358658d51ccd123483889d6a121f5f3"
+          npx --yes wrangler@4 pages deploy publication-candidate --project-name=holy-spirit-fm --branch=main --commit-hash="$(git rev-parse HEAD)"
       - name: Verify canonical website revision, labels, existing share pages and closed commerce
         run: |
           for n in $(seq 1 18); do
             if bash -e -o pipefail <<'VERIFY_CANONICAL'
           origin=https://holy-spirit-fm.pages.dev
+          curl -fsSL -H 'Cache-Control: no-cache' "$origin/publication-fix-revision.txt?commit=$GITHUB_SHA" -o /tmp/live-fix.txt
+          cmp publication-candidate/publication-fix-revision.txt /tmp/live-fix.txt
           curl -fsSL -H 'Cache-Control: no-cache' "$origin/store-revision.txt?commit=4e799e89c358658d51ccd123483889d6a121f5f3" -o /tmp/live-revision.txt
           cmp publication-candidate/store-revision.txt /tmp/live-revision.txt
           curl -fsSL -H 'Cache-Control: no-cache' "$origin/exhibition-revision.txt" -o /tmp/live-exhibition.txt
