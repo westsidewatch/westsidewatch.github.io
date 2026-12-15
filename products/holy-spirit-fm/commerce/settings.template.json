@@ -389,5 +389,10 @@
       "profiles": []
     }
   },
-  "cart_enabled": false
+  "cart_enabled": false,
+  "inventory": {
+    "mode": "off",
+    "print_cost_cents": null,
+    "stock_enabled": false
+  }
 }

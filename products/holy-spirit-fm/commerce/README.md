@@ -35,3 +35,6 @@ catalog.mjs 固定登錄現有第一冊十款作品 SKU 及完整套裝 BP-1-SET
 
 ## R11 購物車
 單張、完整十枚套裝及任選十枚（允許重複款式）可混合加入購物車。任選組套按組內單張價格加總，尚無獨立組套優惠；所有初始價格留空。正式 cart 由 ORDER_CART_ENABLED 獨立控制，預設未啟用；伺服器核實 SKU、數量、狀態、價格，保存不可由客戶改寫的 cart_snapshot，展開單張需求供後續庫存使用；核價不可改寫已鎖定商品小計。原套裝訂單相容。混合訂單不得套用整套包裝；需 ORDER_SHIPPING_CONFIG.mixed_cart 的實測每張保守重量及驗證包裝規格，未配置時不自動報普通郵件／快遞 API 價格。購物車試用不收真實資料或付款；庫存、促銷及正式 D1 尚待完成。既有庫遷移需執行 migrations/002-cart.sql 一次。
+
+## R12 庫存與印刷批次
+單張 SKU 為唯一實體庫存單位，完整套裝、自選十枚和單張由 cart_snapshot.components 展開共用。ORDER_INVENTORY_MODE 預設 off；可設 preorder 或 stock，訂單建立時固定模式，需啟用 SKU 購物車。stock 模式在核價同一 SQL UPDATE 原子預留；preorder 先統計尚未配貨需求，待印刷入庫後由管理員分配（核價後至已付款均可）。寄件／自取交付須有預留庫存，寄件扣減一次，後續確認交付不重複扣；未收款前的 requested/quoted 取消釋放預留。已接受／已付款取消退款仍待 R17。印刷批次按 SKU 建立計畫，驗收合格數入庫，瑕疵數不入庫，成本可空；單次結案，未交數需另建批次。盤點調整需理由，扣減不得侵蝕已預留數量。SQLite triggers 保證寫入原子性，負庫存拒絕；inventory_totals view 計算現存、預留、可售、待配貨預購需求。無正式庫時演示只在頁面記憶體；無虛構實際庫存。已有 schema 執行 migrations/003-inventory.sql 一次；新庫直接 schema.sql。正式 D1/併發壓力測試仍待配置，不可直接開賣。
