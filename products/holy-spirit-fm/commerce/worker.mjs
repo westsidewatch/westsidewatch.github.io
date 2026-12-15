@@ -5,7 +5,7 @@ import {hostedMethods,hostedReady,createHosted,verifyHosted,verifyStripeEvent} f
 import {customers,saveCustomer,mailReady,notificationList,queueReminder,sendNotification} from './customers.mjs';
 import {blankTax,readTax,saveTax,taxQuote,receipt,financeReport} from './finance.mjs';
 import {defaultSettings,readSettings,saveSettings,publicSettings,applyPricing} from './settings.mjs';
-import {inventoryMode,inventoryData,createBatch,receiveBatch,adjustInventory} from './inventory.mjs';
+import {inventoryMode,inventoryData,createBatch,receiveBatch,adjustInventory,registerPhysical} from './inventory.mjs';
 import {resolveCart,packingOrder} from './cart.mjs';
 import {catalogRows,readCatalog,saveProduct,SERIES,VOLUMES} from './catalog.mjs';
 import {carrierRates,providerStatus} from './carrier-rates.mjs';
@@ -153,6 +153,7 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
    if(r.headers.get('origin')!==u.origin)fail(403,'origin');
    const v=await body(r);
    try{
+    if(p==='/api/commerce/admin/inventory/register')return json({sku:await registerPhysical(db,v)},201);
     if(p==='/api/commerce/admin/inventory/batch')return json({id:await createBatch(db,v)},201);
     if(p==='/api/commerce/admin/inventory/receive'){await receiveBatch(db,v);return json({received:true})}
     if(p==='/api/commerce/admin/inventory/adjust')return json({id:await adjustInventory(db,v)},201);
@@ -160,7 +161,7 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
      if(!safe(v.id,60))fail(400,'invalid_order');
      await change(db,"UPDATE orders SET inventory_state='reserved' WHERE id=? AND inventory_mode='preorder' AND inventory_state='unallocated' AND state IN ('quoted','accepted','reported','paid')",[v.id]);return json({reserved:true});
     }
-   }catch(x){if(['invalid_batch','invalid_receipt','invalid_adjustment'].includes(x.message))fail(400,x.message);if(x.message==='batch_conflict')fail(409,x.message);throw x}
+   }catch(x){if(['invalid_batch','invalid_receipt','invalid_adjustment','invalid_physical_registration','unknown_inventory_sku','edition_reference_required'].includes(x.message))fail(400,x.message);if(x.message==='batch_conflict')fail(409,x.message);throw x}
    fail(404,'not_found');
   }
   const settleHosted=async(o,capture=false)=>{
