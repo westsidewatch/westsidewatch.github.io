@@ -32,3 +32,6 @@ Canada Post REST Rating、Shippo Starter Shipments、EasyPost Wallet Shipments �
 
 ## R10 商品管理核心
 catalog.mjs 固定登錄現有第一冊十款作品 SKU 及完整套裝 BP-1-SET10（十款各一）。資料分系列、冊、商品及作品 ID，原作品及出版校樣不因商品資料變更而改寫。十款商品及套裝初始 draft、價格及實測重量厚度留空；50×150 mm 單張尺寸已知。管理 API 可在僅配置 D1 與管理憑證後讀寫既有 SKU 的中英文商品名稱、排序、狀態、價格、重量尺寸，revision 防止覆蓋並行修改；listed 必須有正價格。保存至 catalog_overrides；新庫 schema.sql 或既有庫 migrations/001-catalog.sql。公開 catalog API 暫不允許購買；既有套裝預購流程尚未改為 SKU 購物車，也不使用這些價格自動結算。新增系列／冊／SKU 的後台創建、庫存及購物車待後續工程。隔離預覽使用原始種子及頁面本地試編輯，不寫入正式庫；正式 D1 仍未綁定。
+
+## R11 購物車
+單張、完整十枚套裝及任選十枚（允許重複款式）可混合加入購物車。任選組套按組內單張價格加總，尚無獨立組套優惠；所有初始價格留空。正式 cart 由 ORDER_CART_ENABLED 獨立控制，預設未啟用；伺服器核實 SKU、數量、狀態、價格，保存不可由客戶改寫的 cart_snapshot，展開單張需求供後續庫存使用；核價不可改寫已鎖定商品小計。原套裝訂單相容。混合訂單不得套用整套包裝；需 ORDER_SHIPPING_CONFIG.mixed_cart 的實測每張保守重量及驗證包裝規格，未配置時不自動報普通郵件／快遞 API 價格。購物車試用不收真實資料或付款；庫存、促銷及正式 D1 尚待完成。既有庫遷移需執行 migrations/002-cart.sql 一次。

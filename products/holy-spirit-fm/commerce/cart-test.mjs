@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';import {catalogRows} from './catalog.mjs';import {resolveCart,packingOrder} from './cart.mjs';
+const seed=catalogRows(),single={kind:'single',sku:'BP-1-01',quantity:3},set={kind:'set',sku:'BP-1-SET10',quantity:2},custom={kind:'custom',quantity:1,components:[{sku:'BP-1-01',quantity:7},{sku:'BP-1-08',quantity:3}]};
+const a=resolveCart([single,set,custom],seed,{preview:true});assert.equal(a.piece_count,33);assert.equal(a.subtotal_cents,null);assert.equal(a.components.find(x=>x.sku==='BP-1-01').quantity,12);
+assert.throws(()=>resolveCart([single],seed),/product_unavailable/);
+assert.throws(()=>resolveCart([{...custom,components:[{sku:'BP-1-01',quantity:9}]}],seed,{preview:true}),/custom_requires_ten/);
+assert.throws(()=>resolveCart([{...custom,components:[{sku:'BP-1-01',quantity:5},{sku:'BP-1-01',quantity:5}]}],seed,{preview:true}),/custom_requires_ten/);
+const priced=seed.map(x=>({...x,status:'listed',price_cents:x.kind==='set'?900:100}));
+const b=resolveCart([{...single,price_cents:1},set,custom],priced);assert.equal(b.subtotal_cents,3100);
+assert.equal(packingOrder({cart_snapshot:JSON.stringify(b)},{enabled:true}).settings.enabled,false);
+const full=resolveCart([set],priced);assert.equal(packingOrder({cart_snapshot:JSON.stringify(full)},{enabled:true}).quantity,2);
+assert.equal(packingOrder({cart_snapshot:JSON.stringify(b)},{enabled:true,mixed_cart:{enabled:true,unit_weight_g:3,profiles:[]}}).quantity,33);
+console.log('PASS: mixed cart, exact ten selection, server prices, component expansion, separate packing verification');

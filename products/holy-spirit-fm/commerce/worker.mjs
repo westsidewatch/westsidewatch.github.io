@@ -1,3 +1,4 @@
+import {resolveCart,packingOrder} from './cart.mjs';
 import {catalogRows,readCatalog,saveProduct,SERIES,VOLUMES} from './catalog.mjs';
 import {carrierRates,providerStatus} from './carrier-rates.mjs';
 import {shippingOptions,postal} from './shipping.mjs';
@@ -25,19 +26,21 @@ const methodEnabled=(e,id,o)=>channels(e,o).some(m=>m.id===id&&m.enabled);
 const shippingSettings=e=>{try{return JSON.parse(e.ORDER_SHIPPING_CONFIG||'{}')}catch{return {}}};
 const services=['lettermail','tracked','courier'];
 function destination(a){return a&&typeof a==='object'&&!Array.isArray(a)&&safe(a.street,180)&&safe(a.city,100)&&safe(a.region,100)&&/^[A-Z]{2}$/.test(a.country||'')&&safe(a.postal_code,24)&&(a.country!=='CA'||postal(a.postal_code))}
+const cartEnabled=e=>e.ORDER_CART_ENABLED==='1';
+const packing=(o,e)=>packingOrder(o,shippingSettings(e));
 const open=e=>configured(e)&&e.ORDER_OPEN==='1'&&Date.now()<DEADLINE;
 async function body(r){if(!r.headers.get('content-type')?.includes('application/json'))fail(415,'json_required');const s=await r.text();if(s.length>8192)fail(413,'too_large');try{const v=JSON.parse(s);if(!v||typeof v!=='object'||Array.isArray(v))fail(400,'invalid_json');return v}catch{fail(400,'invalid_json')}}
 async function admin(r,e){if(!eq(await hash(bearer(r)),await hash(e.ORDER_ADMIN_TOKEN||'')))fail(401,'unauthorized')}
 async function customer(r,db){const t=bearer(r);if(!/^[a-f0-9]{64}$/.test(t))fail(401,'unauthorized');const o=await db.prepare('SELECT * FROM orders WHERE token_hash=?').bind(await hash(t)).first();if(!o)fail(404,'not_found');return o}
-const publicOrder=o=>({id:o.id,created_at:o.created_at,quantity:o.quantity,delivery:o.delivery,state:o.state,subtotal:o.subtotal,tax:o.tax,shipping:o.shipping,total:o.total,delivery_note:o.delivery_note,quote_terms:o.quote_terms,payment_method:o.payment_method,shipping_service:o.shipping_service,shipping_confirmed:o.shipping_confirmed===1,shipping_tracking:o.shipping_tracking,shipping_carrier:o.shipping_carrier,shipped_at:o.shipped_at,paid_at:o.paid_at,fulfilled_at:o.fulfilled_at});
+const publicOrder=o=>({id:o.id,created_at:o.created_at,quantity:o.quantity,cart:o.cart_snapshot?JSON.parse(o.cart_snapshot):null,delivery:o.delivery,state:o.state,subtotal:o.subtotal,tax:o.tax,shipping:o.shipping,total:o.total,delivery_note:o.delivery_note,quote_terms:o.quote_terms,payment_method:o.payment_method,shipping_service:o.shipping_service,shipping_confirmed:o.shipping_confirmed===1,shipping_tracking:o.shipping_tracking,shipping_carrier:o.shipping_carrier,shipped_at:o.shipped_at,paid_at:o.paid_at,fulfilled_at:o.fulfilled_at});
 async function change(db,sql,args){const x=await db.prepare(sql).bind(...args).run();if(x.meta.changes!==1)fail(409,'state_conflict')}
 export async function api(r,e,{verifyCaptcha}={}){
  const u=new URL(r.url),p=u.pathname,db=e.ORDERS_DB;
  try{
-  if(p==='/api/commerce/config'&&r.method==='GET')return json({catalog_admin:!!(db&&e.ORDER_ADMIN_TOKEN?.length>=32),open:open(e),payments:channels(e).some(m=>m.enabled),methods:channels(e),carrier_providers:providerStatus(shippingSettings(e),e),deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
+  if(p==='/api/commerce/config'&&r.method==='GET')return json({cart_enabled:cartEnabled(e)&&open(e),catalog_admin:!!(db&&e.ORDER_ADMIN_TOKEN?.length>=32),open:open(e),payments:channels(e).some(m=>m.enabled),methods:channels(e),carrier_providers:providerStatus(shippingSettings(e),e),deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
   if(p==='/api/commerce/catalog'&&r.method==='GET'){
    const rows=db?await readCatalog(db):catalogRows();
-   return json({series:SERIES,volumes:VOLUMES,products:rows.filter(x=>x.status!=='archived').map(x=>({...x,price_cents:x.status==='listed'?x.price_cents:null,available:false})),purchase_enabled:false});
+   return json({series:SERIES,volumes:VOLUMES,products:rows.filter(x=>x.status!=='archived').map(x=>({...x,price_cents:x.status==='listed'?x.price_cents:null,available:false})),purchase_enabled:cartEnabled(e)&&open(e)});
   }
   if(p==='/api/commerce/admin/catalog'){
    if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'catalog_not_configured');
@@ -53,7 +56,9 @@ export async function api(r,e,{verifyCaptcha}={}){
   if(r.method==='POST'&&r.headers.get('origin')!==u.origin)fail(403,'origin');
   if(p==='/api/commerce/shipping/quote'&&r.method==='POST'){
    const v=await body(r);if(!open(e))fail(409,'closed');
-   return json(shippingOptions({quantity:v.quantity,country:v.country,postal_code:v.postal_code},shippingSettings(e)))
+   let pack={quantity:v.quantity,settings:shippingSettings(e)};
+   if(v.cart!==undefined){if(!cartEnabled(e))fail(409,'cart_not_enabled');let c;try{c=resolveCart(v.cart,await readCatalog(db))}catch(x){fail(400,x.message)}pack=packing({cart_snapshot:JSON.stringify(c)},e)}
+   return json(shippingOptions({quantity:pack.quantity,country:v.country,postal_code:v.postal_code},pack.settings))
   }
   if(p==='/api/commerce/shipping/providers'&&r.method==='POST'){
    await admin(r,e);const v=await body(r);const o=await db.prepare('SELECT * FROM orders WHERE id=?').bind(v.id).first();
@@ -61,10 +66,10 @@ export async function api(r,e,{verifyCaptcha}={}){
    // Cache by order for 15 minutes; no public endpoint can trigger external rate calls.
    const prev=JSON.parse(o.carrier_rate_cache||'null');
    if(prev&&prev.expires_at>Date.now()&&prev.service===o.shipping_service)return json(prev);
-   const s=shippingSettings(e);const a=JSON.parse(o.shipping_address||'null');
+   const pack=packing(o,e),s=pack.settings;const a=JSON.parse(o.shipping_address||'null');
    if(!destination(a))fail(409,'shipping_address_required');
    if(v.authorize_rate_lookup!==true)fail(400,'authorize_rate_lookup');
-   const result=await carrierRates(e,s,{quantity:o.quantity,address:a});
+   const result=await carrierRates(e,s,{quantity:pack.quantity,address:a});
    const cache={...result,service:o.shipping_service,expires_at:Date.now()+15*60*1000,options:result.options.map(x=>({...x,quote_id:crypto.randomUUID()}))};
    await change(db,"UPDATE orders SET carrier_rate_cache=? WHERE id=? AND state='requested' AND shipping_service=?",[JSON.stringify(cache),o.id,o.shipping_service]);return json(cache)
   }
@@ -76,9 +81,15 @@ export async function api(r,e,{verifyCaptcha}={}){
    const digest=await hash(v.token);const existing=await db.prepare('SELECT * FROM orders WHERE token_hash=?').bind(digest).first();if(existing)return json(publicOrder(existing));
    let ok=false;if(verifyCaptcha)ok=await verifyCaptcha(v.captcha);else if(safe(v.captcha,2048)){const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:e.TURNSTILE_SECRET_KEY,response:v.captcha})});const result=await response.json();ok=result.success===true&&result.hostname===u.hostname&&result.action==='preorder'}
    if(!ok)fail(400,'captcha_failed');
+   let cart=null;
+   if(v.cart!==undefined){
+    if(!cartEnabled(e))fail(409,'cart_not_enabled');
+    try{cart=resolveCart(v.cart,await readCatalog(db))}catch(x){fail(400,x.message)}
+    if(v.quantity!==Math.ceil(cart.piece_count/10))fail(400,'cart_quantity_mismatch');
+   }else if(cartEnabled(e))fail(400,'cart_required');
    const id='HSFM-'+crypto.randomUUID().toUpperCase();
-   await db.prepare('INSERT INTO orders(id,token_hash,created_at,name,email,quantity,delivery,locale,shipping_address,shipping_service) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(id,digest,new Date().toISOString(),v.name.trim(),v.email.trim().toLowerCase(),v.quantity,v.delivery,v.locale,address,v.delivery==='shipping'?v.shipping_service:'pickup').run();
-   return json({id,state:'requested',quantity:v.quantity,delivery:v.delivery,shipping_service:v.delivery==='shipping'?v.shipping_service:'pickup',shipping_confirmed:false},201)
+   await db.prepare('INSERT INTO orders(id,token_hash,created_at,name,email,quantity,delivery,locale,shipping_address,shipping_service,cart_snapshot) VALUES (?,?,?,?,?,?,?,?,?,?,?)').bind(id,digest,new Date().toISOString(),v.name.trim(),v.email.trim().toLowerCase(),v.quantity,v.delivery,v.locale,address,v.delivery==='shipping'?v.shipping_service:'pickup',cart?JSON.stringify(cart):null).run();
+   return json({id,state:'requested',quantity:v.quantity,cart,delivery:v.delivery,shipping_service:v.delivery==='shipping'?v.shipping_service:'pickup',shipping_confirmed:false},201)
   }
   if(p==='/api/commerce/status'&&r.method==='GET'){const o=await customer(r,db);return json(publicOrder(o))}
   if(p==='/api/commerce/accept'&&r.method==='POST'){
@@ -101,13 +112,13 @@ export async function api(r,e,{verifyCaptcha}={}){
    await customer(r,db);const v=await body(r);if(!METHODS.some(m=>m.id===v.method&&m.type==='hosted'))fail(400,'invalid_method');fail(503,'provider_not_connected')
   }
   if(p==='/api/commerce/admin/orders'&&r.method==='GET'){
-   await admin(r,e);const x=await db.prepare('SELECT id,created_at,name,email,quantity,delivery,locale,state,subtotal,tax,shipping,total,delivery_note,quote_terms,payment_method,payment_ref,paid_at,fulfilled_at,actual_fee_cents,actual_net_cents,settlement_reference,settled_at,shipping_address,shipping_service,shipping_confirmed,shipping_snapshot,shipping_carrier,shipping_tracking,actual_shipping_cents,shipped_at FROM orders ORDER BY created_at DESC LIMIT 200').all();return json({orders:x.results})
+   await admin(r,e);const x=await db.prepare('SELECT id,created_at,name,email,quantity,delivery,locale,state,subtotal,tax,shipping,total,delivery_note,quote_terms,payment_method,payment_ref,paid_at,fulfilled_at,actual_fee_cents,actual_net_cents,settlement_reference,settled_at,shipping_address,shipping_service,shipping_confirmed,shipping_snapshot,cart_snapshot,shipping_carrier,shipping_tracking,actual_shipping_cents,shipped_at FROM orders ORDER BY created_at DESC LIMIT 200').all();return json({orders:x.results})
   }
   if(p==='/api/commerce/admin/shipping-quote'&&r.method==='POST'){
    await admin(r,e);const v=await body(r);const o=await db.prepare('SELECT * FROM orders WHERE id=?').bind(v.id).first();if(!o||o.state!=='requested')fail(409,'state_conflict');
    if(o.delivery==='pickup')return json({options:[{id:'pickup',shipping_cents:0,currency:'CAD'}]});
    const a=JSON.parse(o.shipping_address||'null');if(!destination(a))fail(409,'shipping_address_required');
-   return json(shippingOptions({quantity:o.quantity,country:a.country,postal_code:a.postal_code,subtotal_cents:v.subtotal},shippingSettings(e)))
+   const pack=packing(o,e);return json(shippingOptions({quantity:pack.quantity,country:a.country,postal_code:a.postal_code,subtotal_cents:v.subtotal},pack.settings))
   }
   if(p==='/api/commerce/shipping/change'&&r.method==='POST'){
    const o=await customer(r,db),v=await body(r);if(o.delivery!=='shipping'||!services.includes(v.service))fail(400,'invalid_service');
@@ -117,11 +128,12 @@ export async function api(r,e,{verifyCaptcha}={}){
    await admin(r,e);const v=await body(r);
    if(!safe(v.id,60)||!safe(v.delivery_note,300)||!safe(v.quote_terms,800)||![v.subtotal,v.tax,v.shipping].every(n=>Number.isInteger(n)&&n>=0&&n<=100000000))fail(400,'invalid_quote');
    const o=await db.prepare('SELECT * FROM orders WHERE id=?').bind(v.id).first();if(!o||o.state!=='requested')fail(409,'state_conflict');
+   if(o.cart_snapshot&&JSON.parse(o.cart_snapshot).subtotal_cents!==v.subtotal)fail(409,'cart_subtotal_mismatch');
    let amount=0,snapshot={id:'pickup',shipping_cents:0,currency:'CAD'};
    if(o.delivery==='shipping'){
     const address=JSON.parse(o.shipping_address||'null');if(!destination(address))fail(409,'shipping_address_required');
     if(o.shipping_service==='lettermail'){
-     const result=shippingOptions({quantity:o.quantity,country:address.country,postal_code:address.postal_code,subtotal_cents:v.subtotal},shippingSettings(e));
+     const pack=packing(o,e);const result=shippingOptions({quantity:pack.quantity,country:address.country,postal_code:address.postal_code,subtotal_cents:v.subtotal},pack.settings);
      if(!result.options.length)fail(409,'lettermail_unavailable_choose_parcel');
      snapshot=result.options[0];amount=snapshot.shipping_cents;
     }else{

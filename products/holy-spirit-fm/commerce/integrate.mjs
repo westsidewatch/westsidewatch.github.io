@@ -25,12 +25,12 @@ for(const {prefix,zh} of locales){
    html=add(html,'</head>','<link rel="stylesheet" href="/store-bridge.css">');
    const match=html.match(/<span data-festive-share="bp-1-\d{2}"><\/span>/);
    if(!match)throw Error('Share anchor missing '+file);
-   const content='<aside class="hs-store-callout"><a class="hs-store-link" href="'+url+'?work='+dir.name+'" data-store-entry>'+cta+'</a><p>'+note+'</p><p>'+(zh?'目前銷售模式為第一冊十枚一套。':'Current sales mode: Volume I, ten bookmarks per set.')+'</p></aside>';
+   const content='<aside class="hs-store-callout"><a class="hs-store-link" href="'+url+'?work='+dir.name+'" data-store-entry>'+cta+'</a><p>'+note+'</p><p>'+(zh?'商店預覽支持單張、自選十枚及完整套裝。':'Store preview supports singles, custom sets of ten and complete sets.')+'</p></aside>';
    return add(html,match[0],content);
   });
  }
 }
-for(const entry of ['commerce.css','commerce.js','fees.mjs','shipping.mjs','carrier-rates.mjs','catalog.mjs','_worker.js','_routes.json','store','en/store','preorder','en/preorder','admin','en/admin']){
+for(const entry of ['commerce.css','commerce.js','fees.mjs','shipping.mjs','carrier-rates.mjs','catalog.mjs','cart.mjs','_worker.js','_routes.json','store','en/store','preorder','en/preorder','admin','en/admin']){
  const dest=path.join(gallery,entry);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.cpSync(path.join(store,entry),dest,{recursive:true});
 }
 const art=path.join(gallery,'images/festive/imprint-r02/bp-1-01-front.png');

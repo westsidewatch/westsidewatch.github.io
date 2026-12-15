@@ -71,5 +71,16 @@ const [p2s,p2]=await call('admin/catalog',{...pr.product,price_cents:null,status
 assert.equal((await call('catalog',undefined,'',{}))[1].products.length,11);
 assert.equal((await call('catalog',undefined,'',cenv))[1].purchase_enabled,false);
 assert.equal((await call('admin/catalog',undefined,env.ORDER_ADMIN_TOKEN,{}))[0],503);
+const cartEnv={...env,ORDER_CART_ENABLED:'1'},ct='d'.repeat(64);
+const cart=[{kind:'single',sku:'BP-1-01',quantity:2}];
+assert.equal((await call('orders',{...order,token:ct,quantity:1,cart},'',env))[0],409);
+assert.equal((await call('orders',{...order,token:ct,quantity:1,cart},'',cartEnv))[0],400);
+const [ls,lp]=await call('admin/catalog',{...p2.product,status:'listed',price_cents:150},env.ORDER_ADMIN_TOKEN,cenv);assert.equal(ls,200);
+assert.equal((await call('orders',{...order,token:ct,quantity:2,cart},'',cartEnv))[0],400);
+const [cst,cord]=await call('orders',{...order,token:ct,quantity:1,cart:[{...cart[0],price_cents:1}]},'',cartEnv);assert.equal(cst,201);assert.equal(cord.cart.subtotal_cents,300);assert.equal(cord.cart.piece_count,2);
+const cq={id:cord.id,subtotal:1,tax:0,shipping:0,delivery_note:'Test pickup',quote_terms:'Test terms'};
+assert.equal((await call('admin/quote',cq,env.ORDER_ADMIN_TOKEN,cartEnv))[0],409);
+assert.equal((await call('admin/quote',{...cq,subtotal:300},env.ORDER_ADMIN_TOKEN,cartEnv))[0],200);
+assert.equal((await call('status',undefined,ct,cartEnv))[1].cart.lines[0].sku,'BP-1-01');
 Date.now=()=>Date.parse('2026-12-20T05:00:00Z');assert.equal((await call('orders',{...order,token:other}))[0],409);Date.now=fakeNow;
 console.log('PASS: configuration fail-closed, CAPTCHA, CSRF, idempotency, private lookup, admin authentication, quote acceptance, bank receipt verification, fulfilment and Toronto cutoff');
