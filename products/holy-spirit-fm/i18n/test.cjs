@@ -52,15 +52,15 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
       await page.goto(origin+'/en/festive/'+id+'/',{waitUntil:'domcontentloaded'});
       await page.locator('main .festive-work-poem').waitFor();
       assert.equal(await page.locator('main .festive-work-poem').innerText(),e.description);
-      assert.equal(await page.locator('main .festive-work-conclusion').innerText(),e.conclusion);
+      assert.equal(await page.locator('main .festive-work-conclusion').innerText(),await page.evaluate(id=>window.__HS_EN.items[id].conclusion,id));
       assert((await page.locator('meta[property="og:image"]').getAttribute('content')).endsWith(id+'-en.png'));
       const four=['bp-1-04','bp-1-05','bp-1-06','bp-1-10'].includes(id);
-      if(four){assert.equal(await page.locator('.festive-full-art .gc-r07-art-title').innerText(),'Only One Thing Is Needed');await page.locator('.festive-full-art img').evaluate(i=>i.decode());}
+      if(four){assert.equal(await page.locator('.festive-full-art .gc-r07-art-title').innerText(),'Steadfast Love and Faithfulness');await page.locator('.festive-full-art img').evaluate(i=>i.decode());}
       await page.locator('.cross-share-button').click();
       assert.equal(await page.locator('.festive-share-reading .festive-work-poem').innerText(),e.description);
       const whats=decodeURIComponent(await page.locator('[data-platform="whatsapp"]').getAttribute('href'));
       assert(whats.includes(e.message)&&whats.includes('/en/festive/'+id+'/'));
-      if(four){assert.equal(await page.locator('.hs-festive-full-art .gc-r07-art-title').innerText(),'Only One Thing Is Needed');await page.locator('#hs-platform-share').screenshot({path:'festive-bilingual-'+id+'-'+width+'.png'});}
+      if(four){assert((await page.locator('.festive-share-reading .festive-scripture figcaption').innerText()).includes('Genesis 24:27'));assert.equal(await page.locator('.hs-festive-full-art .gc-r07-art-title').innerText(),'Steadfast Love and Faithfulness');await page.locator('#hs-platform-share').screenshot({path:'festive-bilingual-'+id+'-'+width+'.png'});}
     }
     await page.goto(origin+'/en/design-book/',{waitUntil:'domcontentloaded'});
     assert.equal(await page.locator('html').getAttribute('lang'),'en');

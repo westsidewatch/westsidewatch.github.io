@@ -268,6 +268,17 @@ jobs:
                   done
                 done
               fi
+              if [ -f dist/editorial/exhibition.css ]; then
+                for lang in "" "en/"; do
+                  curl -fsSL -H 'Cache-Control: no-cache' "$origin/${lang}?commit=$(git rev-parse HEAD)" -o /tmp/hsfm-home-live.html
+                  for unit in celebrations faithfulness spring; do
+                    grep -q "data-editorial-unit=\"$unit\"" /tmp/hsfm-home-live.html
+                  done
+                  if grep -q 'class="festive-volume"' /tmp/hsfm-home-live.html; then echo "Retired exhibition grid still present"; exit 1; fi
+                  curl -fsSL "$origin/${lang}festive/bp-1-06/?commit=$(git rev-parse HEAD)" -o /tmp/hsfm-gold-live.html
+                  grep -Eq '創世記 24:27|Genesis 24:27' /tmp/hsfm-gold-live.html
+                done
+              fi
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
             fi
