@@ -1,3 +1,4 @@
+import {dashboard} from './dashboard.mjs';
 import {cases,details,newCase,updateCase,recordRefund,receiveReturn} from './service.mjs';
 import {hostedMethods,hostedReady,createHosted,verifyHosted,verifyStripeEvent} from './hosted.mjs';
 import {customers,saveCustomer,mailReady,notificationList,queueReminder,sendNotification} from './customers.mjs';
@@ -50,6 +51,11 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
    e={...e,_settings:s,ORDER_INVENTORY_MODE:s.mode==='closed'?'off':s.mode};
   }
   const pricing=e._settings;
+  if(p==='/api/commerce/admin/dashboard'&&r.method==='GET'){
+   if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'dashboard_not_configured');
+   await admin(r,e);
+   try{return json({...await dashboard(db,u.searchParams.get('from'),u.searchParams.get('to'),Number(u.searchParams.get('threshold')||0)),readiness:{orders:open(e),settings:!!pricing,inventory:inventoryMode(e),tax:e.ORDER_TAX_ENABLED==='1',mail:mailReady(e),payments:channels(e).map(m=>({id:m.id,enabled:m.enabled,provider:m.provider})),carriers:providerStatus(shippingSettings(e),e)}})}catch(x){if(x.message==='invalid_dashboard_range')fail(400,x.message);throw x}
+  }
   if(['/api/commerce/admin/service','/api/commerce/admin/service/update','/api/commerce/admin/service/refund','/api/commerce/admin/service/return'].includes(p)){
    if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'service_not_configured');
    await admin(r,e);
