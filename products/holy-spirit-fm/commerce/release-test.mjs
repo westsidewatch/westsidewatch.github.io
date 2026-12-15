@@ -1,3 +1,4 @@
+import {assetReleaseMatch} from './publishing.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {DatabaseSync} from 'node:sqlite';
 import {readiness,productionApi} from './security.mjs';
@@ -87,6 +88,7 @@ try{
  const rel28={sku:'BP-2-01',revision:0,action:'approve',plan_revision:1,price_cents:300,edition_ref:'fixture-proof-v1',author_reference:'fixture-approval',packaging_reference:'fixture-pickup',front_sha256:'a'.repeat(64),back_sha256:'b'.repeat(64),original_sha256:'c'.repeat(64),weight_g:2,width_mm:50,length_mm:150,thickness_mm:.3,pickup_only:true,reason:'fixture',confirm:true};
  assert.equal((await run('admin/releases','POST',key,JSON.stringify({...rel28,front_sha256:'bad'}))).status,400);
  assert.equal((await run('admin/releases','POST',key,JSON.stringify(rel28))).status,200);
+ const fixture29={schema:1,mode:'assembled_independent_site',revision:'a'.repeat(40),items:{'BP-2-01':{ready:true,issues:[],assets:Object.fromEntries(['front','back','original'].map(k=>[k,{sha256:rel28[k+'_sha256'],path:'/images/fixture.png'}]))}}};assert.equal(assetReleaseMatch(rel28,fixture29),true);assert.equal(assetReleaseMatch(rel28,{}),false);assert.equal(assetReleaseMatch({...rel28,front_sha256:'d'.repeat(64)},fixture29),false);assert.equal(assetReleaseMatch(rel28,{...fixture29,items:{}}),false);assert.equal((await (await run('admin/releases','GET',key)).json()).history[0].asset_match,false);
  assert.equal((await run('admin/releases','POST',key,JSON.stringify(rel28))).status,409);
  assert.equal((await (await run('catalog','GET','',undefined,{...env,ORDER_NEW_PUBLICATION_ENABLED:'1',ORDER_OPEN:'1'})).json()).products.length,11);
  assert.throws(()=>sql.exec("UPDATE publication_releases SET action='withdraw'"),/release_immutable/);

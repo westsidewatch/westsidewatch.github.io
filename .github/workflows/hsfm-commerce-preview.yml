@@ -26,6 +26,7 @@ jobs:
           node --experimental-sqlite products/holy-spirit-fm/commerce/test.mjs
           node --experimental-sqlite products/holy-spirit-fm/commerce/release-test.mjs
           node products/holy-spirit-fm/commerce/build.mjs commerce-preview
+          git rev-parse HEAD > commerce-preview/store-revision.txt
       - uses: actions/upload-artifact@v4
         with:
           name: hsfm-commerce-r01
@@ -38,12 +39,15 @@ jobs:
       - name: Verify public demo cannot accept real orders
         run: |
           origin=https://commerce-r01.holy-spirit-fm.pages.dev
-          for n in $(seq 1 12); do
-            if curl -fsSL "$origin/api/commerce/config" -o /tmp/config.json && node -e 'const x=require("/tmp/config.json");if(x.open!==false||x.payments!==false)process.exit(1)'; then
-              curl -fsSL "$origin/preorder/" | grep -q '斒斕'
-              curl -fsSL "$origin/en/preorder/" | grep -q 'Pre-order'
-              curl -fsSL "$origin/store/" | grep -q '聖靈FM網上商店'
-              curl -fsSL "$origin/en/store/" | grep -q 'Holy Spirit FM Online Store'
+          for n in $(seq 1 18); do
+            actual=$(curl -fsSL -H 'Cache-Control: no-cache' "$origin/store-revision.txt?commit=$(git rev-parse HEAD)" || true)
+            if [ "$actual" = "$(git rev-parse HEAD)" ] &&
+              curl -fsSL "$origin/api/commerce/config" -o /tmp/config.json &&
+              node -e 'const x=require("/tmp/config.json");if(x.open!==false||x.payments!==false)process.exit(1)' &&
+              curl -fsSL "$origin/preorder/" -o /tmp/preorder.html && grep -q '斒斕' /tmp/preorder.html &&
+              curl -fsSL "$origin/en/preorder/" -o /tmp/en-preorder.html && grep -q 'Pre-order' /tmp/en-preorder.html &&
+              curl -fsSL "$origin/store/" -o /tmp/store.html && grep -q '聖靈FM網上商店' /tmp/store.html &&
+              curl -fsSL "$origin/en/store/" -o /tmp/en-store.html && grep -q 'Holy Spirit FM Online Store' /tmp/en-store.html; then
               exit 0
             fi
             sleep 5

@@ -30,7 +30,7 @@ for(const {prefix,zh} of locales){
   });
  }
 }
-for(const entry of ['commerce.css','commerce.js','fees.mjs','shipping.mjs','carrier-rates.mjs','catalog.mjs','cart.mjs','inventory.mjs','settings.mjs','finance.mjs','customers.mjs','hosted.mjs','service.mjs','dashboard.mjs','publishing.mjs','_worker.js','_routes.json','store','en/store','preorder','en/preorder','admin','en/admin']){
+for(const entry of ['commerce.css','commerce.js','fees.mjs','shipping.mjs','carrier-rates.mjs','catalog.mjs','cart.mjs','inventory.mjs','settings.mjs','finance.mjs','customers.mjs','hosted.mjs','service.mjs','dashboard.mjs','publishing.mjs','asset-manifest.mjs','publication-assets.json','_worker.js','_routes.json','store','en/store','preorder','en/preorder','admin','en/admin']){
  const dest=path.join(gallery,entry);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.cpSync(path.join(store,entry),dest,{recursive:true});
 }
 const art=path.join(gallery,'images/festive/imprint-r02/bp-1-01-front.png');

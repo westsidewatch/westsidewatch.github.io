@@ -877,7 +877,14 @@ export async function saveRelease(db,value){
  const result=await db.prepare(q).bind(...args).run();if(result.meta.changes!==1)throw Error('release_prerequisites_or_revision');
  return {sku:v.sku,revision:v.revision+1,plan_revision:rev,action:v.action,recorded_at:stamp,evidence:v};
 }
-export async function releasedSingles(db){
+export async function releasedSingles(db,manifest){
  const rows=(await db.prepare("SELECT r.* FROM publication_releases r JOIN publication_plans p ON p.id=r.sku JOIN inventory_skus i ON i.sku=r.sku WHERE r.action='approve' AND r.revision=(SELECT MAX(revision) FROM publication_releases WHERE sku=r.sku) AND p.revision=r.plan_revision AND p.stage='in_review'").bind().all()).results;
- return rows.flatMap(r=>{const x=releaseCandidates.get(r.sku);if(!x)return [];let v;try{v=validateRelease({...JSON.parse(r.evidence_json),confirm:true})}catch{return []}return [{...x,planning_only:false,status:'listed',price_cents:v.price_cents,release_revision:r.revision,pickup_only:true,weight_g:v.weight_g,width_mm:v.width_mm,length_mm:v.length_mm,thickness_mm:v.thickness_mm}]});
+ return rows.flatMap(r=>{const x=releaseCandidates.get(r.sku);if(!x)return [];let v;try{v=validateRelease({...JSON.parse(r.evidence_json),confirm:true})}catch{return []}if(manifest!==undefined&&!assetReleaseMatch(v,manifest))return [];const a=manifest?.items?.[r.sku];return [{...x,...(a?{assets:{front:a.assets.front.path,back:a.assets.back.path,original:a.assets.original.path,page:a.pages.zh.page}}:{}),planning_only:false,status:'listed',price_cents:v.price_cents,release_revision:r.revision,pickup_only:true,weight_g:v.weight_g,width_mm:v.width_mm,length_mm:v.length_mm,thickness_mm:v.thickness_mm}]});
+}
+
+// R29: a production release must match the exact assembled bytes. Missing evidence fails closed.
+export function assetReleaseMatch(v,manifest){
+ if(!manifest||manifest.schema!==1||manifest.mode!=='assembled_independent_site'||!/^[a-f0-9]{40}$/.test(manifest.revision||''))return false;
+ const row=manifest.items?.[v.sku];if(!row?.ready||row.issues?.length!==0)return false;
+ return ['front','back','original'].every(k=>row.assets?.[k]?.sha256===v[k+'_sha256']&&typeof row.assets[k].path==='string'&&row.assets[k].path.startsWith('/images/'));
 }

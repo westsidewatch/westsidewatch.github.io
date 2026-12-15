@@ -1,3 +1,4 @@
+import {ASSET_MANIFEST} from './asset-manifest.mjs';
 // R19 production boundary. Preview never imports or uses this boundary.
 const HOST='holy-spirit-fm.pages.dev';
 const keyOK=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
@@ -47,6 +48,6 @@ export async function productionApi(r,e,api){
   if(!admin&&!['/api/commerce/config','/api/commerce/catalog'].includes(p))return response({error:'launch_locked'},503);
   e={...e,ORDER_NEW_PUBLICATION_ENABLED:'0',ORDER_OPEN:'0',ORDER_PAYMENT_ENABLED:'0',ORDER_HOSTED_ENABLED:'0',ORDER_MAIL_ENABLED:'0',ORDER_SHIPPING_CONFIG:'{}'};
  }
- const result=await api(r,e);
+ const result=await api(r,{...e,_publication_asset_manifest:ASSET_MANIFEST});
  const headers=new Headers(result.headers);headers.set('cache-control','no-store');headers.set('x-robots-tag','noindex, nofollow');headers.set('content-security-policy',"default-src 'none'; frame-ancestors 'none'");return new Response(result.body,{status:result.status,headers});
 }

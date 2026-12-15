@@ -1,4 +1,4 @@
-import {readPlans,savePlan,commercialReview,releaseHistory,saveRelease,releasedSingles} from './publishing.mjs';
+import {readPlans,savePlan,commercialReview,releaseHistory,saveRelease,releasedSingles,assetReleaseMatch} from './publishing.mjs';
 import {dashboard} from './dashboard.mjs';
 import {cases,details,newCase,updateCase,recordRefund,receiveReturn} from './service.mjs';
 import {hostedMethods,hostedReady,createHosted,verifyHosted,verifyStripeEvent} from './hosted.mjs';
@@ -56,7 +56,7 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
   if(p==='/api/commerce/admin/releases'){
    if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'release_not_configured');
    await admin(r,e);if(r.method==='POST'&&r.headers.get('origin')!==u.origin)fail(403,'origin');
-   try{if(r.method==='GET')return json({history:await releaseHistory(db),live_switch:e.ORDER_NEW_PUBLICATION_ENABLED==='1'});
+   try{if(r.method==='GET')return json({history:(await releaseHistory(db)).map(x=>({...x,asset_match:x.action==='approve'&&assetReleaseMatch(x.evidence,e._publication_asset_manifest)})),asset_manifest_revision:e._publication_asset_manifest?.revision||null,live_switch:e.ORDER_NEW_PUBLICATION_ENABLED==='1'});
     if(r.method==='POST')return json({release:await saveRelease(db,await body(r))});
    }catch(x){if(x.status)throw x;if(['invalid_release','invalid_release_evidence'].includes(x.message))fail(400,x.message);if(['release_not_active','release_prerequisites_or_revision','revision_conflict'].includes(x.message))fail(409,x.message);if(/no such table.*publication_releases/i.test(x.message))fail(503,'publication_release_migration_required');throw x}
    fail(405,'method');
@@ -138,7 +138,7 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
    catch(x){if(x.message==='revision_conflict')fail(409,x.message);if(['invalid_settings','coupon_incomplete','price_tiers_not_descending'].includes(x.message))fail(400,x.message);throw x}
   }
   const publicationEnabled=()=>e.ORDER_NEW_PUBLICATION_ENABLED==='1'&&e.ORDER_SETTINGS_ENABLED==='1'&&e.ORDER_TAX_ENABLED==='1'&&['preorder','stock'].includes(inventoryMode(e))&&open(e);
-  const commercialProducts=async()=>{const rows=await readCatalog(db);if(!publicationEnabled())return rows;try{return [...rows,...await releasedSingles(db)]}catch{return rows}};
+  const commercialProducts=async()=>{const rows=await readCatalog(db);if(!publicationEnabled())return rows;try{return [...rows,...await releasedSingles(db,e._publication_asset_manifest)]}catch{return rows}};
   const pricedCart=async(v)=>{let c;try{const rows=await commercialProducts();c=resolveCart(v.cart,rows);
     const newIds=new Set(rows.filter(x=>x.pickup_only).map(x=>x.sku));
     if(c.components.some(x=>newIds.has(x.sku))){
