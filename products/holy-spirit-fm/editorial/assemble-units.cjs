@@ -51,13 +51,53 @@ const second={
 80:["詩篇91篇以翅膀下的庇護表達對神的信靠；與水旁樹木和安歇水邊相讀，構成尋求神與安息的共同脈絡。","Psalm 91 pictures trust as shelter under wings. Read with trees beside water and quiet streams, it joins the volume's theme of seeking God and finding rest."],
 90:["雅歌的隱基底香花描寫所愛者的珍貴；本冊以此默想彼此珍惜，在基督愛的命令下學習以恩慈相待。","The fragrant blossom of En-gedi evokes the beloved's preciousness in the Song. Within this volume, it invites mutual appreciation and kindness under Christ's command to love."]
 };
+// Use the same published font families as the original standalone website.
+// Bundle the pinned Chinese font and Cinzel locally so visitors do not depend on a CDN.
+const os=require('node:os'),cp=require('node:child_process');
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hsfm-fonts-'));
+const fontRoot=path.join(root,'editorial','fonts');fs.mkdirSync(fontRoot,{recursive:true});
+try{
+ const tarball=cp.execFileSync('npm',['pack','@free-fonts/zhuque-fangsong@1.0.0','--pack-destination',tmp,'--silent'],{encoding:'utf8',timeout:120000}).trim().split('\n').pop();
+ cp.execFileSync('tar',['-xzf',path.join(tmp,tarball),'-C',tmp],{timeout:30000});
+ const pkg=path.join(tmp,'package');
+ fs.cpSync(path.join(pkg,'fonts'),path.join(fontRoot,'fonts'),{recursive:true});
+ fs.copyFileSync(path.join(pkg,'zhuque-fangsong.css'),path.join(fontRoot,'zhuque-fangsong.css'));
+ if(fs.existsSync(path.join(pkg,'LICENSE')))fs.copyFileSync(path.join(pkg,'LICENSE'),path.join(fontRoot,'Zhuque-LICENSE'));
+ const cinzel='/tmp/Cinzel.ttf';assert(fs.existsSync(cinzel),'Canonical Cinzel source missing');
+ fs.copyFileSync(cinzel,path.join(fontRoot,'Cinzel.ttf'));
+ const cormorant=path.join(fontRoot,'CormorantGaramond.ttf');
+ cp.execFileSync('curl',['-fL','--retry','3','--max-time','90','https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/CormorantGaramond%5Bwght%5D.ttf','-o',cormorant],{timeout:120000});
+ for(const family of ['cinzel','cormorantgaramond'])cp.execFileSync('curl',['-fL','--retry','3','--max-time','45','https://raw.githubusercontent.com/google/fonts/main/ofl/'+family+'/OFL.txt','-o',path.join(fontRoot,family+'-OFL.txt')],{timeout:60000});
+ assert(fs.statSync(path.join(fontRoot,'Cinzel.ttf')).size>10000);
+ assert(fs.statSync(cormorant).size>10000);
+ assert(read(path.join(fontRoot,'zhuque-fangsong.css')).includes('Zhuque Fangsong'));
+}finally{fs.rmSync(tmp,{recursive:true,force:true});}
+const typography=`@import url('/editorial/fonts/zhuque-fangsong.css');
+@font-face{font-family:Cinzel;src:url('/editorial/fonts/Cinzel.ttf') format('truetype');font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url('/editorial/fonts/CormorantGaramond.ttf') format('truetype');font-weight:300 700;font-style:normal;font-display:swap}
+:root{--zh:"Zhuque Fangsong","朱雀仿宋","Noto Serif CJK TC",serif;--en:"Cormorant Garamond",Georgia,serif;--seal:"Cinzel",Georgia,serif}
+body{font-family:var(--zh);font-size:clamp(17px,1.4vw,20px);font-weight:400}
+[lang="zh-Hant"]{font-family:var(--zh)}
+[lang="en"]{font-family:var(--en)}
+html[lang=en] body{font-family:var(--en)}
+h1,h2,h3,h4,strong,.editorial-scripture figcaption{font-weight:400}
+h1,h2,h3,h4,.topic-grid strong,.cover-grid strong{font-family:var(--zh)}
+h1 span[lang=en],h2 span[lang=en],h3 span[lang=en],h4 span[lang=en],.topic-grid span[lang=en],.cover-grid span[lang=en],.unit-mast nav a[lang=en],.eyebrow,.ref,.translation[lang=en],.number{font-family:var(--seal);font-weight:400}
+h1,h2,h3,h4{letter-spacing:.04em}
+h1 span[lang=en],h2 span[lang=en],h3 span[lang=en],h4 span[lang=en]{letter-spacing:.035em}
+.scripture-pair>div[lang="zh-Hant"] blockquote{font-family:var(--zh)}
+.scripture-pair>div[lang="en"] blockquote,.bi>p[lang="en"],p[lang="en"]:not(.eyebrow):not(.ref){font-family:var(--en)}
+.scripture-pair blockquote{font-size:1.04em;line-height:1.8}
+.unit-mast a,.unit-index a,.chapter a,.work a{overflow-wrap:anywhere}
+[lang="he"]{font-family:"Noto Serif Hebrew","Times New Roman",serif}
+`;
 const css=read(path.join(src,'index.html')).match(/<style>([\s\S]*?)<\/style>/)[1]+
 '.unit-mast{max-width:1120px;margin:auto;padding:1.5rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}.unit-mast a{display:inline-block}.unit-cover{width:clamp(100px,20vw,180px);height:auto;object-fit:contain;display:block;margin:1.4rem auto}.unit-nav{max-width:1120px;margin:auto;padding:1rem 1.25rem;display:flex;flex-wrap:wrap;gap:.75rem}.unit-index{max-width:1120px;margin:auto;padding:1.5rem}.unit-index h2{font-size:2rem}.cover-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem}.cover-grid a,.topic-grid a{display:block;text-decoration:none;border-top:1px solid currentColor;padding-top:.8rem}.cover-grid img{display:block;width:100%;height:auto;object-fit:contain}.cover-grid span,.topic-grid span{display:block}.topic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}.topic-grid a{padding:1.2rem;border:0}.unit-group{margin:2.5rem 0 1.5rem;border-top:1px solid currentColor;padding-top:1rem}.unit-group h3{font-size:1.65rem}.leaf-card img{width:100%;max-width:120px;height:auto;object-fit:contain;display:block}.leaf-card{min-width:0;overflow-wrap:anywhere}.leaf-card .status{font-size:.85rem}.leaf-card h3{font-size:1.25rem}.leaf-card a{display:block;margin:.5rem 0}.panel-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:1.8rem 0}.panel-strip img{width:100%;height:auto;display:block;object-fit:contain}.bi{display:flex;flex-direction:column}.bi p{margin:.45em 0}html[lang=en] .bi p[lang=en]{order:-1}html[lang=en] .scripture-pair>div[lang=en]{order:-1}html[lang=en] h2,html[lang=en] h3{display:flex;flex-direction:column}html[lang=en] h2 span[lang=en],html[lang=en] h3 span[lang=en]{order:-1;font-size:1em}html[lang=en] .english-first{order:-1}.reader-nav a{margin-right:1rem}.volume{background:#f2efe5;color:#38493e}.unit-index a:focus-visible{outline-offset:3px}@media(max-width:680px){.cover-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.topic-grid{grid-template-columns:1fr}.unit-mast{padding:1rem}.unit-index{padding:1rem}}';
-out('editorial/unit.css',css);
+out('editorial/unit.css',typography.split(':root')[0]+css+'\n:root'+typography.split(':root')[1]);
 const thematic=read(path.join(src,'index.html')),matches=[...thematic.matchAll(/<section class="collection (red|gold|spring)" id="([^"]+)">([\s\S]*?)<\/section>/g)];assert.equal(matches.length,3);
 const topics=[['celebrations','不可少的只有一件','The One Thing Needed','red'],['faithfulness','慈愛與信實','Steadfast Love and Faithfulness','gold'],['spring','春日溪畔','Beside Restful Waters','spring']];
 const langPath=(lang,p)=>(lang==='en'?'/en':'')+p;
-function shell({lang,title,en,route,body}){const here=langPath(lang,route),other=langPath(lang==='en'?'zh':'en',route);return '<!doctype html><html lang="'+(lang==='en'?'en':'zh-Hant')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(lang==='en'?en:title)+' · Holy Spirit FM</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/editorial/unit.css"></head><body><header class="unit-mast"><a href="'+langPath(lang,'/')+'">聖靈FM · Holy Spirit FM</a><nav aria-label="Language"><a href="'+langPath('zh',route)+'"'+(lang==='zh'?' aria-current="page"':'')+'>繁體中文</a><a href="'+langPath('en',route)+'"'+(lang==='en'?' aria-current="page"':'')+'>English</a></nav><a href="'+langPath(lang,'/editorial/')+'">'+(lang==='en'?'All editorial units':'全部編輯單元')+'</a></header><main data-editorial-template="r03">'+body+'</main><footer><a href="'+langPath(lang,'/editorial/')+'">返回編輯單元 · All editorial units</a> · <a href="'+langPath(lang,'/')+'">Holy Spirit FM</a></footer></body></html>'}
+function shell({lang,title,en,route,body}){const here=langPath(lang,route),other=langPath(lang==='en'?'zh':'en',route);return '<!doctype html><html lang="'+(lang==='en'?'en':'zh-Hant')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(lang==='en'?en:title)+' · Holy Spirit FM</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/editorial/unit.css?v=R04-fonts"></head><body><header class="unit-mast"><a href="'+langPath(lang,'/')+'">聖靈FM · Holy Spirit FM</a><nav aria-label="Language"><a href="'+langPath('zh',route)+'"'+(lang==='zh'?' aria-current="page"':'')+'>繁體中文</a><a href="'+langPath('en',route)+'"'+(lang==='en'?' aria-current="page"':'')+' lang="en">English</a></nav><a href="'+langPath(lang,'/editorial/')+'">'+(lang==='en'?'All editorial units':'全部編輯單元')+'</a></header><main data-editorial-template="r03">'+body+'</main><footer><a href="'+langPath(lang,'/editorial/')+'">返回編輯單元 · All editorial units</a> · <a href="'+langPath(lang,'/')+'">Holy Spirit FM</a></footer></body></html>'}
 function writePage(route,title,en,body){for(const lang of ['zh','en']){const content=typeof body==='function'?body(lang):body;out(langPath(lang,route).slice(1)+'index.html',shell({lang,title,en,route,body:content}));}}
 function langLinks(s,lang){return s.replace(/href="\.\.\/en\//g,'href="/en/').replace(/href="\.\.\/(festive\/[^"]+)"/g,(_,p)=>'href="'+langPath(lang,'/'+p)+'"').replace(/href="\.\.\/#festive"/g,'href="'+langPath(lang,'/')+'#festive"').replace(/src="\.\.\/images\//g,'src="/images/').replace(/\/images\/festive\/bp-1-(\d{2})-front\.(jpg|png|webp)/g,'/images/festive/imprint-r02/bp-1-$1-front.png').replace(/\/images\/festive\/gc-r07-four-panel-art\.webp/g,'/images/festive/tosa-r10/gc-r07-four-panel-art.webp');}
 for(const [i,t] of topics.entries()){const [id,title,en,theme]=t;const match=matches.find(m=>m[2]===id);assert(match);let content=match[3];if(id==='faithfulness'){const strip='<div class="panel-strip" aria-label="E19 four-panel exhibition">'+['06','04','05','10'].map(n=>'<a href="../festive/bp-1-'+n+'/"><img loading="lazy" src="/images/festive/imprint-r02/bp-1-'+n+'-front.png" alt="Panel '+n+'"></a>').join('')+'</div>';content=content.replace('<figure class="screen">',strip+'<figure class="screen">');}
