@@ -117,3 +117,5 @@ const units=[...topics.map(t=>t[0]),...volumes.map(v=>'lingxi-'+pad(v.number))];
 for(const lang of ['zh','en'])for(const id of units){const f=path.join(root,langPath(lang,'/editorial/'+id+'/').slice(1),'index.html'),html=read(f);assert(html.includes('data-editorial-template="r03"'));assert(html.includes('editorial-scripture'));for(const m of html.matchAll(/src="(\/images\/[^"]+)"/g))assert(fs.existsSync(path.join(root,m[1].slice(1))),'Missing image '+m[1]);}
 console.log('Editorial R03: 13 units × 2 languages, 132 catalogue leaves, 14 matched previews');
 require('node:child_process').execFileSync(process.execPath,[path.join(src,'migrate-exhibition.cjs'),root],{stdio:'inherit'});
+// Apply the original artwork-derived gold foil surface after the exhibition migration.
+require('node:child_process').execFileSync('python3',[path.join(src,'gold-material.py'),root],{stdio:'inherit'});
