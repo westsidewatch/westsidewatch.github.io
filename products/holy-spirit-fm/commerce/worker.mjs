@@ -1,3 +1,4 @@
+import {hostedMethods,hostedReady,createHosted,verifyHosted,verifyStripeEvent} from './hosted.mjs';
 import {customers,saveCustomer,mailReady,notificationList,queueReminder,sendNotification} from './customers.mjs';
 import {blankTax,readTax,saveTax,taxQuote,receipt,financeReport} from './finance.mjs';
 import {defaultSettings,readSettings,saveSettings,publicSettings,applyPricing} from './settings.mjs';
@@ -22,8 +23,9 @@ const payReady=e=>configured(e)&&e.ORDER_PAYMENT_ENABLED==='1';
 function channels(e,order){
  return METHODS.map(m=>({...m,enabled:!!(payReady(e)&&(
  m.id==='interac'&&e.ORDER_INTERAC_ENABLED==='1'&&safe(e.ORDER_TRANSFER_RECIPIENT,160)&&safe(e.ORDER_TRANSFER_NAME,160)||
+ m.type==='hosted'&&hostedReady(e,m.id)||
  m.id==='cash'&&e.ORDER_CASH_ENABLED==='1'&&safe(e.ORDER_PICKUP_INSTRUCTIONS,300)&&(!order||order.delivery==='pickup')
- )),implemented:m.type==='manual'}));
+ )),implemented:true,provider:m.type==='hosted'?(m.id==='paypal'?'paypal':'stripe'):m.provider}));
 }
 const methodEnabled=(e,id,o)=>channels(e,o).some(m=>m.id===id&&m.enabled);
 
@@ -36,9 +38,9 @@ const open=e=>configured(e)&&e.ORDER_OPEN==='1'&&(e.ORDER_SETTINGS_ENABLED==='1'
 async function body(r){if(!r.headers.get('content-type')?.includes('application/json'))fail(415,'json_required');const s=await r.text();if(s.length>8192)fail(413,'too_large');try{const v=JSON.parse(s);if(!v||typeof v!=='object'||Array.isArray(v))fail(400,'invalid_json');return v}catch{fail(400,'invalid_json')}}
 async function admin(r,e){if(!eq(await hash(bearer(r)),await hash(e.ORDER_ADMIN_TOKEN||'')))fail(401,'unauthorized')}
 async function customer(r,db){const t=bearer(r);if(!/^[a-f0-9]{64}$/.test(t))fail(401,'unauthorized');const o=await db.prepare('SELECT * FROM orders WHERE token_hash=?').bind(await hash(t)).first();if(!o)fail(404,'not_found');return o}
-const publicOrder=o=>({id:o.id,created_at:o.created_at,quantity:o.quantity,inventory_mode:o.inventory_mode,inventory_state:o.inventory_state,cart:o.cart_snapshot?JSON.parse(o.cart_snapshot):null,receipt_available:!!(o.tax_snapshot&&o.paid_at&&['paid','fulfilled'].includes(o.state)),delivery:o.delivery,state:o.state,subtotal:o.subtotal,tax:o.tax,shipping:o.shipping,total:o.total,delivery_note:o.delivery_note,quote_terms:o.quote_terms,payment_method:o.payment_method,shipping_service:o.shipping_service,shipping_confirmed:o.shipping_confirmed===1,shipping_tracking:o.shipping_tracking,shipping_carrier:o.shipping_carrier,shipped_at:o.shipped_at,paid_at:o.paid_at,fulfilled_at:o.fulfilled_at});
+const publicOrder=o=>({id:o.id,created_at:o.created_at,quantity:o.quantity,inventory_mode:o.inventory_mode,inventory_state:o.inventory_state,cart:o.cart_snapshot?JSON.parse(o.cart_snapshot):null,receipt_available:!!(o.tax_snapshot&&o.paid_at&&['paid','fulfilled'].includes(o.state)),delivery:o.delivery,state:o.state,subtotal:o.subtotal,tax:o.tax,shipping:o.shipping,total:o.total,delivery_note:o.delivery_note,quote_terms:o.quote_terms,payment_method:o.payment_method,checkout_state:o.checkout_state,actual_payment_method:o.actual_payment_method,shipping_service:o.shipping_service,shipping_confirmed:o.shipping_confirmed===1,shipping_tracking:o.shipping_tracking,shipping_carrier:o.shipping_carrier,shipped_at:o.shipped_at,paid_at:o.paid_at,fulfilled_at:o.fulfilled_at});
 async function change(db,sql,args){const x=await db.prepare(sql).bind(...args).run();if(x.meta.changes!==1)fail(409,'state_conflict')}
-export async function api(r,e,{verifyCaptcha,mailFetch}={}){
+export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
  const u=new URL(r.url),p=u.pathname,db=e.ORDERS_DB;
  try{
   // Only a separately provisioned master switch can make persisted rules operational.
@@ -125,6 +127,26 @@ export async function api(r,e,{verifyCaptcha,mailFetch}={}){
    }catch(x){if(['invalid_batch','invalid_receipt','invalid_adjustment'].includes(x.message))fail(400,x.message);if(x.message==='batch_conflict')fail(409,x.message);throw x}
    fail(404,'not_found');
   }
+  const settleHosted=async(o,capture=false)=>{
+   let v;try{v=await verifyHosted(e,o,{capture,fetcher:paymentFetch||fetch})}catch(x){fail(409,x.message)}
+   if(!v.paid)return {state:'accepted',paid:false};
+   if(['paid','fulfilled'].includes(o.state)){
+    if(o.payment_ref!==v.ref)fail(409,'payment_mismatch');return {state:o.state,paid:true};
+   }
+   const fee=v.settlement_ref&&v.fee!==null&&v.net!==null?v.fee:null;
+   await change(db,"UPDATE orders SET state='paid',payment_ref=?,paid_at=?,actual_payment_method=?,actual_fee_cents=?,actual_net_cents=?,settlement_reference=?,settled_at=? WHERE id=? AND state='accepted' AND checkout_id=? AND total=? AND payment_method=?",[v.ref,new Date().toISOString(),v.actual_method,fee,fee===null?null:v.net,fee===null?null:v.settlement_ref,fee===null?null:new Date().toISOString(),o.id,o.checkout_id,o.total,o.payment_method]);return {state:'paid',paid:true}
+  };
+  if(p==='/api/commerce/webhook/stripe'&&r.method==='POST'){
+   if(!db||!e.STRIPE_WEBHOOK_SECRET)fail(503,'provider_not_connected');
+   const raw=await r.text(),event=await verifyStripeEvent(raw,r.headers.get('stripe-signature'),e.STRIPE_WEBHOOK_SECRET);
+   if(!event||event.livemode!==true)fail(400,'invalid_signature');
+   if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type))return json({ignored:true});
+   const sid=event.data?.object?.id;
+   if(typeof sid!=='string'||!sid.startsWith('cs_live_'))fail(400,'invalid_event');
+   const o=await db.prepare("SELECT * FROM orders WHERE checkout_provider='stripe' AND checkout_id=?").bind(sid).first();
+   if(!o)fail(503,'checkout_not_found');
+   return json(await settleHosted(o));
+  }
   if(!configured(e))fail(503,'not_configured');
   if(r.method==='POST'&&r.headers.get('origin')!==u.origin)fail(403,'origin');
   if(p==='/api/commerce/cart/price'&&r.method==='POST'){
@@ -180,6 +202,7 @@ export async function api(r,e,{verifyCaptcha,mailFetch}={}){
   }
   if(p==='/api/commerce/payment-instructions'&&r.method==='GET'){
    const o=await customer(r,db);if(!methodEnabled(e,o.payment_method,o)||!['accepted','reported'].includes(o.state))fail(409,'payment_unavailable');
+   if(hostedMethods.includes(o.payment_method))return json({method:o.payment_method,hosted:true,total:o.total,currency:'CAD'});
    if(o.payment_method==='cash')return json({method:'cash',instructions:e.ORDER_PICKUP_INSTRUCTIONS,total:o.total,currency:'CAD',memo:o.id});
    return json({method:'interac',recipient:e.ORDER_TRANSFER_RECIPIENT,recipient_name:e.ORDER_TRANSFER_NAME,total:o.total,currency:'CAD',memo:o.id})
   }
@@ -187,12 +210,29 @@ export async function api(r,e,{verifyCaptcha,mailFetch}={}){
    const o=await customer(r,db),v=await body(r);if(v.sent!==true||o.payment_method!=='interac'||!methodEnabled(e,'interac',o))fail(400,'confirm_transfer_sent');
    await change(db,"UPDATE orders SET state='reported' WHERE id=? AND state='accepted'",[o.id]);return json({state:'reported'})
   }
-  // Provider adapters are deliberately not connected. Never accept browser success as proof of funds.
   if(p==='/api/commerce/checkout'&&r.method==='POST'){
-   await customer(r,db);const v=await body(r);if(!METHODS.some(m=>m.id===v.method&&m.type==='hosted'))fail(400,'invalid_method');fail(503,'provider_not_connected')
+   const o=await customer(r,db),v=await body(r);
+   if(!hostedMethods.includes(v.method))fail(400,'invalid_method');
+   if(!payReady(e)||!hostedReady(e,v.method))fail(503,'provider_not_connected');
+   if(o.state!=='accepted'||o.payment_method!==v.method||o.shipping_confirmed!==1)fail(409,'checkout_state');
+   if(o.checkout_state==='ready')return json({url:o.checkout_url,provider:o.checkout_provider});
+   if(o.checkout_state!=='none')fail(409,'checkout_requires_review');
+   await change(db,"UPDATE orders SET checkout_state='creating' WHERE id=? AND state='accepted' AND checkout_state='none'",[o.id]);
+   let s;try{s=await createHosted(e,o,paymentFetch||fetch)}catch{
+    await change(db,"UPDATE orders SET checkout_state='uncertain' WHERE id=? AND checkout_state='creating'",[o.id]);fail(502,'checkout_requires_review')
+   }
+   await change(db,"UPDATE orders SET checkout_state='ready',checkout_id=?,checkout_url=?,checkout_provider=? WHERE id=? AND checkout_state='creating'",[s.id,s.url,s.provider,o.id]);return json({url:s.url,provider:s.provider})
+  }
+  if(p==='/api/commerce/checkout/verify'&&r.method==='POST'){
+   const o=await customer(r,db),v=await body(r);if(!hostedMethods.includes(o.payment_method)||o.checkout_state!=='ready'||!['accepted','paid','fulfilled'].includes(o.state))fail(409,'checkout_state');
+   return json(await settleHosted(o,v.capture===true&&o.state==='accepted'));
+  }
+  if(p==='/api/commerce/admin/checkout/verify'&&r.method==='POST'){
+   await admin(r,e);const v=await body(r),o=await db.prepare('SELECT * FROM orders WHERE id=?').bind(v.id).first();if(!o||o.checkout_state!=='ready'||!['accepted','paid','fulfilled'].includes(o.state))fail(409,'checkout_state');
+   return json(await settleHosted(o,false));
   }
   if(p==='/api/commerce/admin/orders'&&r.method==='GET'){
-   await admin(r,e);const x=await db.prepare('SELECT id,created_at,name,email,quantity,delivery,locale,state,subtotal,tax,shipping,total,delivery_note,quote_terms,payment_method,payment_ref,paid_at,accepted_at,fulfilled_at,actual_fee_cents,actual_net_cents,settlement_reference,settled_at,shipping_address,shipping_service,shipping_confirmed,shipping_snapshot,cart_snapshot,tax_snapshot,quoted_at,cogs_cents,cogs_reference,inventory_mode,inventory_state,shipping_carrier,shipping_tracking,actual_shipping_cents,shipped_at FROM orders ORDER BY created_at DESC LIMIT 200').all();return json({orders:x.results})
+   await admin(r,e);const x=await db.prepare('SELECT id,created_at,name,email,quantity,delivery,locale,state,subtotal,tax,shipping,total,delivery_note,quote_terms,payment_method,actual_payment_method,checkout_state,checkout_provider,payment_ref,paid_at,accepted_at,fulfilled_at,actual_fee_cents,actual_net_cents,settlement_reference,settled_at,shipping_address,shipping_service,shipping_confirmed,shipping_snapshot,cart_snapshot,tax_snapshot,quoted_at,cogs_cents,cogs_reference,inventory_mode,inventory_state,shipping_carrier,shipping_tracking,actual_shipping_cents,shipped_at FROM orders ORDER BY created_at DESC LIMIT 200').all();return json({orders:x.results})
   }
   if(p==='/api/commerce/admin/shipping-quote'&&r.method==='POST'){
    await admin(r,e);const v=await body(r);const o=await db.prepare('SELECT * FROM orders WHERE id=?').bind(v.id).first();if(!o||o.state!=='requested')fail(409,'state_conflict');

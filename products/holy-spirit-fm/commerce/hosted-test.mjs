@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';import {verifyStripeEvent,hostedReady,verifyHosted} from './hosted.mjs';
+const raw=JSON.stringify({type:'checkout.session.completed',livemode:true}),ts=String(Math.floor(Date.now()/1000)),secret='whsec_mock',enc=new TextEncoder();
+const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+const sig=Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode(ts+'.'+raw))),x=>x.toString(16).padStart(2,'0')).join('');
+assert.equal((await verifyStripeEvent(raw,'t='+ts+',v1='+sig,secret)).type,'checkout.session.completed');
+assert.equal(await verifyStripeEvent(raw+' ','t='+ts+',v1='+sig,secret),null);
+assert.equal(await verifyStripeEvent(raw,'t='+ts+',v1='+sig,secret,Date.now()+301000),null);
+assert.equal(hostedReady({},'card'),false);
+const env={ORDER_HOSTED_ENABLED:'1',ORDER_HOSTED_TERMS_VERIFIED:'1',ORDER_HOSTED_DATA_APPROVED:'1',ORDER_PAYPAL_ENABLED:'1',PAYPAL_CLIENT_ID:'mock',PAYPAL_CLIENT_SECRET:'mock',PAYPAL_MERCHANT_ID:'M1'};
+const o={id:'HSFM-test',checkout_id:'PAYPALTEST',payment_method:'paypal',total:1000};
+const response={id:'PAYPALTEST',intent:'CAPTURE',status:'COMPLETED',purchase_units:[{reference_id:o.id,custom_id:o.id,amount:{currency_code:'CAD',value:'10.00'},payee:{merchant_id:'M1'},payments:{captures:[{id:'CAPTURETEST',status:'COMPLETED',amount:{currency_code:'CAD',value:'10.00'}}]}}]};
+const f=async url=>Response.json(url.includes('/oauth2/')?{access_token:'mock'}:response);
+assert.equal((await verifyHosted(env,o,{fetcher:f})).ref,'paypal:CAPTURETEST');
+response.purchase_units[0].payee.merchant_id='WRONG';
+await assert.rejects(()=>verifyHosted(env,o,{fetcher:f}),/payment_mismatch/);
+console.log('PASS: signed webhook, replay window, tampered signature, PayPal amount and merchant verification');

@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS orders (
  delivery TEXT NOT NULL CHECK(delivery IN ('pickup','shipping')), locale TEXT NOT NULL CHECK(locale IN ('zh','en')),
  state TEXT NOT NULL DEFAULT 'requested' CHECK(state IN ('requested','quoted','accepted','reported','paid','fulfilled','cancelled')),
  subtotal INTEGER, tax INTEGER, shipping INTEGER, total INTEGER, delivery_note TEXT, quote_terms TEXT,
+ checkout_state TEXT NOT NULL DEFAULT 'none' CHECK(checkout_state IN ('none','creating','ready','uncertain')), checkout_id TEXT, checkout_url TEXT, checkout_provider TEXT, actual_payment_method TEXT,
  payment_method TEXT CHECK(payment_method IN ('interac','card','apple_pay','google_pay','paypal','wechat_pay','alipay','cash')), payment_ref TEXT, paid_at TEXT, fulfilled_at TEXT,
  actual_fee_cents INTEGER CHECK(actual_fee_cents>=0), actual_net_cents INTEGER CHECK(actual_net_cents>=0), settlement_reference TEXT, settled_at TEXT,
  inventory_mode TEXT NOT NULL DEFAULT 'off' CHECK(inventory_mode IN ('off','preorder','stock')), inventory_state TEXT NOT NULL DEFAULT 'unallocated' CHECK(inventory_state IN ('unallocated','reserved','consumed','released')), tax_snapshot TEXT, quoted_at TEXT, cogs_cents INTEGER CHECK(cogs_cents>=0), cogs_reference TEXT, accepted_at TEXT, cart_snapshot TEXT, shipping_address TEXT, shipping_service TEXT CHECK(shipping_service IN ('pickup','lettermail','tracked','courier')), shipping_confirmed INTEGER NOT NULL DEFAULT 0 CHECK(shipping_confirmed IN (0,1)), shipping_snapshot TEXT, carrier_rate_cache TEXT, shipping_carrier TEXT, shipping_tracking TEXT, actual_shipping_cents INTEGER CHECK(actual_shipping_cents>=0), shipped_at TEXT
@@ -91,3 +92,5 @@ CREATE TRIGGER IF NOT EXISTS notification_dispatch AFTER UPDATE OF shipped_at ON
 WHEN OLD.shipped_at IS NULL AND NEW.shipped_at IS NOT NULL BEGIN
  INSERT OR IGNORE INTO notification_outbox(id,order_id,kind,created_at) VALUES(NEW.id||':shipped',NEW.id,'shipped',NEW.shipped_at);
 END;
+
+CREATE UNIQUE INDEX IF NOT EXISTS checkout_id_unique ON orders(checkout_provider,checkout_id) WHERE checkout_id IS NOT NULL;

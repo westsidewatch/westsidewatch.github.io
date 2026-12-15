@@ -158,5 +158,18 @@ let sends15=0;const send15=async(id)=>api(new Request('https://demo.example.inva
 assert.equal((await (await send15(fo14.id+':receipt')).json()).state,'accepted_by_provider');
 assert.equal((await send15(fo14.id+':receipt')).status,409);assert.equal(sends15,1);
 assert.equal((await (await send15(fo14.id+':requested')).json()).state,'suppressed');assert.equal(sends15,1);
+const hp16={...env,ORDER_HOSTED_ENABLED:'1',ORDER_HOSTED_TERMS_VERIFIED:'1',ORDER_HOSTED_DATA_APPROVED:'1',ORDER_STRIPE_ENABLED:'1',STRIPE_SECRET_KEY:'sk_live_mock',STRIPE_WEBHOOK_SECRET:'whsec_mock'},ht16='4'.repeat(64);
+const [hs16,ho16]=await call('orders',{...order,token:ht16},'',hp16);assert.equal(hs16,201);
+assert.equal((await call('admin/quote',{id:ho16.id,subtotal:1000,tax:0,shipping:0,delivery_note:'Test',quote_terms:'Test'},ak,hp16))[0],200);
+assert.equal((await call('accept',{accepted:true,total:1000,method:'card'},ht16,hp16))[0],200);
+let creates16=0,paid16=false;
+const mock16=async(url,opt)=>{
+ if(opt.method==='POST'){creates16++;assert.equal(opt.body.get('line_items[0][price_data][unit_amount]'),'1000');return Response.json({id:'cs_live_mock',livemode:true,url:'https://checkout.stripe.com/c/pay/mock'})}
+ return Response.json({id:'cs_live_mock',livemode:true,mode:'payment',client_reference_id:ho16.id,metadata:{order_id:ho16.id},currency:'cad',amount_total:1000,payment_status:paid16?'paid':'unpaid',status:paid16?'complete':'open',payment_intent:{id:'pi_mock',livemode:true,status:'succeeded',amount_received:1000,currency:'cad',metadata:{order_id:ho16.id},latest_charge:{id:'ch_mock',paid:true,captured:true,refunded:false,amount_refunded:0,disputed:false,amount:1000,currency:'cad',payment_method_details:{type:'card'},balance_transaction:{id:'txn_mock',currency:'cad',amount:1000,fee:60,net:940}}}})
+};
+const hcall16=async(p,v)=>{const r=await api(new Request('https://demo.example.invalid/api/commerce/'+p,{method:'POST',headers:{'content-type':'application/json',origin:'https://demo.example.invalid',authorization:'Bearer '+ht16},body:JSON.stringify(v)}),hp16,{paymentFetch:mock16});return [r.status,await r.json()]};
+assert.equal((await hcall16('checkout',{method:'card'}))[0],200);assert.equal((await hcall16('checkout',{method:'card'}))[0],200);assert.equal(creates16,1);
+assert.equal((await hcall16('checkout/verify',{}))[1].paid,false);paid16=true;
+assert.equal((await hcall16('checkout/verify',{}))[1].paid,true);assert.equal((await call('status',undefined,ht16,hp16))[1].state,'paid');assert.equal((await hcall16('checkout/verify',{}))[1].paid,true);
 Date.now=()=>Date.parse('2026-12-20T05:00:00Z');assert.equal((await call('orders',{...order,token:other}))[0],409);Date.now=fakeNow;
 console.log('PASS: configuration fail-closed, CAPTCHA, CSRF, idempotency, private lookup, admin authentication, quote acceptance, bank receipt verification, fulfilment and Toronto cutoff');

@@ -435,5 +435,25 @@
     "domain_verified": false,
     "local_daily_attempt_cap": 90,
     "local_monthly_attempt_cap": 2700
+  },
+  "hosted": {
+    "enabled": false,
+    "terms_verified": false,
+    "data_processing_approved": false,
+    "stripe": {
+      "enabled": false,
+      "secret": "",
+      "webhook_secret": "",
+      "apple_pay": false,
+      "google_pay": false,
+      "alipay": false,
+      "wechat_pay": false
+    },
+    "paypal": {
+      "enabled": false,
+      "client_id": "",
+      "client_secret": "",
+      "merchant_id": ""
+    }
   }
 }
