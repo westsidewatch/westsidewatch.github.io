@@ -54,6 +54,8 @@ jobs:
           curl -fL --retry 3 'https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf' -o /tmp/Cinzel.ttf
           python3 products/holy-spirit-fm/editorial/en-imprints/compose.py
           python3 products/holy-spirit-fm/editorial/en-imprints/publish.py
+      - name: Activate exact approved Lingxi R02 fourteen-leaf artwork
+        run: python3 products/holy-spirit-fm/editorial/lingxi-r02/publish.py
       - name: Install Chromium
         timeout-minutes: 4
         run: |
@@ -222,6 +224,16 @@ jobs:
                 echo "All ten bilingual front imprints verified live"
               fi
               echo "Canonical production verified: ten first-volume bookmarks; four independent GC-R07 E10 shares and shared unlettered artwork"
+              fi
+              if [ -f dist/images/leaves/lingxi-r02-manifest.json ]; then
+                for id in 008 010 024 025 033 020 034 027 035 031 001 003 018 023; do
+                  asset="images/leaves/bm$id.webp"
+                  curl --retry 3 -fsSL -H 'Cache-Control: no-cache' "$origin/$asset?commit=$(git rev-parse HEAD)" -o /tmp/lingxi-live.webp
+                  cmp "dist/$asset" /tmp/lingxi-live.webp
+                done
+                curl --retry 3 -fsSL -H 'Cache-Control: no-cache' "$origin/images/leaves/lingxi-r02-manifest.json?commit=$(git rev-parse HEAD)" -o /tmp/lingxi-live-manifest.json
+                cmp dist/images/leaves/lingxi-r02-manifest.json /tmp/lingxi-live-manifest.json
+                echo "All fourteen Lingxi R02 leaves verified live, including A Perfect Match"
               fi
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
