@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS orders (
  state TEXT NOT NULL DEFAULT 'requested' CHECK(state IN ('requested','quoted','accepted','reported','paid','fulfilled','cancelled')),
  subtotal INTEGER, tax INTEGER, shipping INTEGER, total INTEGER, delivery_note TEXT, quote_terms TEXT,
  payment_method TEXT CHECK(payment_method IN ('interac','card','apple_pay','google_pay','paypal','wechat_pay','alipay','cash')), payment_ref TEXT, paid_at TEXT, fulfilled_at TEXT,
- actual_fee_cents INTEGER CHECK(actual_fee_cents>=0), actual_net_cents INTEGER CHECK(actual_net_cents>=0), settlement_reference TEXT, settled_at TEXT
+ actual_fee_cents INTEGER CHECK(actual_fee_cents>=0), actual_net_cents INTEGER CHECK(actual_net_cents>=0), settlement_reference TEXT, settled_at TEXT,
+ shipping_address TEXT, shipping_service TEXT CHECK(shipping_service IN ('pickup','lettermail','tracked','courier')), shipping_confirmed INTEGER NOT NULL DEFAULT 0 CHECK(shipping_confirmed IN (0,1)), shipping_snapshot TEXT, shipping_carrier TEXT, shipping_tracking TEXT, actual_shipping_cents INTEGER CHECK(actual_shipping_cents>=0), shipped_at TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS unique_payment_reference ON orders(payment_ref) WHERE payment_ref IS NOT NULL;
 CREATE INDEX IF NOT EXISTS orders_created ON orders(created_at DESC);

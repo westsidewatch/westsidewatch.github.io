@@ -2,3 +2,5 @@
 .payment-methods{border:1px solid var(--gold);padding:12px;margin:16px 0}.payment-choice{display:flex;align-items:center;gap:10px;border-bottom:1px solid #b89b6355;padding:12px 4px;min-height:44px}.payment-choice input{width:18px;min-height:18px}.payment-choice small{margin-left:auto;color:#697069}.payment-admin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.payment-admin article{border:1px solid var(--gold);padding:14px}.payment-admin h3{margin-top:0}.payment-admin input[readonly]{background:#e7e3d7}@media(max-width:500px){.payment-admin{grid-template-columns:1fr}.payment-choice{flex-wrap:wrap}.payment-choice small{margin-left:0}}
 
 #fee-lab .fields{margin:20px 0}#fee-result{border-top:1px solid var(--gold);margin-top:14px}#fee-result:empty{display:none}#fee-result dl{font-variant-numeric:tabular-nums}
+
+[hidden]{display:none!important}#shipping-fields,#shipping-lab{margin-top:16px}#shipping-fields{border:1px solid var(--gold);padding:12px}#shipping-result:empty{display:none}#shipping-result{margin-top:12px}

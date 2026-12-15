@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';import {letterRate,shippingOptions,blankShipping,providerQuote} from './shipping.mjs';
+assert.equal(letterRate(30,200,100,5,true).postage_cents,144);assert.equal(letterRate(50,245,156,5,true).postage_cents,175);assert.equal(letterRate(50,245,156,5,false).postage_cents,261);
+for(const [g,c] of [[100,261],[101,429],[200,429],[201,598],[300,598],[301,685],[400,685],[401,736],[500,736]])assert.equal(letterRate(g,380,270,20).postage_cents,c);
+assert.equal(letterRate(501,380,270,20),null);assert.equal(letterRate(30,381,270,20),null);assert.equal(letterRate(30,380,270,20.1),null);assert.equal(letterRate(30,139,90,1),null);assert.equal(letterRate(30,150,150,3,true).postage_cents,261);
+const q={quantity:1,country:'CA',postal_code:'M5V 2T6',subtotal_cents:1500};const now=Date.parse('2026-12-15T12:00:00Z');
+assert.equal(shippingOptions(q,blankShipping(),now).options.length,0);
+const s={...blankShipping(),enabled:true,verified_until:'2026-12-31T00:00:00Z',unit_weight_g:30,packaging_cents:0,profiles:[{id:'test',verified:true,capacity:1,tare_g:20,max_packed_weight_g:50,length_mm:200,width_mm:100,thickness_mm:5,standard_approved:true}]};
+assert.equal(shippingOptions(q,s,now).options[0].shipping_cents,175);
+assert.equal(shippingOptions({...q,quantity:2},s,now).options.length,0);
+assert.equal(shippingOptions({...q,country:'US'},s,now).options.length,0);
+assert.equal(shippingOptions(q,{...s,verified_until:'2026-12-14'},now).options.length,0);
+assert.equal(shippingOptions(q,{...s,free_over_cents:1000},now).options[0].shipping_cents,0);
+assert.equal(providerQuote().reason,'provider_not_connected');
+console.log('PASS: Canada Post tariff boundaries, dimension and verified package gates, domestic scope, expired rates, free shipping and disabled carrier adapters');

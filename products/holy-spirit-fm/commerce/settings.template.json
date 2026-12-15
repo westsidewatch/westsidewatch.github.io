@@ -221,5 +221,113 @@
     "refund_policy": ""
   },
   "orders_enabled": false,
-  "email_enabled": false
+  "email_enabled": false,
+  "shipping": {
+    "enabled": false,
+    "verified_until": "",
+    "unit_weight_g": null,
+    "unit_thickness_mm": null,
+    "bookmark_width_mm": 50,
+    "bookmark_length_mm": 150,
+    "bookmarks_per_set": 10,
+    "profiles": [],
+    "rates": {
+      "verified_on": "2026-12-15",
+      "source": "https://www.canadapost-postescanada.ca/cpc/en/support/articles/lettermail/pricing.page",
+      "standard": [
+        [
+          30,
+          144
+        ],
+        [
+          50,
+          175
+        ]
+      ],
+      "other": [
+        [
+          100,
+          261
+        ],
+        [
+          200,
+          429
+        ],
+        [
+          300,
+          598
+        ],
+        [
+          400,
+          685
+        ],
+        [
+          500,
+          736
+        ]
+      ]
+    },
+    "packaging_cents": null,
+    "free_over_cents": null,
+    "origin_postal": "",
+    "origin_address": "",
+    "providers": {
+      "canada_post": {
+        "enabled": false,
+        "merchant_account": "",
+        "credentials_configured": false
+      },
+      "shippo": {
+        "enabled": false,
+        "merchant_account": "",
+        "credentials_configured": false
+      },
+      "easypost": {
+        "enabled": false,
+        "merchant_account": "",
+        "credentials_configured": false
+      },
+      "shipstation": {
+        "enabled": false,
+        "merchant_account": "",
+        "credentials_configured": false
+      },
+      "ups": {
+        "enabled": false,
+        "merchant_account": "",
+        "credentials_configured": false
+      },
+      "fedex": {
+        "enabled": false,
+        "merchant_account": "",
+        "credentials_configured": false
+      },
+      "purolator": {
+        "enabled": false,
+        "merchant_account": "",
+        "credentials_configured": false
+      },
+      "dhl": {
+        "enabled": false,
+        "merchant_account": "",
+        "credentials_configured": false
+      },
+      "canpar": {
+        "enabled": false,
+        "merchant_account": "",
+        "credentials_configured": false
+      }
+    },
+    "profile_template": {
+      "id": "",
+      "capacity": null,
+      "tare_g": null,
+      "max_packed_weight_g": null,
+      "length_mm": null,
+      "width_mm": null,
+      "thickness_mm": null,
+      "standard_approved": false,
+      "verified": false
+    }
+  }
 }

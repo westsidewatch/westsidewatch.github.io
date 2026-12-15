@@ -17,6 +17,7 @@ jobs:
         run: |
           node --check products/holy-spirit-fm/commerce/commerce.js
           node products/holy-spirit-fm/commerce/fees-test.mjs
+          node products/holy-spirit-fm/commerce/shipping-test.mjs
           node --experimental-sqlite products/holy-spirit-fm/commerce/test.mjs
           node products/holy-spirit-fm/commerce/build.mjs commerce-preview
       - uses: actions/upload-artifact@v4

@@ -1,3 +1,4 @@
+import {shippingOptions,postal,providerQuote} from './shipping.mjs';
 import {reconcileSettlement} from './fees.mjs';
 const DEADLINE=Date.parse('2026-12-20T05:00:00Z'),enc=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -19,11 +20,14 @@ function channels(e,order){
 }
 const methodEnabled=(e,id,o)=>channels(e,o).some(m=>m.id===id&&m.enabled);
 
+const shippingSettings=e=>{try{return JSON.parse(e.ORDER_SHIPPING_CONFIG||'{}')}catch{return {}}};
+const services=['lettermail','tracked','courier'];
+function destination(a){return a&&typeof a==='object'&&!Array.isArray(a)&&safe(a.street,180)&&safe(a.city,100)&&safe(a.region,100)&&/^[A-Z]{2}$/.test(a.country||'')&&safe(a.postal_code,24)&&(a.country!=='CA'||postal(a.postal_code))}
 const open=e=>configured(e)&&e.ORDER_OPEN==='1'&&Date.now()<DEADLINE;
 async function body(r){if(!r.headers.get('content-type')?.includes('application/json'))fail(415,'json_required');const s=await r.text();if(s.length>8192)fail(413,'too_large');try{const v=JSON.parse(s);if(!v||typeof v!=='object'||Array.isArray(v))fail(400,'invalid_json');return v}catch{fail(400,'invalid_json')}}
 async function admin(r,e){if(!eq(await hash(bearer(r)),await hash(e.ORDER_ADMIN_TOKEN||'')))fail(401,'unauthorized')}
 async function customer(r,db){const t=bearer(r);if(!/^[a-f0-9]{64}$/.test(t))fail(401,'unauthorized');const o=await db.prepare('SELECT * FROM orders WHERE token_hash=?').bind(await hash(t)).first();if(!o)fail(404,'not_found');return o}
-const publicOrder=o=>({id:o.id,created_at:o.created_at,quantity:o.quantity,delivery:o.delivery,state:o.state,subtotal:o.subtotal,tax:o.tax,shipping:o.shipping,total:o.total,delivery_note:o.delivery_note,quote_terms:o.quote_terms,payment_method:o.payment_method,paid_at:o.paid_at,fulfilled_at:o.fulfilled_at});
+const publicOrder=o=>({id:o.id,created_at:o.created_at,quantity:o.quantity,delivery:o.delivery,state:o.state,subtotal:o.subtotal,tax:o.tax,shipping:o.shipping,total:o.total,delivery_note:o.delivery_note,quote_terms:o.quote_terms,payment_method:o.payment_method,shipping_service:o.shipping_service,shipping_confirmed:o.shipping_confirmed===1,shipping_tracking:o.shipping_tracking,shipping_carrier:o.shipping_carrier,shipped_at:o.shipped_at,paid_at:o.paid_at,fulfilled_at:o.fulfilled_at});
 async function change(db,sql,args){const x=await db.prepare(sql).bind(...args).run();if(x.meta.changes!==1)fail(409,'state_conflict')}
 export async function api(r,e,{verifyCaptcha}={}){
  const u=new URL(r.url),p=u.pathname,db=e.ORDERS_DB;
@@ -31,21 +35,28 @@ export async function api(r,e,{verifyCaptcha}={}){
   if(p==='/api/commerce/config'&&r.method==='GET')return json({open:open(e),payments:channels(e).some(m=>m.enabled),methods:channels(e),deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
   if(!configured(e))fail(503,'not_configured');
   if(r.method==='POST'&&r.headers.get('origin')!==u.origin)fail(403,'origin');
+  if(p==='/api/commerce/shipping/quote'&&r.method==='POST'){
+   const v=await body(r);if(!open(e))fail(409,'closed');
+   return json(shippingOptions({quantity:v.quantity,country:v.country,postal_code:v.postal_code},shippingSettings(e)))
+  }
+  if(p==='/api/commerce/shipping/providers'&&r.method==='POST'){await admin(r,e);return json(providerQuote())}
   if(p==='/api/commerce/orders'&&r.method==='POST'){
    if(!open(e))fail(409,'closed');const v=await body(r);
    if(!safe(v.name,100)||!safe(v.email,254)||!/^\S+@\S+\.\S+$/.test(v.email)||!Number.isInteger(v.quantity)||v.quantity<1||v.quantity>10000||!['pickup','shipping'].includes(v.delivery)||!['en','zh'].includes(v.locale)||v.consent!==true||v.website||!/^([a-f0-9]{64})$/.test(v.token||''))fail(400,'invalid_order');
+   if(v.delivery==='shipping'&&(!destination(v.address)||!services.includes(v.shipping_service)))fail(400,'shipping_address_or_service_required');
+   const address=v.delivery==='shipping'?JSON.stringify({street:v.address.street.trim(),city:v.address.city.trim(),region:v.address.region.trim(),country:v.address.country,postal_code:v.address.postal_code.trim().toUpperCase()}):null;
    const digest=await hash(v.token);const existing=await db.prepare('SELECT * FROM orders WHERE token_hash=?').bind(digest).first();if(existing)return json(publicOrder(existing));
    let ok=false;if(verifyCaptcha)ok=await verifyCaptcha(v.captcha);else if(safe(v.captcha,2048)){const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:e.TURNSTILE_SECRET_KEY,response:v.captcha})});const result=await response.json();ok=result.success===true&&result.hostname===u.hostname&&result.action==='preorder'}
    if(!ok)fail(400,'captcha_failed');
    const id='HSFM-'+crypto.randomUUID().toUpperCase();
-   await db.prepare('INSERT INTO orders(id,token_hash,created_at,name,email,quantity,delivery,locale) VALUES (?,?,?,?,?,?,?,?)').bind(id,digest,new Date().toISOString(),v.name.trim(),v.email.trim().toLowerCase(),v.quantity,v.delivery,v.locale).run();
+   await db.prepare('INSERT INTO orders(id,token_hash,created_at,name,email,quantity,delivery,locale,shipping_address,shipping_service) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(id,digest,new Date().toISOString(),v.name.trim(),v.email.trim().toLowerCase(),v.quantity,v.delivery,v.locale,address,v.delivery==='shipping'?v.shipping_service:'pickup').run();
    return json({id,state:'requested',quantity:v.quantity},201)
   }
   if(p==='/api/commerce/status'&&r.method==='GET'){const o=await customer(r,db);return json(publicOrder(o))}
   if(p==='/api/commerce/accept'&&r.method==='POST'){
    const o=await customer(r,db),v=await body(r);
-   if(v.accepted!==true||v.total!==o.total||!methodEnabled(e,v.method,o))fail(409,'quote_or_method_not_accepted');
-   await change(db,"UPDATE orders SET state='accepted',payment_method=? WHERE id=? AND state='quoted' AND total=?",[v.method,o.id,o.total]);
+   if(v.accepted!==true||v.total!==o.total||o.shipping_confirmed!==1||!methodEnabled(e,v.method,o))fail(409,'quote_or_method_not_accepted');
+   await change(db,"UPDATE orders SET state='accepted',payment_method=? WHERE id=? AND state='quoted' AND shipping_confirmed=1 AND total=?",[v.method,o.id,o.total]);
    return json({state:'accepted'})
   }
   if(p==='/api/commerce/payment-instructions'&&r.method==='GET'){
@@ -62,13 +73,37 @@ export async function api(r,e,{verifyCaptcha}={}){
    await customer(r,db);const v=await body(r);if(!METHODS.some(m=>m.id===v.method&&m.type==='hosted'))fail(400,'invalid_method');fail(503,'provider_not_connected')
   }
   if(p==='/api/commerce/admin/orders'&&r.method==='GET'){
-   await admin(r,e);const x=await db.prepare('SELECT id,created_at,name,email,quantity,delivery,locale,state,subtotal,tax,shipping,total,delivery_note,quote_terms,payment_method,payment_ref,paid_at,fulfilled_at,actual_fee_cents,actual_net_cents,settlement_reference,settled_at FROM orders ORDER BY created_at DESC LIMIT 200').all();return json({orders:x.results})
+   await admin(r,e);const x=await db.prepare('SELECT id,created_at,name,email,quantity,delivery,locale,state,subtotal,tax,shipping,total,delivery_note,quote_terms,payment_method,payment_ref,paid_at,fulfilled_at,actual_fee_cents,actual_net_cents,settlement_reference,settled_at,shipping_address,shipping_service,shipping_confirmed,shipping_snapshot,shipping_carrier,shipping_tracking,actual_shipping_cents,shipped_at FROM orders ORDER BY created_at DESC LIMIT 200').all();return json({orders:x.results})
+  }
+  if(p==='/api/commerce/admin/shipping-quote'&&r.method==='POST'){
+   await admin(r,e);const v=await body(r);const o=await db.prepare('SELECT * FROM orders WHERE id=?').bind(v.id).first();if(!o||o.state!=='requested')fail(409,'state_conflict');
+   if(o.delivery==='pickup')return json({options:[{id:'pickup',shipping_cents:0,currency:'CAD'}]});
+   const a=JSON.parse(o.shipping_address||'null');if(!destination(a))fail(409,'shipping_address_required');
+   return json(shippingOptions({quantity:o.quantity,country:a.country,postal_code:a.postal_code,subtotal_cents:v.subtotal},shippingSettings(e)))
+  }
+  if(p==='/api/commerce/shipping/change'&&r.method==='POST'){
+   const o=await customer(r,db),v=await body(r);if(o.delivery!=='shipping'||!services.includes(v.service))fail(400,'invalid_service');
+   await change(db,"UPDATE orders SET shipping_service=? WHERE id=? AND state='requested'",[v.service,o.id]);return json({state:'requested',shipping_service:v.service})
   }
   if(p==='/api/commerce/admin/quote'&&r.method==='POST'){
    await admin(r,e);const v=await body(r);
    if(!safe(v.id,60)||!safe(v.delivery_note,300)||!safe(v.quote_terms,800)||![v.subtotal,v.tax,v.shipping].every(n=>Number.isInteger(n)&&n>=0&&n<=100000000))fail(400,'invalid_quote');
-   const total=v.subtotal+v.tax+v.shipping;if(total<1||total>100000000)fail(400,'invalid_total');
-   await change(db,"UPDATE orders SET state='quoted',subtotal=?,tax=?,shipping=?,total=?,delivery_note=?,quote_terms=? WHERE id=? AND state='requested'",[v.subtotal,v.tax,v.shipping,total,v.delivery_note,v.quote_terms,v.id]);
+   const o=await db.prepare('SELECT * FROM orders WHERE id=?').bind(v.id).first();if(!o||o.state!=='requested')fail(409,'state_conflict');
+   let amount=0,snapshot={id:'pickup',shipping_cents:0,currency:'CAD'};
+   if(o.delivery==='shipping'){
+    const address=JSON.parse(o.shipping_address||'null');if(!destination(address))fail(409,'shipping_address_required');
+    if(o.shipping_service==='lettermail'){
+     const result=shippingOptions({quantity:o.quantity,country:address.country,postal_code:address.postal_code,subtotal_cents:v.subtotal},shippingSettings(e));
+     if(!result.options.length)fail(409,'lettermail_unavailable_choose_parcel');
+     snapshot=result.options[0];amount=snapshot.shipping_cents;
+    }else{
+     if(!['tracked','courier'].includes(o.shipping_service)||v.shipping_verified!==true||!safe(v.shipping_carrier,80)||!safe(v.shipping_reference,160))fail(409,'verified_carrier_quote_required');
+     amount=v.shipping;snapshot={id:o.shipping_service,shipping_cents:amount,currency:'CAD',carrier:v.shipping_carrier.trim(),reference:v.shipping_reference.trim()};
+    }
+   }
+   if(v.shipping!==amount)fail(409,'shipping_amount_changed');
+   const total=v.subtotal+v.tax+amount;if(total<1||total>100000000)fail(400,'invalid_total');
+   await change(db,"UPDATE orders SET state='quoted',subtotal=?,tax=?,shipping=?,total=?,delivery_note=?,quote_terms=?,shipping_confirmed=1,shipping_snapshot=? WHERE id=? AND state='requested'",[v.subtotal,v.tax,amount,total,v.delivery_note,v.quote_terms,JSON.stringify(snapshot),v.id]);
    return json({id:v.id,total,state:'quoted'})
   }
   if(p==='/api/commerce/admin/confirm-payment'&&r.method==='POST'){
@@ -85,8 +120,14 @@ export async function api(r,e,{verifyCaptcha}={}){
    await change(db,"UPDATE orders SET actual_fee_cents=?,actual_net_cents=?,settlement_reference=?,settled_at=? WHERE id=? AND state IN ('paid','fulfilled') AND settled_at IS NULL AND total=?",[v.fee,v.net,v.reference.trim(),new Date().toISOString(),v.id,o.total]);
    return json({state:'settled',currency:'CAD'})
   }
+  if(p==='/api/commerce/admin/dispatch'&&r.method==='POST'){
+   await admin(r,e);const v=await body(r);
+   const o=await db.prepare('SELECT * FROM orders WHERE id=?').bind(v.id).first();if(!o||o.delivery!=='shipping'||o.state!=='paid'||o.shipped_at)fail(409,'dispatch_state');
+   if(!safe(v.carrier,80)||!Number.isInteger(v.actual_cost)||v.actual_cost<0||v.actual_cost>100000000||v.verified!==true||(o.shipping_service!=='lettermail'&&!safe(v.tracking,160))||(v.tracking&&!safe(v.tracking,160)))fail(400,'dispatch_details');
+   await change(db,"UPDATE orders SET shipping_carrier=?,shipping_tracking=?,actual_shipping_cents=?,shipped_at=? WHERE id=? AND state='paid' AND shipped_at IS NULL",[v.carrier.trim(),v.tracking?.trim()||null,v.actual_cost,new Date().toISOString(),v.id]);return json({state:'shipped'})
+  }
   if(p==='/api/commerce/admin/fulfill'&&r.method==='POST'){
-   await admin(r,e);const v=await body(r);await change(db,"UPDATE orders SET state='fulfilled',fulfilled_at=? WHERE id=? AND state='paid'",[new Date().toISOString(),v.id]);return json({state:'fulfilled'})
+   await admin(r,e);const v=await body(r);await change(db,"UPDATE orders SET state='fulfilled',fulfilled_at=? WHERE id=? AND state='paid' AND (delivery='pickup' OR shipped_at IS NOT NULL)",[new Date().toISOString(),v.id]);return json({state:'fulfilled'})
   }
   if(p==='/api/commerce/admin/cancel'&&r.method==='POST'){
    await admin(r,e);const v=await body(r);await change(db,"UPDATE orders SET state='cancelled' WHERE id=? AND state IN ('requested','quoted')",[v.id]);return json({state:'cancelled'})
