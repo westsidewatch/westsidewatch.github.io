@@ -48,6 +48,12 @@ jobs:
           node --check dist/cross-gift.js
           node --check dist/design-book/book.js
           git rev-parse HEAD > dist/design-book/revision.txt
+      - name: Compose and activate ten English bookmark imprints
+        run: |
+          python3 -m pip install --break-system-packages Pillow numpy opencv-python-headless cairosvg fonttools
+          curl -fL --retry 3 'https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf' -o /tmp/Cinzel.ttf
+          python3 products/holy-spirit-fm/editorial/en-imprints/compose.py
+          python3 products/holy-spirit-fm/editorial/en-imprints/publish.py
       - name: Install Chromium
         timeout-minutes: 4
         run: |
@@ -102,6 +108,7 @@ jobs:
             fm-mobile.png
             design-book-*.png
             festive-*.png
+            imprint-preview/
       - name: Deploy standalone Cloudflare Pages project
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -193,7 +200,19 @@ jobs:
                     cmp "dist/images/festive/share-bp-1-$item-en.png" /tmp/share-en.png
                   done
                 fi
-                echo "Canonical production verified: ten first-volume bookmarks; four independent GC-R07 E10 shares and shared unlettered artwork"
+                if [ -f dist/images/festive/imprint-r02/manifest.json ]; then
+                for item in 01 02 03 04 05 06 07 08 09 10; do
+                  asset="images/festive/imprint-r02/bp-1-$item-front.png"
+                  curl --retry 3 -fsSL -H 'Cache-Control: no-cache' "$origin/$asset?commit=$(git rev-parse HEAD)" -o /tmp/imprint-live.png
+                  cmp "dist/$asset" /tmp/imprint-live.png
+                  for prefix in '' 'en/'; do
+                    curl --retry 3 -fsSL -H 'Cache-Control: no-cache' "$origin/${prefix}festive/bp-1-$item/?commit=$(git rev-parse HEAD)" -o /tmp/imprint-page.html
+                    grep -q "imprint-r02/bp-1-$item-front.png" /tmp/imprint-page.html
+                  done
+                done
+                echo "All ten bilingual front imprints verified live"
+              fi
+              echo "Canonical production verified: ten first-volume bookmarks; four independent GC-R07 E10 shares and shared unlettered artwork"
               fi
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
