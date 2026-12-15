@@ -37,3 +37,31 @@ for page in root.rglob('*'):
     text=page.read_text()
     revised=re.sub(r'(?<!tosa-r10/)\b((?:gc-r07-four-panel|bp-1-(?:04|05|06|10))-art\.webp)',r'tosa-r10/\1',text)
     if revised!=text: page.write_text(revised)
+
+# Author-approved E19 exact fronts: four-panel series only.
+# Keep R10 original art and the six other imprints intact.
+approved = root/'images/festive/e19'
+approved_ids = ('06','04','05','10')
+e19_manifest = []
+for entry in audit:
+    item = entry['id']
+    if item not in approved_ids: continue
+    name = f'bp-1-{item}-front.png'
+    source = approved/name
+    assert source.is_file(), source
+    im = Image.open(source).convert('RGB')
+    assert im.size == (724,2172), source
+    destination = directory/name
+    shutil.copyfile(source,destination)
+    assert source.read_bytes() == destination.read_bytes()
+    entry['edition'] = 'GC-R07-E19'
+    entry['published_sha256'] = hashlib.sha256(destination.read_bytes()).hexdigest()
+    # Also refresh legacy direct public front links without changing their URL.
+    legacy = root/'images/festive'/f'bp-1-{item}-front.webp'
+    im.save(legacy,format='WEBP',lossless=True,method=6)
+    assert Image.open(legacy).convert('RGB').tobytes() == im.tobytes()
+    e19_manifest.append({'id':item,'size':[724,2172],'source_sha256':entry['published_sha256'],'published_path':str(destination.relative_to(root)),'legacy_path':str(legacy.relative_to(root))})
+assert len(e19_manifest)==4
+(directory/'manifest.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
+(approved/'manifest.json').write_text(json.dumps({'edition':'GC-R07-E19','source':'author approved final four-panel editorial proof','items':e19_manifest},ensure_ascii=False,indent=2))
+print('E19: four approved fronts copied byte-for-byte; legacy public front URLs refreshed losslessly')

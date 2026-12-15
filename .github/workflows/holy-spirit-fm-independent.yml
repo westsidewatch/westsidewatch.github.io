@@ -210,6 +210,15 @@ jobs:
                     grep -q "imprint-r02/bp-1-$item-front.png" /tmp/imprint-page.html
                   done
                 done
+                if [ -f dist/images/festive/e19/manifest.json ]; then
+                  for item in 06 04 05 10; do
+                    file="bp-1-$item-front.png"
+                    cmp "dist/images/festive/e19/$file" "dist/images/festive/imprint-r02/$file"
+                    curl --retry 3 -fsSL -H 'Cache-Control: no-cache' "$origin/images/festive/imprint-r02/$file?commit=$(git rev-parse HEAD)" -o /tmp/e19-live.png
+                    cmp "dist/images/festive/e19/$file" /tmp/e19-live.png
+                  done
+                  echo "E19 four approved production fronts verified byte-for-byte"
+                fi
                 echo "All ten bilingual front imprints verified live"
               fi
               echo "Canonical production verified: ten first-volume bookmarks; four independent GC-R07 E10 shares and shared unlettered artwork"
