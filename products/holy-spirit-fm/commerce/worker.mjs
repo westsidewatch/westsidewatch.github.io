@@ -50,7 +50,7 @@ export async function api(r,e,{verifyCaptcha}={}){
    if(!ok)fail(400,'captcha_failed');
    const id='HSFM-'+crypto.randomUUID().toUpperCase();
    await db.prepare('INSERT INTO orders(id,token_hash,created_at,name,email,quantity,delivery,locale,shipping_address,shipping_service) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(id,digest,new Date().toISOString(),v.name.trim(),v.email.trim().toLowerCase(),v.quantity,v.delivery,v.locale,address,v.delivery==='shipping'?v.shipping_service:'pickup').run();
-   return json({id,state:'requested',quantity:v.quantity},201)
+   return json({id,state:'requested',quantity:v.quantity,delivery:v.delivery,shipping_service:v.delivery==='shipping'?v.shipping_service:'pickup',shipping_confirmed:false},201)
   }
   if(p==='/api/commerce/status'&&r.method==='GET'){const o=await customer(r,db);return json(publicOrder(o))}
   if(p==='/api/commerce/accept'&&r.method==='POST'){
