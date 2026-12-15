@@ -10,9 +10,11 @@ for(const {prefix,zh} of locales){
  const home=path.join(gallery,prefix,'index.html');
  update(home,html=>{
   html=add(html,'</head>','<link rel="stylesheet" href="/store-bridge.css">');
-  html=html.replace(/(<a class="hs-christmas-cta" href=")[^"]+(")/,'$1'+url+'$2');
+  const bannerCTA=/<a class="hs-christmas-cta" href="[^"]+">[^<]*(<svg[\s\S]*?<\/svg>)<\/a>/;
+  if(!bannerCTA.test(html))throw Error('Christmas banner CTA missing: '+home);
+  html=html.replace(bannerCTA,(_,seed)=>'<a class="hs-christmas-cta hs-store-banner-cta" href="'+url+'" data-store-entry><span class="hs-store-banner-label"><span>'+label+'</span><small>'+(zh?'預購第一冊 · 十枚一套':'Pre-order Volume I · 10 bookmarks per set')+'</small></span>'+seed+'</a>');
   html=add(html,'<p class="hs-order-motto">','<div class="hs-store-callout">'+link+'<p>'+note+'</p></div>');
-  html=add(html,'</header>','<a class="hs-store-mast" href="'+url+'" data-store-entry>'+label+'</a>');
+  if(html.includes('hs-store-mast'))throw Error('Unexpected duplicate masthead store entry');
   return html;
  });
  const festive=path.join(gallery,prefix,'festive');
@@ -40,5 +42,5 @@ for(const r of ['store','en/store','preorder','en/preorder','admin','en/admin'])
 update(path.join(gallery,'commerce.js'),s=>s.replace('src="/emmanuel.jpg"','src="/images/festive/imprint-r02/bp-1-01-front.png"'));
 const headers=path.join(gallery,'_headers'),old=fs.existsSync(headers)?read(headers):'';
 fs.writeFileSync(headers,old+'\n'+read(path.join(store,'_headers')));
-fs.writeFileSync(path.join(gallery,'store-bridge.css'),'.hs-store-mast,.hs-store-link{color:#f1efe7!important;background:#903d32;text-decoration:none!important;border:1px solid #d7b778;padding:.65rem 1rem;display:inline-block;font:inherit;text-align:center;line-height:1.5}.hs-store-mast{font-size:.8rem;white-space:normal;max-width:11rem}.hs-store-callout{margin:1.25rem auto;padding:1rem;text-align:center;border:1px solid #d7b778;max-width:38rem}.hs-store-callout p{font-size:.85rem;margin:.6rem 0 0}.hs-store-link:focus-visible,.hs-store-mast:focus-visible{outline:2px solid #d7b778;outline-offset:3px}@media(max-width:650px){.hs-store-mast{max-width:7rem;font-size:.7rem;padding:.4rem}}');
-console.log('R08: integrated gallery + store routes; original artwork and share anchors preserved');
+fs.writeFileSync(path.join(gallery,'store-bridge.css'),'.hs-store-link{color:#f1efe7!important;background:#903d32;text-decoration:none!important;border:1px solid #d7b778;padding:.65rem 1rem;display:inline-block;font:inherit;text-align:center;line-height:1.5}.hs-store-callout{margin:1.25rem auto;padding:1rem;text-align:center;border:1px solid #d7b778;max-width:38rem}.hs-store-callout p{font-size:.85rem;margin:.6rem 0 0}.hs-store-link:focus-visible{outline:2px solid #d7b778;outline-offset:3px}.hs-store-banner-cta{max-width:100%;box-sizing:border-box;min-height:60px;gap:.85em;white-space:normal}.hs-store-banner-label{display:grid;gap:.25rem;line-height:1.3;text-align:center}.hs-store-banner-label>span{font-size:clamp(16px,2vw,22px);letter-spacing:.04em}.hs-store-banner-label small{font-size:12px;letter-spacing:.025em;font-weight:400}.hs-store-banner-cta:hover{background:#f4d59d;color:#903d32}@media(max-width:650px){.hs-store-banner-cta{padding:.65em .9em;min-height:56px}.hs-store-banner-label>span{font-size:17px}}');
+console.log('R09: Online Store entry unified with Christmas banner; masthead preserved; original art and share routes unchanged');

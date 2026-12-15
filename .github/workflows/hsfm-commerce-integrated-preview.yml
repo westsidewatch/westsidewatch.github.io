@@ -1,4 +1,4 @@
-name: Holy Spirit FM integrated store R08 preview
+name: Holy Spirit FM integrated store R09 banner preview
 on:
   push:
     branches: ['design/hsfm-preorder-payment-r01']
@@ -69,7 +69,9 @@ jobs:
           node --check dist/_worker.js
           test ! -d dist/commerce
           for prefix in '' en/; do
-            grep -q 'data-store-entry' "dist/${prefix}index.html"
+            grep -q 'hs-christmas-cta hs-store-banner-cta' "dist/${prefix}index.html"
+            ! grep -q 'hs-store-mast' "dist/${prefix}index.html"
+            node -e 'const s=require("fs").readFileSync(process.argv[1],"utf8");const b=s.match(/<aside class="hs-christmas-hero"[\s\S]*?<\/aside>/);if(!b||!b[0].includes("hs-store-banner-cta")||!b[0].includes("href=\"/"+process.argv[2]+"store/\""))process.exit(1)' "dist/${prefix}index.html" "$prefix"
             grep -q 'imprint-r02/bp-1-01-front.png' "dist/${prefix}festive/bp-1-01/index.html"
             grep -q 'data-store-entry' "dist/${prefix}festive/bp-1-01/index.html"
             test -f "dist/${prefix}store/index.html"
@@ -91,6 +93,8 @@ jobs:
               for prefix in '' en/; do
                 curl -fsSL "$origin/${prefix}" -o /tmp/home.html
                 grep -q "href=\"/${prefix}store/\"" /tmp/home.html
+                grep -q 'hs-christmas-cta hs-store-banner-cta' /tmp/home.html
+                ! grep -q 'hs-store-mast' /tmp/home.html
                 curl -fsSL "$origin/${prefix}store/" -o /tmp/store.html
                 grep -q 'Online Store' /tmp/store.html
                 for item in 01 02 03 04 05 06 07 08 09 10; do
