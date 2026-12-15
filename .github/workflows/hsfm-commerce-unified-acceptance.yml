@@ -1,4 +1,4 @@
-name: Holy Spirit FM R37 controlled publication acceptance (no deploy)
+name: Holy Spirit FM publication-only free-sharing acceptance and isolated preview
 on:
   push:
     branches: ['design/hsfm-release-acceptance-r36']
@@ -160,7 +160,7 @@ jobs:
           (cd publication-delivery && sha256sum hsfm-publication-only-not-authorized.tar.gz > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: hsfm-r37-publication-only-not-authorized
+          name: hsfm-publication-only-free-sharing-not-authorized
           path: publication-delivery/
           retention-days: 14
           compression-level: 0
@@ -172,3 +172,39 @@ jobs:
             production-preflight.json
             handover.json
           retention-days: 14
+      - name: Deploy viewing and free-sharing candidate to its own isolated preview only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy publication-candidate --project-name=holy-spirit-fm --branch=publication-share-preview --commit-hash="$(git rev-parse HEAD)"
+      - name: Verify publication preview exact revision and status
+        run: |
+          origin=https://publication-share-preview.holy-spirit-fm.pages.dev
+          for n in $(seq 1 18); do
+            actual=$(curl -fsSL -H 'Cache-Control: no-cache' "$origin/store-revision.txt?commit=$(git rev-parse HEAD)" || true)
+            if [ "$actual" = "$(git rev-parse HEAD)" ]; then
+              if ORIGIN="$origin" bash -e -o pipefail <<'VERIFY_SHARE'
+          curl -fsSL "$ORIGIN/exhibition-revision.txt" -o /tmp/share-exhibition.txt
+          cmp publication-candidate/exhibition-revision.txt /tmp/share-exhibition.txt
+          curl -fsSL "$ORIGIN/api/commerce/config" -o /tmp/share-config.json
+          node -e 'const c=require("/tmp/share-config.json");if(c.mode!=="publication_only"||c.open!==false||c.payments!==false||c.cart_enabled!==false||c.catalog_admin!==false)process.exit(1)'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$ORIGIN/api/commerce/admin/readiness")" = 503
+          for prefix in '' en/; do
+            curl -fsSL "$ORIGIN/${prefix}" -o /tmp/share-home.html
+            cmp "publication-candidate/${prefix}index.html" /tmp/share-home.html
+            curl -fsSL "$ORIGIN/${prefix}store/" -o /tmp/share-store.html
+            cmp "publication-candidate/${prefix}store/index.html" /tmp/share-store.html
+            for item in 01 02 03 04 05 06 07 08 09 10; do
+              curl -fsSL "$ORIGIN/${prefix}festive/bp-1-$item/" -o /tmp/share-work.html
+              cmp "publication-candidate/${prefix}festive/bp-1-$item/index.html" /tmp/share-work.html
+            done
+          done
+          VERIFY_SHARE
+              then
+                echo "Publication-only free-sharing preview verified"
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          exit 1
