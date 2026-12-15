@@ -140,3 +140,63 @@ for id,zh,title,ext,artname in items:
 assert len(audit)==10 and all(x['status']=='proof' for x in audit),audit
 (out/'audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
 (out/'index.html').write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BANLAN English Imprint R01</title><style>body{margin:0;padding:24px;background:#14232e;color:#f1efe7;font:16px Georgia,serif}h1{font-weight:400}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:22px}article{min-width:0}h2{font-size:16px;font-weight:400}img{width:100%;display:block}a{display:block;color:#e5c58d;margin:12px 0}p{font-size:13px}</style><h1>BANLAN · English Imprint R01</h1><p>Editorial proof only · original production remains untouched.</p><main>'+''.join(cards)+'</main><a href="audit.json">Audit</a>')
+
+# BP-1-08 approved R02 side title; exact proof geometry from f6affd0.
+# Apply only its glyph pixels to the already-composed bottom imprint.
+from pathlib import Path
+from PIL import Image, ImageFont, ImageDraw
+import numpy as np, hashlib, json, subprocess
+src=Path('products/holy-spirit-fm/images/festive')
+target=src/'bp-1-08-front.jpg'
+reference=src/'bp-1-01-front.jpg'
+assert subprocess.check_output(['git','hash-object',str(target)],text=True).strip()=='217cc34b7b406649e7252a724c2c97cee73d4557'
+assert subprocess.check_output(['git','hash-object',str(reference)],text=True).strip()=='b47ab8e47f45c38688aa71a9df5e95a59577b3b1'
+old=Image.open(target).convert('RGB')
+ref=Image.open(reference).convert('RGB')
+w,h=old.size
+assert w*3==h
+rw,rh=ref.size
+# Sample the pale gold of the existing EMMANUEL side lettering.
+roi=np.asarray(ref.crop((round(rw*.739),round(rh*.130),round(rw*.771),round(rh*.209))))
+pix=roi.reshape(-1,3).astype(int)
+selected=pix[(pix[:,0]>170)&(pix[:,1]>140)&(pix[:,0]>pix[:,2]+22)&(pix[:,1]>pix[:,2]+12)]
+rgb=tuple(int(v) for v in np.median(selected,axis=0)) if len(selected)>20 else (222,191,137)
+# Cinzel Regular, matching the narrow serif, uppercase glyphs,
+# clockwise rotation and generous tracking of the reference.
+s=4
+font=ImageFont.truetype('/tmp/Cinzel.ttf',round(w*.033*s))
+label='Born again'
+display=label.upper()
+tracking=w*.003*s
+widths=[font.getlength(c) for c in display]
+m=Image.new('L',(round(sum(widths)+tracking*(len(display)-1))+40,round(w*.09*s)),0)
+d=ImageDraw.Draw(m)
+x=12
+for c,cw in zip(display,widths):
+    d.text((x,10),c,font=font,fill=255)
+    x+=cw+tracking
+m=m.crop(m.getbbox()).transpose(Image.Transpose.ROTATE_270)
+m=m.resize((round(w*.024),round(m.height/m.width*w*.024)),Image.Resampling.LANCZOS)
+# Only the narrow side-title column immediately left of calligraphy.
+x,y=round(w*.759),round(h*.231)
+assert x+m.width<round(w*.79) and y+m.height<round(h*.32)
+alpha=Image.new('L',old.size,0)
+alpha.paste(m,(x,y))
+new=Image.composite(Image.new('RGB',old.size,rgb),old,alpha)
+a,b=np.asarray(old),np.asarray(new)
+allowed=np.asarray(alpha)>0
+assert not np.any(np.any(a!=b,axis=2)&~allowed)
+published=Path('imprint-preview/bp-1-08-front.png')
+base=Image.open(published).convert('RGB')
+assert base.size==old.size
+base_pixels=np.asarray(base)
+assert np.array_equal(base_pixels[allowed],a[allowed]), 'side title region changed since approved proof'
+combined=Image.composite(new,base,alpha.point(lambda v: 255 if v else 0))
+assert np.array_equal(np.asarray(combined)[~allowed],base_pixels[~allowed])
+combined.save(published)
+audit_path=Path('imprint-preview/audit.json')
+entries=json.loads(audit_path.read_text())
+entry=next(e for e in entries if e['id']=='08')
+entry['side_title']={'text':label,'display':display,'edition':'R02','proof_commit':'f6affd0bee392687bb6c47d033925ea06ce13102','box':[x,y,x+m.width,y+m.height],'color':list(rgb),'unchanged_outside_glyphs':True}
+audit_path.write_text(json.dumps(entries,ensure_ascii=False,indent=2))
+print('BP-1-08 approved Born again R02 side title activated; all other pixels preserved',flush=True)
