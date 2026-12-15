@@ -141,3 +141,6 @@ END;
 CREATE TRIGGER IF NOT EXISTS service_accept_guard BEFORE UPDATE OF state ON orders WHEN OLD.state='quoted' AND NEW.state='accepted' AND EXISTS(SELECT 1 FROM service_cases WHERE order_id=OLD.id AND state IN ('open','approved') AND kind='cancel') BEGIN
  SELECT RAISE(ABORT,'service_hold');
 END;
+
+CREATE TABLE IF NOT EXISTS release_metadata (id INTEGER PRIMARY KEY CHECK(id=1), version INTEGER NOT NULL CHECK(version=19));
+INSERT INTO release_metadata(id,version) VALUES(1,19) ON CONFLICT(id) DO NOTHING;

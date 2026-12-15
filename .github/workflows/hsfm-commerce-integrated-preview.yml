@@ -27,6 +27,7 @@ jobs:
           node products/holy-spirit-fm/commerce/finance-test.mjs
           node products/holy-spirit-fm/commerce/hosted-test.mjs
           node --experimental-sqlite products/holy-spirit-fm/commerce/test.mjs
+          node --experimental-sqlite products/holy-spirit-fm/commerce/release-test.mjs
           node products/holy-spirit-fm/commerce/build.mjs commerce-preview
       - name: Assemble independent website
         run: |
@@ -81,6 +82,16 @@ jobs:
             test -f "dist/${prefix}store/index.html"
           done
           git rev-parse HEAD > dist/store-revision.txt
+      - name: Validate production candidate packaging without deploying it
+        run: |
+          node products/holy-spirit-fm/commerce/build-release.mjs dist release-candidate
+          node --check release-candidate/_worker.js
+          node --check release-candidate/worker-core.mjs
+          node --check release-candidate/security.mjs
+          grep -q 'productionApi(r,e,api)' release-candidate/_worker.js
+          grep -q 'return api(r,{});return e.ASSETS.fetch(r)' dist/_worker.js
+          test ! -d release-candidate/commerce
+          rm -rf release-candidate
       - name: Deploy isolated full-site preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
