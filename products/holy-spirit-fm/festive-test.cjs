@@ -53,8 +53,9 @@ async function verifyScreenTitle(page,selector){
         assert.equal(await page.locator('#festive .festive-volume,#festive .festive-leaf,#festive .festive-type').count(),0);
         assert.deepEqual(await page.locator('#edition-celebrations figure').evaluateAll(es=>es.map(e=>e.id)),['bp-1-01','bp-1-08','bp-1-02','bp-1-03','bp-1-09','bp-1-07']);
         assert.deepEqual(await page.locator('#edition-faithfulness figure').evaluateAll(es=>es.map(e=>e.id)),['bp-1-06','bp-1-04','bp-1-05','bp-1-10']);
-        assert.equal(await page.locator('#edition-spring figure').count(),6);
-        assert((await page.locator('#edition-spring .feature-status').innerText()).includes('既有預覽'));
+        assert.equal(await page.locator('#edition-spring figure').count(),10);
+        assert.deepEqual(await page.locator('#edition-spring figure').evaluateAll(es=>es.map(e=>e.dataset.springId)),Array.from({length:10},(_,i)=>'s'+String(i+1).padStart(2,'0')));
+        assert.equal(await page.locator('#edition-spring .feature-status').innerText(),'十葉 · 正面出版校樣');
         assert(await features.evaluateAll(es=>{const widths=es.map(e=>e.getBoundingClientRect().width),fonts=es.map(e=>getComputedStyle(e.querySelector('.feature-brand')).fontSize);return Math.max(...widths)-Math.min(...widths)<1&&new Set(fonts).size===1}));
         for(const feature of await features.all()){
           for(const im of await feature.locator('img').all())await decodeImage(im);
