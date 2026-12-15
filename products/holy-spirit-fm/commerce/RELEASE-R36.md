@@ -1,0 +1,4 @@
+# R36 統一發布聯合驗收（獨立驗收分支）
+以 R35 48a07854edabf7ed8db96e0d1b71687fc73c1f1f 為父提交。R35 當前正在執行，來源 checkout 與展覽組裝已成功，最終結果仍待核實。為避免既有 concurrency 取消 R35，R36 使用 design/hsfm-release-acceptance-r36，獨立 workflow 無任何 deploy 步驟，保留原預覽分支及正式站。
+在相同雙來源組裝、SQLite、雙語 Chromium、候選封存與 SHA-256 校驗之後，直接 import 已組裝 preview / production _worker.js，驗證預覽即使繼承真實 bindings 亦不讀庫、不收單；正式候選在缺少環境批准時關閉交易、未認證管理請求及私有 worker 路由拒絕，靜態作品路由仍轉交 ASSETS。核對候選 asset-manifest module 與 JSON 一致，所有已記錄資產 SHA-256 真實匹配、所有非入口展覽基線檔案兩包完全一致；禁止測試外部網路。不是 Cloudflare 真實 runtime、D1 或外部支付驗收。
+候選封存後執行 R34 read-only preflight，對照 fresh canonical exhibition revision；如變更或未知則 workflow 失敗，hand-over report 標示 stale/unknown 而非最新可發布。候選仍未授權。報告只保留 redacted 狀態、兩版本、技術阻塞、正式 gap 及外部驗收項目。無正式 D1 變更、無費用、無支付、無正式部署；必要的後續是確認正式部署授權、實際 bindings、商戶、稅務、包裝、作者及印刷確認、安全及端到端。不要在這些實際前提未知時新增更多功能或假裝開店完成。
