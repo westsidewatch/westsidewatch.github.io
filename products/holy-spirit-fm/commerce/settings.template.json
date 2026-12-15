@@ -29,7 +29,19 @@
         "recipient_name": "",
         "pickup_instructions": "",
         "credentials_configured": false,
-        "webhook_configured": false
+        "webhook_configured": false,
+        "fees": {
+          "mode": "merchant",
+          "rate_bps": null,
+          "fixed_cents": null,
+          "buyer_share_bps": null,
+          "cap_bps": null,
+          "cap_cents": null,
+          "discount_cents": null,
+          "surcharge_enabled": false,
+          "eligibility_verified": false,
+          "policy_reference": ""
+        }
       },
       "card": {
         "enabled": false,
@@ -41,7 +53,19 @@
         "recipient_name": "",
         "pickup_instructions": "",
         "credentials_configured": false,
-        "webhook_configured": false
+        "webhook_configured": false,
+        "fees": {
+          "mode": "merchant",
+          "rate_bps": null,
+          "fixed_cents": null,
+          "buyer_share_bps": null,
+          "cap_bps": null,
+          "cap_cents": null,
+          "discount_cents": null,
+          "surcharge_enabled": false,
+          "eligibility_verified": false,
+          "policy_reference": ""
+        }
       },
       "apple_pay": {
         "enabled": false,
@@ -53,7 +77,19 @@
         "recipient_name": "",
         "pickup_instructions": "",
         "credentials_configured": false,
-        "webhook_configured": false
+        "webhook_configured": false,
+        "fees": {
+          "mode": "merchant",
+          "rate_bps": null,
+          "fixed_cents": null,
+          "buyer_share_bps": null,
+          "cap_bps": null,
+          "cap_cents": null,
+          "discount_cents": null,
+          "surcharge_enabled": false,
+          "eligibility_verified": false,
+          "policy_reference": ""
+        }
       },
       "google_pay": {
         "enabled": false,
@@ -65,7 +101,19 @@
         "recipient_name": "",
         "pickup_instructions": "",
         "credentials_configured": false,
-        "webhook_configured": false
+        "webhook_configured": false,
+        "fees": {
+          "mode": "merchant",
+          "rate_bps": null,
+          "fixed_cents": null,
+          "buyer_share_bps": null,
+          "cap_bps": null,
+          "cap_cents": null,
+          "discount_cents": null,
+          "surcharge_enabled": false,
+          "eligibility_verified": false,
+          "policy_reference": ""
+        }
       },
       "paypal": {
         "enabled": false,
@@ -77,7 +125,19 @@
         "recipient_name": "",
         "pickup_instructions": "",
         "credentials_configured": false,
-        "webhook_configured": false
+        "webhook_configured": false,
+        "fees": {
+          "mode": "merchant",
+          "rate_bps": null,
+          "fixed_cents": null,
+          "buyer_share_bps": null,
+          "cap_bps": null,
+          "cap_cents": null,
+          "discount_cents": null,
+          "surcharge_enabled": false,
+          "eligibility_verified": false,
+          "policy_reference": ""
+        }
       },
       "wechat_pay": {
         "enabled": false,
@@ -89,7 +149,19 @@
         "recipient_name": "",
         "pickup_instructions": "",
         "credentials_configured": false,
-        "webhook_configured": false
+        "webhook_configured": false,
+        "fees": {
+          "mode": "merchant",
+          "rate_bps": null,
+          "fixed_cents": null,
+          "buyer_share_bps": null,
+          "cap_bps": null,
+          "cap_cents": null,
+          "discount_cents": null,
+          "surcharge_enabled": false,
+          "eligibility_verified": false,
+          "policy_reference": ""
+        }
       },
       "alipay": {
         "enabled": false,
@@ -101,7 +173,19 @@
         "recipient_name": "",
         "pickup_instructions": "",
         "credentials_configured": false,
-        "webhook_configured": false
+        "webhook_configured": false,
+        "fees": {
+          "mode": "merchant",
+          "rate_bps": null,
+          "fixed_cents": null,
+          "buyer_share_bps": null,
+          "cap_bps": null,
+          "cap_cents": null,
+          "discount_cents": null,
+          "surcharge_enabled": false,
+          "eligibility_verified": false,
+          "policy_reference": ""
+        }
       },
       "cash": {
         "enabled": false,
@@ -113,9 +197,22 @@
         "recipient_name": "",
         "pickup_instructions": "",
         "credentials_configured": false,
-        "webhook_configured": false
+        "webhook_configured": false,
+        "fees": {
+          "mode": "merchant",
+          "rate_bps": null,
+          "fixed_cents": null,
+          "buyer_share_bps": null,
+          "cap_bps": null,
+          "cap_cents": null,
+          "discount_cents": null,
+          "surcharge_enabled": false,
+          "eligibility_verified": false,
+          "policy_reference": ""
+        }
       }
-    }
+    },
+    "fee_adjustments_live_enabled": false
   },
   "fulfilment": {
     "tax_policy": "",

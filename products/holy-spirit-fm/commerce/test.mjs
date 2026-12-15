@@ -38,5 +38,9 @@ assert.equal((await call('payment-instructions',undefined,other,cashEnv))[1].met
 assert.equal((await call('report-payment',{sent:true},other,cashEnv))[0],400);
 assert.equal((await call('admin/confirm-payment',{id:co.id,received:2000,payment_ref:'cash-001',method:'interac',receipt_verified:true},env.ORDER_ADMIN_TOKEN,cashEnv))[0],409);
 assert.equal((await call('admin/confirm-payment',{id:co.id,received:2000,payment_ref:'cash-001',method:'cash',receipt_verified:true},env.ORDER_ADMIN_TOKEN,cashEnv))[0],200);
+assert.equal((await call('admin/settlement',{id,fee:90,net:1410,reference:'statement-test',verified:true},token))[0],401);
+assert.equal((await call('admin/settlement',{id,fee:90,net:1400,reference:'statement-test',verified:true},env.ORDER_ADMIN_TOKEN))[0],400);
+assert.equal((await call('admin/settlement',{id,fee:90,net:1410,reference:'statement-test',verified:true},env.ORDER_ADMIN_TOKEN))[0],200);
+assert.equal((await call('admin/settlement',{id,fee:90,net:1410,reference:'statement-test',verified:true},env.ORDER_ADMIN_TOKEN))[0],409);
 Date.now=()=>Date.parse('2026-12-20T05:00:00Z');assert.equal((await call('orders',{...order,token:other}))[0],409);Date.now=fakeNow;
 console.log('PASS: configuration fail-closed, CAPTCHA, CSRF, idempotency, private lookup, admin authentication, quote acceptance, bank receipt verification, fulfilment and Toronto cutoff');

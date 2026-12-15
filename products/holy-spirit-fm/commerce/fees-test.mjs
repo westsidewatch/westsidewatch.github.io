@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';import {calculateFees,blankFeePolicy,reconcileSettlement} from './fees.mjs';
+const q=calculateFees(2000);assert.equal(q.gross_cents,2000);assert.equal(q.surcharge_cents,0);assert.equal(q.estimated_fee_cents,null);assert.equal(q.estimated_net_cents,null);
+const p={...blankFeePolicy(),rate_bps:300,fixed_cents:30};
+assert.equal(calculateFees(2000,p).estimated_fee_cents,90);assert.equal(calculateFees(2000,p).estimated_net_cents,1910);
+assert.equal(calculateFees(2000,{...p,mode:'buyer',cap_bps:240}).surcharge_cents,0);
+const approved={...p,mode:'buyer',cap_bps:240,surcharge_enabled:true,eligibility_verified:true,policy_reference:'test only'};
+const b=calculateFees(2000,approved);assert.equal(b.surcharge_cents,48);assert.equal(b.gross_cents,2048);assert.equal(b.estimated_fee_cents,91);assert.equal(b.estimated_net_cents,1957);
+assert.equal(calculateFees(2000,{...approved,cap_cents:20}).surcharge_cents,20);
+const full=calculateFees(2000,{...approved,cap_bps:1000});assert.equal(full.surcharge_cents,93);assert.equal(full.estimated_fee_cents,93);
+assert.equal(calculateFees(2000,{...approved,mode:'split',buyer_share_bps:5000,cap_bps:1000}).surcharge_cents,45);
+assert.equal(calculateFees(2000,{...p,mode:'discount',discount_cents:100}).estimated_net_cents,1813);
+assert.equal(calculateFees(2000,{...approved,rate_bps:null}).surcharge_cents,0);assert.equal(calculateFees(2000,{...approved,cap_bps:null}).surcharge_cents,0);
+assert.throws(()=>calculateFees(2000,{rate_bps:-1}));assert.throws(()=>calculateFees(2000.1,p));assert.throws(()=>reconcileSettlement(2000,90,1920));assert.equal(reconcileSettlement(2000,90,1910).actual_net_cents,1910);
+console.log('PASS: blank fee policy, buyer/split cap, gross-up, merchant net, discount and settlement reconciliation');

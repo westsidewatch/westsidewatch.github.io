@@ -1,3 +1,4 @@
+import {reconcileSettlement} from './fees.mjs';
 const DEADLINE=Date.parse('2026-12-20T05:00:00Z'),enc=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const hash=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
@@ -61,7 +62,7 @@ export async function api(r,e,{verifyCaptcha}={}){
    await customer(r,db);const v=await body(r);if(!METHODS.some(m=>m.id===v.method&&m.type==='hosted'))fail(400,'invalid_method');fail(503,'provider_not_connected')
   }
   if(p==='/api/commerce/admin/orders'&&r.method==='GET'){
-   await admin(r,e);const x=await db.prepare('SELECT id,created_at,name,email,quantity,delivery,locale,state,subtotal,tax,shipping,total,delivery_note,quote_terms,payment_method,payment_ref,paid_at,fulfilled_at FROM orders ORDER BY created_at DESC LIMIT 200').all();return json({orders:x.results})
+   await admin(r,e);const x=await db.prepare('SELECT id,created_at,name,email,quantity,delivery,locale,state,subtotal,tax,shipping,total,delivery_note,quote_terms,payment_method,payment_ref,paid_at,fulfilled_at,actual_fee_cents,actual_net_cents,settlement_reference,settled_at FROM orders ORDER BY created_at DESC LIMIT 200').all();return json({orders:x.results})
   }
   if(p==='/api/commerce/admin/quote'&&r.method==='POST'){
    await admin(r,e);const v=await body(r);
@@ -74,6 +75,15 @@ export async function api(r,e,{verifyCaptcha}={}){
    await admin(r,e);const v=await body(r);
    if(!safe(v.payment_ref,100)||v.receipt_verified!==true||!Number.isInteger(v.received)||v.received<1)fail(400,'verify_receipt');
    await change(db,"UPDATE orders SET state='paid',payment_ref=?,paid_at=? WHERE id=? AND state IN ('accepted','reported') AND payment_method=? AND payment_method IN ('interac','cash') AND total=?",[v.payment_ref.trim(),new Date().toISOString(),v.id,v.method,v.received]);return json({state:'paid'})
+  }
+  if(p==='/api/commerce/admin/settlement'&&r.method==='POST'){
+   await admin(r,e);const v=await body(r);
+   if(!safe(v.id,60)||!safe(v.reference,160)||v.verified!==true)fail(400,'verify_settlement');
+   const o=await db.prepare('SELECT total,state,settled_at FROM orders WHERE id=?').bind(v.id).first();
+   if(!o||!['paid','fulfilled'].includes(o.state)||o.settled_at)fail(409,'settlement_state');
+   try{reconcileSettlement(o.total,v.fee,v.net)}catch{fail(400,'settlement_mismatch')}
+   await change(db,"UPDATE orders SET actual_fee_cents=?,actual_net_cents=?,settlement_reference=?,settled_at=? WHERE id=? AND state IN ('paid','fulfilled') AND settled_at IS NULL AND total=?",[v.fee,v.net,v.reference.trim(),new Date().toISOString(),v.id,o.total]);
+   return json({state:'settled',currency:'CAD'})
   }
   if(p==='/api/commerce/admin/fulfill'&&r.method==='POST'){
    await admin(r,e);const v=await body(r);await change(db,"UPDATE orders SET state='fulfilled',fulfilled_at=? WHERE id=? AND state='paid'",[new Date().toISOString(),v.id]);return json({state:'fulfilled'})
