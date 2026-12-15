@@ -1,0 +1,5 @@
+# R35 正式展覽及商店發布合流（隔離候選）
+R34 preflight 49552427339 成功；D1 list metadata permission readable，正式/預覽 bindings 和變數仍未知。正式 store/admin/config/revision 均 HTTP200 HTML 未識別；預覽 JSON open/payments/cart/catalog_admin 全 false。R34 純商店成功；完整站 49552427275 已建立候選包並部署，但 live revision/safety 核驗失敗，不宣稱部署成功。
+R35 使用 R34 查實的正式展覽提交 962f0930d78603416410a3d02c4952250a067323（R10 honey gold four-panel Tosa），與當前 commerce commit 分別獨立 checkout。遵循該正式版本原有組裝與 English imprint 工程；不取商店分支舊展覽目錄。dist/exhibition-revision.txt 與 store-revision.txt 分別記錄兩個來源。組裝後在商店整合前產生 baseline SHA-256，整合及候選封存前核對全部原有檔案仍存在，除首頁、兩語單件購物入口及 headers 外一律逐位元組一致；歷史 share-card、原畫、分享圖片、設計書及四聯屏風檔案不能變動。候選 manifest 保存兩個 commit，CI artifact 保存 baseline。HTML 入口仍由既有嚴格 anchors 和雙語 browser test 驗收。這是相對組裝基線的完整性證據，非全部正式站遠端文件逐位元組對比。
+將預覽部署後核驗改為整段獨立 bash -e -o pipefail 重試，包括兩個版本、JSON 開關及兩語十件作品頁，避免一次短暫傳播錯誤當作永久成功或跳過失敗。固定 Cloudflare preview branch commerce-site-r08；不部署 main 或正式站。
+未修改正式展覽提交、未替換藝術資產、未建立或遷移正式 D1、未使用收款帳戶或付費服務。正式展覽在候選驗收後若有更新，必須重新鎖定最新正式 commit 並重建；本次基線以 R34 實際觀測版本為準，不宣稱此後沒有更新。CI 待驗收，第一冊四件及第二冊十件印刷阻塞維持。

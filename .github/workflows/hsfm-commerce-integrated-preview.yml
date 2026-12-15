@@ -29,11 +29,17 @@ jobs:
           node --experimental-sqlite products/holy-spirit-fm/commerce/test.mjs
           node --experimental-sqlite products/holy-spirit-fm/commerce/release-test.mjs
           node products/holy-spirit-fm/commerce/build.mjs commerce-preview
-      - name: Assemble independent website
+      - name: Checkout pinned production exhibition independently
+        uses: actions/checkout@v4
+        with:
+          ref: '962f0930d78603416410a3d02c4952250a067323'
+          path: exhibition-source
+          persist-credentials: false
+      - name: Assemble exact production exhibition source
+        working-directory: exhibition-source
         run: |
           mkdir -p dist/images
           cp -r products/holy-spirit-fm/. dist/
-          rm -rf dist/commerce
           node products/holy-spirit-fm/christmas-assemble.cjs dist
           if [ -f products/holy-spirit-fm/i18n/assemble.cjs ]; then node products/holy-spirit-fm/i18n/assemble.cjs dist; node --check dist/i18n/bilingual.js; fi
           node --check dist/christmas-promo.js
@@ -61,15 +67,23 @@ jobs:
           node --check dist/cross-gift.js
           node --check dist/design-book/book.js
           git rev-parse HEAD > dist/design-book/revision.txt
-      - name: Compose and activate ten English bookmark imprints
+      - name: Compose and activate ten English bookmark imprints from exhibition source
+        working-directory: exhibition-source
         run: |
           python3 -m pip install --break-system-packages Pillow numpy opencv-python-headless cairosvg fonttools
           curl -fL --retry 3 'https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf' -o /tmp/Cinzel.ttf
           python3 products/holy-spirit-fm/editorial/en-imprints/compose.py
           python3 products/holy-spirit-fm/editorial/en-imprints/publish.py
+      - name: Record both release inputs and baseline exhibition assets
+        run: |
+          mv exhibition-source/dist dist
+          printf '%s\n' "$(git -C exhibition-source rev-parse HEAD)" > dist/exhibition-revision.txt
+          test "$(cat dist/exhibition-revision.txt)" = '962f0930d78603416410a3d02c4952250a067323'
+          node products/holy-spirit-fm/commerce/exhibition-preserve.mjs snapshot dist exhibition-baseline.json
       - name: Integrate isolated store without replacing the exhibition
         run: |
           node products/holy-spirit-fm/commerce/integrate.mjs dist commerce-preview
+          node products/holy-spirit-fm/commerce/exhibition-preserve.mjs verify dist exhibition-baseline.json
           node --check dist/commerce.js
           node --check dist/_worker.js
           test ! -d dist/commerce
@@ -92,6 +106,8 @@ jobs:
           path: |
             dist/publication-assets.json
             dist/store-revision.txt
+            dist/exhibition-revision.txt
+            exhibition-baseline.json
       - name: R20 browser acceptance (isolated local fixtures)
         run: |
           export HSFM_TEST_DEPS="$RUNNER_TEMP/hsfm-r20"
@@ -109,10 +125,12 @@ jobs:
           grep -q 'productionApi(r,e,api)' release-candidate/_worker.js
           grep -q 'return api(r,{});return e.ASSETS.fetch(r)' dist/_worker.js
           test ! -d release-candidate/commerce
+          node products/holy-spirit-fm/commerce/exhibition-preserve.mjs verify release-candidate exhibition-baseline.json --candidate
           node products/holy-spirit-fm/commerce/candidate-seal.mjs seal release-candidate
           node products/holy-spirit-fm/commerce/candidate-seal.mjs verify release-candidate
           mkdir -p candidate-delivery
           cp release-candidate/release-manifest.json candidate-delivery/
+          cp exhibition-baseline.json candidate-delivery/
           tar -C release-candidate -czf candidate-delivery/hsfm-release-candidate.tar.gz .
           (cd candidate-delivery && sha256sum hsfm-release-candidate.tar.gz > SHA256SUMS.txt)
           rm -rf release-candidate
@@ -130,27 +148,34 @@ jobs:
       - name: Verify exact deployed revision and safety
         run: |
           origin=https://commerce-site-r08.holy-spirit-fm.pages.dev
-          for n in $(seq 1 12); do
+          for n in $(seq 1 18); do
             actual=$(curl -fsSL -H 'Cache-Control: no-cache' "$origin/store-revision.txt?commit=$(git rev-parse HEAD)" || true)
             if [ "$actual" = "$(git rev-parse HEAD)" ]; then
-              curl -fsSL "$origin/publication-assets.json" -o /tmp/assets.json
+              if ORIGIN="$origin" bash -e -o pipefail <<'VERIFY_R35'
+              curl --retry 2 -fsSL "$ORIGIN/exhibition-revision.txt?commit=$(git rev-parse HEAD)" -o /tmp/exhibition-live.txt
+              cmp dist/exhibition-revision.txt /tmp/exhibition-live.txt
+              curl --retry 2 -fsSL "$ORIGIN/publication-assets.json" -o /tmp/assets.json
               node -e 'const x=require("/tmp/assets.json");if(x.revision!==process.argv[1]||Object.keys(x.items).length!==20)process.exit(1)' "$(git rev-parse HEAD)"
-              curl -fsSL "$origin/api/commerce/config" -o /tmp/config.json
+              curl --retry 2 -fsSL "$ORIGIN/api/commerce/config" -o /tmp/config.json
               node -e 'const x=require("/tmp/config.json");if(x.open!==false||x.payments!==false||x.carrier_providers.some(p=>p.ready))process.exit(1)'
               for prefix in '' en/; do
-                curl -fsSL "$origin/${prefix}" -o /tmp/home.html
-                grep -q "href=\"/${prefix}store/\"" /tmp/home.html
-                grep -q 'hs-christmas-cta hs-store-banner-cta' /tmp/home.html
-                ! grep -q 'hs-store-mast' /tmp/home.html
-                curl -fsSL "$origin/${prefix}store/" -o /tmp/store.html
-                grep -q 'Online Store' /tmp/store.html
-                for item in 01 02 03 04 05 06 07 08 09 10; do
-                  curl -fsSL "$origin/${prefix}festive/bp-1-$item/" -o /tmp/item.html
-                  grep -q "href=\"/${prefix}store/?work=bp-1-$item\"" /tmp/item.html
-                  grep -q "imprint-r02/bp-1-$item-front.png" /tmp/item.html
-                done
+              curl --retry 2 -fsSL "$ORIGIN/${prefix}" -o /tmp/home.html
+              grep -q "href=\"/${prefix}store/\"" /tmp/home.html
+              grep -q 'hs-christmas-cta hs-store-banner-cta' /tmp/home.html
+              ! grep -q 'hs-store-mast' /tmp/home.html
+              curl --retry 2 -fsSL "$ORIGIN/${prefix}store/" -o /tmp/store.html
+              grep -q 'Online Store' /tmp/store.html
+              for item in 01 02 03 04 05 06 07 08 09 10; do
+              curl --retry 2 -fsSL "$ORIGIN/${prefix}festive/bp-1-$item/" -o /tmp/item.html
+              grep -q "href=\"/${prefix}store/?work=bp-1-$item\"" /tmp/item.html
+              grep -q "imprint-r02/bp-1-$item-front.png" /tmp/item.html
               done
-              exit 0
+              done
+          VERIFY_R35
+              then
+                echo "R35 exact exhibition and commerce revisions verified"
+                exit 0
+              fi
             fi
             sleep 5
           done

@@ -19,9 +19,10 @@ function files(dir=''){
 function metadata(){
  const revision=fs.readFileSync(path.join(root,'store-revision.txt'),'utf8').trim(),audit=JSON.parse(fs.readFileSync(path.join(root,'publication-assets.json'),'utf8'));
  if(!/^[a-f0-9]{40}$/.test(revision)||audit.revision!==revision||audit.mode!=='assembled_independent_site'||audit.schema!==1||Object.keys(audit.items).length!==20)fail('asset/revision mismatch');
+ const exhibitionRevision=fs.existsSync(path.join(root,'exhibition-revision.txt'))?fs.readFileSync(path.join(root,'exhibition-revision.txt'),'utf8').trim():null;if(exhibitionRevision!==null&&!/^[a-f0-9]{40}$/.test(exhibitionRevision))fail('invalid exhibition revision');
  const rows=Object.entries(audit.items).map(([sku,x])=>({sku,ready:x.ready===true&&Array.isArray(x.issues)&&x.issues.length===0,issues:x.issues}));
  if(!fs.readFileSync(path.join(root,'_worker.js'),'utf8').includes('productionApi(r,e,api)'))fail('production boundary missing');
- return {schema:1,revision,classification:'production_candidate_not_authorized',launch_eligible:false,asset_audit:{passed:rows.filter(x=>x.ready).length,blocked:rows.filter(x=>!x.ready).length,rows},required_external_checks:['author_and_print_approval','actual_pricing','physical_packaging','payment_and_tax','production_D1_backup_and_migration','production_security_and_end_to_end','explicit_launch_approval']};
+ return {schema:1,revision,exhibition_revision:exhibitionRevision,classification:'production_candidate_not_authorized',launch_eligible:false,asset_audit:{passed:rows.filter(x=>x.ready).length,blocked:rows.filter(x=>!x.ready).length,rows},required_external_checks:['author_and_print_approval','actual_pricing','physical_packaging','payment_and_tax','production_D1_backup_and_migration','production_security_and_end_to_end','explicit_launch_approval']};
 }
 const expected={...metadata(),files:files()};
 if(mode==='seal'){if(fs.existsSync(manifestPath))fail('manifest already exists');fs.writeFileSync(manifestPath,JSON.stringify(expected,null,2)+'\n')}
