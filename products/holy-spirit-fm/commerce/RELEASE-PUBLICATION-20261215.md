@@ -1,0 +1,3 @@
+# 正式發布授權：欣賞・免費分享
+2026-12-15 作者指示：「上線吧，現在所有商品均為欣賞分享，等後續調整。」本次只批准已公開數位展覽及免費分享版本，不批准正式交易、印刷品免費贈送、私人原畫公開、D1 配置或收款。來源 4e799e89c358658d51ccd123483889d6a121f5f3，預覽 run 49557293972，artifact 16887303894。使用已封存包，不重新生成畫作。
+獨立 Cloudflare Pages project holy-spirit-fm，既有 production branch main（不是 GitHub 主站 main 合併）。正式發布前須確認指定 preview run 完整成功，SHA256SUMS、manifest、封存包逐檔及 R37 無交易測試，Cloudflare canonical 仍為 962f0930d78603416410a3d02c4952250a067323，且 production_branch main；否則拒絕部署。發布後核實兩版本、雙語首頁/商店/後台/預購、十件作品頁及歷史 share-card、十件正面出版校樣、closed config 及後台 API 拒絕。既有 R10 正式展覽提交為回退基線；若 live 驗收失敗應核查實際 deployment 並按原正式發布流程復原，未聲稱已演練或自動回退。候選 manifest 保留原 not_authorized 字樣作封存來源證據，本次單獨授權僅限該展示包，並非交易開店批准。未新增付費資源、不修改正式資料庫、支付或 GitHub main。後續新展覽發布須保留此分享政策，重新整合最新來源，避免舊展覽工作流覆蓋新展示版。

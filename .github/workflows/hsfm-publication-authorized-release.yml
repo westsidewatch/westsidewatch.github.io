@@ -1,0 +1,104 @@
+name: Holy Spirit FM authorized publication-only production release
+on:
+  push:
+    branches: ['release/hsfm-publication-share-only-20261215']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: holy-spirit-fm-production-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Require exact successful free-sharing preview run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(seq 1 36); do
+            gh api repos/westsidewatch/westsidewatch.github.io/actions/runs/49557293972 > /tmp/source-run.json
+            node -e 'const r=require("/tmp/source-run.json");if(r.head_sha!=="4e799e89c358658d51ccd123483889d6a121f5f3")process.exit(1)'
+            status=$(node -p 'require("/tmp/source-run.json").status')
+            if [ "$status" = completed ]; then
+              test "$(node -p 'require("/tmp/source-run.json").conclusion')" = success
+              echo "Approved source run passed"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: hsfm-publication-only-free-sharing-not-authorized
+          run-id: 49557293972
+          github-token: ${{ github.token }}
+          path: approved-package
+      - name: Validate sealed artifact and approved exhibition source
+        run: |
+          (cd approved-package && sha256sum -c SHA256SUMS.txt)
+          mkdir publication-candidate
+          tar -xzf approved-package/hsfm-publication-only-not-authorized.tar.gz -C publication-candidate --no-same-owner --no-same-permissions
+          cmp approved-package/publication-release-manifest.json publication-candidate/publication-release-manifest.json
+          node -e 'const m=require("./publication-candidate/publication-release-manifest.json");if(m.classification!=="publication_only_not_authorized"||m.transactions_possible!==false||m.deployment_authorized!==false||m.commerce_revision!=="4e799e89c358658d51ccd123483889d6a121f5f3"||m.exhibition_revision!=="962f0930d78603416410a3d02c4952250a067323"||m.publication_policy.published!=="view_share_free"||m.publication_policy.unpublished!=="not_public")process.exit(1)'
+          node products/holy-spirit-fm/commerce/publication-only-test.mjs publication-candidate
+      - name: Confirm canonical source and production branch immediately before release
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node products/holy-spirit-fm/commerce/authorized-publication-preflight.mjs
+      - name: Publish only the approved viewing and free-sharing website to canonical project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4 pages deploy publication-candidate --project-name=holy-spirit-fm --branch=main --commit-hash="4e799e89c358658d51ccd123483889d6a121f5f3"
+      - name: Verify canonical website revision, labels, existing share pages and closed commerce
+        run: |
+          for n in $(seq 1 18); do
+            if bash -e -o pipefail <<'VERIFY_CANONICAL'
+          origin=https://holy-spirit-fm.pages.dev
+          curl -fsSL -H 'Cache-Control: no-cache' "$origin/store-revision.txt?commit=4e799e89c358658d51ccd123483889d6a121f5f3" -o /tmp/live-revision.txt
+          cmp publication-candidate/store-revision.txt /tmp/live-revision.txt
+          curl -fsSL -H 'Cache-Control: no-cache' "$origin/exhibition-revision.txt" -o /tmp/live-exhibition.txt
+          cmp publication-candidate/exhibition-revision.txt /tmp/live-exhibition.txt
+          curl -fsSL "$origin/api/commerce/config" -o /tmp/live-config.json
+          node -e 'const c=require("/tmp/live-config.json");if(c.mode!=="publication_only"||c.open!==false||c.payments!==false||c.cart_enabled!==false||c.catalog_admin!==false)process.exit(1)'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$origin/api/commerce/admin/readiness")" = 503
+          for prefix in '' en/; do
+            for route in '' store/ admin/ preorder/; do
+              curl -fsSL "$origin/${prefix}$route" -o /tmp/live-page.html
+              cmp "publication-candidate/${prefix}${route}index.html" /tmp/live-page.html
+            done
+            for item in 01 02 03 04 05 06 07 08 09 10; do
+              for file in index.html share-card.html; do
+                route="${prefix}festive/bp-1-$item/"
+                url="$origin/$route"
+                if [ "$file" != index.html ]; then url="$url$file"; fi
+                curl -fsSL "$url" -o /tmp/live-work.html
+                cmp "publication-candidate/$route$file" /tmp/live-work.html
+              done
+            done
+          done
+          for item in 01 02 03 04 05 06 07 08 09 10; do
+            asset="images/festive/imprint-r02/bp-1-$item-front.png"
+            curl -fsSL "$origin/$asset" -o /tmp/live-art.png
+            cmp "publication-candidate/$asset" /tmp/live-art.png
+          done
+          VERIFY_CANONICAL
+            then
+              echo "Canonical publication-only release verified: viewing and free sharing; transactions disabled"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Canonical verification failed; inspect deployment and restore previous canonical release if needed" >&2
+          exit 1
