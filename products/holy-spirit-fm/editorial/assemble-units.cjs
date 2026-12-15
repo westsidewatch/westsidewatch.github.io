@@ -121,3 +121,124 @@ require('node:child_process').execFileSync(process.execPath,[path.join(src,'migr
 require('node:child_process').execFileSync('python3',[path.join(src,'gold-material.py'),root],{stdio:'inherit'});
 // Publish exact approved spring edition fronts after the existing thematic assembly.
 require('node:child_process').execFileSync('python3',[path.join(src,'spring-r48','publish.py'),root],{stdio:'inherit'});
+
+
+// Direct Cross sharing on the published editorial exhibits, with independent bilingual readings.
+const directSpring=[
+['01','bp-2-01','雅歌 2:13','Song of Solomon 2:13','無花果結果，葡萄開花；願我們在萬物復甦之中聽見主的呼喚，起來與祂同行。','Figs ripen and vines blossom; may creation’s renewal remind us to rise and walk with the Lord.'],
+['02','bp-2-03','耶利米書 17:8','Jeremiah 17:8','信靠耶和華的人如水旁的樹，炎熱來到仍不懼怕；願我們在乾旱之年仍然結果。','Those who trust the Lord are like trees beside water, unafraid of the heat; may we bear fruit even in seasons of drought.'],
+['03','bp-2-07','以賽亞書 35:1','Isaiah 35:1','曠野因神的拯救而歡喜開花；絕壁上的微小生命提醒我們，在荒涼之處仍可仰望祂的復興。','The wilderness rejoices and blossoms at God’s saving work; a small flower on a cliff reminds us to hope for his restoration amid desolation.'],
+['04','bp-2-04','雅歌 4:14','Song of Solomon 4:14','香園中的番紅花，使我們想起所愛之人的珍貴；願我們在基督的愛中使身旁的人得著溫暖。','The saffron of the fragrant garden recalls the preciousness of the beloved; may the love of Christ bring warmth to those around us.'],
+['05','bp-2-02','馬太福音 28:20','Matthew 28:20','主吩咐門徒教導人遵守祂的話，並應許常與他們同在。願我們所栽培的生命，在基督的教導與同在中成長。','Christ calls his disciples to teach others to obey his words and promises to be with them always. May those we nurture grow in his teaching and presence.'],
+['06','bp-2-06','馬太福音 6:28','Matthew 6:28','細看野地的花，便想起天父的眷顧。願我們不被明日的重擔所困，今日先求神的國和神的義。','Consider the flowers of the field and remember the Father’s care. Instead of being burdened by tomorrow, may we seek his kingdom and righteousness today.'],
+['07','bp-2-10','哥林多後書 2:15','2 Corinthians 2:15','幽蘭的清芬提醒我們，在神面前，我們是基督的馨香。願我們的生活使人認識救主，而不是追求自己的聲名。','The quiet fragrance of an orchid recalls that we are the aroma of Christ before God. May our lives make the Saviour known rather than seek our own acclaim.'],
+['08','bp-2-05','詩篇 91:4','Psalm 91:4','慈翼之下，幼小生命得以安歇。願我們在風雨中投靠信實的神，以祂的信實為盾牌。','Beneath sheltering wings, fragile lives find rest. In the storms of life, may we take refuge in the faithful God whose truth is our shield.'],
+['09','bp-2-08','何西阿書 14:6','Hosea 14:6','何西阿書描寫以色列回轉後蒙神醫治，如橄欖樹重新繁茂。願遠離主的心回轉，在祂的恩典中重新生長。','Hosea pictures restored Israel flourishing like an olive tree after returning to God. May wandering hearts return and grow again in his grace.'],
+['10','bp-2-09','詩篇 23:1','Psalm 23:1','清水、青草與安歇的生命，見證牧者的眷顧。耶和華是我的牧者，願我們信靠祂的供應，跟隨好牧人耶穌基督。','Quiet waters, green pastures and resting creatures recall the Shepherd’s care. The Lord is my shepherd; may we trust his provision and follow Jesus Christ, the Good Shepherd.']
+];
+const directLingxi={
+bm008:['冬去春來，無花果成熟、葡萄花放香。願我們聽見主的呼喚，在基督裡迎向新的生命，起來與祂同行。','Winter gives way to spring, figs ripen and vines blossom. May we hear the Lord’s invitation, welcome new life in Christ and rise to walk with him.'],
+bm010:['神應許荒漠歡喜開花；即使眼前荒涼，仍可仰望祂的復興。願我們在基督裡持守盼望，不因困境而灰心。','God promises that the wilderness will rejoice and blossom. Even amid desolation, may we hope in his restoration and persevere in Christ.'],
+bm024:['香園的花草令人想起所愛之人的珍貴。願我們珍惜神所賜的情誼，以基督的恩慈待人，讓愛如花香留在所經之處。','The fragrant garden recalls the preciousness of the beloved. May we treasure God’s gifts of relationship and leave a trace of Christ’s kindness wherever we go.'],
+bm025:['斑鳩報春，花開遍地，受造萬物見證造物主的美善。願我們因神的恩典歡喜，以感謝的心迎接每一天。','Turtledoves herald spring and flowers cover the earth, bearing witness to the Creator’s goodness. May we rejoice in God’s grace and greet each day with gratitude.'],
+bm033:['保羅說，我們在神面前是基督的馨香。願我們的言行傳揚救主的恩典，讓人所認識的不是我們自己，而是耶穌基督。','Paul says we are the aroma of Christ before God. May our words and actions spread the grace of the Saviour so that others come to know Jesus rather than ourselves.'],
+bm020:['何西阿書以橄欖樹的繁茂描寫回轉後的復興。願我們離開迷失的道路，回到慈愛的神面前，在祂的醫治與恩典中重新扎根。','Hosea pictures restoration after returning to God as a flourishing olive tree. May we leave our wandering paths, return to the loving God and take root again in his healing grace.'],
+bm034:['彼得勸勉信徒在節制上加忍耐。願我們在微小而持續的操練中忠心，不以自己的毅力換取救恩，而因主的恩典日漸成熟。','Peter urges believers to add perseverance to self-control. May we remain faithful in small daily disciplines, growing by grace rather than seeking to earn salvation through effort.'],
+bm027:['雅歌以鹿奔山野描寫所愛之人前來。願彼此相愛的人珍惜相遇的恩典，學習基督的捨己與忠誠，使愛在日常中長存。','The Song pictures the beloved coming like a gazelle over the hills. May those who love one another treasure their meeting as a gift and learn Christ’s self-giving faithfulness in daily life.'],
+bm035:['凡事謝恩，是神在基督耶穌裡向我們所定的旨意。願我們不只在豐盛時感恩，也在艱難中記念神的同在與慈愛。','Giving thanks in every circumstance is God’s will for us in Christ Jesus. May we remember his presence and love in hardship as well as abundance.'],
+bm031:['猶大支派的獅子已經得勝。願我們不把得勝歸於自己的能力，而在基督已成就的救恩中，勇敢忠心地走今日的道路。','The Lion of the tribe of Judah has overcome. May we trust Christ’s accomplished salvation rather than our own strength, walking today with courage and faithfulness.'],
+bm001:['野地的花不勞苦、不紡線，天父仍為它們披上美麗。願我們將掛慮交託給祂，忠心承擔今日的責任，不先背負明日的憂愁。','The flowers of the field neither toil nor spin, yet the Father clothes them beautifully. May we entrust our worries to him, faithfully carrying today’s responsibilities without borrowing tomorrow’s troubles.'],
+bm003:['信靠神的人如水旁的樹，根深於水，乾旱之年仍不停止結果。願我們在主的話語中扎根，無論順境逆境，都持守信心。','Those who trust God are like trees beside water, rooted deeply and bearing fruit even in drought. May we be rooted in his word and remain faithful in every season.'],
+bm018:['神以翅膀遮蔽投靠祂的人，祂的信實是盾牌。願我們不以環境無風無浪為平安的根據，而以信實的主為藏身之所。','God shelters those who take refuge under his wings; his faithfulness is their shield. May our peace rest not in calm circumstances but in the faithful Lord.'],
+bm023:['雅歌以隱基底的鳳仙花比喻所愛者的珍貴。願我們珍惜身邊的人，在基督的愛中彼此尊重，以恩慈使情誼芬芳。','The Song compares the beloved to a fragrant cluster of henna blossoms at En-gedi. May we cherish those near us, honour one another in Christ’s love and let kindness give fragrance to our relationships.']
+};
+const directRaw=read(path.join(root,'festive-data.js')),directF=JSON.parse(directRaw.slice(directRaw.indexOf('{'),directRaw.lastIndexOf('}')+1));
+const directBundleRaw=read(path.join(root,'i18n/bilingual.js')),directBundle=JSON.parse(directBundleRaw.slice(directBundleRaw.indexOf('=')+1,directBundleRaw.indexOf(';\n')));
+const directData={};
+for(const [n,old,refZh,refEn,zh,en] of directSpring){
+ const x=directF.items.find(x=>x.id===old),y=directBundle.items[old];assert(x&&y&&x.description&&y.description&&x.message&&y.message&&x.conclusion&&y.conclusion,old);
+ const k='s'+n;
+ directData[k]={title:{zh:x.title,en:y.title},ref:{zh:refZh,en:refEn},reading:{zh:[x.title,refZh,zh,x.description,x.message,x.conclusion,'延伸經文：'+x.verse].join('\n\n'),en:[y.title,refEn,en,y.description,y.message,y.conclusion,'Further reading: '+y.verse].join('\n\n')},route:'/editorial/spring/'+k+'/',src:'/images/spring/r48/'+k+'-front.png',art:'/images/spring/r48/'+k+'-original.webp',edition:{zh:'春日溪畔',en:'Beside Restful Waters'}};
+}
+for(const b of bookmarks){
+ const k=b.src.match(/\/(bm\d+)\.webp$/)[1],copy=directLingxi[k];assert(copy,k);
+ const en=dict[b.title];assert(en,b.title);
+ directData[k]={title:{zh:b.title,en},ref:{zh:b.verse,en:englishRef(b.verse)},reading:{zh:[b.title,b.verse,copy[0]].join('\n\n'),en:[en,englishRef(b.verse),copy[1]].join('\n\n')},route:'/share/'+k+'/',src:'/'+b.src,art:'/original/'+k+'/',edition:{zh:'靈溪山澗',en:'Lingxi Anthology'}};
+}
+assert.equal(Object.keys(directData).length,24);
+for(const lang of ['zh','en'])assert.equal(new Set(Object.values(directData).map(x=>x.reading[lang])).size,24);
+out('editorial/direct-share-data.js','window.HSEditorialDirectData='+JSON.stringify(directData)+';\n');
+out('editorial/direct-share.js',String.raw`'use strict';
+(()=>{
+ const data=window.HSEditorialDirectData;
+ if(!data||!window.HSShare)return;
+ const lang=document.documentElement.lang==='en'?'en':'zh';
+ const prefix=lang==='en'?'/en':'';
+ function open(id,extra={}){
+  const x=data[id];if(!x)return;
+  HSShare.open({title:x.title[lang]+' · '+x.edition[lang],link:new URL(prefix+x.route,location.origin).href,src:x.src,artLink:id.startsWith('bm')?prefix+x.art:x.art,text:x.reading[lang],editorialReading:x.reading,...extra});
+ }
+ window.HSEditorialDirect={open,has:id=>!!data[id]};
+ for(const el of document.querySelectorAll('[data-editorial-direct]')){
+  const id=el.dataset.editorialDirect,x=data[id];if(!x)continue;
+  const b=HSShare.button(()=>open(id),x.title[lang]);
+  if(lang==='en'){b.title='Share '+x.title.en;b.setAttribute('aria-label',b.title)}
+  el.append(b);
+ }
+})();
+`);
+const directMark=id=>'<div class="editorial-cross-entry" data-editorial-direct="'+id+'"></div>';
+const festiveMark=id=>'<div class="editorial-cross-entry" data-festive-share="'+id+'"></div>';
+const insertHead=(s,tag)=>s.includes(tag)?s:s.replace('</head>',tag+'</head>');
+const appendShareAssets=(s,festive=false)=>{
+ for(const tag of ['<link rel="stylesheet" href="/cross-share.css">','<link rel="stylesheet" href="/editorial/direct-share.css">','<script src="/i18n/bilingual.js"></script>','<script defer src="/cross-share.js"></script>','<script defer src="/editorial/direct-share-data.js"></script>','<script defer src="/editorial/direct-share.js"></script>']){
+  const url=tag.match(/(?:src|href)="([^"]+)"/)[1];
+  if(!s.includes(url)&&!s.includes(url.slice(1)+'"'))s=insertHead(s,tag);
+ }
+ if(festive){
+  for(const tag of ['<link rel="stylesheet" href="/festive.css">','<script src="/editorial/share-context.js"></script>','<script defer src="/festive-data.js"></script>','<script defer src="/festive.js"></script>']){
+   const url=tag.match(/(?:src|href)="([^"]+)"/)[1];if(!s.includes(url)&&!s.includes(url.slice(1)+'"'))s=insertHead(s,tag);
+  }
+  if(!s.includes('data-festive-root='))s=s.replace(/<body(?=[\s>])/,'<body data-festive-root="/"');
+ }
+ return s;
+};
+out('editorial/direct-share.css','.editorial-cross-entry{display:flex;align-items:center;justify-content:center;min-height:44px;margin:.2rem auto;line-height:1}.editorial-cross-entry .cross-share-button{color:inherit!important;opacity:1;position:static!important}.feature-red .editorial-cross-entry,.collection.red .editorial-cross-entry{color:#fff1d7}.feature-gold .editorial-cross-entry,.collection.gold .editorial-cross-entry{color:#47361d}.feature-spring .editorial-cross-entry,.collection.spring .editorial-cross-entry,.collection.volume .editorial-cross-entry{color:#903d32}.panel-strip>.editorial-panel{min-width:0}.editorial-panel>a{display:block}.editorial-reading{white-space:pre-line;text-align:left;overflow-wrap:anywhere;line-height:1.7}.editorial-reading details{margin:1rem 0}.editorial-reading button{font:inherit;cursor:pointer;padding:.5rem;border:1px solid currentColor;background:transparent;color:inherit}');
+for(const lang of ['zh','en']){
+ const prefix=lang==='en'?'en/':'';
+ let home=read(path.join(root,prefix+'index.html'));
+ home=home.replace(/<figure id="(bp-1-\d{2})">[\s\S]*?<\/figure>/g,(m,id)=>m.replace('</figure>',festiveMark(id)+'</figure>'));
+ home=home.replace(/<figure data-spring-id="(s\d{2})">[\s\S]*?<\/figure>/g,(m,id)=>m.replace('</figure>',directMark(id)+'</figure>'));
+ assert.equal((home.match(/data-festive-share="bp-1-/g)||[]).length,10);
+ assert.equal((home.match(/data-editorial-direct="s\d{2}"/g)||[]).length,10);
+ out(prefix+'index.html',appendShareAssets(home,true));
+ for(const unit of units){
+  const file=prefix+'editorial/'+unit+'/index.html';let s=read(path.join(root,file));
+  if(unit==='celebrations')s=s.replace(/<article class="work">[\s\S]*?<\/article>/g,m=>{const id=m.match(/\/festive\/(bp-1-\d{2})\//)?.[1];return id?m.replace('</article>',festiveMark(id)+'</article>'):m});
+  if(unit==='faithfulness')s=s.replace(/<div class="panel-strip"[^>]*>[\s\S]*?<\/div>/,m=>m.replace(/<a href="[^"]*\/festive\/(bp-1-\d{2})\/"[^>]*>[\s\S]*?<\/a>/g,(a,id)=>'<div class="editorial-panel">'+a+festiveMark(id)+'</div>'));
+  if(unit==='spring')s=s.replace(/<article class="spring-work" data-spring-id="(s\d{2})">[\s\S]*?<\/article>/g,(m,id)=>m.replace('</article>',directMark(id)+'</article>'));
+  if(unit.startsWith('lingxi-'))s=s.replace(/<article class="chapter leaf-card"[^>]*data-artwork="preview"[\s\S]*?<\/article>/g,m=>{const id=m.match(/\/share\/(bm\d+)\//)?.[1];assert(id);return m.replace('</article>',directMark(id)+'</article>')});
+  const expected=unit==='celebrations'?6:unit==='faithfulness'?4:unit==='spring'?10:volumes[Number(unit.slice(-2))-1].leaves.filter(l=>existing.has(l.number)).length;
+  assert.equal((s.match(/class="editorial-cross-entry"/g)||[]).length,expected,unit+' '+lang);
+  out(file,appendShareAssets(s,unit==='celebrations'||unit==='faithfulness'));
+ }
+ for(const [id,x] of Object.entries(directData)){
+  const file=prefix+x.route.slice(1)+'index.html';let s=read(path.join(root,file));
+  const desc='<meta property="og:description" content="'+e(x.reading[lang])+'">';
+  s=s.replace(/<meta property="og:description"[^>]*>/g,'');s=insertHead(s,desc);
+  if(id.startsWith('s'))s=s.replace('</figure><p><a href=', '</figure>'+directMark(id)+'<p><a href=');
+  out(file,appendShareAssets(s));
+ }
+}
+let directCross=read(path.join(root,'cross-share.js'));
+const patchDirect=(from,to)=>{assert(directCross.includes(from),'Missing direct-share hook '+from);directCross=directCross.replace(from,to)};
+patchDirect("q('.hs-name').textContent=title;","q('.hs-name').textContent=title;d.querySelector('.editorial-reading')?.remove();if(opts.editorialReading){const r=document.createElement('section');r.className='editorial-reading';r.setAttribute('data-hs-no-translate','');const en=document.documentElement.lang==='en',first=en?'en':'zh',other=en?'zh':'en';const p=document.createElement('p');p.lang=first==='zh'?'zh-Hant':'en';p.textContent=opts.editorialReading[first];const details=document.createElement('details'),summary=document.createElement('summary'),alt=document.createElement('p');summary.textContent=en?'繁體中文':'English';alt.lang=other==='zh'?'zh-Hant':'en';alt.textContent=opts.editorialReading[other];details.append(summary,alt);r.append(p,details);for(const lang of [first,other]){const b=document.createElement('button');b.type='button';b.textContent=lang==='en'?'Copy English message and link':'複製中文文案及連結';b.onclick=async()=>{const text=opts.editorialReading[lang]+'\\n'+(lang==='en'?link.replace(/\\.dev\\/(?!en\\/)/,'.dev/en/'):link.replace(/\\.dev\\/en\\//,'.dev/'));try{await navigator.clipboard.writeText(text);status.textContent=lang==='en'?'Message copied.':'文案已複製。'}catch(e){const t=document.createElement('textarea');t.value=text;t.readOnly=true;r.append(t);t.focus();t.select()}};r.append(b)}q('.hs-editions').after(r);}");
+patchDirect("native.disabled=wechat.disabled=opts.festive?false:!file","native.disabled=wechat.disabled=(opts.festive||opts.editorialReading)?false:!file");
+patchDirect("if(opts.festive)assistSync()","if(opts.festive||opts.editorialReading)assistSync()");
+patchDirect("if(!opts.festive){await shareImage(false);return}","if(!opts.festive&&!opts.editorialReading){await shareImage(false);return}");
+patchDirect("if(!opts.festive){shareImage(true);return}","if(!opts.festive&&!opts.editorialReading){shareImage(true);return}");
+patchDirect("if(opts.festive){reveal('native','可複製圖片或保存圖片","if(opts.festive||opts.editorialReading){reveal('native','可複製圖片或保存圖片");
+patchDirect("const root=new URL('../../',link);open({title:x.title","const root=new URL('../../',link);if(window.HSEditorialDirect?.has(id)){window.HSEditorialDirect.open(id,{giftLink,wallLink:id?new URL('wallpaper/?art='+id,root).href:null});return}open({title:x.title");
+out('cross-share.js',directCross);
+for(const name of ['editorial/direct-share-data.js','editorial/direct-share.js','cross-share.js'])cp.execFileSync(process.execPath,['--check',path.join(root,name)]);
+console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring readings with archived copy and current Scripture, 14 Lingxi readings; both languages; existing Cross control.');
