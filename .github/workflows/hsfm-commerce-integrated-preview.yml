@@ -1,0 +1,106 @@
+name: Holy Spirit FM integrated store R08 preview
+on:
+  push:
+    branches: ['design/hsfm-preorder-payment-r01']
+permissions:
+  contents: read
+concurrency:
+  group: holy-spirit-fm-commerce-site
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test commerce
+        run: |
+          node --check products/holy-spirit-fm/commerce/commerce.js
+          node products/holy-spirit-fm/commerce/fees-test.mjs
+          node products/holy-spirit-fm/commerce/shipping-test.mjs
+          node products/holy-spirit-fm/commerce/carrier-rates-test.mjs
+          node --experimental-sqlite products/holy-spirit-fm/commerce/test.mjs
+          node products/holy-spirit-fm/commerce/build.mjs commerce-preview
+      - name: Assemble independent website
+        run: |
+          mkdir -p dist/images
+          cp -r products/holy-spirit-fm/. dist/
+          rm -rf dist/commerce
+          node products/holy-spirit-fm/christmas-assemble.cjs dist
+          if [ -f products/holy-spirit-fm/i18n/assemble.cjs ]; then node products/holy-spirit-fm/i18n/assemble.cjs dist; node --check dist/i18n/bilingual.js; fi
+          node --check dist/christmas-promo.js
+          cp static/images/holy-spirit-fm/{scroll,cover-01,cover-02,cover-03,cover-04,cover-05,cover-06,cover-07,cover-08,cover-09}.webp dist/images/
+          printf '%s  %s\n' 'd5e2361b5e46f9d33229acae71731f6ad27f7dd2be86c012facd8999cda15486' 'dist/images/cover-10.png' | sha256sum -c -
+          git hash-object dist/images/cover-05.png | grep -Fx '17ec1f41bab12c262301f7405b019dc909774d66'
+          if [ -f dist/festive-data.js ]; then
+            mkdir -p dist/images/festive
+            tmp=$(mktemp)
+            for i in $(seq -w 0 15); do
+              curl --retry 2 -fsSL "https://raw.githubusercontent.com/westsidewatch/westsidewatch.github.io/2a67562c82076fb86ac307496cce6288fbc3d092/preview/festive-emmanuel-r7-c5/art-part-$i.b64" >> "$tmp"
+            done
+            base64 -d "$tmp" > dist/images/festive/emmanuel.png
+            rm "$tmp"
+            echo "27fbe077ce6393f90a258449ab195e7326c106df93fe09c956b1f3da838ef5e4  dist/images/festive/emmanuel.png" | sha256sum -c -
+            echo "6265227f693636ff99b9e2cfb12db2e9f4a2346ef999d81bbe26ce6fc36b9319  dist/images/festive/five-blessings.webp" | sha256sum -c -
+            if [ -f dist/images/festive/five-flower-corners.webp ]; then
+              echo "ba2090f30bb34897402739c6491bf4f50d91bf229b16ca3cc662d8b0bd05aa01  dist/images/festive/five-flower-corners.webp" | sha256sum -c -
+            fi
+            node --check dist/festive.js
+            node --check dist/festive-data.js
+          fi
+          node --check dist/app.js
+          node --check dist/cross-share.js
+          node --check dist/cross-gift.js
+          node --check dist/design-book/book.js
+          git rev-parse HEAD > dist/design-book/revision.txt
+      - name: Compose and activate ten English bookmark imprints
+        run: |
+          python3 -m pip install --break-system-packages Pillow numpy opencv-python-headless cairosvg fonttools
+          curl -fL --retry 3 'https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf' -o /tmp/Cinzel.ttf
+          python3 products/holy-spirit-fm/editorial/en-imprints/compose.py
+          python3 products/holy-spirit-fm/editorial/en-imprints/publish.py
+      - name: Integrate isolated store without replacing the exhibition
+        run: |
+          node products/holy-spirit-fm/commerce/integrate.mjs dist commerce-preview
+          node --check dist/commerce.js
+          node --check dist/_worker.js
+          test ! -d dist/commerce
+          for prefix in '' en/; do
+            grep -q 'data-store-entry' "dist/${prefix}index.html"
+            grep -q 'imprint-r02/bp-1-01-front.png' "dist/${prefix}festive/bp-1-01/index.html"
+            grep -q 'data-store-entry' "dist/${prefix}festive/bp-1-01/index.html"
+            test -f "dist/${prefix}store/index.html"
+          done
+          git rev-parse HEAD > dist/store-revision.txt
+      - name: Deploy isolated full-site preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy dist --project-name=holy-spirit-fm --branch=commerce-site-r08 --commit-hash="$(git rev-parse HEAD)"
+      - name: Verify exact deployed revision and safety
+        run: |
+          origin=https://commerce-site-r08.holy-spirit-fm.pages.dev
+          for n in $(seq 1 12); do
+            actual=$(curl -fsSL -H 'Cache-Control: no-cache' "$origin/store-revision.txt?commit=$(git rev-parse HEAD)" || true)
+            if [ "$actual" = "$(git rev-parse HEAD)" ]; then
+              curl -fsSL "$origin/api/commerce/config" -o /tmp/config.json
+              node -e 'const x=require("/tmp/config.json");if(x.open!==false||x.payments!==false||x.carrier_providers.some(p=>p.ready))process.exit(1)'
+              for prefix in '' en/; do
+                curl -fsSL "$origin/${prefix}" -o /tmp/home.html
+                grep -q "href=\"/${prefix}store/\"" /tmp/home.html
+                curl -fsSL "$origin/${prefix}store/" -o /tmp/store.html
+                grep -q 'Online Store' /tmp/store.html
+                for item in 01 02 03 04 05 06 07 08 09 10; do
+                  curl -fsSL "$origin/${prefix}festive/bp-1-$item/" -o /tmp/item.html
+                  grep -q "href=\"/${prefix}store/?work=bp-1-$item\"" /tmp/item.html
+                  grep -q "imprint-r02/bp-1-$item-front.png" /tmp/item.html
+                done
+              done
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
