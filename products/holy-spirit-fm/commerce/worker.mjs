@@ -1,0 +1,73 @@
+const DEADLINE=Date.parse('2026-12-20T05:00:00Z'),enc=new TextEncoder();
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+const hash=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
+const eq=(a,b)=>{if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0};
+const json=(v,status=200)=>new Response(JSON.stringify(v),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer'}});
+const fail=(status,code)=>{throw Object.assign(new Error(code),{status})};
+const bearer=r=>r.headers.get('authorization')?.replace(/^Bearer /,'')||'';
+const safe=(s,max)=>typeof s==='string'&&s.trim().length>0&&s.trim().length<=max&&!/[\x00-\x1f\x7f]/.test(s);
+const https=s=>typeof s==='string'&&s.startsWith('https://');
+const configured=e=>!!(e.ORDERS_DB&&e.ORDER_ADMIN_TOKEN?.length>=32&&e.ORDER_SELLER&&e.ORDER_CONTACT&&https(e.ORDER_TERMS_URL)&&https(e.ORDER_PRIVACY_URL)&&e.TURNSTILE_SITE_KEY&&e.TURNSTILE_SECRET_KEY);
+const payReady=e=>configured(e)&&e.ORDER_PAYMENT_ENABLED==='1'&&safe(e.ORDER_TRANSFER_RECIPIENT,160)&&safe(e.ORDER_TRANSFER_NAME,160);
+const open=e=>configured(e)&&e.ORDER_OPEN==='1'&&Date.now()<DEADLINE;
+async function body(r){if(!r.headers.get('content-type')?.includes('application/json'))fail(415,'json_required');const s=await r.text();if(s.length>8192)fail(413,'too_large');try{const v=JSON.parse(s);if(!v||typeof v!=='object'||Array.isArray(v))fail(400,'invalid_json');return v}catch{fail(400,'invalid_json')}}
+async function admin(r,e){if(!eq(await hash(bearer(r)),await hash(e.ORDER_ADMIN_TOKEN||'')))fail(401,'unauthorized')}
+async function customer(r,db){const t=bearer(r);if(!/^[a-f0-9]{64}$/.test(t))fail(401,'unauthorized');const o=await db.prepare('SELECT * FROM orders WHERE token_hash=?').bind(await hash(t)).first();if(!o)fail(404,'not_found');return o}
+const publicOrder=o=>({id:o.id,created_at:o.created_at,quantity:o.quantity,delivery:o.delivery,state:o.state,subtotal:o.subtotal,tax:o.tax,shipping:o.shipping,total:o.total,delivery_note:o.delivery_note,quote_terms:o.quote_terms,paid_at:o.paid_at,fulfilled_at:o.fulfilled_at});
+async function change(db,sql,args){const x=await db.prepare(sql).bind(...args).run();if(x.meta.changes!==1)fail(409,'state_conflict')}
+export async function api(r,e,{verifyCaptcha}={}){
+ const u=new URL(r.url),p=u.pathname,db=e.ORDERS_DB;
+ try{
+  if(p==='/api/commerce/config'&&r.method==='GET')return json({open:open(e),payments:payReady(e),deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
+  if(!configured(e))fail(503,'not_configured');
+  if(r.method==='POST'&&r.headers.get('origin')!==u.origin)fail(403,'origin');
+  if(p==='/api/commerce/orders'&&r.method==='POST'){
+   if(!open(e))fail(409,'closed');const v=await body(r);
+   if(!safe(v.name,100)||!safe(v.email,254)||!/^\S+@\S+\.\S+$/.test(v.email)||!Number.isInteger(v.quantity)||v.quantity<1||v.quantity>10000||!['pickup','shipping'].includes(v.delivery)||!['en','zh'].includes(v.locale)||v.consent!==true||v.website||!/^([a-f0-9]{64})$/.test(v.token||''))fail(400,'invalid_order');
+   const digest=await hash(v.token);const existing=await db.prepare('SELECT * FROM orders WHERE token_hash=?').bind(digest).first();if(existing)return json(publicOrder(existing));
+   let ok=false;if(verifyCaptcha)ok=await verifyCaptcha(v.captcha);else if(safe(v.captcha,2048)){const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:e.TURNSTILE_SECRET_KEY,response:v.captcha})});const result=await response.json();ok=result.success===true&&result.hostname===u.hostname&&result.action==='preorder'}
+   if(!ok)fail(400,'captcha_failed');
+   const id='HSFM-'+crypto.randomUUID().toUpperCase();
+   await db.prepare('INSERT INTO orders(id,token_hash,created_at,name,email,quantity,delivery,locale) VALUES (?,?,?,?,?,?,?,?)').bind(id,digest,new Date().toISOString(),v.name.trim(),v.email.trim().toLowerCase(),v.quantity,v.delivery,v.locale).run();
+   return json({id,state:'requested',quantity:v.quantity},201)
+  }
+  if(p==='/api/commerce/status'&&r.method==='GET'){const o=await customer(r,db);return json(publicOrder(o))}
+  if(p==='/api/commerce/accept'&&r.method==='POST'){
+   const o=await customer(r,db),v=await body(r);
+   if(!payReady(e)||v.accepted!==true||v.total!==o.total)fail(409,'quote_not_accepted');
+   await change(db,"UPDATE orders SET state='accepted' WHERE id=? AND state='quoted' AND total=?",[o.id,o.total]);
+   return json({state:'accepted'})
+  }
+  if(p==='/api/commerce/payment-instructions'&&r.method==='GET'){
+   const o=await customer(r,db);if(!payReady(e)||!['accepted','reported'].includes(o.state))fail(409,'payment_unavailable');
+   return json({method:'Interac e-Transfer',recipient:e.ORDER_TRANSFER_RECIPIENT,recipient_name:e.ORDER_TRANSFER_NAME,total:o.total,currency:'CAD',memo:o.id})
+  }
+  if(p==='/api/commerce/report-payment'&&r.method==='POST'){
+   const o=await customer(r,db),v=await body(r);if(v.sent!==true)fail(400,'confirm_sent');
+   await change(db,"UPDATE orders SET state='reported' WHERE id=? AND state='accepted'",[o.id]);return json({state:'reported'})
+  }
+  if(p==='/api/commerce/admin/orders'&&r.method==='GET'){
+   await admin(r,e);const x=await db.prepare('SELECT id,created_at,name,email,quantity,delivery,locale,state,subtotal,tax,shipping,total,delivery_note,quote_terms,payment_ref,paid_at,fulfilled_at FROM orders ORDER BY created_at DESC LIMIT 200').all();return json({orders:x.results})
+  }
+  if(p==='/api/commerce/admin/quote'&&r.method==='POST'){
+   await admin(r,e);const v=await body(r);
+   if(!safe(v.id,60)||!safe(v.delivery_note,300)||!safe(v.quote_terms,800)||![v.subtotal,v.tax,v.shipping].every(n=>Number.isInteger(n)&&n>=0&&n<=100000000))fail(400,'invalid_quote');
+   const total=v.subtotal+v.tax+v.shipping;if(total<1||total>100000000)fail(400,'invalid_total');
+   await change(db,"UPDATE orders SET state='quoted',subtotal=?,tax=?,shipping=?,total=?,delivery_note=?,quote_terms=? WHERE id=? AND state='requested'",[v.subtotal,v.tax,v.shipping,total,v.delivery_note,v.quote_terms,v.id]);
+   return json({id:v.id,total,state:'quoted'})
+  }
+  if(p==='/api/commerce/admin/confirm-payment'&&r.method==='POST'){
+   await admin(r,e);const v=await body(r);
+   if(!safe(v.payment_ref,100)||v.bank_verified!==true||!Number.isInteger(v.received)||v.received<1)fail(400,'verify_bank_receipt');
+   await change(db,"UPDATE orders SET state='paid',payment_ref=?,paid_at=? WHERE id=? AND state IN ('accepted','reported') AND total=?",[v.payment_ref.trim(),new Date().toISOString(),v.id,v.received]);return json({state:'paid'})
+  }
+  if(p==='/api/commerce/admin/fulfill'&&r.method==='POST'){
+   await admin(r,e);const v=await body(r);await change(db,"UPDATE orders SET state='fulfilled',fulfilled_at=? WHERE id=? AND state='paid'",[new Date().toISOString(),v.id]);return json({state:'fulfilled'})
+  }
+  if(p==='/api/commerce/admin/cancel'&&r.method==='POST'){
+   await admin(r,e);const v=await body(r);await change(db,"UPDATE orders SET state='cancelled' WHERE id=? AND state IN ('requested','quoted')",[v.id]);return json({state:'cancelled'})
+  }
+  fail(404,'not_found')
+ }catch(x){return json({error:x.status?x.message:'operation_failed'},x.status||500)}
+}
+export default {fetch(r,e){const p=new URL(r.url).pathname;if(p.startsWith('/api/commerce/'))return api(r,e);return e.ASSETS.fetch(r)}};
