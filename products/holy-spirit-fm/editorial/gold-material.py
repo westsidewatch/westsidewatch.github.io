@@ -43,3 +43,58 @@ for relative in ['index.html','en/index.html','editorial/index.html','en/editori
     html=p.read_text().replace('/editorial/exhibition.css?v=R05.1','/editorial/exhibition.css?v=GC-MATERIAL-R01').replace('/editorial/unit.css?v=R04-fonts','/editorial/unit.css?v=GC-MATERIAL-R01')
     p.write_text(html)
 print('GC-MATERIAL-R01 original cloud gold-foil texture:',json.dumps(manifest))
+
+# GC-MATERIAL-R02 — distinguish the three exhibition surfaces without altering art.
+# Gold retains its exact R01 tile; a flat, translucent presentation veil reduces
+# its visual dominance. Red and spring use actual blank areas of published art.
+def make_surface(name, relative, bounds, expected_size, contrast=1.0):
+    p=root/relative
+    original=p.read_bytes()
+    im=Image.open(p).convert('RGB')
+    assert im.size==expected_size,(name,im.size)
+    patch=im.crop(bounds)
+    pixels=np.asarray(patch).astype(np.float32)
+    if name=='banlan-red-paper':
+        assert ((pixels[:,:,0]>pixels[:,:,1]+35)&(pixels[:,:,0]>pixels[:,:,2]+35)).mean()>.98,name
+    else:
+        assert (pixels.min(axis=2)>170).mean()>.98,name
+    if contrast!=1:
+        # Presentation-only tonal detail enhancement around the source paper's
+        # own mean. No generated grain, no change to the source artwork.
+        mean=pixels.mean(axis=(0,1),keepdims=True)
+        patch=Image.fromarray(np.clip(mean+(pixels-mean)*contrast,0,255).astype(np.uint8))
+    w,h=patch.size
+    surface=Image.new('RGB',(w*2,h*2))
+    for xy,part in [((0,0),patch),((w,0),ImageOps.mirror(patch)),((0,h),ImageOps.flip(patch)),((w,h),ImageOps.flip(ImageOps.mirror(patch)))]:
+        surface.paste(part,xy)
+    output=dest/(name+'.webp')
+    surface.save(output,format='WEBP',lossless=True,method=6)
+    assert p.read_bytes()==original
+    (dest/(name+'.json')).write_text(json.dumps({'source':relative,'source_sha256':hashlib.sha256(original).hexdigest(),'crop_box':bounds,'tile_size':surface.size,'presentation_contrast':contrast,'tile_sha256':hashlib.sha256(output.read_bytes()).hexdigest()},indent=2))
+make_surface('banlan-red-paper','images/festive/psalm23.webp',(320,4,384,68),(720,2160))
+make_surface('spring-paper','images/leaves/bm010.webp',(32,28,128,124),(260,724),contrast=3.0)
+
+# A single solid-colour veil, not a gradient or a replacement texture.
+def veil(color,opacity):
+    return "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' fill='%23"+color+"' fill-opacity='"+str(opacity)+"'/%3E%3C/svg%3E\")"
+def surface_css(name,color,ink,scale,opacity=0):
+    asset='url("/editorial/materials/'+name+'.webp")'
+    if opacity:
+        return 'background-color:#'+color+';background-image:'+veil(color,opacity)+','+asset+';background-size:100% 100%,'+str(scale)+'px '+str(scale)+'px;background-repeat:no-repeat,repeat;color:#'+ink+';'
+    return 'background-color:#'+color+';background-image:'+asset+';background-size:'+str(scale)+'px '+str(scale)+'px;background-repeat:repeat;color:#'+ink+';'
+themes={
+    'gold':surface_css('gold-cloud-foil','dfcca0','47361d',320,.70),
+    'red':surface_css('banlan-red-paper','903d32','fff1d7',180,.40),
+    'spring':surface_css('spring-paper','f2efe4','394832',240),
+}
+for file,selectors in [('exhibition.css',lambda t:'#editorial-entry .feature-'+t),('unit.css',lambda t:'.collection.'+t+',.topic-grid a.'+t)]:
+    with (root/'editorial'/file).open('a',encoding='utf-8') as f:
+        f.write('\n/* GC-MATERIAL-R02 — foil, red paper, spring paper */\n')
+        for theme,declaration in themes.items():
+            f.write(selectors(theme)+'{'+declaration+'}\n')
+# Invalidate the style URL consistently for all Chinese and English pages.
+for p in [root/'index.html',root/'en/index.html',*list((root/'editorial').rglob('index.html')),*list((root/'en/editorial').rglob('index.html'))]:
+    html=p.read_text()
+    html=html.replace('/editorial/exhibition.css?v=GC-MATERIAL-R01','/editorial/exhibition.css?v=GC-MATERIAL-R02').replace('/editorial/unit.css?v=GC-MATERIAL-R01','/editorial/unit.css?v=GC-MATERIAL-R02').replace('/editorial/unit.css?v=R04-fonts','/editorial/unit.css?v=GC-MATERIAL-R02')
+    p.write_text(html)
+print('GC-MATERIAL-R02: three distinct original-art surfaces; gold presentation veil only')
