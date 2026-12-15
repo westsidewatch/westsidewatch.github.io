@@ -26,3 +26,6 @@ Canada Post 加拿大境內 consumer 單枚郵票郵資（核對日 2026-12-15�
 
 ## R06 物流即時報價接口
 Canada Post REST Rating、Shippo Starter Shipments、EasyPost Wallet Shipments 已實作伺服器端報價請求與 CAD 金額解析。只限加拿大境內、實測包裝、已核准資料處理。所有渠道預設停用，需供應商帳戶與環境變數 CPC_API_USER/CPC_API_PASSWORD、SHIPPO_API_TOKEN、EASYPOST_API_KEY；禁止把憑證寫入 Git。零月費及每次報價免費均須逐渠道核實，EasyPost 只接受已核准 Wallet carrier account IDs；其 BYOCA 非免費。Shippo Starter 有按量費用，只有確定報價不收費才能啟用。管理員明確請求才查詢，15 分鐘訂單級快取，伺服器保存報價識別碼及金額；管理員核實服務、價格及稅後向顧客鎖價。無憑證時不發出外部請求。UPS/FedEx/Purolator/DHL/Canpar 直連及 ShipStation 保留未實作；聚合平台返回的承運商依實際帳戶支援為準。不自動購買運單或開啟付費追蹤。正式帳戶、實測包裝及真實 Sandbox/production 聯調仍未配置。新 schema 增 carrier_rate_cache，既有庫需遷移。
+
+## R07 商店命名及永久入口規劃
+客戶端正式產品名稱：聖靈FM網上商店 / Holy Spirit FM Online Store。預購是當前銷售模式，原截止日期及收單、付款門禁保持不變。獨立預覽新增 /store/ 及 /en/store/，原 /preorder/ 及 /en/preorder/ 保留相同內容，雙語切換指向商店入口；管理端 /admin/ 與 /en/admin/ 名稱同步。此版只調整品牌命名與路由，不宣稱已實作多商品購物車或常態現貨模式。正式站仍未發布。

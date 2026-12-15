@@ -37,6 +37,8 @@ jobs:
             if curl -fsSL "$origin/api/commerce/config" -o /tmp/config.json && node -e 'const x=require("/tmp/config.json");if(x.open!==false||x.payments!==false)process.exit(1)'; then
               curl -fsSL "$origin/preorder/" | grep -q '斒斕'
               curl -fsSL "$origin/en/preorder/" | grep -q 'Pre-order'
+              curl -fsSL "$origin/store/" | grep -q '聖靈FM網上商店'
+              curl -fsSL "$origin/en/store/" | grep -q 'Holy Spirit FM Online Store'
               exit 0
             fi
             sleep 5

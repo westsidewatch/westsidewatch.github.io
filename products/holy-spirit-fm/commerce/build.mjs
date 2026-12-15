@@ -10,7 +10,7 @@ const preview=worker.replace("return api(r,e);return e.ASSETS.fetch(r)","return 
 if(preview===worker)throw Error('Preview isolation failed');
 fs.writeFileSync(path.join(root,'_worker.js'),preview);
 fs.copyFileSync('products/holy-spirit-fm/images/festive/bp-1-01-front.jpg',path.join(root,'emmanuel.jpg'));
-for(const route of ['preorder','en/preorder','admin','en/admin']){const d=path.join(root,route);fs.mkdirSync(d,{recursive:true});fs.copyFileSync(path.join(src,route.replaceAll('/','-')+'.html'),path.join(d,'index.html'))}
+for(const route of ['store','en/store','preorder','en/preorder','admin','en/admin']){const d=path.join(root,route);fs.mkdirSync(d,{recursive:true});fs.copyFileSync(path.join(src,route.replace('store','preorder').replaceAll('/','-')+'.html'),path.join(d,'index.html'))}
 fs.copyFileSync(path.join(src,'preorder.html'),path.join(root,'index.html'));
 fs.writeFileSync(path.join(root,'_routes.json'),JSON.stringify({version:1,include:['/api/commerce/*'],exclude:[]}));
-fs.writeFileSync(path.join(root,'_headers'),'/preorder/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow\n/en/preorder/*\n  Referrer-Policy: no-referrer\n  X-Robots-Tag: noindex, nofollow\n/admin/*\n  X-Robots-Tag: noindex, nofollow\n/en/admin/*\n  X-Robots-Tag: noindex, nofollow\n');
+fs.writeFileSync(path.join(root,'_headers'),'/store/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow\n/en/store/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow\n/preorder/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow\n/en/preorder/*\n  Referrer-Policy: no-referrer\n  X-Robots-Tag: noindex, nofollow\n/admin/*\n  X-Robots-Tag: noindex, nofollow\n/en/admin/*\n  X-Robots-Tag: noindex, nofollow\n');
