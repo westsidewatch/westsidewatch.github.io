@@ -4,7 +4,7 @@ repeat, synthesize or publish them as the exhibition background.
 """
 from pathlib import Path
 from PIL import Image
-import hashlib,json,sys
+import hashlib,json,sys,re
 root=Path(sys.argv[1] if len(sys.argv)>1 else 'dist')
 dest=root/'editorial/materials'
 dest.mkdir(parents=True,exist_ok=True)
@@ -31,10 +31,19 @@ for file,selectors in [('exhibition.css',lambda t:'#editorial-entry .feature-'+t
         f.write('\n/* GC-MATERIAL-R04 — quiet mounting colors; authentic material pending suitable full-field source */\n')
         for theme,(color,ink) in themes.items():
             f.write(selectors(theme)+'{background:#'+color+';background-image:none;background-repeat:no-repeat;color:#'+ink+';}\n')
+# R05: inherit the established Lingxi plain silk surface verbatim.
+# This is the existing digital web texture, not a photograph or a new simulated material.
+style=(root/'style.css').read_text(encoding='utf-8')
+silk=re.search(r'--texture-plain-silk:(url\("[^"]+"\));',style)
+assert silk, 'Canonical Lingxi plain silk texture missing'
+for file,selector in [('exhibition.css','#editorial-entry .feature-spring'),('unit.css','.collection.spring,.topic-grid a.spring')]:
+    with (root/'editorial'/file).open('a',encoding='utf-8') as f:
+        f.write('\n/* GC-MATERIAL-R05 — exact inherited Lingxi plain silk */\n')
+        f.write(selector+'{background-color:#f2efe4;background-image:'+silk.group(1)+';background-size:640px 640px;background-repeat:repeat;color:#394832;}\n')
 for p in [root/'index.html',root/'en/index.html',*list((root/'editorial').rglob('index.html')),*list((root/'en/editorial').rglob('index.html'))]:
     html=p.read_text()
-    for version in ['R05.1','R04-fonts','GC-MATERIAL-R01','GC-MATERIAL-R02','GC-MATERIAL-R03']:
+    for version in ['R05.1','R04-fonts','GC-MATERIAL-R01','GC-MATERIAL-R02','GC-MATERIAL-R03','GC-MATERIAL-R04']:
         for css in ['exhibition.css','unit.css']:
-            html=html.replace('/editorial/'+css+'?v='+version,'/editorial/'+css+'?v=GC-MATERIAL-R04')
+            html=html.replace('/editorial/'+css+'?v='+version,'/editorial/'+css+'?v=GC-MATERIAL-R05')
     p.write_text(html)
-print('GC-MATERIAL-R04: false material removed; original sample pixels archived; quiet mounting surfaces')
+print('GC-MATERIAL-R05: exact Lingxi plain silk inherited; gold and red retain R04 colors; samples archived')
