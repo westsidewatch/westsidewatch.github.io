@@ -1,4 +1,4 @@
-name: Holy Spirit FM R36 unified candidate acceptance (no deploy)
+name: Holy Spirit FM R37 controlled publication acceptance (no deploy)
 on:
   push:
     branches: ['design/hsfm-release-acceptance-r36']
@@ -148,6 +148,22 @@ jobs:
         run: |
           node products/holy-spirit-fm/commerce/production-preflight.mjs production-preflight.json
           node products/holy-spirit-fm/commerce/release-handover.mjs candidate-delivery/release-manifest.json production-preflight.json handover.json
+      - name: Build publication-only candidate, physically incapable of accepting transactions
+        run: |
+          node products/holy-spirit-fm/commerce/build-publication-only.mjs dist publication-candidate handover.json
+          node products/holy-spirit-fm/commerce/exhibition-preserve.mjs verify publication-candidate exhibition-baseline.json --candidate
+          node products/holy-spirit-fm/commerce/publication-only-test.mjs publication-candidate
+          mkdir -p publication-delivery
+          cp publication-candidate/publication-release-manifest.json publication-delivery/
+          cp handover.json publication-delivery/
+          tar -C publication-candidate -czf publication-delivery/hsfm-publication-only-not-authorized.tar.gz .
+          (cd publication-delivery && sha256sum hsfm-publication-only-not-authorized.tar.gz > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hsfm-r37-publication-only-not-authorized
+          path: publication-delivery/
+          retention-days: 14
+          compression-level: 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
