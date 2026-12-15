@@ -850,3 +850,34 @@ export async function commercialReview(db){
  const plans=await readPlans(db),rows=(await db.prepare('SELECT sku FROM inventory_skus').bind().all()).results,registered=new Set(rows.map(x=>x.sku)),byId=new Map(plans.map(x=>[x.id,x]));
  return PUBLICATION_ITEMS.filter(x=>x.commercial_scope==='planning_only').map(x=>({id:x.id,plan_in_review:byId.get(x.id)?.stage==='in_review',proposed_price_present:byId.get(x.id)?.price_cents!=null,physical_registered:x.kind==='bookmark'?registered.has(x.id):x.kind==='bundle'?x.components.every(y=>registered.has(y.sku)):false,source_assets_registered:x.kind==='bookmark'?!!(x.assets.front&&x.assets.back&&x.assets.original&&x.assets.page):false,commercial_enabled:false,approval_required:true,packaging_verified:false}));
 }
+
+// R28: owner attests approval evidence; hashes and references are recorded, not remotely verified.
+const releaseCandidates=new Map(planningBookmarks().filter(x=>x.kind==='single').map(x=>[x.sku,x]));
+const cleanRef=(x,max)=>typeof x==='string'&&x.trim().length>0&&x.trim().length<=max&&!/[\x00-\x1f\x7f]/.test(x);
+const positive=(x,max)=>typeof x==='number'&&Number.isFinite(x)&&x>0&&x<=max;
+const sha=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+export function validateRelease(v){
+ if(!v||!releaseCandidates.has(v.sku)||!Number.isSafeInteger(v.revision)||v.revision<0||!['approve','withdraw'].includes(v.action)||v.confirm!==true||!cleanRef(v.reason,300))throw Error('invalid_release');
+ const base={sku:v.sku,revision:v.revision,action:v.action,reason:v.reason.trim()};
+ if(v.action==='withdraw')return base;
+ if(!Number.isSafeInteger(v.plan_revision)||v.plan_revision<1||!Number.isSafeInteger(v.price_cents)||v.price_cents<1||v.price_cents>100000000||!cleanRef(v.edition_ref,120)||v.edition_ref==='legacy-unrecorded'||!cleanRef(v.author_reference,200)||!cleanRef(v.packaging_reference,200)||!sha(v.front_sha256)||!sha(v.back_sha256)||!sha(v.original_sha256)||!positive(v.weight_g,1000)||!positive(v.width_mm,2000)||!positive(v.length_mm,2000)||!positive(v.thickness_mm,100)||v.pickup_only!==true)throw Error('invalid_release_evidence');
+ return {...base,plan_revision:v.plan_revision,price_cents:v.price_cents,edition_ref:v.edition_ref.trim(),author_reference:v.author_reference.trim(),packaging_reference:v.packaging_reference.trim(),front_sha256:v.front_sha256,back_sha256:v.back_sha256,original_sha256:v.original_sha256,weight_g:v.weight_g,width_mm:v.width_mm,length_mm:v.length_mm,thickness_mm:v.thickness_mm,pickup_only:true};
+}
+export async function releaseHistory(db){const rows=(await db.prepare('SELECT * FROM publication_releases ORDER BY sku,revision DESC').bind().all()).results;return rows.map(x=>({...x,evidence:JSON.parse(x.evidence_json),evidence_json:undefined}))}
+export async function saveRelease(db,value){
+ const v=validateRelease(value),last=await db.prepare('SELECT revision,plan_revision,action FROM publication_releases WHERE sku=? ORDER BY revision DESC LIMIT 1').bind(v.sku).first();
+ if((last?.revision||0)!==v.revision)throw Error('revision_conflict');
+ if(v.action==='withdraw'&&last?.action!=='approve')throw Error('release_not_active');
+ const rev=v.action==='approve'?v.plan_revision:last.plan_revision,stamp=new Date().toISOString();
+ // One SQL statement checks plan revision, proposed price and physical registration while appending.
+ const q=v.action==='approve'?"INSERT INTO publication_releases(sku,revision,plan_revision,action,evidence_json,recorded_at) SELECT ?,?,?,?, ?,? WHERE EXISTS(SELECT 1 FROM publication_plans p JOIN inventory_skus i ON i.sku=p.id WHERE p.id=? AND p.revision=? AND p.stage='in_review' AND p.price_cents=?) AND COALESCE((SELECT MAX(revision) FROM publication_releases WHERE sku=?),0)=?":"INSERT INTO publication_releases(sku,revision,plan_revision,action,evidence_json,recorded_at) SELECT ?,?,?,?,?,? WHERE COALESCE((SELECT MAX(revision) FROM publication_releases WHERE sku=?),0)=?";
+ const args=[v.sku,v.revision+1,rev,v.action,JSON.stringify(v),stamp];
+ if(v.action==='approve')args.push(v.sku,rev,v.price_cents);
+ args.push(v.sku,v.revision);
+ const result=await db.prepare(q).bind(...args).run();if(result.meta.changes!==1)throw Error('release_prerequisites_or_revision');
+ return {sku:v.sku,revision:v.revision+1,plan_revision:rev,action:v.action,recorded_at:stamp,evidence:v};
+}
+export async function releasedSingles(db){
+ const rows=(await db.prepare("SELECT r.* FROM publication_releases r JOIN publication_plans p ON p.id=r.sku JOIN inventory_skus i ON i.sku=r.sku WHERE r.action='approve' AND r.revision=(SELECT MAX(revision) FROM publication_releases WHERE sku=r.sku) AND p.revision=r.plan_revision AND p.stage='in_review'").bind().all()).results;
+ return rows.flatMap(r=>{const x=releaseCandidates.get(r.sku);if(!x)return [];let v;try{v=validateRelease({...JSON.parse(r.evidence_json),confirm:true})}catch{return []}return [{...x,planning_only:false,status:'listed',price_cents:v.price_cents,release_revision:r.revision,pickup_only:true,weight_g:v.weight_g,width_mm:v.width_mm,length_mm:v.length_mm,thickness_mm:v.thickness_mm}]});
+}

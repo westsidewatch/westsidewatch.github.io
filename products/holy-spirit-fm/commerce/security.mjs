@@ -4,7 +4,7 @@ const keyOK=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const enc=new TextEncoder();
 async function match(a,b){if(!keyOK(a)||!keyOK(b))return false;const [x,y]=await Promise.all([crypto.subtle.digest('SHA-256',enc.encode(a)),crypto.subtle.digest('SHA-256',enc.encode(b))]);const u=new Uint8Array(x),v=new Uint8Array(y);let z=0;for(let i=0;i<u.length;i++)z|=u[i]^v[i];return z===0}
 const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow','content-security-policy':"default-src 'none'; frame-ancestors 'none'"}});
-const configurationWrites=new Set(['/api/commerce/admin/publications','/api/commerce/admin/catalog','/api/commerce/admin/settings','/api/commerce/admin/tax','/api/commerce/admin/inventory/register','/api/commerce/admin/inventory/batch','/api/commerce/admin/inventory/receive','/api/commerce/admin/inventory/adjust']);
+const configurationWrites=new Set(['/api/commerce/admin/releases','/api/commerce/admin/publications','/api/commerce/admin/catalog','/api/commerce/admin/settings','/api/commerce/admin/tax','/api/commerce/admin/inventory/register','/api/commerce/admin/inventory/batch','/api/commerce/admin/inventory/receive','/api/commerce/admin/inventory/adjust']);
 const externalReads=new Set(['/api/commerce/admin/checkout/verify']);
 const viewerRoutes=new Set(['/api/commerce/admin/dashboard','/api/commerce/admin/finance','/api/commerce/admin/catalog','/api/commerce/admin/inventory','/api/commerce/admin/readiness']);
 const checks=['ORDER_BACKUP_RESTORE_VERIFIED','ORDER_EDGE_SECURITY_VERIFIED','ORDER_PRIVACY_REVIEWED','ORDER_E2E_VERIFIED','ORDER_LAUNCH_APPROVED'];
@@ -45,7 +45,7 @@ export async function productionApi(r,e,api){
  if(!state.approved&&!(admin&&r.method==='GET'&&p==='/api/commerce/admin/setup')){
   // Allow private configuration and public status of the closed store only.
   if(!admin&&!['/api/commerce/config','/api/commerce/catalog'].includes(p))return response({error:'launch_locked'},503);
-  e={...e,ORDER_OPEN:'0',ORDER_PAYMENT_ENABLED:'0',ORDER_HOSTED_ENABLED:'0',ORDER_MAIL_ENABLED:'0',ORDER_SHIPPING_CONFIG:'{}'};
+  e={...e,ORDER_NEW_PUBLICATION_ENABLED:'0',ORDER_OPEN:'0',ORDER_PAYMENT_ENABLED:'0',ORDER_HOSTED_ENABLED:'0',ORDER_MAIL_ENABLED:'0',ORDER_SHIPPING_CONFIG:'{}'};
  }
  const result=await api(r,e);
  const headers=new Headers(result.headers);headers.set('cache-control','no-store');headers.set('x-robots-tag','noindex, nofollow');headers.set('content-security-policy',"default-src 'none'; frame-ancestors 'none'");return new Response(result.body,{status:result.status,headers});

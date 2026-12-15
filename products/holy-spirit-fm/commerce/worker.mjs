@@ -1,4 +1,4 @@
-import {readPlans,savePlan,commercialReview} from './publishing.mjs';
+import {readPlans,savePlan,commercialReview,releaseHistory,saveRelease,releasedSingles} from './publishing.mjs';
 import {dashboard} from './dashboard.mjs';
 import {cases,details,newCase,updateCase,recordRefund,receiveReturn} from './service.mjs';
 import {hostedMethods,hostedReady,createHosted,verifyHosted,verifyStripeEvent} from './hosted.mjs';
@@ -53,6 +53,14 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
   }
   const pricing=e._settings;
   // R24: owner-only configuration inspection; never return secrets or call providers.
+  if(p==='/api/commerce/admin/releases'){
+   if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'release_not_configured');
+   await admin(r,e);if(r.method==='POST'&&r.headers.get('origin')!==u.origin)fail(403,'origin');
+   try{if(r.method==='GET')return json({history:await releaseHistory(db),live_switch:e.ORDER_NEW_PUBLICATION_ENABLED==='1'});
+    if(r.method==='POST')return json({release:await saveRelease(db,await body(r))});
+   }catch(x){if(x.status)throw x;if(['invalid_release','invalid_release_evidence'].includes(x.message))fail(400,x.message);if(['release_not_active','release_prerequisites_or_revision','revision_conflict'].includes(x.message))fail(409,x.message);if(/no such table.*publication_releases/i.test(x.message))fail(503,'publication_release_migration_required');throw x}
+   fail(405,'method');
+  }
   if(p==='/api/commerce/admin/publications'){
    if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'publication_not_configured');
    await admin(r,e);
@@ -129,10 +137,17 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
    try{return json({settings:await saveSettings(db,v),master_enabled:e.ORDER_SETTINGS_ENABLED==='1'})}
    catch(x){if(x.message==='revision_conflict')fail(409,x.message);if(['invalid_settings','coupon_incomplete','price_tiers_not_descending'].includes(x.message))fail(400,x.message);throw x}
   }
-  const pricedCart=async(v)=>{let c;try{c=resolveCart(v.cart,await readCatalog(db));if(pricing)c=applyPricing(c,pricing,{code:v.coupon||''});else if(v.coupon)fail(400,'coupon_unavailable');return c}catch(x){fail(400,x.message)}};
+  const publicationEnabled=()=>e.ORDER_NEW_PUBLICATION_ENABLED==='1'&&e.ORDER_SETTINGS_ENABLED==='1'&&e.ORDER_TAX_ENABLED==='1'&&['preorder','stock'].includes(inventoryMode(e))&&open(e);
+  const commercialProducts=async()=>{const rows=await readCatalog(db);if(!publicationEnabled())return rows;try{return [...rows,...await releasedSingles(db)]}catch{return rows}};
+  const pricedCart=async(v)=>{let c;try{const rows=await commercialProducts();c=resolveCart(v.cart,rows);
+    const newIds=new Set(rows.filter(x=>x.pickup_only).map(x=>x.sku));
+    if(c.components.some(x=>newIds.has(x.sku))){
+     if(c.lines.some(x=>x.kind!=='single'&&x.components?.some(y=>newIds.has(y.sku))))fail(400,'publication_single_only');
+     c.lines=c.lines.map(x=>newIds.has(x.sku)?{...x,release_revision:rows.find(y=>y.sku===x.sku).release_revision,pickup_only:true}:x);
+    }if(pricing)c=applyPricing(c,pricing,{code:v.coupon||''});else if(v.coupon)fail(400,'coupon_unavailable');return c}catch(x){fail(400,x.message)}};
   if(p==='/api/commerce/config'&&r.method==='GET')return json({mail_ready:mailReady(e),tax_live:e.ORDER_TAX_ENABLED==='1',store_settings:publicSettings(pricing||defaultSettings()),settings_live:!!pricing,inventory_mode:inventoryMode(e),cart_enabled:cartEnabled(e)&&open(e),catalog_admin:!!(db&&e.ORDER_ADMIN_TOKEN?.length>=32),open:open(e),payments:channels(e).some(m=>m.enabled),methods:channels(e),carrier_providers:providerStatus(shippingSettings(e),e),deadline:pricing?pricing.deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
   if(p==='/api/commerce/catalog'&&r.method==='GET'){
-   const rows=db?await readCatalog(db):catalogRows();
+   const rows=db?await commercialProducts():catalogRows();
    return json({series:SERIES,volumes:VOLUMES,products:rows.filter(x=>x.status!=='archived').map(x=>({...x,price_cents:x.status==='listed'?x.price_cents:null,available:false})),purchase_enabled:cartEnabled(e)&&open(e)});
   }
   if(p==='/api/commerce/admin/catalog'){
@@ -221,12 +236,13 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
    if(v.cart!==undefined){
     if(!cartEnabled(e))fail(409,'cart_not_enabled');
     cart=await pricedCart(v)
+    if(cart.lines.some(x=>x.pickup_only)&&v.delivery!=='pickup')fail(400,'publication_pickup_only');
     if(v.quantity!==Math.ceil(cart.piece_count/10))fail(400,'cart_quantity_mismatch');
    }else if(cartEnabled(e))fail(400,'cart_required');
    const inv=inventoryMode(e);
    if((inv!=='off'||pricing)&&!cart)fail(409,'inventory_requires_cart');
    const id='HSFM-'+crypto.randomUUID().toUpperCase();
-   await db.prepare('INSERT INTO orders(id,token_hash,created_at,name,email,quantity,delivery,locale,shipping_address,shipping_service,cart_snapshot,inventory_mode) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,digest,new Date().toISOString(),v.name.trim(),v.email.trim().toLowerCase(),v.quantity,v.delivery,v.locale,address,v.delivery==='shipping'?v.shipping_service:'pickup',cart?JSON.stringify(cart):null,inv).run();
+   try{await db.prepare('INSERT INTO orders(id,token_hash,created_at,name,email,quantity,delivery,locale,shipping_address,shipping_service,cart_snapshot,inventory_mode) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,digest,new Date().toISOString(),v.name.trim(),v.email.trim().toLowerCase(),v.quantity,v.delivery,v.locale,address,v.delivery==='shipping'?v.shipping_service:'pickup',cart?JSON.stringify(cart):null,inv).run()}catch(x){if(/publication_release_changed|publication_pickup_only/.test(x.message))fail(409,'publication_release_changed');throw x}
    return json({id,state:'requested',quantity:v.quantity,cart,inventory_mode:inv,inventory_state:'unallocated',delivery:v.delivery,shipping_service:v.delivery==='shipping'?v.shipping_service:'pickup',shipping_confirmed:false},201)
   }
   if(p==='/api/commerce/receipt'&&r.method==='GET'){const o=await customer(r,db);try{return json(receipt(o))}catch{fail(409,'receipt_unavailable')}}

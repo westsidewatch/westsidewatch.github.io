@@ -95,6 +95,7 @@ try{
   await page.locator('[data-pub-id="BP-2-01"] summary').click();await page.locator('[data-pub-form="BP-2-01"] [name=price]').fill('3.00');await page.locator('[data-pub-form="BP-2-01"] [name=stage]').selectOption('in_review');await page.locator('[data-pub-form="BP-2-01"] button').click();
   assert.match(await page.locator('#pub-mode').textContent(),locale==='en'?/Plan saved/:/籌備資料已儲存/);
   await page.locator('[data-pub-id="BP-2-01"] summary').click();assert.equal(await page.locator('[data-pub-form="BP-2-01"] [name=price]').inputValue(),'3.00');
+  assert(await page.locator('#release-panel').isVisible());assert(await page.locator('#release-form button[type=submit]').isDisabled());
   assert(await page.locator('#inventory-register').isVisible());await page.locator('#inventory-register [name=sku]').selectOption('BP-2-01');await page.locator('#inventory-register [name=confirm]').check();await page.locator('#inventory-register button').click();
   assert.equal(await page.locator('#print-create [name=sku] option[value="BP-2-01"]').count(),1);
   assert(await page.locator('#business-intelligence .bi').isVisible());assert(await page.locator('#bi-export').isDisabled());assert.match(await page.locator('#bi-status').textContent(),locale==='en'?/No operational data/:/尚無營運資料/);

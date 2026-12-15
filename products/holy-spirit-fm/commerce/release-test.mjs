@@ -79,6 +79,20 @@ try{
  const review27=(await (await run('admin/publications','GET',key)).json()).review;assert.equal(review27.length,22);assert.equal(review27.find(x=>x.id==='BP-2-01').physical_registered,true);assert(review27.every(x=>!x.commercial_enabled&&!x.packaging_verified&&x.approval_required));
  assert.equal((await (await run('catalog','GET')).json()).products.length,11);
  console.log('PASS R26 migration preservation, physical registration, edition and quality tracking, checkout isolation');
+ // R28: immutable approval records, explicit evidence, no live release by default.
+ assert.equal((await run('admin/releases','GET',viewer)).status,403);
+ assert.equal((await run('admin/releases')).status,401);
+ assert.equal((await run('admin/releases','POST',key,'{}')).status,400);
+ sql.exec("INSERT INTO publication_plans(id,revision,stage,price_cents,planned_quantity,note,updated_at) VALUES('BP-2-01',1,'in_review',300,10,'fixture','now')");
+ const rel28={sku:'BP-2-01',revision:0,action:'approve',plan_revision:1,price_cents:300,edition_ref:'fixture-proof-v1',author_reference:'fixture-approval',packaging_reference:'fixture-pickup',front_sha256:'a'.repeat(64),back_sha256:'b'.repeat(64),original_sha256:'c'.repeat(64),weight_g:2,width_mm:50,length_mm:150,thickness_mm:.3,pickup_only:true,reason:'fixture',confirm:true};
+ assert.equal((await run('admin/releases','POST',key,JSON.stringify({...rel28,front_sha256:'bad'}))).status,400);
+ assert.equal((await run('admin/releases','POST',key,JSON.stringify(rel28))).status,200);
+ assert.equal((await run('admin/releases','POST',key,JSON.stringify(rel28))).status,409);
+ assert.equal((await (await run('catalog','GET','',undefined,{...env,ORDER_NEW_PUBLICATION_ENABLED:'1',ORDER_OPEN:'1'})).json()).products.length,11);
+ assert.throws(()=>sql.exec("UPDATE publication_releases SET action='withdraw'"),/release_immutable/);
+ assert.equal((await run('admin/releases','POST',key,JSON.stringify({sku:'BP-2-01',revision:1,action:'withdraw',reason:'fixture',confirm:true}))).status,200);
+ assert.equal((await (await run('admin/releases','GET',key)).json()).history.length,2);
+ console.log('PASS R28 owner approval, stale revision, evidence format, withdrawal, immutable history and global launch lock');
  // Exercise the current migration separately and prove a local backup can be restored.
  sql.exec('DROP TABLE release_metadata');assert.equal((await readiness(approved)).approved,false);sql.exec(migration);assert.equal((await readiness(approved)).approved,true);
  sql.exec("INSERT INTO customer_profiles(email,category,organization,revision,updated_at) VALUES ('fixture@example.invalid','individual','',1,'2026-12-15T00:00:00Z')");
