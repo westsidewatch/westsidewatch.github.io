@@ -75,14 +75,14 @@ try{
 const typography=`@import url('/editorial/fonts/zhuque-fangsong.css');
 @font-face{font-family:Cinzel;src:url('/editorial/fonts/Cinzel.ttf') format('truetype');font-weight:400 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Cormorant Garamond";src:url('/editorial/fonts/CormorantGaramond.ttf') format('truetype');font-weight:300 700;font-style:normal;font-display:swap}
-:root{--zh:"Zhuque Fangsong","朱雀仿宋","Noto Serif CJK TC",serif;--en:"Cormorant Garamond",Georgia,serif;--seal:"Cinzel",Georgia,serif}
+:root{--zh:"Zhuque Fangsong","朱雀仿宋","Noto Serif CJK TC",serif;--en:"Cormorant Garamond","Zhuque Fangsong","朱雀仿宋",Georgia,serif;--seal:"Cinzel","Zhuque Fangsong","朱雀仿宋",Georgia,serif}
 body{font-family:var(--zh);font-size:clamp(17px,1.4vw,20px);font-weight:400}
 [lang="zh-Hant"]{font-family:var(--zh)}
 [lang="en"]{font-family:var(--en)}
 html[lang=en] body{font-family:var(--en)}
 h1,h2,h3,h4,strong,.editorial-scripture figcaption{font-weight:400}
 h1,h2,h3,h4,.topic-grid strong,.cover-grid strong{font-family:var(--zh)}
-h1 span[lang=en],h2 span[lang=en],h3 span[lang=en],h4 span[lang=en],.topic-grid span[lang=en],.cover-grid span[lang=en],.unit-mast nav a[lang=en],.eyebrow,.ref,.translation[lang=en],.number{font-family:var(--seal);font-weight:400}
+h1 span[lang=en],h2 span[lang=en],h3 span[lang=en],h4 span[lang=en],.topic-grid span[lang=en],.cover-grid span[lang=en],.unit-mast nav a[lang=en],.eyebrow,.ref,.scripture-pair [lang=en] .translation,.number{font-family:var(--seal);font-weight:400}
 h1,h2,h3,h4{letter-spacing:.04em}
 h1 span[lang=en],h2 span[lang=en],h3 span[lang=en],h4 span[lang=en]{letter-spacing:.035em}
 .scripture-pair>div[lang="zh-Hant"] blockquote{font-family:var(--zh)}
@@ -93,7 +93,11 @@ h1 span[lang=en],h2 span[lang=en],h3 span[lang=en],h4 span[lang=en]{letter-spaci
 `;
 const css=read(path.join(src,'index.html')).match(/<style>([\s\S]*?)<\/style>/)[1]+
 '.unit-mast{max-width:1120px;margin:auto;padding:1.5rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}.unit-mast a{display:inline-block}.unit-cover{width:clamp(100px,20vw,180px);height:auto;object-fit:contain;display:block;margin:1.4rem auto}.unit-nav{max-width:1120px;margin:auto;padding:1rem 1.25rem;display:flex;flex-wrap:wrap;gap:.75rem}.unit-index{max-width:1120px;margin:auto;padding:1.5rem}.unit-index h2{font-size:2rem}.cover-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem}.cover-grid a,.topic-grid a{display:block;text-decoration:none;border-top:1px solid currentColor;padding-top:.8rem}.cover-grid img{display:block;width:100%;height:auto;object-fit:contain}.cover-grid span,.topic-grid span{display:block}.topic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}.topic-grid a{padding:1.2rem;border:0}.unit-group{margin:2.5rem 0 1.5rem;border-top:1px solid currentColor;padding-top:1rem}.unit-group h3{font-size:1.65rem}.leaf-card img{width:100%;max-width:120px;height:auto;object-fit:contain;display:block}.leaf-card{min-width:0;overflow-wrap:anywhere}.leaf-card .status{font-size:.85rem}.leaf-card h3{font-size:1.25rem}.leaf-card a{display:block;margin:.5rem 0}.panel-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:1.8rem 0}.panel-strip img{width:100%;height:auto;display:block;object-fit:contain}.bi{display:flex;flex-direction:column}.bi p{margin:.45em 0}html[lang=en] .bi p[lang=en]{order:-1}html[lang=en] .scripture-pair>div[lang=en]{order:-1}html[lang=en] h2,html[lang=en] h3{display:flex;flex-direction:column}html[lang=en] h2 span[lang=en],html[lang=en] h3 span[lang=en]{order:-1;font-size:1em}html[lang=en] .english-first{order:-1}.reader-nav a{margin-right:1rem}.volume{background:#f2efe5;color:#38493e}.unit-index a:focus-visible{outline-offset:3px}@media(max-width:680px){.cover-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.topic-grid{grid-template-columns:1fr}.unit-mast{padding:1rem}.unit-index{padding:1rem}}';
-out('editorial/unit.css',typography.split(':root')[0]+css+'\n:root'+typography.split(':root')[1]);
+const fontFaces=typography.slice(0,typography.indexOf(':root'));
+out('editorial/unit.css',fontFaces+css+'\n'+typography.slice(typography.indexOf(':root')));
+out('editorial/home-fonts.css',fontFaces+
+'#editorial-entry{font-family:"Zhuque Fangsong","朱雀仿宋",serif}#editorial-entry h2,#editorial-entry strong{font-family:"Zhuque Fangsong","朱雀仿宋",serif;font-weight:400}#editorial-entry [lang=en],#editorial-entry .kicker{font-family:Cinzel,"Zhuque Fangsong",serif;font-weight:400}#editorial-entry a{font-family:"Zhuque Fangsong","朱雀仿宋",serif}');
+for(const file of ['index.html','en/index.html']){let home=read(path.join(root,file));assert(home.includes('id="editorial-entry"'));home=home.replace('</head>','<link rel="stylesheet" href="/editorial/home-fonts.css?v=R04-fonts"></head>');out(file,home);}
 const thematic=read(path.join(src,'index.html')),matches=[...thematic.matchAll(/<section class="collection (red|gold|spring)" id="([^"]+)">([\s\S]*?)<\/section>/g)];assert.equal(matches.length,3);
 const topics=[['celebrations','不可少的只有一件','The One Thing Needed','red'],['faithfulness','慈愛與信實','Steadfast Love and Faithfulness','gold'],['spring','春日溪畔','Beside Restful Waters','spring']];
 const langPath=(lang,p)=>(lang==='en'?'/en':'')+p;
