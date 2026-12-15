@@ -275,47 +275,94 @@
       "canada_post": {
         "enabled": false,
         "merchant_account": "",
-        "credentials_configured": false
+        "credentials_configured": false,
+        "zero_monthly_verified": false,
+        "rate_calls_free_verified": false,
+        "data_processing_approved": false,
+        "policy_reference": "",
+        "mode": "disabled",
+        "customer_number": ""
       },
       "shippo": {
         "enabled": false,
         "merchant_account": "",
-        "credentials_configured": false
+        "credentials_configured": false,
+        "zero_monthly_verified": false,
+        "rate_calls_free_verified": false,
+        "data_processing_approved": false,
+        "policy_reference": "",
+        "mode": "disabled"
       },
       "easypost": {
         "enabled": false,
         "merchant_account": "",
-        "credentials_configured": false
+        "credentials_configured": false,
+        "zero_monthly_verified": false,
+        "rate_calls_free_verified": false,
+        "data_processing_approved": false,
+        "policy_reference": "",
+        "mode": "disabled",
+        "wallet_carrier_ids": []
       },
       "shipstation": {
         "enabled": false,
         "merchant_account": "",
-        "credentials_configured": false
+        "credentials_configured": false,
+        "zero_monthly_verified": false,
+        "rate_calls_free_verified": false,
+        "data_processing_approved": false,
+        "policy_reference": "",
+        "mode": "disabled"
       },
       "ups": {
         "enabled": false,
         "merchant_account": "",
-        "credentials_configured": false
+        "credentials_configured": false,
+        "zero_monthly_verified": false,
+        "rate_calls_free_verified": false,
+        "data_processing_approved": false,
+        "policy_reference": "",
+        "mode": "disabled"
       },
       "fedex": {
         "enabled": false,
         "merchant_account": "",
-        "credentials_configured": false
+        "credentials_configured": false,
+        "zero_monthly_verified": false,
+        "rate_calls_free_verified": false,
+        "data_processing_approved": false,
+        "policy_reference": "",
+        "mode": "disabled"
       },
       "purolator": {
         "enabled": false,
         "merchant_account": "",
-        "credentials_configured": false
+        "credentials_configured": false,
+        "zero_monthly_verified": false,
+        "rate_calls_free_verified": false,
+        "data_processing_approved": false,
+        "policy_reference": "",
+        "mode": "disabled"
       },
       "dhl": {
         "enabled": false,
         "merchant_account": "",
-        "credentials_configured": false
+        "credentials_configured": false,
+        "zero_monthly_verified": false,
+        "rate_calls_free_verified": false,
+        "data_processing_approved": false,
+        "policy_reference": "",
+        "mode": "disabled"
       },
       "canpar": {
         "enabled": false,
         "merchant_account": "",
-        "credentials_configured": false
+        "credentials_configured": false,
+        "zero_monthly_verified": false,
+        "rate_calls_free_verified": false,
+        "data_processing_approved": false,
+        "policy_reference": "",
+        "mode": "disabled"
       }
     },
     "profile_template": {
@@ -328,6 +375,13 @@
       "thickness_mm": null,
       "standard_approved": false,
       "verified": false
+    },
+    "origin": {
+      "street": "",
+      "city": "",
+      "region": "",
+      "country": "CA",
+      "postal_code": ""
     }
   }
 }

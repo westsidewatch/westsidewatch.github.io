@@ -1,4 +1,5 @@
-import {shippingOptions,postal,providerQuote} from './shipping.mjs';
+import {carrierRates,providerStatus} from './carrier-rates.mjs';
+import {shippingOptions,postal} from './shipping.mjs';
 import {reconcileSettlement} from './fees.mjs';
 const DEADLINE=Date.parse('2026-12-20T05:00:00Z'),enc=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -32,14 +33,26 @@ async function change(db,sql,args){const x=await db.prepare(sql).bind(...args).r
 export async function api(r,e,{verifyCaptcha}={}){
  const u=new URL(r.url),p=u.pathname,db=e.ORDERS_DB;
  try{
-  if(p==='/api/commerce/config'&&r.method==='GET')return json({open:open(e),payments:channels(e).some(m=>m.enabled),methods:channels(e),deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
+  if(p==='/api/commerce/config'&&r.method==='GET')return json({open:open(e),payments:channels(e).some(m=>m.enabled),methods:channels(e),carrier_providers:providerStatus(shippingSettings(e),e),deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
   if(!configured(e))fail(503,'not_configured');
   if(r.method==='POST'&&r.headers.get('origin')!==u.origin)fail(403,'origin');
   if(p==='/api/commerce/shipping/quote'&&r.method==='POST'){
    const v=await body(r);if(!open(e))fail(409,'closed');
    return json(shippingOptions({quantity:v.quantity,country:v.country,postal_code:v.postal_code},shippingSettings(e)))
   }
-  if(p==='/api/commerce/shipping/providers'&&r.method==='POST'){await admin(r,e);return json(providerQuote())}
+  if(p==='/api/commerce/shipping/providers'&&r.method==='POST'){
+   await admin(r,e);const v=await body(r);const o=await db.prepare('SELECT * FROM orders WHERE id=?').bind(v.id).first();
+   if(!o||o.delivery!=='shipping'||o.state!=='requested'||!['tracked','courier'].includes(o.shipping_service))fail(409,'carrier_quote_state');
+   // Cache by order for 15 minutes; no public endpoint can trigger external rate calls.
+   const prev=JSON.parse(o.carrier_rate_cache||'null');
+   if(prev&&prev.expires_at>Date.now()&&prev.service===o.shipping_service)return json(prev);
+   const s=shippingSettings(e);const a=JSON.parse(o.shipping_address||'null');
+   if(!destination(a))fail(409,'shipping_address_required');
+   if(v.authorize_rate_lookup!==true)fail(400,'authorize_rate_lookup');
+   const result=await carrierRates(e,s,{quantity:o.quantity,address:a});
+   const cache={...result,service:o.shipping_service,expires_at:Date.now()+15*60*1000,options:result.options.map(x=>({...x,quote_id:crypto.randomUUID()}))};
+   await change(db,"UPDATE orders SET carrier_rate_cache=? WHERE id=? AND state='requested' AND shipping_service=?",[JSON.stringify(cache),o.id,o.shipping_service]);return json(cache)
+  }
   if(p==='/api/commerce/orders'&&r.method==='POST'){
    if(!open(e))fail(409,'closed');const v=await body(r);
    if(!safe(v.name,100)||!safe(v.email,254)||!/^\S+@\S+\.\S+$/.test(v.email)||!Number.isInteger(v.quantity)||v.quantity<1||v.quantity>10000||!['pickup','shipping'].includes(v.delivery)||!['en','zh'].includes(v.locale)||v.consent!==true||v.website||!/^([a-f0-9]{64})$/.test(v.token||''))fail(400,'invalid_order');
@@ -83,7 +96,7 @@ export async function api(r,e,{verifyCaptcha}={}){
   }
   if(p==='/api/commerce/shipping/change'&&r.method==='POST'){
    const o=await customer(r,db),v=await body(r);if(o.delivery!=='shipping'||!services.includes(v.service))fail(400,'invalid_service');
-   await change(db,"UPDATE orders SET shipping_service=? WHERE id=? AND state='requested'",[v.service,o.id]);return json({state:'requested',shipping_service:v.service})
+   await change(db,"UPDATE orders SET shipping_service=?,carrier_rate_cache=NULL WHERE id=? AND state='requested'",[v.service,o.id]);return json({state:'requested',shipping_service:v.service})
   }
   if(p==='/api/commerce/admin/quote'&&r.method==='POST'){
    await admin(r,e);const v=await body(r);
@@ -97,8 +110,16 @@ export async function api(r,e,{verifyCaptcha}={}){
      if(!result.options.length)fail(409,'lettermail_unavailable_choose_parcel');
      snapshot=result.options[0];amount=snapshot.shipping_cents;
     }else{
-     if(!['tracked','courier'].includes(o.shipping_service)||v.shipping_verified!==true||!safe(v.shipping_carrier,80)||!safe(v.shipping_reference,160))fail(409,'verified_carrier_quote_required');
-     amount=v.shipping;snapshot={id:o.shipping_service,shipping_cents:amount,currency:'CAD',carrier:v.shipping_carrier.trim(),reference:v.shipping_reference.trim()};
+     if(!['tracked','courier'].includes(o.shipping_service))fail(409,'verified_carrier_quote_required');
+     if(v.carrier_quote_id){
+      const cache=JSON.parse(o.carrier_rate_cache||'null');const q=cache?.options?.find(x=>x.quote_id===v.carrier_quote_id);
+      if(!q||cache.expires_at<=Date.now()||cache.service!==o.shipping_service||q.currency!=='CAD'||v.shipping_verified!==true)fail(409,'carrier_quote_expired_or_unverified');
+      if(o.shipping_service==='tracked'&&q.carrier.replace(/[^a-z]/gi,'').toLowerCase()!=='canadapost')fail(409,'wrong_carrier');
+      amount=q.shipping_cents;snapshot={...q,id:o.shipping_service,expires_at:cache.expires_at,package:cache.package};
+     }else{
+      if(v.shipping_verified!==true||!safe(v.shipping_carrier,80)||!safe(v.shipping_reference,160))fail(409,'verified_carrier_quote_required');
+      amount=v.shipping;snapshot={id:o.shipping_service,shipping_cents:amount,currency:'CAD',carrier:v.shipping_carrier.trim(),reference:v.shipping_reference.trim()};
+     }
     }
    }
    if(v.shipping!==amount)fail(409,'shipping_amount_changed');

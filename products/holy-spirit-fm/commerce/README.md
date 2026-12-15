@@ -23,3 +23,6 @@ settings.template.json 為非機密配置清單，所有售價、郵箱、收款
 
 ## R05 物流、郵資與結算
 Canada Post 加拿大境內 consumer 單枚郵票郵資（核對日 2026-12-15）：標準 30/50g 144/175 cents；其他 100/200/300/400/500g 261/429/598/685/736 cents。尺寸限制來源 https://www.canadapost-postescanada.ca/cpc/en/support/articles/lettermail/size-requirements.page 。標準郵件尚需實物符合其他要求；未核准按 Other 計，超過上限不得報普通郵件價。郵資不含可能適用稅。ORDER_SHIPPING_CONFIG 由安全後端設定，須明確啟用、有效 verified_until、實際單套重量、包材重量、已實測最大容量及保守外部尺寸的包裝規格、包裝費設定；全部未設定時不報正式價格。可設定滿額免運（依商品小計）。客戶填地址選服務，郵資預估可查，正式報價由伺服器重新計算及鎖定；自取運費零，其他快遞須管理員核實報價來源。未核定運費不得接受報價或付款；寄件後記錄物流公司、追蹤號（普通郵件可空）、實際運費與日期，對帳比較預收與成本。郵寄訂單未寄出不可標成交付。地址只供授權管理員取得，不由公開狀態 API 返回。國際配送不套加拿大境內郵資，海關與地址真實性仍須人工核實。Canada Post、Shippo、EasyPost、ShipStation 等第三方報價、運單及追蹤尚未接入；providerQuote 明確返回未接通。隔離測試版不接受真實訂單、付款、地址或運單購買。設定模板尚非可儲存後台；正式資料庫及既有庫遷移待配置。
+
+## R06 物流即時報價接口
+Canada Post REST Rating、Shippo Starter Shipments、EasyPost Wallet Shipments 已實作伺服器端報價請求與 CAD 金額解析。只限加拿大境內、實測包裝、已核准資料處理。所有渠道預設停用，需供應商帳戶與環境變數 CPC_API_USER/CPC_API_PASSWORD、SHIPPO_API_TOKEN、EASYPOST_API_KEY；禁止把憑證寫入 Git。零月費及每次報價免費均須逐渠道核實，EasyPost 只接受已核准 Wallet carrier account IDs；其 BYOCA 非免費。Shippo Starter 有按量費用，只有確定報價不收費才能啟用。管理員明確請求才查詢，15 分鐘訂單級快取，伺服器保存報價識別碼及金額；管理員核實服務、價格及稅後向顧客鎖價。無憑證時不發出外部請求。UPS/FedEx/Purolator/DHL/Canpar 直連及 ShipStation 保留未實作；聚合平台返回的承運商依實際帳戶支援為準。不自動購買運單或開啟付費追蹤。正式帳戶、實測包裝及真實 Sandbox/production 聯調仍未配置。新 schema 增 carrier_rate_cache，既有庫需遷移。
