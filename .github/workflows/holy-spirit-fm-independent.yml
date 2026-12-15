@@ -144,6 +144,23 @@ jobs:
           if [ "$GITHUB_REF_NAME" = editorial/holy-spirit-fm-collections-r01 ]; then origin=https://editorial-r01.holy-spirit-fm.pages.dev; fi
           if [ "$GITHUB_REF_NAME" = design/holy-spirit-fm-festive-exhibit-r01 ]; then origin=https://festive-exhibit-r01.holy-spirit-fm.pages.dev; fi
           if [ "$GITHUB_REF_NAME" = main ] || [ "$GITHUB_REF_NAME" = release/holy-spirit-fm ]; then origin=https://holy-spirit-fm.pages.dev; fi
+          # Keep exact acceptance while allowing for edge propagation delays.
+          verify_live_asset() {
+            local asset="$1" attempt tmp
+            tmp=$(mktemp)
+            for attempt in $(seq 1 12); do
+              if curl --retry 2 --max-time 30 -fsSL -H 'Cache-Control: no-cache, no-store, max-age=0' -H 'Pragma: no-cache' "$origin/$asset?commit=$(git rev-parse HEAD)&verify=$attempt-$(date +%s%N)" -o "$tmp" && cmp -s "dist/$asset" "$tmp"; then
+                echo "Verified live asset: $asset"
+                rm -f "$tmp"
+                return 0
+              fi
+              echo "Live asset mismatch or unavailable: $asset (attempt $attempt/12)"
+              sleep 5
+            done
+            sha256sum "dist/$asset" "$tmp" >&2
+            rm -f "$tmp"
+            return 1
+          }
           for i in $(seq 1 12); do
             actual=$(curl -fsSL -H 'Cache-Control: no-cache' "$origin/design-book/revision.txt?commit=$(git rev-parse HEAD)" || true)
             if [ "$actual" = "$(git rev-parse HEAD)" ]; then
@@ -215,8 +232,7 @@ jobs:
                   curl -fsSL "$origin/i18n/bilingual.js?commit=$(git rev-parse HEAD)" -o /tmp/hsfm-en-live.js
                   cmp dist/i18n/bilingual.js /tmp/hsfm-en-live.js
                   for item in 01 02 03 04 05 06 07 08 09 10; do
-                    curl -fsSL "$origin/images/festive/share-bp-1-$item-en.png?commit=$(git rev-parse HEAD)" -o /tmp/share-en.png
-                    cmp "dist/images/festive/share-bp-1-$item-en.png" /tmp/share-en.png
+                    verify_live_asset "images/festive/share-bp-1-$item-en.png"
                   done
                 fi
                 if [ -f dist/images/festive/imprint-r02/manifest.json ]; then
@@ -267,6 +283,12 @@ jobs:
                     grep -q 'editorial-scripture' /tmp/editorial-unit-live.html
                   done
                 done
+              fi
+              if [ -f dist/editorial/materials/spring-paper.webp ]; then
+                for asset in editorial/exhibition.css editorial/unit.css editorial/materials/{gold-cloud-foil,banlan-red-paper,spring-paper}.{webp,json}; do
+                  verify_live_asset "$asset"
+                done
+                echo "All three editorial materials and styles verified byte-for-byte on the live site"
               fi
               if [ -f dist/editorial/exhibition.css ]; then
                 for lang in "" "en/"; do
