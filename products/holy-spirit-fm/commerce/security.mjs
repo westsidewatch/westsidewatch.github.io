@@ -40,7 +40,9 @@ export async function productionApi(r,e,api){
   if(!state.approved&&(r.method==='POST'&&!configurationWrites.has(p)||externalReads.has(p)))return response({error:'launch_locked'},503);
   if(viewer){const h=new Headers(r.headers);h.set('authorization','Bearer '+e.ORDER_ADMIN_TOKEN);r=new Request(r,{headers:h})}
  }
- if(!state.approved){
+ // R24 setup GET is a local inspection of raw configuration flags only.
+ // Owner authentication and schema gates above are still required; viewerRoutes excludes setup.
+ if(!state.approved&&!(admin&&r.method==='GET'&&p==='/api/commerce/admin/setup')){
   // Allow private configuration and public status of the closed store only.
   if(!admin&&!['/api/commerce/config','/api/commerce/catalog'].includes(p))return response({error:'launch_locked'},503);
   e={...e,ORDER_OPEN:'0',ORDER_PAYMENT_ENABLED:'0',ORDER_HOSTED_ENABLED:'0',ORDER_MAIL_ENABLED:'0',ORDER_SHIPPING_CONFIG:'{}'};

@@ -26,6 +26,17 @@ try{
  const cfg=await run('config','GET','',undefined,{...env,ORDER_OPEN:'1',ORDER_PAYMENT_ENABLED:'1',ORDER_INTERAC_ENABLED:'1',ORDER_TRANSFER_RECIPIENT:'fixture@example.invalid',ORDER_TRANSFER_NAME:'Fixture'});
  assert.equal(cfg.status,200);const conf=await cfg.json();assert.equal(conf.open,false);assert.equal(conf.payments,false);assert.equal(cfg.headers.get('cache-control'),'no-store');
  assert.equal((await run('admin/dashboard?from=2026-12-01&to=2026-12-15','GET',viewer)).status,200);
+ // R24 owner-only read-only local checks, including unmasked configuration while launch is locked.
+ const se={...env,ORDER_TRANSFER_RECIPIENT:'private-recipient@example.invalid',ORDER_TRANSFER_NAME:'PRIVATE-R24',ORDER_INTERAC_ENABLED:'1',ORDER_PAYMENT_ENABLED:'1',STRIPE_SECRET_KEY:'sk_live_PRIVATE_R24',ORDER_OPEN:'1'};
+ assert.equal((await run('admin/setup')).status,401);
+ assert.equal((await run('admin/setup','GET',viewer,undefined,se)).status,403);
+ assert.equal((await run('admin/setup','POST',key,'{}',se)).status,503);
+ const setup=await run('admin/setup','GET',key,undefined,se);assert.equal(setup.status,200);assert.equal(setup.headers.get('cache-control'),'no-store');const st=await setup.json();
+ assert.equal(st.mode,'configuration_only');assert.equal(st.checks.seller,true);assert.equal(st.checks.catalog,false);assert.equal(st.checks.packaging_set,false);assert.equal(st.switches.orders,true);assert.equal(st.switches.payments,true);assert.equal(st.checks.interac,true);assert.equal(st.external_verification_required,true);
+ assert(!JSON.stringify(st).includes('PRIVATE-R24'));assert(!JSON.stringify(st).includes('private-recipient@example.invalid'));assert(!JSON.stringify(st).includes('sk_live_PRIVATE_R24'));
+ assert.equal((await run('orders','POST','','{}',se)).status,503);
+ assert.equal((await (await run('config','GET','',undefined,se)).json()).open,false);
+ console.log('PASS R24 setup inspection, owner isolation, redaction and unchanged launch lock');
  // Exercise the current migration separately and prove a local backup can be restored.
  sql.exec('DROP TABLE release_metadata');assert.equal((await readiness(approved)).approved,false);sql.exec(migration);assert.equal((await readiness(approved)).approved,true);
  sql.exec("INSERT INTO customer_profiles(email,category,organization,revision,updated_at) VALUES ('fixture@example.invalid','individual','',1,'2026-12-15T00:00:00Z')");

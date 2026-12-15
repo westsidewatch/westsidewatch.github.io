@@ -51,6 +51,12 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
    e={...e,_settings:s,ORDER_INVENTORY_MODE:s.mode==='closed'?'off':s.mode};
   }
   const pricing=e._settings;
+  // R24: owner-only configuration inspection; never return secrets or call providers.
+  if(p==='/api/commerce/admin/setup'){
+   if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'setup_not_configured');
+   await admin(r,e);if(r.method!=='GET')fail(405,'method');
+   return json(await setupStatus(db,e));
+  }
   if(p==='/api/commerce/admin/dashboard'&&r.method==='GET'){
    if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'dashboard_not_configured');
    await admin(r,e);
@@ -337,3 +343,35 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
  }catch(x){const serviceError=['invalid_case','invalid_refund','invalid_return','service_state','service_conflict','refund_state','refund_exceeds_original','cancel_requires_full_remaining','return_receipt_required','service_hold','return_state','return_exceeds_original','service_not_resolved'].find(c=>String(x.message).includes(c));if(serviceError)return json({error:serviceError},serviceError.startsWith('invalid_')?400:409);if(String(x.message).includes('UNIQUE constraint failed: refund_records.reference'))return json({error:'duplicate_refund_reference'},409);const inventoryError=['insufficient_inventory','inventory_transition','inventory_not_reserved'].find(c=>String(x.message).includes(c));if(inventoryError)return json({error:inventoryError},409);return json({error:x.status?x.message:'operation_failed'},x.status||500)}
 }
 export default {fetch(r,e){const p=new URL(r.url).pathname;if(p.startsWith('/api/commerce/'))return api(r,e);return e.ASSETS.fetch(r)}};
+
+
+// R24 checks are local configuration checks, not legal/provider verification or launch authority.
+async function setupStatus(db,e){
+ const now=Date.now(),[products,s,tax]=await Promise.all([readCatalog(db),readSettings(db),readTax(db)]);
+ const shipping=shippingSettings(e),mixed={...shipping,...(shipping.mixed_cart||{}),enabled:shipping.enabled===true&&shipping.mixed_cart?.enabled===true};
+ const listed=products.filter(x=>x.status==='listed'&&Number.isSafeInteger(x.price_cents)&&x.price_cents>0);
+ const single=listed.filter(x=>x.kind==='single').length,set=listed.some(x=>x.kind==='set');
+ const emailOK=x=>typeof x==='string'&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(x);
+ const present=x=>typeof x==='string'&&x.trim().length>0;
+ const policy=x=>{try{const u=new URL(x);return u.protocol==='https:'&&!!u.hostname&&!u.username&&!u.password}catch{return false}};
+ const sample={quantity:1,country:'CA',postal_code:'M5V 2T6'};
+ const shippingSet=shippingOptions(sample,shipping,now).options.length>0;
+ const shippingMixed=shippingOptions(sample,mixed,now).options.length>0;
+ const taxCurrent=tax.mode!=='unconfigured'&&!!tax.verified_until&&now<Date.parse(tax.verified_until+'T00:00:00Z')+86400000&&tax.rules.some(x=>x.province===tax.pickup_province);
+ const paymentConfig=channels({...e,ORDER_PAYMENT_ENABLED:'1'}).map(x=>({id:x.id,configured:x.enabled,enabled:channels(e).find(y=>y.id===x.id).enabled}));
+ const checks={
+  seller:present(e.ORDER_SELLER)&&emailOK(e.ORDER_CONTACT),
+  policies:policy(e.ORDER_TERMS_URL)&&policy(e.ORDER_PRIVACY_URL),
+  catalog:single===10&&set,
+  pricing_settings:s.revision>0&&e.ORDER_SETTINGS_ENABLED==='1',
+  cart:e.ORDER_CART_ENABLED==='1',
+  sales_mode:s.mode==='stock'||s.mode==='preorder'&&now<Date.parse(s.deadline),
+  interac:emailOK(e.ORDER_TRANSFER_RECIPIENT)&&present(e.ORDER_TRANSFER_NAME),
+  payment_channel:paymentConfig.some(x=>x.configured),
+  packaging_set:shippingSet,packaging_mixed:shippingMixed,
+  tax:taxCurrent&&e.ORDER_TAX_ENABLED==='1',
+  email:mailReady({...e,ORDER_MAIL_ENABLED:'1'}),
+  captcha:present(e.TURNSTILE_SITE_KEY)&&present(e.TURNSTILE_SECRET_KEY)
+ };
+ return {as_of:new Date(now).toISOString(),mode:'configuration_only',checks,catalog:{listed_singles:single,total_singles:10,listed_set:set},sales:{mode:s.mode,revision:s.revision,orders_allowed:s.orders_allowed,deadline:s.deadline,coupon_enabled:s.coupon_enabled},payment:paymentConfig,carriers:providerStatus(shipping,e).map(x=>({id:x.id,implemented:x.implemented,configured:x.ready})),switches:{orders:e.ORDER_OPEN==='1',payments:e.ORDER_PAYMENT_ENABLED==='1',mail:e.ORDER_MAIL_ENABLED==='1'},external_verification_required:true};
+}

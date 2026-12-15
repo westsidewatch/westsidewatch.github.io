@@ -81,6 +81,9 @@ try{
   await page.locator('[data-period="day"]').click();assert.equal(await page.locator('#dash-from').inputValue(),await page.locator('#dash-to').inputValue());
   await page.locator('[data-period="week"]').click();assert.equal(new Date(await page.locator('#dash-from').inputValue()+'T00:00:00Z').getUTCDay(),1);
   await page.locator('[data-period="month"]').click();assert.equal((await page.locator('#dash-from').inputValue()).slice(-2),'01');
+  assert(await page.locator('#setup-panel').isVisible());assert.equal(await page.locator('#setup-steps .setup-step').count(),9);
+  await page.locator('#setup-refresh').click();assert.match(await page.locator('#setup-state').textContent(),locale==='en'?/No live setup confirmed/:/不代表已完成/);
+  await page.locator('[data-setup-go="products"]').click();assert(await page.locator('#catalog-panel').isVisible());
   assert(await page.locator('#business-intelligence .bi').isVisible());assert(await page.locator('#bi-export').isDisabled());assert.match(await page.locator('#bi-status').textContent(),locale==='en'?/No operational data/:/尚無營運資料/);
   assert.equal(await page.locator('#dash-error').textContent(),'');
   await checkLayout();
