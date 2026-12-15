@@ -46,3 +46,61 @@ for(const lang of ['zh','en']){
  }
 }
 console.log('R05: three full-width peer exhibitions, legacy duplicate gallery removed, original six-leaf study retained, ten detail links reassigned');
+
+// Distinguish the gold-screen collection from BANLAN on the preserved individual routes.
+const context={
+ zh:{theme:'慈愛與信實',edition:'金雲四聯',scriptureRef:'創世記 24:27（和合本）',scripture:['說：「耶和華我主人亞伯拉罕的神是應當稱頌的，因他不斷地以慈愛信實待我主人。至於我，耶和華在路上引領我，直走到我主人的兄弟家裡。」'],body:'一口古井，一次禱告，一段遠行，一場相逢。創世記二十四章記述以撒與利百加的婚姻，見證神的慈愛與信實。四聯以金雲分合畫境，願我們在盼望、相愛與等候中信靠主。',notes:'杏花的聖經意象參見耶利米書1:11–12、民數記17:8–10、出埃及記25:31–40。完整經文與藝術導讀見金雲四聯專題。'},
+ en:{theme:'Steadfast Love and Faithfulness',edition:'Golden Cloud Screen',scriptureRef:'Genesis 24:27 (KJV)',scripture:['And he said, Blessed be the LORD God of my master Abraham, who hath not left destitute my master of his mercy and his truth: I being in the way, the LORD led me to the house of my master’s brethren.'],body:'A well, a prayer, a journey, a meeting. Genesis 24 tells of Isaac and Rebekah’s marriage and bears witness to God’s steadfast love and faithfulness. Golden clouds connect the four scenes. May we trust the Lord in hope, love and waiting.',notes:'The almond imagery draws on Jeremiah 1:11–12, Numbers 17:8–10 and Exodus 25:31–40. Read the complete Golden Cloud Screen edition for the full passages and artistic studies.'}
+};
+const conclusions={
+ '06':{zh:'願我們的盼望始終繫於信實的耶穌基督。',en:'May our hope always rest in the faithful Jesus Christ.'},
+ '04':{zh:'願我們學習彼此相愛，效法為我們捨己的耶穌基督。',en:'May we love one another after the example of Jesus Christ, who gave himself for us.'},
+ '05':{zh:'願我們以信實相守，常在那以永恆之愛愛我們的耶穌基督。',en:'May our faithfulness to one another abide in the everlasting love of Jesus Christ.'},
+ '10':{zh:'願我們在神的引領中認識奇妙策士、救主耶穌基督。',en:'May we know our Wonderful Counsellor and Saviour, Jesus Christ, through God’s guidance.'}
+};
+const raw=read('festive-data.js'),data=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1));
+const enRaw=read('i18n/bilingual.js'),enEnd=enRaw.indexOf(';\n'),enStart=enRaw.indexOf('=')+1;
+assert(enEnd>enStart,'Bilingual bundle missing');
+const english=JSON.parse(enRaw.slice(enStart,enEnd));
+for(const x of data.items){
+ const id=x.id.slice(-2);
+ x.editorialUnit=x.id.startsWith('bp-2-')?'spring':gold.includes(id)?'faithfulness':'celebrations';
+ if(x.editorialUnit==='faithfulness'){
+  const before=x.conclusion;
+  x.conclusion=conclusions[id].zh;
+  english.dictionary[x.conclusion]=conclusions[id].en;
+  english.dictionary[before]=conclusions[id].en;
+  english.items[x.id].conclusion=conclusions[id].en;
+ }
+}
+data.body=data.body.replace(/《斒斕》以伯利恆之星統領二十件[^\n]+/,'《斒斕》節日慶典以伯利恆之星統領六件中國聖經藝術作品。珠母映光，金絲引光，珍珠聚光，漆地承光。光不是為了彰顯自身，而是為了引人歸向基督。');
+english.body=english.body.replace(/BANLAN brings Chinese calligraphy[^\n]+/,'BANLAN Sacred Celebrations unites six works of calligraphy and sacred art in the light of Bethlehem. Their luminous materials invite us beyond the artwork toward Jesus Christ.');
+data.editorialPolicy={version:'R05',format:'各編輯單元具有獨立的統領經文及專題詮釋。斒斕節日慶典六葉、金雲四聯四葉、春日特典獨立。',shareGate:'作品保留永久分享入口。缺正面、原畫或分享頁不得標為已發布。'};
+write('festive-data.js','window.HSFestive='+JSON.stringify(data)+';\n');
+write('i18n/bilingual.js',enRaw.slice(0,enStart)+JSON.stringify(english)+enRaw.slice(enEnd));
+write('editorial/share-context.js','window.HSEditorialShare='+JSON.stringify({context,conclusions})+';\n');
+for(const lang of ['zh','en']){
+ const prefix=lang==='en'?'en/':'',ctx=context[lang],isEn=lang==='en';
+ for(const id of gold){
+  const file=prefix+'festive/bp-1-'+id+'/index.html';let html=read(file),conclusion=conclusions[id][lang];
+  const heading=names[id][isEn?1:0]+' · '+ctx.edition+' · Holy Spirit FM';
+  html=html.replace('</head>','<script src="/editorial/share-context.js"></script></head>');
+  html=html.replace(/(<title>)[\s\S]*?(<\/title>)/,'$1'+e(heading)+'$2').replace(/(<meta property="og:title" content=")[^"]*(")/,'$1'+e(heading)+'$2');
+  html=html.replace(/(<p class="kicker">)[\s\S]*?(<\/p>)/,'$1'+e('Holy Spirit FM · '+ctx.edition)+'$2');
+  html=html.replace(/(<header class="festive-share-hero">[\s\S]*?<\/h1><p>)[\s\S]*?(<\/p><\/header>)/,'$1'+e(ctx.theme)+'$2');
+  html=html.replace(/(<span class="gc-r07-art-title">)[\s\S]*?(<\/span>)/,'$1'+e(ctx.theme)+'$2').replace(/(<p class="festive-work-conclusion">)[\s\S]*?(<\/p>)/,'$1'+e(conclusion)+'$2');
+  const passage='<h2>'+e(ctx.theme)+'</h2><figure class="festive-scripture"><figcaption>'+e(ctx.scriptureRef)+'</figcaption><blockquote><p><sup>27</sup>'+e(ctx.scripture[0])+'</p></blockquote></figure><div class="festive-essay"><p>'+e(ctx.body)+'</p></div><details class="festive-notes"><summary>'+e(isEn?'Scripture and art':'聖經與藝術')+'</summary><p>'+e(ctx.notes)+'</p></details>';
+  html=html.replace(/<h2>[^<]+<\/h2><figure class="festive-scripture">[\s\S]*?<\/details>/,passage);
+  assert(html.includes(ctx.scriptureRef),'Gold passage missing: '+file);
+  for(const attr of ['name="description"','property="og:description"'])html=html.replace(new RegExp('(<meta '+attr+' content=")[^"]*(")'),'$1'+e(ctx.theme+' · '+conclusion)+'$2');
+  write(file,html);
+  const card=prefix+'festive/bp-1-'+id+'/share-card.html';let social=read(card);
+  social=social.replace(/(<p class="kicker">)[\s\S]*?(<\/p>)/,'$1'+e('Holy Spirit FM · '+ctx.edition)+'$2').replace(/(<p class="card-theme">)[\s\S]*?(<\/p>)/,'$1'+e(conclusion)+'$2').replace(/(<title>)[\s\S]*?(<\/title>)/,'$1'+e(heading)+'$2');write(card,social);
+ }
+}
+let cross=read('cross-share.js');const hook="opts=window.HSI18N?.share(opts)||opts;";
+assert(cross.includes(hook));
+cross=cross.replace(hook,hook+"\n  const ctxs=window.HSEditorialShare,code=new URL(opts.link||location.href,document.baseURI).pathname.match(/\\/festive\\/bp-1-(\\d{2})\\//)?.[1],lang=window.HSI18N?.english?'en':'zh';\n  if(opts.festive&&ctxs?.conclusions[code]){const f={...opts.festive,...ctxs.context[lang],conclusion:ctxs.conclusions[code][lang],verseStart:27};const heading=f.title+' · '+f.subject;f.fullText=[heading,f.verse,f.description,f.conclusion,f.theme,f.scriptureRef,...f.scripture,f.body,opts.link].join('\\n\\n');opts={...opts,title:f.title+' · '+f.edition,text:[heading,f.verse,f.message,f.conclusion].join('\\n'),festive:f};}\n");
+cross=cross.replace("opts.festive?'斒斕 · 十架分享':'十架分享'","opts.festive?(opts.festive.edition?opts.festive.edition+' · 十架分享':'斒斕 · 十架分享'):'十架分享'").replace("tt[0].textContent='聖靈FM · 節慶星光特別版';","tt[0].textContent=opts.festive.edition?'Holy Spirit FM · '+opts.festive.edition:'聖靈FM · 節慶星光特別版';").replace("heading.textContent='不可少的只有一件';","heading.textContent=opts.festive.theme||'不可少的只有一件';").replace("add('h3','不可少的只有一件');","add('h3',opts.festive.theme||'不可少的只有一件');").replace("n.textContent=38+i;","n.textContent=(opts.festive.verseStart||38)+i;");
+write('cross-share.js',cross);
+console.log('R05: Genesis 24:27 context replaces the former Luke 10 framing for the four gold-screen routes and share dialogs');
