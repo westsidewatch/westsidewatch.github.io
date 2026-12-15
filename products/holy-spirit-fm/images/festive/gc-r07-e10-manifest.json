@@ -1,6 +1,6 @@
 {
   "edition": "GC-R07-E10",
-  "sourceArchiveCommit": "d0d2ef5b4e27086480d1c38db57a7ecd307a0829",
+  "sourceArchiveCommit": "c9aafaf2fe3f8308d1da6d1f246acd66a02be5c8",
   "panelOrder": [
     "bp-1-06",
     "bp-1-04",
@@ -8,69 +8,59 @@
     "bp-1-10"
   ],
   "assets": {
-    "BP-1-06-front.png": {
-      "pixels_sha256": "4bdee9a31a768bbd32d18d99c1dc36e1a14cff25982ca25509f49919472a4877",
-      "sha256": "54c2c45e5ee16a4b021b8c8c220147cef2aac13492b119b9fc1104326a3eba56",
-      "web_sha256": "7cc7eda8599efd4c3ab832be2a874a28ba055f245d0b4dc81dd8b0189cde505b",
-      "size": 599442
+    "whole": {
+      "pixels_sha256": "84ccb796b823e33bb419b65fe44865670d9ea71ff6e2d117cc2ab4550878054d",
+      "sha256": "2d84c38013cf2207c167d046bd1bf849be01ed228f856a29cbd0b565a5aca4c3",
+      "web_sha256": "a849fec08680129144a08b7baebb3cb748f9de8e8f886f425eff6c27bfb9c4f4",
+      "size": 2283482
     },
     "BP-1-06-art.png": {
-      "pixels_sha256": "1b7f5646eaa866518074e681ed2c8a6eacc13bca61f71d566dd8556866bff3c1",
-      "sha256": "d24e574d1d4147a069160d715b9597b52d8a26d1de42a7b41d59a3297075ff03",
-      "web_sha256": "c9ed077813ae75859201f9c6645819ae13661dc3579b1bae57e02be76690f48d",
-      "size": 573628
+      "pixels_sha256": "13fc64c7a11ae746943fc46556d909ae38714653a37e5359a0733312c699c1c6",
+      "sha256": "9700fe1237b4447520a393ba5756c1e4b99a1c1908031eebc319eda73e7063b5",
+      "web_sha256": "4b619f2664fa8fbe7d146ba594630a32c733017ffe1587aeb304eda79336a4d6",
+      "size": 589124
     },
-    "BP-1-04-front.png": {
-      "pixels_sha256": "de5dde6bf00869ac72c4fa8281be28c4b776bd477a28fc0d5c0e5641b59d4a5b",
-      "sha256": "6bb0b430ff00ab9d719eac43b92c8abc81c1c9914874a6bec91657bce56b90fa",
-      "web_sha256": "192b46279ec5040f89c9d413ca983bfc9e5786f665c78ff02af3662b352e7e62",
-      "size": 593158
+    "BP-1-06-front.png": {
+      "pixels_sha256": "244f97ee1d04138cf05ba1494f243604b9ea1a14024a1427ddeca63bbfa17835",
+      "sha256": "b3edf977d77e96cfa26ab7982ee61ea8785cb5fd575ae6af060e12c52eed1472",
+      "web_sha256": "393d5d6c6434b5039f6d9577e24fb76e690d6eae044275e747b67e53d3541064",
+      "size": 612686
     },
     "BP-1-04-art.png": {
-      "pixels_sha256": "ae5dc10d33dc4ae8ebca292ebbd62ae2eb04a806ab21fe1e19a8cd2558f6e56e",
-      "sha256": "576d5db8ba39403eea6eb3adb6b2ac56a9b56c8ac75756b58eb6f7f5b3c7b5ee",
-      "web_sha256": "3714c34389ab0bb7218e28225a57cab7a5b0fa5b09ee1b5e7ac553bbf0bbc49f",
-      "size": 561168
+      "pixels_sha256": "3bf40e3e4294b1e6bda2ea084439b12b1280954cf41f9dd6d0f53df55983d982",
+      "sha256": "e5e974950ddaee8bc603b4ebde6b019a48548ad5171c5a3f948993a6da8e602b",
+      "web_sha256": "104417b3012b139f498f95af6c6aac99a7dab1c26355e31398acde9ebf0719f4",
+      "size": 572118
     },
-    "BP-1-05-front.png": {
-      "pixels_sha256": "8be0ed12969011107cd70f2bbbf748b5a3de69ee66a92410235f7f1bebf5ecf1",
-      "sha256": "dbf30836bc422f812d1f6950bd1c3c6506936da5451ceb5f7e0d34313b337bad",
-      "web_sha256": "dca2a926c8c3ceac03187b22cf547122877c38592e46500c8d3ee805a9de33e7",
-      "size": 600824
+    "BP-1-04-front.png": {
+      "pixels_sha256": "5fbf80af48f4c79d0007b1f522523958c491d67eedeec354adf54f0134599c9a",
+      "sha256": "1698a6bad0b5d5b3762cd77313585502ef165854930d93f382db1d7acc3b32b3",
+      "web_sha256": "a6e55ebbe6c29bea6af70371b54416bcd552df90c801b889b48e3ca5ef1af201",
+      "size": 584068
     },
     "BP-1-05-art.png": {
-      "pixels_sha256": "65862a246725bf7a4d4b51e1f3f06be1fb39e88637590821a463b5096546d2ac",
-      "sha256": "e4975146d5e87f75265af4f9679b0785aa390345f5dbb984117925c01418137f",
-      "web_sha256": "e192bcf5dd9d4a0d3ffa42dae940c0c094e6328c7c63fb7e38adb6c22d7aeec7",
-      "size": 574692
+      "pixels_sha256": "e5da58787316503fcc18dbf6da6b539210bb51ac6528f30985ccdf6e3a93a43e",
+      "sha256": "72ae300d3681b9189de8ae9a1bf3de8c697e19359bae4fa0a1b9031d76b84f15",
+      "web_sha256": "bde79ba0b354c5dbfada497da387d9f9947bcd323e83d2dca977ba69a79f2305",
+      "size": 576188
     },
-    "BP-1-10-front.png": {
-      "pixels_sha256": "5b72f644f41807727e0c1fec6f2c75935328e65c6f29593c53517fdc29acd1fb",
-      "sha256": "0032022f0001f3ba239f637fff99f17fe17fe641ec652b854c29f440fe2f1c25",
-      "web_sha256": "4025d9733955696e38b4950ee79eee461110d6c279edcf56a00b3f3d51a9121e",
-      "size": 570122
+    "BP-1-05-front.png": {
+      "pixels_sha256": "9c430fe9bcae601148ec4a9a209922eea41e8db8033936e203df8073411959ae",
+      "sha256": "efd7e90b5a04a95b0f17802e2fe7e7e29867b7be37d37708accc4f51eeeb3e23",
+      "web_sha256": "c8929f9834b6f23a027ea74e927d17010d00f91a8f76ab63ac241c4ed18b2791",
+      "size": 605952
     },
     "BP-1-10-art.png": {
-      "pixels_sha256": "dbbf6305aeb93e38c72d4fa9e4922895c8bb5b3959ffd2e4622c85a37d1824b2",
-      "sha256": "53a4118f5cd28f27c6c0b00f4746591b2c4a4ded08bb54de64ba3cf6d6d3066a",
-      "web_sha256": "0409ab7f50bab83ceacd582607c51d2570975cd0a6fcd17fb377be1e8dffcbbd",
-      "size": 545532
+      "pixels_sha256": "7af52a150ce700ec2cb42eff3436c0c5e545f78a65be21341deb86ab88ce4f08",
+      "sha256": "365ccda2cad2cb5bbd1962f6d2944c94f2de682bdc1e3599ac5b582cc6e44ff1",
+      "web_sha256": "ed14adfa3e1a60181054f1e7ede88153530d1597fa2c86d8ad861b4dd1e14618",
+      "size": 576248
     },
-    "whole": {
-      "pixels_sha256": "905050893f4df46d98e8b742ed2ee1950d85f7bacb78380975a6221492fe47bc",
-      "web_sha256": "fa7197ef50d74695862791caadf6eb3f075aa288768b07485bd174cf44491d9d",
-      "size": 2259424
+    "BP-1-10-front.png": {
+      "pixels_sha256": "89b0add297579de6d91f1082f4b976244631460333552c3ac89e2cdab1a85e91",
+      "sha256": "1bdf1d07ad0149588bf12f3c23cf496699f73aee21d9fb29130310020d1bd41f",
+      "web_sha256": "10c81fb1b56a0c9b18b582b88dec2a194779beca5c86bcf3773d88fb4944143c",
+      "size": 599648
     }
-  },
-  "gitBlobs": {
-    "bp-1-06-front.webp": "e3d0cb93093983436cbc6537a9d4269f2ceb95ec",
-    "bp-1-06-art.webp": "c316a49c1f95566a4854914362a0d7fd8edaad33",
-    "bp-1-04-front.webp": "218a8be939c7d2644cb2eb3893f8cdfd43c73e3e",
-    "bp-1-04-art.webp": "9b44ac47fe85a91f944e684cff396a51bc242c0b",
-    "bp-1-05-front.webp": "1fb7643a36b7df2e9bd9bf4b067c7608b913440f",
-    "bp-1-05-art.webp": "e487462384d3774623812b42847cf80383f51323",
-    "bp-1-10-front.webp": "9a67ee9321035a5bf6f6b5487c32e5dc81803025",
-    "bp-1-10-art.webp": "058df92a9494e64f510b7307d0db4f3e58523d19",
-    "gc-r07-four-panel-art.webp": "f59ba0ce06b4bd23128b872c8c8ed5fd95a51014"
   }
 }
