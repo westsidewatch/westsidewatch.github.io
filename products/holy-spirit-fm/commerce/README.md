@@ -11,3 +11,6 @@
 ## 測試
 node --experimental-sqlite products/holy-spirit-fm/commerce/test.mjs
 node products/holy-spirit-fm/commerce/build.mjs commerce-preview
+
+## R02 留空營運設定
+settings.template.json 為非機密配置清單，所有售價、郵箱、收款戶名、帳戶識別、商戶帳號均留空。不得把真實銀行資料、密鑰或管理憑證寫入此公開模板或 Git。正式付款設定只經伺服器安全配置；模板不會自動啟用付款。隔離測試前台與管理端設定欄位不含虛構價格或收款郵箱。管理設定頁為只讀架構，正式持久化設定管理尚未接入。訂單流程演示的金額留空，僅狀態轉移；自動化測試使用的虛構數據不會部署為營運資料。
