@@ -1,3 +1,4 @@
+import {catalogRows,readCatalog,saveProduct,SERIES,VOLUMES} from './catalog.mjs';
 import {carrierRates,providerStatus} from './carrier-rates.mjs';
 import {shippingOptions,postal} from './shipping.mjs';
 import {reconcileSettlement} from './fees.mjs';
@@ -33,7 +34,21 @@ async function change(db,sql,args){const x=await db.prepare(sql).bind(...args).r
 export async function api(r,e,{verifyCaptcha}={}){
  const u=new URL(r.url),p=u.pathname,db=e.ORDERS_DB;
  try{
-  if(p==='/api/commerce/config'&&r.method==='GET')return json({open:open(e),payments:channels(e).some(m=>m.enabled),methods:channels(e),carrier_providers:providerStatus(shippingSettings(e),e),deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
+  if(p==='/api/commerce/config'&&r.method==='GET')return json({catalog_admin:!!(db&&e.ORDER_ADMIN_TOKEN?.length>=32),open:open(e),payments:channels(e).some(m=>m.enabled),methods:channels(e),carrier_providers:providerStatus(shippingSettings(e),e),deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
+  if(p==='/api/commerce/catalog'&&r.method==='GET'){
+   const rows=db?await readCatalog(db):catalogRows();
+   return json({series:SERIES,volumes:VOLUMES,products:rows.filter(x=>x.status!=='archived').map(x=>({...x,price_cents:x.status==='listed'?x.price_cents:null,available:false})),purchase_enabled:false});
+  }
+  if(p==='/api/commerce/admin/catalog'){
+   if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'catalog_not_configured');
+   await admin(r,e);
+   if(r.method==='GET')return json({series:SERIES,volumes:VOLUMES,products:await readCatalog(db),persistent:true});
+   if(r.method==='POST'){
+    if(r.headers.get('origin')!==u.origin)fail(403,'origin');
+    const v=await body(r);try{return json({product:await saveProduct(db,v),persistent:true})}catch(x){if(x.message==='revision_conflict')fail(409,x.message);if(['invalid_product','listed_product_requires_price','unknown_sku'].includes(x.message))fail(400,x.message);throw x}
+   }
+   fail(405,'method');
+  }
   if(!configured(e))fail(503,'not_configured');
   if(r.method==='POST'&&r.headers.get('origin')!==u.origin)fail(403,'origin');
   if(p==='/api/commerce/shipping/quote'&&r.method==='POST'){

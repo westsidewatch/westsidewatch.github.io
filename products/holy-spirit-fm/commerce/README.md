@@ -29,3 +29,6 @@ Canada Post REST Rating、Shippo Starter Shipments、EasyPost Wallet Shipments �
 
 ## R07 商店命名及永久入口規劃
 客戶端正式產品名稱：聖靈FM網上商店 / Holy Spirit FM Online Store。預購是當前銷售模式，原截止日期及收單、付款門禁保持不變。獨立預覽新增 /store/ 及 /en/store/，原 /preorder/ 及 /en/preorder/ 保留相同內容，雙語切換指向商店入口；管理端 /admin/ 與 /en/admin/ 名稱同步。此版只調整品牌命名與路由，不宣稱已實作多商品購物車或常態現貨模式。正式站仍未發布。
+
+## R10 商品管理核心
+catalog.mjs 固定登錄現有第一冊十款作品 SKU 及完整套裝 BP-1-SET10（十款各一）。資料分系列、冊、商品及作品 ID，原作品及出版校樣不因商品資料變更而改寫。十款商品及套裝初始 draft、價格及實測重量厚度留空；50×150 mm 單張尺寸已知。管理 API 可在僅配置 D1 與管理憑證後讀寫既有 SKU 的中英文商品名稱、排序、狀態、價格、重量尺寸，revision 防止覆蓋並行修改；listed 必須有正價格。保存至 catalog_overrides；新庫 schema.sql 或既有庫 migrations/001-catalog.sql。公開 catalog API 暫不允許購買；既有套裝預購流程尚未改為 SKU 購物車，也不使用這些價格自動結算。新增系列／冊／SKU 的後台創建、庫存及購物車待後續工程。隔離預覽使用原始種子及頁面本地試編輯，不寫入正式庫；正式 D1 仍未綁定。

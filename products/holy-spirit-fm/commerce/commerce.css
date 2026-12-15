@@ -4,3 +4,5 @@
 #fee-lab .fields{margin:20px 0}#fee-result{border-top:1px solid var(--gold);margin-top:14px}#fee-result:empty{display:none}#fee-result dl{font-variant-numeric:tabular-nums}
 
 [hidden]{display:none!important}#shipping-fields,#shipping-lab{margin-top:16px}#shipping-fields{border:1px solid var(--gold);padding:12px}#shipping-result:empty{display:none}#shipping-result{margin-top:12px}
+
+.catalog-items{display:grid;gap:.8rem;margin-top:1rem}.catalog-product{border:1px solid #c7ad79;padding:1rem;background:rgba(255,255,255,.18)}.catalog-heading{display:flex;justify-content:space-between;align-items:start;gap:1rem}.catalog-heading strong{font-size:1.1rem}.catalog-heading p{margin:.25rem 0}.catalog-product details{margin-top:.65rem}.catalog-product summary{cursor:pointer}.catalog-product form{margin-top:1rem}.catalog-product form button{margin-top:1rem}.catalog-heading>span{white-space:nowrap}
