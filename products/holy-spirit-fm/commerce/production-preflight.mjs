@@ -29,20 +29,49 @@ export async function preflight({account,token,fetcher=fetch}){
   const base='https://api.cloudflare.com/client/v4/accounts/'+account,pr=await get(base+'/pages/projects/holy-spirit-fm');report.project_query=pr.status;
   if(pr.result){
    report.project=summarizeProject(pr.result);
+   // Account-level metadata permission probe; do not retain database names, IDs, count or response body.
+   try{const rr=await fetcher(base+'/d1/database?per_page=1',{method:'GET',headers:{authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(20000)});if(rr.ok){const j=await rr.json();report.d1_list_permission=j.success===true&&Array.isArray(j.result)?'readable':'unverified_response'}else{report.d1_list_permission='http_'+rr.status;await rr.body?.cancel()}}catch{report.d1_list_permission='request_failed'}
    const id=bindingId(pr.result?.deployment_configs?.production?.d1_databases?.ORDERS_DB);
    if(id&&/^[a-f0-9-]{36}$/i.test(id)){const db=await get(base+'/d1/database/'+id);report.d1_metadata=db.status}
    else report.d1_metadata=report.project.production.orders_db===false?'not_bound':'binding_unverified';
   }
  }else report.project_query='credentials_unavailable';
  // Never send authorization headers to public sites. Do not collect any response body or customer records.
- for(const [key,url] of Object.entries({home:'https://holy-spirit-fm.pages.dev/',store:'https://holy-spirit-fm.pages.dev/store/',config:'https://holy-spirit-fm.pages.dev/api/commerce/config',preview:'https://commerce-site-r08.holy-spirit-fm.pages.dev/store/'})){
-  try{const r=await fetcher(url,{method:'GET',redirect:'manual',signal:AbortSignal.timeout(15000)});let cfg=null;if(key==='config'&&r.ok&&r.headers.get('content-type')?.includes('application/json')){const x=await r.json();cfg={open:typeof x.open==='boolean'?x.open:null,payments:typeof x.payments==='boolean'?x.payments:null,catalog_admin:typeof x.catalog_admin==='boolean'?x.catalog_admin:null}}else await r.body?.cancel();report.public_routes[key]={http:r.status,configuration:cfg}}
-  catch{report.public_routes[key]={http:null,configuration:null}}
+ const origins={production:'https://holy-spirit-fm.pages.dev',preview:'https://commerce-site-r08.holy-spirit-fm.pages.dev'};
+ for(const [environment,origin] of Object.entries(origins)){
+  const routes={home:'/',store:'/store/',admin:'/admin/',config:'/api/commerce/config',revision:'/store-revision.txt'};
+  for(const [key,route] of Object.entries(routes)){
+   const name=environment+'_'+key;
+   try{
+    const rr=await fetcher(origin+route,{method:'GET',redirect:'manual',signal:AbortSignal.timeout(15000)}),type=rr.headers.get('content-type')||'';
+    const row={http:rr.status,kind:type.includes('application/json')?'json':type.includes('text/html')?'html':type.includes('text/plain')?'text':'other',recognized:false};
+    if(rr.ok&&key==='config'&&row.kind==='json'){
+     const x=await rr.json();if(typeof x.open==='boolean'&&typeof x.payments==='boolean'&&typeof x.cart_enabled==='boolean'&&typeof x.catalog_admin==='boolean'){row.recognized=true;row.configuration={open:x.open,payments:x.payments,cart_enabled:x.cart_enabled,catalog_admin:x.catalog_admin}}
+    }else if(rr.ok&&key==='revision'&&row.kind==='text'){
+     const x=(await rr.text()).trim();if(/^[a-f0-9]{40}$/.test(x)){row.recognized=true;row.revision=x}
+    }else if(rr.ok&&row.kind==='html'&&['store','admin'].includes(key)){
+     const x=await rr.text();row.recognized=x.includes('commerce.js')&&(key==='store'?x.includes('Online Store')&&x.includes('網上商店'):x.includes('Administration')||x.includes('營運管理'));
+    }else await rr.body?.cancel();
+    report.public_routes[name]=row;
+   }catch{report.public_routes[name]={http:null,kind:'unknown',recognized:false}}
+  }
  }
+ const p=report.public_routes,prod=report.project?.production,prev=report.project?.preview;
+ report.gaps=[
+  ...(!p.production_config.recognized?[{code:'production_commerce_api_not_verified',status:'blocked'}]:[]),
+  ...(!p.production_store.recognized||!p.production_admin.recognized?[{code:'production_store_admin_not_verified',status:'blocked'}]:[]),
+  ...(!p.production_revision.recognized?[{code:'production_commerce_revision_not_verified',status:'blocked'}]:[]),
+  ...(!prod?.variables_known?[{code:'production_variables_unknown',status:'unknown'}]:[]),
+  ...(prod?.orders_db!==true?[{code:'production_d1_binding',status:prod?.orders_db===false?'missing':'unknown'}]:[]),
+  ...(report.shared_orders_database!==false?[{code:'database_isolation_not_verified',status:report.shared_orders_database===true?'blocked':'unknown'}]:[]),
+  ...(!p.preview_config.recognized||p.preview_config.configuration?.open!==false||p.preview_config.configuration?.payments!==false?[{code:'preview_safety_not_verified',status:'blocked'}]:[]),
+  ...(report.d1_list_permission!=='readable'?[{code:'d1_metadata_access_not_verified',status:'unknown'}]:[])
+ ];
+ report.launch_authorized=false;
  return report;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const report=await preflight({account:process.env.CLOUDFLARE_ACCOUNT_ID,token:process.env.CLOUDFLARE_API_TOKEN});
  fs.writeFileSync(process.argv[2]||'production-preflight.json',JSON.stringify(report,null,2)+'\n');
- console.log('R33 sanitized report:',JSON.stringify(report)); 
+ console.log('R34 sanitized report:',JSON.stringify(report)); 
 }
