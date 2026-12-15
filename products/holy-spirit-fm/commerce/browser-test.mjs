@@ -49,7 +49,11 @@ try{
   assert.match(await page.locator('#cart-total').textContent(),/1/);
   await page.locator('[data-cart-qty="0"]').fill('2');await page.locator('[data-cart-qty="0"]').press('Tab');
   assert.match(await page.locator('#cart-total').textContent(),/2/);
+  await page.reload();await page.locator('[data-cart-qty="0"]').waitFor();assert.equal(await page.locator('[data-cart-qty="0"]').inputValue(),'2');
+  await page.locator('header a:last-child').click();await page.locator('[data-cart-qty="0"]').waitFor();assert.equal(await page.locator('[data-cart-qty="0"]').inputValue(),'2');assert.equal(new URL(page.url()).searchParams.get('work'),'bp-1-01');
+  await page.locator('header a:last-child').click();await page.locator('[data-cart-qty="0"]').waitFor();assert.equal(await page.locator('[data-cart-qty="0"]').inputValue(),'2');
   await page.locator('[data-remove="0"]').click();assert(await page.locator('#order button[type=submit]').isDisabled());
+  await page.locator('[data-add="BP-1-01"]').click();await page.locator('#clear-cart').click();assert(await page.locator('#order button[type=submit]').isDisabled());
   await page.locator('[data-custom="BP-1-01"]').fill('9');assert(await page.locator('#add-custom').isDisabled());
   await page.locator('[data-custom="BP-1-02"]').fill('1');assert(await page.locator('#add-custom').isEnabled());
   await page.locator('#add-custom').click();assert.match(await page.locator('#cart-total').textContent(),/10/);
@@ -69,6 +73,7 @@ try{
   assert.equal(await page.locator('[name=payment-method]').count(),8);
   await page.locator('[name=payment-method][value=card]').check();await page.locator('#accept').check();await page.locator('#pay').click();
   assert(await page.locator('#instructions button').isDisabled());
+  await page.route('**/api/commerce/config',route=>route.abort());await page.goto(origin+prefix+'/store/');await page.locator('#message').waitFor();assert(await page.locator('#order button[type=submit]').isDisabled());assert.match(await page.locator('#message').textContent(),locale==='en'?/Connection interrupted/:/連線中斷/);await page.unroute('**/api/commerce/config');
   await page.goto(origin+prefix+'/admin/');await page.locator('#key').waitFor();
   assert.equal(await page.locator('#key').getAttribute('type'),'password');
   assert(await page.locator('#fee-lab').isVisible());assert(await page.locator('#shipping-lab').isVisible());
