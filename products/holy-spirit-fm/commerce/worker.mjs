@@ -1,3 +1,4 @@
+import {blankTax,readTax,saveTax,taxQuote,receipt,financeReport} from './finance.mjs';
 import {defaultSettings,readSettings,saveSettings,publicSettings,applyPricing} from './settings.mjs';
 import {inventoryMode,inventoryData,createBatch,receiveBatch,adjustInventory} from './inventory.mjs';
 import {resolveCart,packingOrder} from './cart.mjs';
@@ -34,7 +35,7 @@ const open=e=>configured(e)&&e.ORDER_OPEN==='1'&&(e.ORDER_SETTINGS_ENABLED==='1'
 async function body(r){if(!r.headers.get('content-type')?.includes('application/json'))fail(415,'json_required');const s=await r.text();if(s.length>8192)fail(413,'too_large');try{const v=JSON.parse(s);if(!v||typeof v!=='object'||Array.isArray(v))fail(400,'invalid_json');return v}catch{fail(400,'invalid_json')}}
 async function admin(r,e){if(!eq(await hash(bearer(r)),await hash(e.ORDER_ADMIN_TOKEN||'')))fail(401,'unauthorized')}
 async function customer(r,db){const t=bearer(r);if(!/^[a-f0-9]{64}$/.test(t))fail(401,'unauthorized');const o=await db.prepare('SELECT * FROM orders WHERE token_hash=?').bind(await hash(t)).first();if(!o)fail(404,'not_found');return o}
-const publicOrder=o=>({id:o.id,created_at:o.created_at,quantity:o.quantity,inventory_mode:o.inventory_mode,inventory_state:o.inventory_state,cart:o.cart_snapshot?JSON.parse(o.cart_snapshot):null,delivery:o.delivery,state:o.state,subtotal:o.subtotal,tax:o.tax,shipping:o.shipping,total:o.total,delivery_note:o.delivery_note,quote_terms:o.quote_terms,payment_method:o.payment_method,shipping_service:o.shipping_service,shipping_confirmed:o.shipping_confirmed===1,shipping_tracking:o.shipping_tracking,shipping_carrier:o.shipping_carrier,shipped_at:o.shipped_at,paid_at:o.paid_at,fulfilled_at:o.fulfilled_at});
+const publicOrder=o=>({id:o.id,created_at:o.created_at,quantity:o.quantity,inventory_mode:o.inventory_mode,inventory_state:o.inventory_state,cart:o.cart_snapshot?JSON.parse(o.cart_snapshot):null,receipt_available:!!(o.tax_snapshot&&o.paid_at&&['paid','fulfilled'].includes(o.state)),delivery:o.delivery,state:o.state,subtotal:o.subtotal,tax:o.tax,shipping:o.shipping,total:o.total,delivery_note:o.delivery_note,quote_terms:o.quote_terms,payment_method:o.payment_method,shipping_service:o.shipping_service,shipping_confirmed:o.shipping_confirmed===1,shipping_tracking:o.shipping_tracking,shipping_carrier:o.shipping_carrier,shipped_at:o.shipped_at,paid_at:o.paid_at,fulfilled_at:o.fulfilled_at});
 async function change(db,sql,args){const x=await db.prepare(sql).bind(...args).run();if(x.meta.changes!==1)fail(409,'state_conflict')}
 export async function api(r,e,{verifyCaptcha}={}){
  const u=new URL(r.url),p=u.pathname,db=e.ORDERS_DB;
@@ -45,6 +46,27 @@ export async function api(r,e,{verifyCaptcha}={}){
    e={...e,_settings:s,ORDER_INVENTORY_MODE:s.mode==='closed'?'off':s.mode};
   }
   const pricing=e._settings;
+  if(p==='/api/commerce/admin/tax'||p==='/api/commerce/admin/finance'||p==='/api/commerce/admin/finance/cogs'||p==='/api/commerce/admin/tax/quote'){
+   if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'finance_not_configured');
+   await admin(r,e);
+   if(r.method==='POST'&&r.headers.get('origin')!==u.origin)fail(403,'origin');
+   try{
+    if(p==='/api/commerce/admin/tax'&&r.method==='GET')return json({policy:await readTax(db),master_enabled:e.ORDER_TAX_ENABLED==='1'});
+    if(p==='/api/commerce/admin/tax'&&r.method==='POST')return json({policy:await saveTax(db,await body(r)),master_enabled:e.ORDER_TAX_ENABLED==='1'});
+    if(p==='/api/commerce/admin/finance'&&r.method==='GET')return json(await financeReport(db,u.searchParams.get('from'),u.searchParams.get('to')));
+    if(p==='/api/commerce/admin/tax/quote'&&r.method==='POST'){
+     const v=await body(r),o=await db.prepare('SELECT * FROM orders WHERE id=?').bind(v.id).first();if(!o||o.state!=='requested')fail(409,'state_conflict');
+     if(o.cart_snapshot&&JSON.parse(o.cart_snapshot).subtotal_cents!==v.subtotal)fail(409,'cart_subtotal_mismatch');
+     const policy=await readTax(db);if(policy.seller_name!==e.ORDER_SELLER)fail(409,'seller_mismatch');
+     return json(taxQuote(o,v.subtotal,v.shipping,policy));
+    }
+    if(p==='/api/commerce/admin/finance/cogs'&&r.method==='POST'){
+     const v=await body(r);if(!safe(v.id,60)||!safe(v.reference,300)||!Number.isSafeInteger(v.cost)||v.cost<0||v.cost>100000000||v.verified!==true)fail(400,'invalid_cogs');
+     await change(db,"UPDATE orders SET cogs_cents=?,cogs_reference=? WHERE id=? AND state IN ('paid','fulfilled') AND (inventory_state='consumed' OR state='fulfilled') AND cogs_cents IS NULL",[v.cost,v.reference.trim(),v.id]);return json({recorded:true});
+    }
+   }catch(x){if(['invalid_tax_policy','tax_policy_incomplete','tax_registration_required','invalid_tax_rule','provincial_registration_required','invalid_report_range','invalid_tax_amount'].includes(x.message))fail(400,x.message);if(['revision_conflict','tax_policy_unverified','tax_jurisdiction_unverified'].includes(x.message))fail(409,x.message);throw x}
+   fail(405,'method');
+  }
   if(p==='/api/commerce/admin/settings'){
    if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'settings_not_configured');
    await admin(r,e);
@@ -56,7 +78,7 @@ export async function api(r,e,{verifyCaptcha}={}){
    catch(x){if(x.message==='revision_conflict')fail(409,x.message);if(['invalid_settings','coupon_incomplete','price_tiers_not_descending'].includes(x.message))fail(400,x.message);throw x}
   }
   const pricedCart=async(v)=>{let c;try{c=resolveCart(v.cart,await readCatalog(db));if(pricing)c=applyPricing(c,pricing,{code:v.coupon||''});else if(v.coupon)fail(400,'coupon_unavailable');return c}catch(x){fail(400,x.message)}};
-  if(p==='/api/commerce/config'&&r.method==='GET')return json({store_settings:publicSettings(pricing||defaultSettings()),settings_live:!!pricing,inventory_mode:inventoryMode(e),cart_enabled:cartEnabled(e)&&open(e),catalog_admin:!!(db&&e.ORDER_ADMIN_TOKEN?.length>=32),open:open(e),payments:channels(e).some(m=>m.enabled),methods:channels(e),carrier_providers:providerStatus(shippingSettings(e),e),deadline:pricing?pricing.deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
+  if(p==='/api/commerce/config'&&r.method==='GET')return json({tax_live:e.ORDER_TAX_ENABLED==='1',store_settings:publicSettings(pricing||defaultSettings()),settings_live:!!pricing,inventory_mode:inventoryMode(e),cart_enabled:cartEnabled(e)&&open(e),catalog_admin:!!(db&&e.ORDER_ADMIN_TOKEN?.length>=32),open:open(e),payments:channels(e).some(m=>m.enabled),methods:channels(e),carrier_providers:providerStatus(shippingSettings(e),e),deadline:pricing?pricing.deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
   if(p==='/api/commerce/catalog'&&r.method==='GET'){
    const rows=db?await readCatalog(db):catalogRows();
    return json({series:SERIES,volumes:VOLUMES,products:rows.filter(x=>x.status!=='archived').map(x=>({...x,price_cents:x.status==='listed'?x.price_cents:null,available:false})),purchase_enabled:cartEnabled(e)&&open(e)});
@@ -134,6 +156,7 @@ export async function api(r,e,{verifyCaptcha}={}){
    await db.prepare('INSERT INTO orders(id,token_hash,created_at,name,email,quantity,delivery,locale,shipping_address,shipping_service,cart_snapshot,inventory_mode) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,digest,new Date().toISOString(),v.name.trim(),v.email.trim().toLowerCase(),v.quantity,v.delivery,v.locale,address,v.delivery==='shipping'?v.shipping_service:'pickup',cart?JSON.stringify(cart):null,inv).run();
    return json({id,state:'requested',quantity:v.quantity,cart,inventory_mode:inv,inventory_state:'unallocated',delivery:v.delivery,shipping_service:v.delivery==='shipping'?v.shipping_service:'pickup',shipping_confirmed:false},201)
   }
+  if(p==='/api/commerce/receipt'&&r.method==='GET'){const o=await customer(r,db);try{return json(receipt(o))}catch{fail(409,'receipt_unavailable')}}
   if(p==='/api/commerce/status'&&r.method==='GET'){const o=await customer(r,db);return json(publicOrder(o))}
   if(p==='/api/commerce/accept'&&r.method==='POST'){
    const o=await customer(r,db),v=await body(r);
@@ -155,7 +178,7 @@ export async function api(r,e,{verifyCaptcha}={}){
    await customer(r,db);const v=await body(r);if(!METHODS.some(m=>m.id===v.method&&m.type==='hosted'))fail(400,'invalid_method');fail(503,'provider_not_connected')
   }
   if(p==='/api/commerce/admin/orders'&&r.method==='GET'){
-   await admin(r,e);const x=await db.prepare('SELECT id,created_at,name,email,quantity,delivery,locale,state,subtotal,tax,shipping,total,delivery_note,quote_terms,payment_method,payment_ref,paid_at,fulfilled_at,actual_fee_cents,actual_net_cents,settlement_reference,settled_at,shipping_address,shipping_service,shipping_confirmed,shipping_snapshot,cart_snapshot,inventory_mode,inventory_state,shipping_carrier,shipping_tracking,actual_shipping_cents,shipped_at FROM orders ORDER BY created_at DESC LIMIT 200').all();return json({orders:x.results})
+   await admin(r,e);const x=await db.prepare('SELECT id,created_at,name,email,quantity,delivery,locale,state,subtotal,tax,shipping,total,delivery_note,quote_terms,payment_method,payment_ref,paid_at,fulfilled_at,actual_fee_cents,actual_net_cents,settlement_reference,settled_at,shipping_address,shipping_service,shipping_confirmed,shipping_snapshot,cart_snapshot,tax_snapshot,quoted_at,cogs_cents,cogs_reference,inventory_mode,inventory_state,shipping_carrier,shipping_tracking,actual_shipping_cents,shipped_at FROM orders ORDER BY created_at DESC LIMIT 200').all();return json({orders:x.results})
   }
   if(p==='/api/commerce/admin/shipping-quote'&&r.method==='POST'){
    await admin(r,e);const v=await body(r);const o=await db.prepare('SELECT * FROM orders WHERE id=?').bind(v.id).first();if(!o||o.state!=='requested')fail(409,'state_conflict');
@@ -193,8 +216,14 @@ export async function api(r,e,{verifyCaptcha}={}){
     }
    }
    if(v.shipping!==amount)fail(409,'shipping_amount_changed');
+   let taxSnapshot=null;
+   if(e.ORDER_TAX_ENABLED==='1'){
+    const policy=await readTax(db);if(policy.seller_name!==e.ORDER_SELLER)fail(409,'seller_mismatch');
+    try{taxSnapshot=taxQuote(o,v.subtotal,amount,policy)}catch(x){fail(409,x.message)}
+    if(v.tax!==taxSnapshot.total_cents)fail(409,'tax_amount_changed');
+   }
    const total=v.subtotal+v.tax+amount;if(total<1||total>100000000)fail(400,'invalid_total');
-   await change(db,"UPDATE orders SET state='quoted',inventory_state=CASE WHEN inventory_mode='stock' THEN 'reserved' ELSE inventory_state END,subtotal=?,tax=?,shipping=?,total=?,delivery_note=?,quote_terms=?,shipping_confirmed=1,shipping_snapshot=? WHERE id=? AND state='requested'",[v.subtotal,v.tax,amount,total,v.delivery_note,v.quote_terms,JSON.stringify(snapshot),v.id]);
+   await change(db,"UPDATE orders SET state='quoted',inventory_state=CASE WHEN inventory_mode='stock' THEN 'reserved' ELSE inventory_state END,subtotal=?,tax=?,shipping=?,total=?,delivery_note=?,quote_terms=?,shipping_confirmed=1,shipping_snapshot=?,tax_snapshot=?,quoted_at=? WHERE id=? AND state='requested'",[v.subtotal,v.tax,amount,total,v.delivery_note,v.quote_terms,JSON.stringify(snapshot),taxSnapshot?JSON.stringify(taxSnapshot):null,new Date().toISOString(),v.id]);
    return json({id:v.id,total,state:'quoted'})
   }
   if(p==='/api/commerce/admin/confirm-payment'&&r.method==='POST'){

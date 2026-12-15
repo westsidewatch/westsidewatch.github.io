@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS orders (
  subtotal INTEGER, tax INTEGER, shipping INTEGER, total INTEGER, delivery_note TEXT, quote_terms TEXT,
  payment_method TEXT CHECK(payment_method IN ('interac','card','apple_pay','google_pay','paypal','wechat_pay','alipay','cash')), payment_ref TEXT, paid_at TEXT, fulfilled_at TEXT,
  actual_fee_cents INTEGER CHECK(actual_fee_cents>=0), actual_net_cents INTEGER CHECK(actual_net_cents>=0), settlement_reference TEXT, settled_at TEXT,
- inventory_mode TEXT NOT NULL DEFAULT 'off' CHECK(inventory_mode IN ('off','preorder','stock')), inventory_state TEXT NOT NULL DEFAULT 'unallocated' CHECK(inventory_state IN ('unallocated','reserved','consumed','released')), cart_snapshot TEXT, shipping_address TEXT, shipping_service TEXT CHECK(shipping_service IN ('pickup','lettermail','tracked','courier')), shipping_confirmed INTEGER NOT NULL DEFAULT 0 CHECK(shipping_confirmed IN (0,1)), shipping_snapshot TEXT, carrier_rate_cache TEXT, shipping_carrier TEXT, shipping_tracking TEXT, actual_shipping_cents INTEGER CHECK(actual_shipping_cents>=0), shipped_at TEXT
+ inventory_mode TEXT NOT NULL DEFAULT 'off' CHECK(inventory_mode IN ('off','preorder','stock')), inventory_state TEXT NOT NULL DEFAULT 'unallocated' CHECK(inventory_state IN ('unallocated','reserved','consumed','released')), tax_snapshot TEXT, quoted_at TEXT, cogs_cents INTEGER CHECK(cogs_cents>=0), cogs_reference TEXT, cart_snapshot TEXT, shipping_address TEXT, shipping_service TEXT CHECK(shipping_service IN ('pickup','lettermail','tracked','courier')), shipping_confirmed INTEGER NOT NULL DEFAULT 0 CHECK(shipping_confirmed IN (0,1)), shipping_snapshot TEXT, carrier_rate_cache TEXT, shipping_carrier TEXT, shipping_tracking TEXT, actual_shipping_cents INTEGER CHECK(actual_shipping_cents>=0), shipped_at TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS unique_payment_reference ON orders(payment_ref) WHERE payment_ref IS NOT NULL;
 CREATE INDEX IF NOT EXISTS orders_created ON orders(created_at DESC);
@@ -64,3 +64,5 @@ BEGIN
 END;
 
 CREATE TABLE IF NOT EXISTS commerce_settings (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL CHECK(revision>=1), settings_json TEXT NOT NULL CHECK(json_valid(settings_json)), updated_at TEXT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS tax_settings (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL CHECK(revision>=1), policy_json TEXT NOT NULL CHECK(json_valid(policy_json)));
