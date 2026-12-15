@@ -46,20 +46,21 @@ async function verifyScreenTitle(page,selector){
       page.setDefaultNavigationTimeout(15000);
       try {
         await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
-        assert.equal(await page.locator('#festive .festive-leaf').count(),20);
-        const exhibitionOrder=["bp-1-01","bp-1-08","bp-1-02","bp-1-03","bp-1-09","bp-1-07","bp-1-06","bp-1-04","bp-1-05","bp-1-10"];
-        const firstGrid=page.locator('#festive .festive-volume .festive-grid').first();
-        assert.deepEqual(await firstGrid.locator(':scope > article').evaluateAll(a=>a.map(e=>e.id)),exhibitionOrder);
-        assert.deepEqual(await page.evaluate(()=>window.HSFestive.items.filter(x=>x.v===1).map(x=>x.id)),exhibitionOrder);
-        if(width>650){
-          const placement=await firstGrid.locator(':scope > article').evaluateAll(a=>a.map(e=>({y:e.getBoundingClientRect().top,x:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right})));
-          assert(placement.slice(0,5).every(x=>Math.abs(x.y-placement[0].y)<1));
-          assert(placement.slice(5).every(x=>Math.abs(x.y-placement[5].y)<1));
-          assert(placement[5].y>placement[0].y);
-          const gap=placement[1].x-placement[0].right;
-          for(let i=6;i<9;i++)assert(Math.abs(placement[i+1].x-placement[i].right-gap)<1);
+        // R05: three peer-level exhibitions, never the old twenty-leaf grid.
+        const features=page.locator('#editorial-entry > .editorial-feature');
+        assert.equal(await features.count(),3);
+        assert.deepEqual(await features.evaluateAll(es=>es.map(e=>e.dataset.editorialUnit)),['celebrations','faithfulness','spring']);
+        assert.equal(await page.locator('#festive .festive-volume,#festive .festive-leaf,#festive .festive-type').count(),0);
+        assert.deepEqual(await page.locator('#edition-celebrations figure').evaluateAll(es=>es.map(e=>e.id)),['bp-1-01','bp-1-08','bp-1-02','bp-1-03','bp-1-09','bp-1-07']);
+        assert.deepEqual(await page.locator('#edition-faithfulness figure').evaluateAll(es=>es.map(e=>e.id)),['bp-1-06','bp-1-04','bp-1-05','bp-1-10']);
+        assert.equal(await page.locator('#edition-spring figure').count(),6);
+        assert((await page.locator('#edition-spring .feature-status').innerText()).includes('既有預覽'));
+        assert(await features.evaluateAll(es=>{const widths=es.map(e=>e.getBoundingClientRect().width),fonts=es.map(e=>getComputedStyle(e.querySelector('.feature-brand')).fontSize);return Math.max(...widths)-Math.min(...widths)<1&&new Set(fonts).size===1}));
+        for(const feature of await features.all()){
+          for(const im of await feature.locator('img').all())await decodeImage(im);
+          assert(await feature.locator('img').evaluateAll(es=>es.every(e=>getComputedStyle(e).objectFit==='contain')));
+          await feature.screenshot({path:'editorial-home-'+await feature.getAttribute('id')+'-'+width+'.png'});
         }
-        await firstGrid.screenshot({path:'festive-volume-one-order-'+width+'.png',timeout:15000});
         await page.locator('#hs-order-quantity').fill('20');
         assert.equal(await page.locator('#hs-order-total').innerText(),'200 枚 · 已選 20 套');
         await page.locator('#hs-order-quantity').fill('5');
@@ -82,26 +83,11 @@ async function verifyScreenTitle(page,selector){
         await page.locator('#festive-order').screenshot({path:'festive-christmas-order-'+width+'.png',timeout:15000});
         assert.equal(await page.locator('.scroll-index .index-leaf').nth(1).getAttribute('href'),'#festive');
         assert(await page.evaluate(()=>document.querySelector('#festive').compareDocumentPosition(document.querySelector('#volumes')) & Node.DOCUMENT_POSITION_FOLLOWING));
-        assert.equal(await page.locator('#festive').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(144, 61, 50)');
-        assert.equal(await page.locator('.festive-recommendation .festive-corner-art span').count(),4);
-        assert((await page.locator('.festive-recommendation .festive-corner-art span').first().evaluate(el=>getComputedStyle(el).backgroundImage)).includes('five-flower-corners.webp'));
-        assert.equal(await page.locator('#festive .festive-scripture blockquote p').count(),5);
-        assert((await page.locator('#festive .festive-scripture').innerText()).includes('是不能奪去的'));
-        assert.equal(await page.locator('#festive .festive-pearl-rule').count(),4);
+        assert.equal(await page.locator('#festive > .festive-pearl-exhibit').count(),1);
         assert.equal(await page.locator('#volumes > .festive-boundary-rule').count(),1);
         assert.equal(await page.locator('#volumes > .exhibit-thread').count(),1);
-        assert(await page.evaluate(()=>{
-          const a=document.querySelector('#festive'),b=document.querySelector('#volumes'),r=b.querySelector('.festive-boundary-rule'),svg=r.querySelector('svg');
-          const seam=b.getBoundingClientRect().top,box=svg.getBoundingClientRect();
-          return a.lastElementChild.matches('.festive-colophon')&&Math.abs(a.getBoundingClientRect().bottom-seam)<2&&Math.abs((box.top+box.bottom)/2-seam)<2&&box.top<seam&&box.bottom>seam&&r.querySelector('circle').getAttribute('fill')==='url(#pearl-festive-boundary)';
-        }));
-        await page.locator('#festive .festive-colophon').scrollIntoViewIfNeeded();
-        await page.evaluate(()=>{const b=document.querySelector('#volumes').getBoundingClientRect();scrollBy(0,b.top-innerHeight/2)});
-        await page.screenshot({path:'festive-boundary-'+width+'.png',timeout:15000});
-        assert((await page.locator('#festive .festive-essay').innerText()).includes('馬大！馬大！'));
-        assert.equal(await page.locator('#festive img').count(),10);assert.equal(await page.locator('#festive img[src$="-front.jpg"],#festive img[src$="-front.png"],#festive img[src$="-front.webp"]').count(),10);assert(!(await page.locator('#festive .festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
-        assert.equal(await page.locator('#festive .festive-type').count(),10);
-        for (const img of await page.locator('#festive img').all()) await decodeImage(img);
+        assert.equal(await page.locator('#festive .festive-prologue,#festive .festive-colophon').count(),0);
+        assert.deepEqual(await page.locator('#editorial-entry .editorial-feature .feature-enter').evaluateAll(es=>es.map(a=>new URL(a.href).pathname)),['/editorial/celebrations/','/editorial/faithfulness/','/editorial/spring/']);
         console.log('festive navigation', width);
         await page.locator('#gallery figure').last().waitFor();
         await page.waitForFunction(()=>document.querySelectorAll('#gallery figure').length===14);
@@ -127,7 +113,11 @@ async function verifyScreenTitle(page,selector){
           throw error;
         }
         console.log('festive sharing', width);
-        await page.locator('#festive .cross-share-button').first().click();
+        await page.locator('#edition-celebrations .feature-enter').click();
+        await page.waitForURL('**/editorial/celebrations/');
+        assert((await page.locator('.essay').allTextContents()).some(t=>t.includes('馬大！馬大！')));
+        await page.goto('http://127.0.0.1:4173/festive/bp-1-01/',{waitUntil:'domcontentloaded'});
+        await page.locator('.cross-share-button').click();
         assert(await page.locator('.festive-share-reading').isVisible());
         assert((await page.locator('.festive-share-reading .festive-work-poem').innerText()).includes('道成肉身'));
         assert(await page.locator('.festive-share-reading').evaluate(e=>e.querySelector('.festive-work-description').compareDocumentPosition(e.querySelector('.festive-scripture')) & Node.DOCUMENT_POSITION_FOLLOWING));
@@ -177,8 +167,7 @@ async function verifyScreenTitle(page,selector){
         await page.locator('#hs-platform-share [aria-label="關閉分享"]').click();
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
         console.log('festive screenshot', width);
-        await page.locator('.festive-recommendation').screenshot({path:'festive-recommendation-'+width+'.png',timeout:20000});
-        await page.locator('#festive').screenshot({path:'festive-'+width+'.png',timeout:20000});
+
         for (const id of ['bp-1-01','bp-1-02','bp-1-03','bp-1-08','bp-1-09','bp-1-07','bp-1-06','bp-1-04','bp-1-05','bp-1-10']) {
           console.log('festive detail', width, id);
           await page.goto('http://127.0.0.1:4173/festive/'+id+'/', {waitUntil:'domcontentloaded'});
