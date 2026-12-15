@@ -41,6 +41,9 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
     await page.goto(origin+'/en/',{waitUntil:'domcontentloaded'});
     assert.equal(await page.locator('html').getAttribute('lang'),'en');
     assert.equal(await page.locator('.hs-language-control a[aria-current=page]').innerText(),'English');
+    assert.equal(await page.locator('.hs-christmas-hero img').count(),1);
+    assert((await page.locator('.hs-christmas-hero').innerText()).includes('closes December 19'));
+    assert((await page.locator('.hs-christmas-hero img').getAttribute('src')).includes('bp-1-01-front'));
     await page.locator('#hs-order-quantity').fill('5');await page.waitForFunction(()=>document.querySelector('#hs-order-message').value.includes('Sets requested: 5 (50 bookmarks)'));
     assert((await page.locator('#hs-order-message').inputValue()).includes('/en/#festive-order'));
     await page.locator('#festive-order').screenshot({path:'festive-bilingual-order-'+width+'.png'});
@@ -118,6 +121,20 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
     const page=await browser.newPage({viewport:{width,height:900}});
     try{await page.goto(origin+'/en/design-book/',{waitUntil:'domcontentloaded'});await verifyEnglishCover(page,width);}
     finally{await page.close();}
+  }
+  // Toronto deadline: December 19 remains open through 23:59; December 20 closes.
+  for(const route of ['/','/en/','/festive/bp-1-01/','/en/festive/bp-1-01/']){
+    const page=await browser.newPage({viewport:{width:390,height:844}});
+    try{
+      await page.clock.setFixedTime(new Date('2026-12-20T04:59:30Z'));
+      await page.goto(origin+route,{waitUntil:'load'});
+      const promo=page.locator('.hs-christmas-hero,.hs-christmas-notice').first();
+      await promo.waitFor({state:'visible'});
+      await page.clock.setFixedTime(new Date('2026-12-20T05:00:00Z'));
+      await page.reload({waitUntil:'load'});
+      assert.equal(await promo.isVisible(),false,'expired banner: '+route);
+      if(route==='/'||route==='/en/')assert(await page.locator('#festive-order-ended').isVisible());
+    }finally{await page.close();}
   }
   // Every published route has a Chinese and English HTML counterpart.
   const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()&&!['en','images','i18n'].includes(e.name)?walk(path.join(dir,e.name)):e.isFile()&&e.name==='index.html'?[path.join(dir,e.name)]:[]);

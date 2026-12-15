@@ -69,7 +69,11 @@ async function verifyScreenTitle(page,selector){
           assert(!/CAD\s*\$|\$\s*\d/.test(await page.locator('#festive-order').innerText()),'Order section must not display prices');
           assert(!/CAD\s*\$|\$\s*\d|書籤金額/.test(await page.locator('#hs-order-message').inputValue()),'Inquiry must not include prices');
         assert((await page.locator('#hs-order-message').inputValue()).includes('https://holy-spirit-fm.pages.dev/#festive-order'));
-        assert.equal(await page.locator('.hs-christmas-hero img').count(),3);
+        assert.equal(await page.locator('.hs-christmas-hero img').count(),1);
+        assert((await page.locator('.hs-christmas-hero img').getAttribute('src')).includes('bp-1-01-front'));
+        assert((await page.locator('.hs-christmas-hero').innerText()).includes('12 月 19 日截止'));
+        assert.equal(await page.locator('#festive-order time').getAttribute('datetime'),'2026-12-19T23:59:00-05:00');
+        assert((await page.locator('#festive-order').innerText()).includes('本次首發作品為《以馬內利》'));
         assert(!(await page.locator('.hs-christmas-hero,.hs-christmas-teaser').allTextContents()).some(s=>/CAD\s*\$|\$\s*\d/.test(s)),'Public Christmas banners must not display prices');
         assert.equal(await page.locator('.hs-christmas-cta .hs-promo-seed').count(),1);
         assert(!(await page.locator('.hs-christmas-cta,.hs-christmas-teaser a').allTextContents()).some(t=>/[←↑→↓↖↗↘↙↩↪➜➝➞➔➤❯›»⌄⌃]/u.test(t)));

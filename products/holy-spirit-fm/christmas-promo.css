@@ -31,3 +31,10 @@
 @media(max-width:650px){.hs-christmas-hero{width:calc(100% - 24px);grid-template-columns:minmax(0,1fr);padding:26px 20px 24px;gap:22px}.hs-christmas-art{max-width:330px;width:100%;margin:auto}.hs-christmas-art figcaption{font-size:13px}.hs-christmas-hero h2{font-size:56px}.hs-christmas-order{padding:24px 17px}.hs-order-table{font-size:16px}.hs-order-prices strong{font-size:30px}.hs-christmas-notice{padding:.65rem .7rem}}
 
 .hs-promo-seed{display:inline-block;width:32px;height:16px;flex:none;vertical-align:middle;margin-inline-start:.3em}
+
+/* First release: a single Emmanuel proof, not three miniature designs. */
+.hs-christmas-art{grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px}
+.hs-christmas-art figure{width:min(100%,170px);margin-inline:auto}
+.hs-christmas-art>p{margin:0}
+@media(max-width:650px){.hs-christmas-art figure{width:min(100%,132px)}}
+html[lang=en] .hs-christmas-offer>span:first-child{letter-spacing:.025em;line-height:1.4}
