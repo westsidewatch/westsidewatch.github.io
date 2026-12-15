@@ -38,3 +38,6 @@ catalog.mjs 固定登錄現有第一冊十款作品 SKU 及完整套裝 BP-1-SET
 
 ## R12 庫存與印刷批次
 單張 SKU 為唯一實體庫存單位，完整套裝、自選十枚和單張由 cart_snapshot.components 展開共用。ORDER_INVENTORY_MODE 預設 off；可設 preorder 或 stock，訂單建立時固定模式，需啟用 SKU 購物車。stock 模式在核價同一 SQL UPDATE 原子預留；preorder 先統計尚未配貨需求，待印刷入庫後由管理員分配（核價後至已付款均可）。寄件／自取交付須有預留庫存，寄件扣減一次，後續確認交付不重複扣；未收款前的 requested/quoted 取消釋放預留。已接受／已付款取消退款仍待 R17。印刷批次按 SKU 建立計畫，驗收合格數入庫，瑕疵數不入庫，成本可空；單次結案，未交數需另建批次。盤點調整需理由，扣減不得侵蝕已預留數量。SQLite triggers 保證寫入原子性，負庫存拒絕；inventory_totals view 計算現存、預留、可售、待配貨預購需求。無正式庫時演示只在頁面記憶體；無虛構實際庫存。已有 schema 執行 migrations/003-inventory.sql 一次；新庫直接 schema.sql。正式 D1/併發壓力測試仍待配置，不可直接開賣。
+
+## R13 營運設定與促銷
+D1 commerce_settings 版本化保存非機密銷售模式、截止 UTC 時間、收單意向、完整套裝優惠／團購階梯、單一可重用優惠碼（比例或固定金額、最低消費、有效期）及普通郵件滿額免運。正價來源仍是商品 SKU，套裝優惠只降不升；階梯與優惠碼不疊加，取較大折扣，最低商品總額 1 cent。伺服器重算並保存原小計、折扣、淨小計、設定版本與免運門檻，不信任前端金額。免運僅適用經核定 Canada Post Lettermail 的商品折後小計；快遞仍核實實際費用。正式啟用須另設 ORDER_SETTINGS_ENABLED=1、ORDER_OPEN=1、ORDER_CART_ENABLED=1 及原有安全門禁；設定不能啟用付款、寫入機密或繞過庫存。無主開關時原 R12 流程保留。正式 DB/憑證留空；演示儲存限當前頁面。新 DB 用 schema.sql，舊 DB 執行 migrations/004-settings.sql。首頁固定節慶 Banner、收款設定、稅務及進階優惠券使用次數限制仍待後續開發。

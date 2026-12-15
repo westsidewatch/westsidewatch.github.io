@@ -23,6 +23,7 @@ jobs:
           node products/holy-spirit-fm/commerce/shipping-test.mjs
           node products/holy-spirit-fm/commerce/carrier-rates-test.mjs
           node products/holy-spirit-fm/commerce/cart-test.mjs
+          node products/holy-spirit-fm/commerce/settings-test.mjs
           node --experimental-sqlite products/holy-spirit-fm/commerce/test.mjs
           node products/holy-spirit-fm/commerce/build.mjs commerce-preview
       - name: Assemble independent website

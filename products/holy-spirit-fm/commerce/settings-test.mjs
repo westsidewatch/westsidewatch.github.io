@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';import {defaultSettings,validateSettings,applyPricing,publicSettings} from './settings.mjs';import {resolveCart} from './cart.mjs';import {catalogRows} from './catalog.mjs';
+const products=catalogRows().map(x=>({...x,status:'listed',price_cents:x.kind==='set'?1000:150}));
+const c=resolveCart([{kind:'set',sku:'BP-1-SET10',quantity:5},{kind:'single',sku:'BP-1-01',quantity:2}],products);
+const s=validateSettings({...defaultSettings(),regular_set_cents:1000,christmas_set_cents:900,group_5_9_cents:800,coupon_enabled:true,coupon_code:'TEST',coupon_value:1000,coupon_expires_at:'2026-12-20T04:59:59Z'});
+const now=Date.parse('2026-12-15T12:00:00Z');
+assert.equal(applyPricing(c,s,{now}).subtotal_cents,4300);
+assert.equal(applyPricing(c,s,{now,code:'TEST'}).subtotal_cents,4300);
+assert.equal(applyPricing(c,{...s,coupon_value:3000},{now,code:'TEST'}).subtotal_cents,3710);
+assert.throws(()=>applyPricing(c,s,{now,code:'BAD'}),/coupon_unavailable/);
+assert.equal(publicSettings(s).coupon_code,undefined);
+assert.throws(()=>validateSettings({...s,group_5_9_cents:999}),/price_tiers_not_descending/);
+assert.throws(()=>validateSettings({...s,deadline:'2026-02-30T00:00:00Z'}),/invalid_settings/);
+assert.equal(defaultSettings().regular_set_cents,null);
+console.log('PASS: R13 settings validation, tier pricing, coupon expiry, best discount, no code leakage');

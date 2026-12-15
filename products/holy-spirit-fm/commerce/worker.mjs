@@ -1,3 +1,4 @@
+import {defaultSettings,readSettings,saveSettings,publicSettings,applyPricing} from './settings.mjs';
 import {inventoryMode,inventoryData,createBatch,receiveBatch,adjustInventory} from './inventory.mjs';
 import {resolveCart,packingOrder} from './cart.mjs';
 import {catalogRows,readCatalog,saveProduct,SERIES,VOLUMES} from './catalog.mjs';
@@ -28,8 +29,8 @@ const shippingSettings=e=>{try{return JSON.parse(e.ORDER_SHIPPING_CONFIG||'{}')}
 const services=['lettermail','tracked','courier'];
 function destination(a){return a&&typeof a==='object'&&!Array.isArray(a)&&safe(a.street,180)&&safe(a.city,100)&&safe(a.region,100)&&/^[A-Z]{2}$/.test(a.country||'')&&safe(a.postal_code,24)&&(a.country!=='CA'||postal(a.postal_code))}
 const cartEnabled=e=>e.ORDER_CART_ENABLED==='1';
-const packing=(o,e)=>packingOrder(o,shippingSettings(e));
-const open=e=>configured(e)&&e.ORDER_OPEN==='1'&&Date.now()<DEADLINE;
+const packing=(o,e)=>{const p=packingOrder(o,shippingSettings(e));const c=o.cart_snapshot?JSON.parse(o.cart_snapshot):null;if(c&&Object.hasOwn(c,'free_over_cents'))p.settings={...p.settings,free_over_cents:c.free_over_cents};return p};
+const open=e=>configured(e)&&e.ORDER_OPEN==='1'&&(e.ORDER_SETTINGS_ENABLED==='1'?cartEnabled(e)&&e._settings?.orders_allowed===true&&e._settings.mode!=='closed'&&(e._settings.mode==='stock'||Date.now()<Date.parse(e._settings.deadline)):Date.now()<DEADLINE);
 async function body(r){if(!r.headers.get('content-type')?.includes('application/json'))fail(415,'json_required');const s=await r.text();if(s.length>8192)fail(413,'too_large');try{const v=JSON.parse(s);if(!v||typeof v!=='object'||Array.isArray(v))fail(400,'invalid_json');return v}catch{fail(400,'invalid_json')}}
 async function admin(r,e){if(!eq(await hash(bearer(r)),await hash(e.ORDER_ADMIN_TOKEN||'')))fail(401,'unauthorized')}
 async function customer(r,db){const t=bearer(r);if(!/^[a-f0-9]{64}$/.test(t))fail(401,'unauthorized');const o=await db.prepare('SELECT * FROM orders WHERE token_hash=?').bind(await hash(t)).first();if(!o)fail(404,'not_found');return o}
@@ -38,7 +39,24 @@ async function change(db,sql,args){const x=await db.prepare(sql).bind(...args).r
 export async function api(r,e,{verifyCaptcha}={}){
  const u=new URL(r.url),p=u.pathname,db=e.ORDERS_DB;
  try{
-  if(p==='/api/commerce/config'&&r.method==='GET')return json({inventory_mode:inventoryMode(e),cart_enabled:cartEnabled(e)&&open(e),catalog_admin:!!(db&&e.ORDER_ADMIN_TOKEN?.length>=32),open:open(e),payments:channels(e).some(m=>m.enabled),methods:channels(e),carrier_providers:providerStatus(shippingSettings(e),e),deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
+  // Only a separately provisioned master switch can make persisted rules operational.
+  if(e.ORDER_SETTINGS_ENABLED==='1'){
+   const s=db?await readSettings(db):defaultSettings();
+   e={...e,_settings:s,ORDER_INVENTORY_MODE:s.mode==='closed'?'off':s.mode};
+  }
+  const pricing=e._settings;
+  if(p==='/api/commerce/admin/settings'){
+   if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'settings_not_configured');
+   await admin(r,e);
+   if(r.method==='GET')return json({settings:await readSettings(db),master_enabled:e.ORDER_SETTINGS_ENABLED==='1'});
+   if(r.method!=='POST')fail(405,'method');
+   if(r.headers.get('origin')!==u.origin)fail(403,'origin');
+   const v=await body(r);
+   try{return json({settings:await saveSettings(db,v),master_enabled:e.ORDER_SETTINGS_ENABLED==='1'})}
+   catch(x){if(x.message==='revision_conflict')fail(409,x.message);if(['invalid_settings','coupon_incomplete','price_tiers_not_descending'].includes(x.message))fail(400,x.message);throw x}
+  }
+  const pricedCart=async(v)=>{let c;try{c=resolveCart(v.cart,await readCatalog(db));if(pricing)c=applyPricing(c,pricing,{code:v.coupon||''});else if(v.coupon)fail(400,'coupon_unavailable');return c}catch(x){fail(400,x.message)}};
+  if(p==='/api/commerce/config'&&r.method==='GET')return json({store_settings:publicSettings(pricing||defaultSettings()),settings_live:!!pricing,inventory_mode:inventoryMode(e),cart_enabled:cartEnabled(e)&&open(e),catalog_admin:!!(db&&e.ORDER_ADMIN_TOKEN?.length>=32),open:open(e),payments:channels(e).some(m=>m.enabled),methods:channels(e),carrier_providers:providerStatus(shippingSettings(e),e),deadline:pricing?pricing.deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
   if(p==='/api/commerce/catalog'&&r.method==='GET'){
    const rows=db?await readCatalog(db):catalogRows();
    return json({series:SERIES,volumes:VOLUMES,products:rows.filter(x=>x.status!=='archived').map(x=>({...x,price_cents:x.status==='listed'?x.price_cents:null,available:false})),purchase_enabled:cartEnabled(e)&&open(e)});
@@ -73,11 +91,15 @@ export async function api(r,e,{verifyCaptcha}={}){
   }
   if(!configured(e))fail(503,'not_configured');
   if(r.method==='POST'&&r.headers.get('origin')!==u.origin)fail(403,'origin');
+  if(p==='/api/commerce/cart/price'&&r.method==='POST'){
+   if(!open(e)||!cartEnabled(e))fail(409,'closed');
+   const v=await body(r);return json(await pricedCart(v))
+  }
   if(p==='/api/commerce/shipping/quote'&&r.method==='POST'){
    const v=await body(r);if(!open(e))fail(409,'closed');
    let pack={quantity:v.quantity,settings:shippingSettings(e)};
-   if(v.cart!==undefined){if(!cartEnabled(e))fail(409,'cart_not_enabled');let c;try{c=resolveCart(v.cart,await readCatalog(db))}catch(x){fail(400,x.message)}pack=packing({cart_snapshot:JSON.stringify(c)},e)}
-   return json(shippingOptions({quantity:pack.quantity,country:v.country,postal_code:v.postal_code},pack.settings))
+   if(v.cart!==undefined){if(!cartEnabled(e))fail(409,'cart_not_enabled');const c=await pricedCart(v);pack=packing({cart_snapshot:JSON.stringify(c)},e);v.subtotal_cents=c.subtotal_cents}
+   return json(shippingOptions({quantity:pack.quantity,country:v.country,postal_code:v.postal_code,subtotal_cents:v.cart!==undefined?v.subtotal_cents:undefined},pack.settings))
   }
   if(p==='/api/commerce/shipping/providers'&&r.method==='POST'){
    await admin(r,e);const v=await body(r);const o=await db.prepare('SELECT * FROM orders WHERE id=?').bind(v.id).first();
@@ -103,11 +125,11 @@ export async function api(r,e,{verifyCaptcha}={}){
    let cart=null;
    if(v.cart!==undefined){
     if(!cartEnabled(e))fail(409,'cart_not_enabled');
-    try{cart=resolveCart(v.cart,await readCatalog(db))}catch(x){fail(400,x.message)}
+    cart=await pricedCart(v)
     if(v.quantity!==Math.ceil(cart.piece_count/10))fail(400,'cart_quantity_mismatch');
    }else if(cartEnabled(e))fail(400,'cart_required');
    const inv=inventoryMode(e);
-   if(inv!=='off'&&!cart)fail(409,'inventory_requires_cart');
+   if((inv!=='off'||pricing)&&!cart)fail(409,'inventory_requires_cart');
    const id='HSFM-'+crypto.randomUUID().toUpperCase();
    await db.prepare('INSERT INTO orders(id,token_hash,created_at,name,email,quantity,delivery,locale,shipping_address,shipping_service,cart_snapshot,inventory_mode) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,digest,new Date().toISOString(),v.name.trim(),v.email.trim().toLowerCase(),v.quantity,v.delivery,v.locale,address,v.delivery==='shipping'?v.shipping_service:'pickup',cart?JSON.stringify(cart):null,inv).run();
    return json({id,state:'requested',quantity:v.quantity,cart,inventory_mode:inv,inventory_state:'unallocated',delivery:v.delivery,shipping_service:v.delivery==='shipping'?v.shipping_service:'pickup',shipping_confirmed:false},201)

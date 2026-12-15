@@ -394,5 +394,24 @@
     "mode": "off",
     "print_cost_cents": null,
     "stock_enabled": false
+  },
+  "operational_settings_master_enabled": false,
+  "operational_settings": {
+    "revision": 0,
+    "mode": "preorder",
+    "orders_allowed": false,
+    "deadline": "2026-12-20T04:59:59Z",
+    "regular_set_cents": null,
+    "christmas_set_cents": null,
+    "group_5_9_cents": null,
+    "group_10_19_cents": null,
+    "group_20_plus_cents": null,
+    "free_over_cents": null,
+    "coupon_enabled": false,
+    "coupon_code": "",
+    "coupon_kind": "percent",
+    "coupon_value": null,
+    "coupon_min_cents": null,
+    "coupon_expires_at": null
   }
 }
