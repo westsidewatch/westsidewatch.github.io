@@ -77,6 +77,10 @@ try{
   await page.goto(origin+prefix+'/admin/');await page.locator('#key').waitFor();
   assert.equal(await page.locator('#key').getAttribute('type'),'password');
   assert(await page.locator('#fee-lab').isVisible());assert(await page.locator('#shipping-lab').isVisible());
+  assert(await page.locator('#workbench .workbench').isVisible());assert.match(await page.locator('#workbench-asof').textContent(),locale==='en'?/No operational data/:/尚無營運資料/);
+  await page.locator('[data-period="day"]').click();assert.equal(await page.locator('#dash-from').inputValue(),await page.locator('#dash-to').inputValue());
+  await page.locator('[data-period="week"]').click();assert.equal(new Date(await page.locator('#dash-from').inputValue()+'T00:00:00Z').getUTCDay(),1);
+  await page.locator('[data-period="month"]').click();assert.equal((await page.locator('#dash-from').inputValue()).slice(-2),'01');
   await checkLayout();
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);await context.close();
   console.log('PASS browser '+locale+' '+width+' cart, custom set, shipping, manual payment, hosted lock, admin, layout');
