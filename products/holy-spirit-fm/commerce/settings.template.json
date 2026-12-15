@@ -425,5 +425,15 @@
     "verified_until": "",
     "reference": "",
     "rules": []
+  },
+  "notifications": {
+    "enabled": false,
+    "provider": "resend",
+    "sender": "",
+    "free_plan_verified": false,
+    "data_processing_approved": false,
+    "domain_verified": false,
+    "local_daily_attempt_cap": 90,
+    "local_monthly_attempt_cap": 2700
   }
 }
