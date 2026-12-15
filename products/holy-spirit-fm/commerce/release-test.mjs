@@ -37,6 +37,23 @@ try{
  assert.equal((await run('orders','POST','','{}',se)).status,503);
  assert.equal((await (await run('config','GET','',undefined,se)).json()).open,false);
  console.log('PASS R24 setup inspection, owner isolation, redaction and unchanged launch lock');
+ // R25: staged publication plans do not become sellable products.
+ assert.equal((await run('admin/publications','GET',viewer)).status,403);
+ assert.equal((await run('admin/publications')).status,401);
+ const plans=await (await run('admin/publications','GET',key)).json();assert.equal(plans.plans.length,22);assert.equal(plans.commercial_enabled,false);
+ const v25={id:'BP-2-01',revision:0,stage:'in_review',price_cents:300,planned_quantity:100,note:'Fixture planning'};
+ const sv25=await run('admin/publications','POST',key,JSON.stringify(v25));assert.equal(sv25.status,200);assert.equal((await sv25.json()).plan.revision,1);
+ assert.equal((await run('admin/publications','POST',key,JSON.stringify(v25))).status,409);
+ assert.equal((await run('admin/publications','POST',key,JSON.stringify({...v25,id:'BP-1-01'}))).status,400);
+ assert.equal((await run('admin/publications','POST',key,JSON.stringify({...v25,stage:'listed'}))).status,400);
+ assert.equal((await run('admin/publications','POST',viewer,JSON.stringify(v25))).status,403);
+ assert.equal((await run('admin/publications','POST',key,JSON.stringify(v25),env,origin,'https://evil.invalid')).status,403);
+ const cat25=await (await run('catalog','GET')).json();assert.equal(cat25.products.length,11);assert(!cat25.products.some(x=>x.sku==='BP-2-01'));
+ assert.equal((await run('orders','POST','','{}')).status,503);
+ sql.exec('DROP TABLE publication_plans');assert.equal((await run('admin/publications','GET',key)).status,503);
+ sql.exec(fs.readFileSync(new URL('./migrations/010-publication-plans.sql',import.meta.url),'utf8'));
+ assert.equal((await run('admin/publications','GET',key)).status,200);
+ console.log('PASS R25 plan persistence, migration, version conflict, owner isolation and commercial separation');
  // Exercise the current migration separately and prove a local backup can be restored.
  sql.exec('DROP TABLE release_metadata');assert.equal((await readiness(approved)).approved,false);sql.exec(migration);assert.equal((await readiness(approved)).approved,true);
  sql.exec("INSERT INTO customer_profiles(email,category,organization,revision,updated_at) VALUES ('fixture@example.invalid','individual','',1,'2026-12-15T00:00:00Z')");

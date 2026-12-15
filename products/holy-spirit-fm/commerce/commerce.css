@@ -30,3 +30,6 @@ fieldset{min-inline-size:0}button:focus-visible,a:focus-visible,input:focus-visi
 
 /* R24 setup center */
 .setup-step{padding:1rem;border:1px solid var(--gold);margin:.75rem 0;background:#fffdf8}.setup-step h3{margin:.2rem 0 .7rem}.setup-step ul{list-style:none;padding:0;margin:0}.setup-step li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem;padding:.55rem 0;border-bottom:1px solid #e4d9be;align-items:start}.setup-step li strong{font-size:.83rem;color:#903d32;text-align:right;overflow-wrap:anywhere}.setup-step li .setup-pass{color:#35463e}.setup-step button{min-height:44px}.setup-center{scroll-margin-top:1rem}@media(max-width:480px){.setup-step{padding:.75rem}.setup-step li{grid-template-columns:1fr;gap:.15rem}.setup-step li strong{text-align:left}}
+
+/* R25 publication planning */
+.pub-assets{padding-left:1.2rem;font-size:.85rem;overflow-wrap:anywhere}.pub-product .catalog-heading{gap:.5rem}.pub-product .catalog-heading span{font-size:.82rem}.pub-product form button{min-height:44px}.pub-product details{scroll-margin-top:1rem}

@@ -1,3 +1,4 @@
+import {readPlans,savePlan} from './publishing.mjs';
 import {dashboard} from './dashboard.mjs';
 import {cases,details,newCase,updateCase,recordRefund,receiveReturn} from './service.mjs';
 import {hostedMethods,hostedReady,createHosted,verifyHosted,verifyStripeEvent} from './hosted.mjs';
@@ -52,6 +53,15 @@ export async function api(r,e,{verifyCaptcha,mailFetch,paymentFetch}={}){
   }
   const pricing=e._settings;
   // R24: owner-only configuration inspection; never return secrets or call providers.
+  if(p==='/api/commerce/admin/publications'){
+   if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'publication_not_configured');
+   await admin(r,e);
+   if(r.method==='POST'&&r.headers.get('origin')!==u.origin)fail(403,'origin');
+   try{if(r.method==='GET')return json({plans:await readPlans(db),commercial_enabled:false});
+    if(r.method==='POST')return json({plan:await savePlan(db,await body(r)),commercial_enabled:false});
+   }catch(x){if(x.status)throw x;if(x.message==='invalid_publication_plan')fail(400,x.message);if(x.message==='revision_conflict')fail(409,x.message);if(/no such table.*publication_plans/i.test(x.message))fail(503,'publication_migration_required');throw x}
+   fail(405,'method');
+  }
   if(p==='/api/commerce/admin/setup'){
    if(!db||!e.ORDER_ADMIN_TOKEN||e.ORDER_ADMIN_TOKEN.length<32)fail(503,'setup_not_configured');
    await admin(r,e);if(r.method!=='GET')fail(405,'method');
