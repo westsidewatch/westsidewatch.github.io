@@ -1,0 +1,45 @@
+name: HSFM R05 material dimension audit (read only)
+on:
+  push:
+    branches: ['research/hsfm-r05-material-dimensions']
+    paths: ['.github/workflows/hsfm-r05-material-dimensions.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.55.0
+      - name: Measure live editorial surfaces
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome',headless:true});
+            const results=[];
+            try{
+              for(const width of [1440,1920,390])for(const lang of ['', 'en/']){
+                const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
+                for(const route of ['', 'editorial/','editorial/celebrations/','editorial/faithfulness/','editorial/spring/']){
+                  const url='https://holy-spirit-fm.pages.dev/'+lang+route;
+                  const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
+                  if(!response.ok())throw Error(url+' '+response.status());
+                  await page.evaluate(async()=>{await document.fonts.ready;await Promise.allSettled([...document.querySelectorAll('main img,#editorial-entry img')].map(i=>{i.loading='eager';return i.decode()}))});
+                  const data=await page.evaluate(()=>Array.from(document.querySelectorAll('section.collection,.topic-grid a,#editorial-entry a')).filter(e=>e.matches('section.collection,.topic-grid a')||e.closest('#editorial-entry')).map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {id:e.id||e.getAttribute('href'),class:e.className,width:Math.round(r.width),height:Math.round(r.height),background:s.backgroundColor,image:s.backgroundImage};}).filter(e=>e.width>0&&e.height>0));
+                  results.push({width,lang:lang||'zh',route:route||'home',surfaces:data});
+                  console.log(JSON.stringify(results.at(-1)));
+                }
+                await page.close();
+              }
+            }finally{await browser.close();}
+            require('fs').writeFileSync('dimensions.json',JSON.stringify(results,null,2));
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hsfm-r05-dimensions
+          path: dimensions.json
