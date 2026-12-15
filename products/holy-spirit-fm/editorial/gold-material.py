@@ -40,10 +40,26 @@ for file,selector in [('exhibition.css','#editorial-entry .feature-spring'),('un
     with (root/'editorial'/file).open('a',encoding='utf-8') as f:
         f.write('\n/* GC-MATERIAL-R05 — exact inherited Lingxi plain silk */\n')
         f.write(selector+'{background-color:#f2efe4;background-image:'+silk.group(1)+';background-size:640px 640px;background-repeat:repeat;color:#394832;}\n')
+# R06 approved by author: exact RGB material fields; no recompression.
+# Short exhibits use the approved proof sizing; long collections use a viewport
+# field so material is neither tiled nor stretched to the length of the page.
+for name,sha in [('gold-r06','2efdb3c27b1aae8c98aa9f51259ba4dec04bf6547d52b469d9f55380990ab161'),('lacquer-r06','7844d42cac9dff0f481899266a6a75db4c4d4d5ea6d63a359f505c26676bc0bb')]:
+    asset=dest/(name+'.webp')
+    assert hashlib.sha256(asset.read_bytes()).hexdigest()==sha, name
+    with Image.open(asset) as im:
+        assert im.size==(1920,1280)
+        im.verify()
+for file,selectors in [('exhibition.css',lambda t:'#editorial-entry .feature-'+t),('unit.css',lambda t:'.collection.'+t+',.topic-grid a.'+t)]:
+    with (root/'editorial'/file).open('a',encoding='utf-8') as f:
+        f.write('\n/* GC-MATERIAL-R06 — approved exact source fields */\n')
+        for theme,name,color in [('gold','gold-r06','d2ad65'),('red','lacquer-r06','903d32')]:
+            f.write(selectors(theme)+'{background-color:#'+color+';background-image:url("/editorial/materials/'+name+'.webp");background-repeat:no-repeat;background-size:max(100%, 1440px) auto;background-position:center 43%;}\n')
+            if file=='unit.css':
+                f.write('.collection.'+theme+'{background-attachment:fixed;background-size:max(100vw, 1440px, 150vh) auto;}\n')
 for p in [root/'index.html',root/'en/index.html',*list((root/'editorial').rglob('index.html')),*list((root/'en/editorial').rglob('index.html'))]:
     html=p.read_text()
-    for version in ['R05.1','R04-fonts','GC-MATERIAL-R01','GC-MATERIAL-R02','GC-MATERIAL-R03','GC-MATERIAL-R04']:
+    for version in ['R05.1','R04-fonts','GC-MATERIAL-R01','GC-MATERIAL-R02','GC-MATERIAL-R03','GC-MATERIAL-R04','GC-MATERIAL-R05']:
         for css in ['exhibition.css','unit.css']:
-            html=html.replace('/editorial/'+css+'?v='+version,'/editorial/'+css+'?v=GC-MATERIAL-R05')
+            html=html.replace('/editorial/'+css+'?v='+version,'/editorial/'+css+'?v=GC-MATERIAL-R06')
     p.write_text(html)
-print('GC-MATERIAL-R05: exact Lingxi plain silk inherited; gold and red retain R04 colors; samples archived')
+print('GC-MATERIAL-R06: approved gold and lacquer fields, exact inherited Lingxi silk; original samples archived')

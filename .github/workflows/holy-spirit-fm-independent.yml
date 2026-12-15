@@ -288,6 +288,10 @@ jobs:
                 for asset in editorial/exhibition.css editorial/unit.css editorial/materials/{gold-cloud-foil,banlan-red-paper,spring-paper}.{webp,json}; do
                   verify_live_asset "$asset"
                 done
+                if [ -f dist/editorial/materials/gold-r06.webp ]; then
+                  verify_live_asset "editorial/materials/gold-r06.webp"
+                  verify_live_asset "editorial/materials/lacquer-r06.webp"
+                fi
                 echo "All three editorial materials and styles verified byte-for-byte on the live site"
               fi
               if [ -f dist/editorial/exhibition.css ]; then
