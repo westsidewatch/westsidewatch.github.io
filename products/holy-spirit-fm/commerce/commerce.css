@@ -24,3 +24,6 @@ fieldset{min-inline-size:0}button:focus-visible,a:focus-visible,input:focus-visi
 
 /* R22: read-only operations workbench */
 .workbench{border:1px solid var(--gold);padding:1rem;margin:1.2rem 0;background:#fffdf8}.workbench h3{font-size:1.55rem;margin:.3rem 0}.workbench h4{font-size:1rem;margin:1.2rem 0 .5rem}.workbench-list{display:grid;gap:.5rem}.work-task{width:100%;display:flex;justify-content:space-between;align-items:center;gap:1rem;text-align:left;background:transparent;color:var(--ink);border:1px solid #c7ad79;min-height:54px}.work-task span{min-width:0;display:grid;gap:.15rem}.work-task small{color:#695d49;font-size:.73rem}.work-task b{font-size:1.4rem;font-variant-numeric:tabular-nums}.work-task.urgent{border-left:4px solid var(--red)}.work-task.review{border-left:4px solid var(--gold)}.period-presets button{min-height:44px}.workbench dd{font-size:.9rem}@media(max-width:480px){.workbench{padding:.7rem}.work-task{gap:.5rem;padding:.6rem}.period-presets button{flex:1}}
+
+/* R23 analytics */
+.bi .dash-tiles{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.bi .dash-table td{font-variant-numeric:tabular-nums}.bi h4{border-top:1px solid #d7c7a4;padding-top:.8rem}.bi #bi-status{font-size:.85rem;color:#695d49}
