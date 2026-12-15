@@ -90,4 +90,5 @@ print("R29 asset audit:",len(rows),"works;",sum(x["ready"] for x in rows.values(
 
 from collections import Counter
 print('R30 asset issue summary:', json.dumps(dict(Counter(issue for row in rows.values() for issue in row['issues'])),sort_keys=True))
-for sku,row in sorted(rows.items()): print('R30 asset',sku,','.join(row['issues']) or 'PASS')
+for sku,row in sorted(rows.items()):
+    print('R32 asset',sku,','.join(row['issues']) or 'PASS',json.dumps({k:None if not a else [a['width'],a['height'],a['format']] for k,a in row['assets'].items()},sort_keys=True))

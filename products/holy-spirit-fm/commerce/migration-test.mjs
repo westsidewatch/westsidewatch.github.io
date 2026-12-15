@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';import fs from 'node:fs';import os from 
 import {readiness} from './security.mjs';
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'hsfm-r31-')),file=path.join(temp,'upgrade.sqlite'),backup=path.join(temp,'before.sqlite');let db,restored;
 const fixture=n=>fs.readFileSync(new URL(n,import.meta.url),'utf8');
-const rows=(db,t)=>db.prepare('SELECT * FROM '+t+' ORDER BY 1').all();
+const rows=(db,t)=>db.prepare('SELECT * FROM '+t+' ORDER BY 1').all().map(x=>({...x}));
 try{
  db=new DatabaseSync(file);db.exec(fixture('./fixtures/r19-schema.sql'));
  db.exec("INSERT INTO orders(id,token_hash,created_at,name,email,quantity,delivery,locale) VALUES('legacy-order','legacy-hash','2026-12-15','Fixture','fixture@example.invalid',1,'pickup','zh'); INSERT INTO print_batches(id,sku,planned,created_at,received_at,accepted,rejected,cost_cents) VALUES('legacy-print','BP-1-01',10,'2026-12-15','2026-12-15',8,2,500); INSERT INTO inventory_adjustments(id,sku,delta,reason,created_at) VALUES('legacy-adjust','BP-1-01',1,'fixture','2026-12-15')");

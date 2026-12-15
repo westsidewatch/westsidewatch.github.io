@@ -102,13 +102,26 @@ jobs:
         run: |
           node products/holy-spirit-fm/commerce/build-release.mjs dist release-candidate
           node --experimental-sqlite products/holy-spirit-fm/commerce/migration-test.mjs
+          node products/holy-spirit-fm/commerce/candidate-seal-test.mjs
           node --check release-candidate/_worker.js
           node --check release-candidate/worker-core.mjs
           node --check release-candidate/security.mjs
           grep -q 'productionApi(r,e,api)' release-candidate/_worker.js
           grep -q 'return api(r,{});return e.ASSETS.fetch(r)' dist/_worker.js
           test ! -d release-candidate/commerce
+          node products/holy-spirit-fm/commerce/candidate-seal.mjs seal release-candidate
+          node products/holy-spirit-fm/commerce/candidate-seal.mjs verify release-candidate
+          mkdir -p candidate-delivery
+          cp release-candidate/release-manifest.json candidate-delivery/
+          tar -C release-candidate -czf candidate-delivery/hsfm-release-candidate.tar.gz .
+          (cd candidate-delivery && sha256sum hsfm-release-candidate.tar.gz > SHA256SUMS.txt)
           rm -rf release-candidate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hsfm-release-candidate-not-authorized
+          path: candidate-delivery/
+          retention-days: 14
+          compression-level: 0
       - name: Deploy isolated full-site preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
