@@ -17,12 +17,105 @@
     "privacy_url": ""
   },
   "payment": {
-    "method": "interac_e_transfer",
-    "recipient_email": "",
-    "recipient_name": "",
-    "receiving_account_reference": "",
-    "online_merchant_account": "",
-    "enabled": false
+    "enabled": false,
+    "channels": {
+      "interac": {
+        "enabled": false,
+        "type": "manual",
+        "provider": "interac",
+        "merchant_account": "",
+        "receiving_account_reference": "",
+        "recipient_email": "",
+        "recipient_name": "",
+        "pickup_instructions": "",
+        "credentials_configured": false,
+        "webhook_configured": false
+      },
+      "card": {
+        "enabled": false,
+        "type": "hosted",
+        "provider": "",
+        "merchant_account": "",
+        "receiving_account_reference": "",
+        "recipient_email": "",
+        "recipient_name": "",
+        "pickup_instructions": "",
+        "credentials_configured": false,
+        "webhook_configured": false
+      },
+      "apple_pay": {
+        "enabled": false,
+        "type": "hosted",
+        "provider": "",
+        "merchant_account": "",
+        "receiving_account_reference": "",
+        "recipient_email": "",
+        "recipient_name": "",
+        "pickup_instructions": "",
+        "credentials_configured": false,
+        "webhook_configured": false
+      },
+      "google_pay": {
+        "enabled": false,
+        "type": "hosted",
+        "provider": "",
+        "merchant_account": "",
+        "receiving_account_reference": "",
+        "recipient_email": "",
+        "recipient_name": "",
+        "pickup_instructions": "",
+        "credentials_configured": false,
+        "webhook_configured": false
+      },
+      "paypal": {
+        "enabled": false,
+        "type": "hosted",
+        "provider": "paypal",
+        "merchant_account": "",
+        "receiving_account_reference": "",
+        "recipient_email": "",
+        "recipient_name": "",
+        "pickup_instructions": "",
+        "credentials_configured": false,
+        "webhook_configured": false
+      },
+      "wechat_pay": {
+        "enabled": false,
+        "type": "hosted",
+        "provider": "",
+        "merchant_account": "",
+        "receiving_account_reference": "",
+        "recipient_email": "",
+        "recipient_name": "",
+        "pickup_instructions": "",
+        "credentials_configured": false,
+        "webhook_configured": false
+      },
+      "alipay": {
+        "enabled": false,
+        "type": "hosted",
+        "provider": "",
+        "merchant_account": "",
+        "receiving_account_reference": "",
+        "recipient_email": "",
+        "recipient_name": "",
+        "pickup_instructions": "",
+        "credentials_configured": false,
+        "webhook_configured": false
+      },
+      "cash": {
+        "enabled": false,
+        "type": "manual",
+        "provider": "cash",
+        "merchant_account": "",
+        "receiving_account_reference": "",
+        "recipient_email": "",
+        "recipient_name": "",
+        "pickup_instructions": "",
+        "credentials_configured": false,
+        "webhook_configured": false
+      }
+    }
   },
   "fulfilment": {
     "tax_policy": "",

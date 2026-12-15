@@ -8,17 +8,26 @@ const bearer=r=>r.headers.get('authorization')?.replace(/^Bearer /,'')||'';
 const safe=(s,max)=>typeof s==='string'&&s.trim().length>0&&s.trim().length<=max&&!/[\x00-\x1f\x7f]/.test(s);
 const https=s=>typeof s==='string'&&s.startsWith('https://');
 const configured=e=>!!(e.ORDERS_DB&&e.ORDER_ADMIN_TOKEN?.length>=32&&e.ORDER_SELLER&&e.ORDER_CONTACT&&https(e.ORDER_TERMS_URL)&&https(e.ORDER_PRIVACY_URL)&&e.TURNSTILE_SITE_KEY&&e.TURNSTILE_SECRET_KEY);
-const payReady=e=>configured(e)&&e.ORDER_PAYMENT_ENABLED==='1'&&safe(e.ORDER_TRANSFER_RECIPIENT,160)&&safe(e.ORDER_TRANSFER_NAME,160);
+const METHODS=[{"id":"interac","zh":"Interac e-Transfer","en":"Interac e-Transfer","type":"manual","provider":"interac"},{"id":"card","zh":"Visa / Mastercard","en":"Visa / Mastercard","type":"hosted","provider":""},{"id":"apple_pay","zh":"Apple Pay","en":"Apple Pay","type":"hosted","provider":""},{"id":"google_pay","zh":"Google Pay","en":"Google Pay","type":"hosted","provider":""},{"id":"paypal","zh":"PayPal","en":"PayPal","type":"hosted","provider":"paypal"},{"id":"wechat_pay","zh":"微信支付","en":"WeChat Pay","type":"hosted","provider":""},{"id":"alipay","zh":"支付寶","en":"Alipay","type":"hosted","provider":""},{"id":"cash","zh":"現場現金","en":"Cash on pickup","type":"manual","provider":"cash"}];
+const payReady=e=>configured(e)&&e.ORDER_PAYMENT_ENABLED==='1';
+function channels(e,order){
+ return METHODS.map(m=>({...m,enabled:!!(payReady(e)&&(
+ m.id==='interac'&&e.ORDER_INTERAC_ENABLED==='1'&&safe(e.ORDER_TRANSFER_RECIPIENT,160)&&safe(e.ORDER_TRANSFER_NAME,160)||
+ m.id==='cash'&&e.ORDER_CASH_ENABLED==='1'&&safe(e.ORDER_PICKUP_INSTRUCTIONS,300)&&(!order||order.delivery==='pickup')
+ )),implemented:m.type==='manual'}));
+}
+const methodEnabled=(e,id,o)=>channels(e,o).some(m=>m.id===id&&m.enabled);
+
 const open=e=>configured(e)&&e.ORDER_OPEN==='1'&&Date.now()<DEADLINE;
 async function body(r){if(!r.headers.get('content-type')?.includes('application/json'))fail(415,'json_required');const s=await r.text();if(s.length>8192)fail(413,'too_large');try{const v=JSON.parse(s);if(!v||typeof v!=='object'||Array.isArray(v))fail(400,'invalid_json');return v}catch{fail(400,'invalid_json')}}
 async function admin(r,e){if(!eq(await hash(bearer(r)),await hash(e.ORDER_ADMIN_TOKEN||'')))fail(401,'unauthorized')}
 async function customer(r,db){const t=bearer(r);if(!/^[a-f0-9]{64}$/.test(t))fail(401,'unauthorized');const o=await db.prepare('SELECT * FROM orders WHERE token_hash=?').bind(await hash(t)).first();if(!o)fail(404,'not_found');return o}
-const publicOrder=o=>({id:o.id,created_at:o.created_at,quantity:o.quantity,delivery:o.delivery,state:o.state,subtotal:o.subtotal,tax:o.tax,shipping:o.shipping,total:o.total,delivery_note:o.delivery_note,quote_terms:o.quote_terms,paid_at:o.paid_at,fulfilled_at:o.fulfilled_at});
+const publicOrder=o=>({id:o.id,created_at:o.created_at,quantity:o.quantity,delivery:o.delivery,state:o.state,subtotal:o.subtotal,tax:o.tax,shipping:o.shipping,total:o.total,delivery_note:o.delivery_note,quote_terms:o.quote_terms,payment_method:o.payment_method,paid_at:o.paid_at,fulfilled_at:o.fulfilled_at});
 async function change(db,sql,args){const x=await db.prepare(sql).bind(...args).run();if(x.meta.changes!==1)fail(409,'state_conflict')}
 export async function api(r,e,{verifyCaptcha}={}){
  const u=new URL(r.url),p=u.pathname,db=e.ORDERS_DB;
  try{
-  if(p==='/api/commerce/config'&&r.method==='GET')return json({open:open(e),payments:payReady(e),deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
+  if(p==='/api/commerce/config'&&r.method==='GET')return json({open:open(e),payments:channels(e).some(m=>m.enabled),methods:channels(e),deadline:'2026-12-19T23:59:59-05:00',seller:e.ORDER_SELLER||null,contact:e.ORDER_CONTACT||null,terms:e.ORDER_TERMS_URL||null,privacy:e.ORDER_PRIVACY_URL||null,captcha:configured(e)?e.TURNSTILE_SITE_KEY:null});
   if(!configured(e))fail(503,'not_configured');
   if(r.method==='POST'&&r.headers.get('origin')!==u.origin)fail(403,'origin');
   if(p==='/api/commerce/orders'&&r.method==='POST'){
@@ -34,20 +43,25 @@ export async function api(r,e,{verifyCaptcha}={}){
   if(p==='/api/commerce/status'&&r.method==='GET'){const o=await customer(r,db);return json(publicOrder(o))}
   if(p==='/api/commerce/accept'&&r.method==='POST'){
    const o=await customer(r,db),v=await body(r);
-   if(!payReady(e)||v.accepted!==true||v.total!==o.total)fail(409,'quote_not_accepted');
-   await change(db,"UPDATE orders SET state='accepted' WHERE id=? AND state='quoted' AND total=?",[o.id,o.total]);
+   if(v.accepted!==true||v.total!==o.total||!methodEnabled(e,v.method,o))fail(409,'quote_or_method_not_accepted');
+   await change(db,"UPDATE orders SET state='accepted',payment_method=? WHERE id=? AND state='quoted' AND total=?",[v.method,o.id,o.total]);
    return json({state:'accepted'})
   }
   if(p==='/api/commerce/payment-instructions'&&r.method==='GET'){
-   const o=await customer(r,db);if(!payReady(e)||!['accepted','reported'].includes(o.state))fail(409,'payment_unavailable');
-   return json({method:'Interac e-Transfer',recipient:e.ORDER_TRANSFER_RECIPIENT,recipient_name:e.ORDER_TRANSFER_NAME,total:o.total,currency:'CAD',memo:o.id})
+   const o=await customer(r,db);if(!methodEnabled(e,o.payment_method,o)||!['accepted','reported'].includes(o.state))fail(409,'payment_unavailable');
+   if(o.payment_method==='cash')return json({method:'cash',instructions:e.ORDER_PICKUP_INSTRUCTIONS,total:o.total,currency:'CAD',memo:o.id});
+   return json({method:'interac',recipient:e.ORDER_TRANSFER_RECIPIENT,recipient_name:e.ORDER_TRANSFER_NAME,total:o.total,currency:'CAD',memo:o.id})
   }
   if(p==='/api/commerce/report-payment'&&r.method==='POST'){
-   const o=await customer(r,db),v=await body(r);if(v.sent!==true)fail(400,'confirm_sent');
+   const o=await customer(r,db),v=await body(r);if(v.sent!==true||o.payment_method!=='interac'||!methodEnabled(e,'interac',o))fail(400,'confirm_transfer_sent');
    await change(db,"UPDATE orders SET state='reported' WHERE id=? AND state='accepted'",[o.id]);return json({state:'reported'})
   }
+  // Provider adapters are deliberately not connected. Never accept browser success as proof of funds.
+  if(p==='/api/commerce/checkout'&&r.method==='POST'){
+   await customer(r,db);const v=await body(r);if(!METHODS.some(m=>m.id===v.method&&m.type==='hosted'))fail(400,'invalid_method');fail(503,'provider_not_connected')
+  }
   if(p==='/api/commerce/admin/orders'&&r.method==='GET'){
-   await admin(r,e);const x=await db.prepare('SELECT id,created_at,name,email,quantity,delivery,locale,state,subtotal,tax,shipping,total,delivery_note,quote_terms,payment_ref,paid_at,fulfilled_at FROM orders ORDER BY created_at DESC LIMIT 200').all();return json({orders:x.results})
+   await admin(r,e);const x=await db.prepare('SELECT id,created_at,name,email,quantity,delivery,locale,state,subtotal,tax,shipping,total,delivery_note,quote_terms,payment_method,payment_ref,paid_at,fulfilled_at FROM orders ORDER BY created_at DESC LIMIT 200').all();return json({orders:x.results})
   }
   if(p==='/api/commerce/admin/quote'&&r.method==='POST'){
    await admin(r,e);const v=await body(r);
@@ -58,8 +72,8 @@ export async function api(r,e,{verifyCaptcha}={}){
   }
   if(p==='/api/commerce/admin/confirm-payment'&&r.method==='POST'){
    await admin(r,e);const v=await body(r);
-   if(!safe(v.payment_ref,100)||v.bank_verified!==true||!Number.isInteger(v.received)||v.received<1)fail(400,'verify_bank_receipt');
-   await change(db,"UPDATE orders SET state='paid',payment_ref=?,paid_at=? WHERE id=? AND state IN ('accepted','reported') AND total=?",[v.payment_ref.trim(),new Date().toISOString(),v.id,v.received]);return json({state:'paid'})
+   if(!safe(v.payment_ref,100)||v.receipt_verified!==true||!Number.isInteger(v.received)||v.received<1)fail(400,'verify_receipt');
+   await change(db,"UPDATE orders SET state='paid',payment_ref=?,paid_at=? WHERE id=? AND state IN ('accepted','reported') AND payment_method=? AND payment_method IN ('interac','cash') AND total=?",[v.payment_ref.trim(),new Date().toISOString(),v.id,v.method,v.received]);return json({state:'paid'})
   }
   if(p==='/api/commerce/admin/fulfill'&&r.method==='POST'){
    await admin(r,e);const v=await body(r);await change(db,"UPDATE orders SET state='fulfilled',fulfilled_at=? WHERE id=? AND state='paid'",[new Date().toISOString(),v.id]);return json({state:'fulfilled'})
