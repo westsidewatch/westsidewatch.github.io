@@ -1,14 +1,11 @@
 """R29: inspect assembled exhibition files, not submitted attestations."""
-import hashlib,json,re,sys
+import hashlib,json,re,sys,base64,io
 from pathlib import Path
 from PIL import Image
 import xml.etree.ElementTree as ET
 root=Path(sys.argv[1]).resolve()
 revision=sys.argv[2]
 if not re.fullmatch(r"[a-f0-9]{40}",revision): raise ValueError("invalid git revision")
-data=json.loads((root/"festive-data.js").read_text().strip().removeprefix("window.HSFestive=").removesuffix(";"))
-items=data["items"]
-if len(items)!=20 or {x["id"] for x in items}!={f"bp-{v}-{n:02}" for v in (1,2) for n in range(1,11)}: raise ValueError("publication identities changed; review registry")
 def local(name):
     if not isinstance(name,str) or not re.fullmatch(r"images/[a-zA-Z0-9_./-]+",name) or ".." in name.split("/"): return None
     p=(root/name).resolve()
@@ -25,9 +22,21 @@ def inspect(name):
             if len(box)!=4 or box[2]<=0 or box[3]<=0: return None
             # Reject active content and external resources. SVG is not a raster print proof.
             for el in svg.iter():
-                if el.tag.split("}")[-1] in ("script","foreignObject","style"): return None
+                tag=el.tag.split("}")[-1]
+                if tag not in ("svg","title","desc","defs","image","clipPath","rect","g","use","circle","text","path","line","polygon","polyline","ellipse","tspan","mask","linearGradient","radialGradient","stop"): return None
                 for k,v in el.attrib.items():
-                    if k.split("}")[-1].lower().startswith("on") or (k.split("}")[-1]=="href" and not v.startswith("#")) or "url(" in v and "url(#" not in v: return None
+                    key=k.split("}")[-1].lower()
+                    if key.startswith("on") or key in ("style","base") or any(not re.fullmatch(r"#[A-Za-z_][\w.-]*", u.strip()) for u in re.findall(r"url\((.*?)\)",v,re.I)): return None
+                    if key=="href":
+                        if re.fullmatch(r"#[A-Za-z_][\w.-]*",v): continue
+                        # The canonical reverse uses a self-contained embedded raster, not a remote resource.
+                        m=re.fullmatch(r"data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)",v)
+                        if tag!="image" or not m or len(m[2])>16000000: return None
+                        raw=base64.b64decode(m[2],validate=True)
+                        with Image.open(io.BytesIO(raw)) as im:
+                            if im.format.lower()!=m[1] or im.width<724 or im.height<2172 or abs(im.height-3*im.width)>1: return None
+                            im.verify()
+                        with Image.open(io.BytesIO(raw)) as im: im.load()
             width,height=box[2:]
             return {"path":"/"+name,"sha256":digest(p),"width":width,"height":height,"format":"SVG","ratio_ok":abs(height-3*width)<=1,"print_pixels_ok":False}
         with Image.open(p) as im:
@@ -36,7 +45,15 @@ def inspect(name):
         with Image.open(p) as im: im.load()
         if fmt not in ("PNG","JPEG","WEBP"): return None
         return {"path":"/"+name,"sha256":digest(p),"width":width,"height":height,"format":fmt,"ratio_ok":abs(height-3*width)<=1,"print_pixels_ok":width>=724 and height>=2172}
-    except (OSError,ValueError,KeyError,ET.ParseError): return None
+    except (OSError,ValueError,KeyError,ET.ParseError,Image.DecompressionBombError): return None
+# Direct audit fixture; no artwork writes and no networking.
+if len(sys.argv)>3 and sys.argv[3]=="--self-test":
+    assert inspect("images/safe.svg") is not None
+    assert inspect("images/remote.svg") is None
+    assert inspect("images/active.svg") is None
+    assert inspect("images/invalid.svg") is None
+    print("PASS R31 embedded raster SVG validation")
+    sys.exit(0)
 def page_check(work,prefix,front):
     route=f"{prefix}festive/{work}/"
     p=root/route/"index.html"
@@ -44,6 +61,9 @@ def page_check(work,prefix,front):
     expected=front["path"].rsplit("/",1)[-1] if front else None
     def has(q): return q.is_file() and expected is not None and expected in q.read_text()
     return {"page":"/"+route if p.is_file() else None,"share":"/"+route+"share-card.html" if share.is_file() else None,"front_linked":has(p),"share_front_linked":has(share)}
+data=json.loads((root/"festive-data.js").read_text().strip().removeprefix("window.HSFestive=").removesuffix(";"))
+items=data["items"]
+if len(items)!=20 or {x["id"] for x in items}!={f"bp-{v}-{n:02}" for v in (1,2) for n in range(1,11)}: raise ValueError("publication identities changed; review registry")
 rows={}
 for x in items:
     work=x["id"]; v=int(work.split("-")[1])

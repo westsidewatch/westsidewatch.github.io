@@ -82,6 +82,7 @@ jobs:
             test -f "dist/${prefix}store/index.html"
           done
           git rev-parse HEAD > dist/store-revision.txt
+          python3 products/holy-spirit-fm/commerce/asset-audit-test.py
           python3 products/holy-spirit-fm/commerce/asset-audit.py dist "$(git rev-parse HEAD)"
           node --check dist/asset-manifest.mjs
           test -s dist/publication-assets.json
@@ -100,6 +101,7 @@ jobs:
       - name: Validate production candidate packaging without deploying it
         run: |
           node products/holy-spirit-fm/commerce/build-release.mjs dist release-candidate
+          node --experimental-sqlite products/holy-spirit-fm/commerce/migration-test.mjs
           node --check release-candidate/_worker.js
           node --check release-candidate/worker-core.mjs
           node --check release-candidate/security.mjs
