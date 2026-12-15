@@ -305,6 +305,22 @@ jobs:
                   grep -Eq '創世記 24:27|Genesis 24:27' /tmp/hsfm-gold-live.html
                 done
               fi
+              if [ -f dist/images/spring/r48/manifest.json ]; then
+                verify_live_asset "images/spring/r48/manifest.json"
+                for item in $(seq -w 1 10); do
+                  verify_live_asset "images/spring/r48/s$item-front.png"
+                  verify_live_asset "images/spring/r48/s$item-original.webp"
+                  for prefix in '' 'en/'; do
+                    curl --retry 3 -fsSL "$origin/${prefix}editorial/spring/s$item/?commit=$(git rev-parse HEAD)" -o /tmp/spring-leaf-live.html
+                    cmp "dist/${prefix}editorial/spring/s$item/index.html" /tmp/spring-leaf-live.html
+                  done
+                done
+                for prefix in '' 'en/'; do
+                  curl --retry 3 -fsSL "$origin/${prefix}editorial/spring/?commit=$(git rev-parse HEAD)" -o /tmp/spring-edition-live.html
+                  cmp "dist/${prefix}editorial/spring/index.html" /tmp/spring-edition-live.html
+                done
+                echo "Spring R48: ten approved fronts and original artworks verified live"
+              fi
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
             fi

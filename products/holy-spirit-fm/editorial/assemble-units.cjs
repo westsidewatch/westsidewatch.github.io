@@ -119,3 +119,5 @@ console.log('Editorial R03: 13 units × 2 languages, 132 catalogue leaves, 14 ma
 require('node:child_process').execFileSync(process.execPath,[path.join(src,'migrate-exhibition.cjs'),root],{stdio:'inherit'});
 // Apply the original artwork-derived gold foil surface after the exhibition migration.
 require('node:child_process').execFileSync('python3',[path.join(src,'gold-material.py'),root],{stdio:'inherit'});
+// Publish exact approved spring edition fronts after the existing thematic assembly.
+require('node:child_process').execFileSync('python3',[path.join(src,'spring-r48','publish.py'),root],{stdio:'inherit'});
