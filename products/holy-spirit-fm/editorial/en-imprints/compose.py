@@ -61,7 +61,8 @@ manual={
  '09':{'sha':'0e33c0c30d3b8b3e0876b53153df821c7286ca9e273ba282e3faf01f88137065','box':(229,1983,491,2003),'color':(171,44,34)}}
 audit=[];cards=[]
 for id,zh,title,ext,artname in items:
-    p=src/f'bp-1-{id}-front.{ext}'; old=Image.open(p).convert('RGB')
+    folder=src/'tosa-r10' if id in ('04','05','06','10') else src
+    p=folder/f'bp-1-{id}-front.{ext}'; old=Image.open(p).convert('RGB')
     a=np.asarray(old).copy();h,w=a.shape[:2]
     manual_spec=manual.get(id)
     if manual_spec:
@@ -98,7 +99,7 @@ for id,zh,title,ext,artname in items:
         else:
             restored=cv2.inpaint(a,support,3,cv2.INPAINT_TELEA)
         if artname:
-            art=np.asarray(Image.open(src/artname).convert('RGB').resize((w,h),Image.Resampling.LANCZOS))
+            art=np.asarray(Image.open(folder/artname).convert('RGB').resize((w,h),Image.Resampling.LANCZOS))
             border=cv2.dilate(support,np.ones((9,9),np.uint8))>0
             border &= support==0
             dif=np.abs(a.astype(np.int16)-art.astype(np.int16))
