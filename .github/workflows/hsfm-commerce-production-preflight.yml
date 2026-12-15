@@ -1,0 +1,30 @@
+name: Holy Spirit FM R33 production read-only preflight
+on:
+  push:
+    branches: ['design/hsfm-preorder-payment-r01']
+    paths:
+      - 'products/holy-spirit-fm/commerce/production-preflight*.mjs'
+      - '.github/workflows/hsfm-commerce-production-preflight.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify redaction and read-only boundaries
+        run: node products/holy-spirit-fm/commerce/production-preflight-test.mjs
+      - name: Inspect existing Pages configuration and bound D1 metadata without changes
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node products/holy-spirit-fm/commerce/production-preflight.mjs production-preflight.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hsfm-production-preflight-redacted
+          path: production-preflight.json
+          retention-days: 14
