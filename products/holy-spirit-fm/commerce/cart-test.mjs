@@ -10,3 +10,12 @@ assert.equal(packingOrder({cart_snapshot:JSON.stringify(b)},{enabled:true}).sett
 const full=resolveCart([set],priced);assert.equal(packingOrder({cart_snapshot:JSON.stringify(full)},{enabled:true}).quantity,2);
 assert.equal(packingOrder({cart_snapshot:JSON.stringify(b)},{enabled:true,mixed_cart:{enabled:true,unit_weight_g:3,profiles:[]}}).quantity,33);
 console.log('PASS: mixed cart, exact ten selection, server prices, component expansion, separate packing verification');
+
+import {planningBookmarks} from './publishing.mjs';
+const multi=[...seed,...planningBookmarks()],gift={kind:'set',sku:'BP-GIFT-SET20',quantity:1},mix={kind:'custom',quantity:1,components:[{sku:'BP-1-01',quantity:4},{sku:'BP-2-01',quantity:6}]};
+const trial=resolveCart([gift,mix],multi,{preview:true,multiPreview:true});assert.equal(trial.piece_count,30);assert.equal(trial.components.find(x=>x.sku==='BP-2-01').quantity,7);assert.equal(trial.subtotal_cents,null);
+assert.throws(()=>resolveCart([gift],multi,{preview:true}),/product_unavailable/);
+assert.throws(()=>resolveCart([gift],multi,{multiPreview:true}),/product_unavailable/);
+assert.throws(()=>resolveCart([mix],multi,{preview:true}),/product_unavailable|custom_volume_mismatch/);
+assert.equal(packingOrder({cart_snapshot:JSON.stringify(trial)},{enabled:true,mixed_cart:{enabled:true,unit_weight_g:3,profiles:[]}}).settings.enabled,false);
+console.log('PASS R27 cross-volume demo expansion, live rejection and packaging isolation');

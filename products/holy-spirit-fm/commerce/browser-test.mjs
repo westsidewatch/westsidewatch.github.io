@@ -54,6 +54,11 @@ try{
   await page.locator('header a:last-child').click();await page.locator('[data-cart-qty="0"]').waitFor();assert.equal(await page.locator('[data-cart-qty="0"]').inputValue(),'2');
   await page.locator('[data-remove="0"]').click();assert(await page.locator('#order button[type=submit]').isDisabled());
   await page.locator('[data-add="BP-1-01"]').click();await page.locator('#clear-cart').click();assert(await page.locator('#order button[type=submit]').isDisabled());
+  await page.locator('#store-collection').selectOption('gift');await page.locator('[data-add="BP-GIFT-SET20"]').click();assert.match(await page.locator('#cart-total').textContent(),/20/);assert(await page.locator('#order button[type=submit]').isDisabled());
+  await page.locator('#clear-cart').click();await page.locator('#store-collection').selectOption('v2');assert.equal(await page.locator('#store-products article').count(),11);await page.locator('[data-custom="BP-2-01"]').fill('6');
+  await page.locator('#store-collection').selectOption('v1');await page.locator('[data-custom="BP-1-01"]').fill('4');await page.locator('#add-custom').click();assert.match(await page.locator('#cart-total').textContent(),/10/);assert(await page.locator('#order button[type=submit]').isDisabled());
+  await page.locator('#clear-cart').click();await page.locator('#store-collection').selectOption('lingxi');assert.equal(await page.locator('#store-products article').count(),10);assert.equal(await page.locator('#store-products [data-add]').count(),0);await checkLayout();
+  await page.locator('#store-collection').selectOption('v1');
   await page.locator('[data-custom="BP-1-01"]').fill('9');assert(await page.locator('#add-custom').isDisabled());
   await page.locator('[data-custom="BP-1-02"]').fill('1');assert(await page.locator('#add-custom').isEnabled());
   await page.locator('#add-custom').click();assert.match(await page.locator('#cart-total').textContent(),/10/);

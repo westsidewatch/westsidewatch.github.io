@@ -19,13 +19,13 @@ for(const {prefix,zh} of locales){
  });
  const festive=path.join(gallery,prefix,'festive');
  for(const dir of fs.readdirSync(festive,{withFileTypes:true})){
-  if(!dir.isDirectory()||!/^bp-1-\d{2}$/.test(dir.name))continue;
+  if(!dir.isDirectory()||!/^bp-[12]-\d{2}$/.test(dir.name))continue;
   const file=path.join(festive,dir.name,'index.html');
   update(file,html=>{
    html=add(html,'</head>','<link rel="stylesheet" href="/store-bridge.css">');
-   const match=html.match(/<span data-festive-share="bp-1-\d{2}"><\/span>/);
-   if(!match)throw Error('Share anchor missing '+file);
-   const content='<aside class="hs-store-callout"><a class="hs-store-link" href="'+url+'?work='+dir.name+'" data-store-entry>'+cta+'</a><p>'+note+'</p><p>'+(zh?'商店預覽支持單張、自選十枚及完整套裝。':'Store preview supports singles, custom sets of ten and complete sets.')+'</p></aside>';
+   const match=html.match(/<span data-festive-share="bp-[12]-\d{2}"><\/span>/);
+   if(!match){if(dir.name.startsWith('bp-2-'))return add(html,'</body>','<aside class="hs-store-callout"><a class="hs-store-link" href="'+url+'?work='+dir.name+'">'+(zh?'出版籌備・尚未上架':'Publication planning · not listed')+'</a></aside>');throw Error('Share anchor missing '+file);}
+   const candidate=dir.name.startsWith('bp-2-');const content='<aside class="hs-store-callout"><a class="hs-store-link" href="'+url+'?work='+dir.name+'" data-store-entry>'+(candidate?(zh?'出版籌備・尚未上架':'Publication planning · not listed'):cta)+'</a><p>'+(candidate?(zh?'未開放購買。':'Not available for purchase.'):note)+'</p><p>'+(candidate?'':zh?'商店預覽支持單張、自選十枚及完整套裝。':'Store preview supports singles, custom sets of ten and complete sets.')+'</p></aside>';
    return add(html,match[0],content);
   });
  }

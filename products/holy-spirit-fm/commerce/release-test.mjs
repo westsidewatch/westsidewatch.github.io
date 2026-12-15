@@ -76,6 +76,7 @@ try{
  const b26=(await batch26r.json()).id;
  assert.equal((await run('admin/inventory/receive','POST',key,JSON.stringify({id:b26,accepted:8,rejected:2,cost_cents:900}))).status,200);
  const i26=await (await run('admin/inventory','GET',key)).json();assert.equal(i26.totals.find(x=>x.sku==='BP-2-01').available,8);assert.equal(i26.batches.find(x=>x.id===b26).edition_ref,'fixture-proof-v1');assert.equal(i26.bundles.find(x=>x.id==='BP-GIFT-SET20').capacity,null);
+ const review27=(await (await run('admin/publications','GET',key)).json()).review;assert.equal(review27.length,22);assert.equal(review27.find(x=>x.id==='BP-2-01').physical_registered,true);assert(review27.every(x=>!x.commercial_enabled&&!x.packaging_verified&&x.approval_required));
  assert.equal((await (await run('catalog','GET')).json()).products.length,11);
  console.log('PASS R26 migration preservation, physical registration, edition and quality tracking, checkout isolation');
  // Exercise the current migration separately and prove a local backup can be restored.
