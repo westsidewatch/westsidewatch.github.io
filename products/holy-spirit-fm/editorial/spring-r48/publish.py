@@ -12,6 +12,46 @@ assert [x['id'] for x in items] == [f'S{i:02}' for i in range(1,11)]
 sha = lambda b: hashlib.sha256(b).hexdigest()
 dest = root/'images/spring/r48'
 dest.mkdir(parents=True,exist_ok=True)
+
+# S02 author-supplied calligraphy, 2026-12-16. Direct pixel extraction
+# from the supplied photograph, not redrawn or generated. Paper and
+# interface/watermark are excluded. The 150x668 mask is supersampled
+# relative to its original placement in the production front.
+def replace_s02_author_calligraphy(front, original):
+    import base64
+    data = zlib.decompress(base64.b64decode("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"))
+    assert sha(data) == '4ca044f9b218438c1f402ad7a04f3023a767c94cf0edb4bac488990217b46401'
+    mask = np.unpackbits(np.frombuffer(data,dtype=np.uint8))[:150*668].reshape(668,150)
+    glyph = Image.fromarray(mask*255)
+    before = np.asarray(front).copy()
+    bare = np.asarray(original)
+    # Verified against the existing R45 pixel patch; adjacent English
+    # lettering starts at x339, and idiom columns start at y1655.
+    l,t,r,b = 220,1230,335,1630
+    old = np.any(before[t:b,l:r] != bare[t:b,l:r],axis=2)
+    yy,xx = np.where(old)
+    assert len(xx) > 1500 and xx.min()>0 and xx.max()<r-l-1 and yy.min()>0 and yy.max()<b-t-1
+    oldbox = (l+int(xx.min()),t+int(yy.min()),l+int(xx.max())+1,t+int(yy.max())+1)
+    x0,y0,x1,y1 = oldbox
+    assert 55 < x1-x0 < 115 and 300 < y1-y0 < 400, oldbox
+    restored = before.copy()
+    restored[t:b,l:r][old] = bare[t:b,l:r][old]
+    scale = min((x1-x0)/glyph.width,(y1-y0)/glyph.height)
+    nw,nh = round(glyph.width*scale),round(glyph.height*scale)
+    glyph = glyph.resize((nw,nh),Image.Resampling.LANCZOS)
+    x,y = x0+(x1-x0-nw)//2,y0+(y1-y0-nh)//2
+    out = Image.fromarray(restored)
+    out.paste((0,0,0),(x,y,x+nw,y+nh),glyph)
+    changed = np.any(np.asarray(out)!=before,axis=2)
+    allowed = np.zeros(changed.shape,dtype=bool)
+    allowed[t:b,l:r] = True
+    assert changed.sum()>1500 and not np.any(changed & ~allowed)
+    return out, {'source_photo_sha256':'0ad3a7bb1491fc6a48e134fc2dd6f39e19fa9c24af4e3d7085598f058a9fed8c',
+                 'mask_sha256':sha(data),'method':'direct photo ink extraction, original art restoration, no generation',
+                 'old_title_box':list(oldbox),'new_title_box':[x,y,x+nw,y+nh],
+                 'unchanged_outside_title':True,'changed_pixels':int(changed.sum()),
+                 'rgb_sha256':sha(out.tobytes())}
+
 idiom_font = Zhuque(root)
 for a in items:
     i = a['id'].lower()
@@ -32,9 +72,13 @@ for a in items:
     out = dest/(i+'-front.png')
     approved = Image.fromarray(arr.reshape(a['height'],a['width'],3))
     revised, font_proof = idiom_font.replace(int(i[1:]), approved, im)
-    revised.save(out)
-    assert sha(Image.open(out).convert('RGB').tobytes()) == font_proof['rgb_sha256'], i
+    assert sha(revised.tobytes()) == font_proof['rgb_sha256'], i
     a['idiom_font_verification'] = font_proof
+    if i == 's02':
+        revised, title_proof = replace_s02_author_calligraphy(revised, im)
+        a['author_calligraphy_verification'] = title_proof
+    revised.save(out)
+    assert sha(Image.open(out).convert('RGB').tobytes()) == sha(revised.tobytes()), i
     shutil.copyfile(original,dest/(i+'-original.webp'))
     a['published_sha256'] = sha(out.read_bytes())
 (dest/'manifest.json').write_text(json.dumps(items,ensure_ascii=False,indent=2))
