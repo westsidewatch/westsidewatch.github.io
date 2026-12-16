@@ -376,20 +376,20 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
 }
 
 
-// HSFM-PUBLISHING-R01 — one publication opening, followed by three peer
+// HSFM-PUBLISHING-R02 — one publication opening, followed by three peer
 // thematic editions and the intact Lingxi anthology. Product-only assembly.
 // Do not alter approved art, material assets, edition routes or share controls.
 {
  const homeCSS = read(path.join(root,'editorial/home-fonts.css'));
  out('editorial/home-fonts.css',homeCSS + '\n' +
- '.hsfm-opening{max-width:1480px;width:90%;margin:0 auto;padding:clamp(24px,4vw,64px) 0 clamp(16px,2vw,32px);text-align:center;color:#903d32;box-sizing:border-box}.hsfm-opening h1{font:400 clamp(42px,5.5vw,86px)/1.12 "Zhuque Fangsong",serif;letter-spacing:.06em;margin:0}.hsfm-opening .opening-en{font:400 clamp(13px,1.35vw,19px)/1.4 Cinzel,serif;letter-spacing:.13em;margin:.65em 0}.hsfm-opening .opening-deck{font:400 clamp(19px,2vw,30px)/1.45 "Zhuque Fangsong",serif;color:#30382f;margin:.65em 0 .25em}.hsfm-opening .opening-deck-en{font:400 clamp(13px,1.1vw,18px)/1.5 Cinzel,serif;color:#30382f;margin:0 auto;max-width:42em}.hsfm-opening .opening-links{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 28px;margin:1.2em 0 0}.hsfm-opening .opening-links a{color:#903d32;text-decoration:none;border-bottom:1px solid currentColor;font:400 16px/1.5 "Zhuque Fangsong",serif;padding:6px 0}.hsfm-opening .opening-links a[lang=en]{font-family:Cinzel,serif}.hsfm-opening a:focus-visible{outline:2px solid currentColor;outline-offset:4px}.hero .hero-title h2{font-family:"Zhuque Fangsong",serif;font-weight:400;font-size:clamp(40px,6.8vw,104px);line-height:1.03;letter-spacing:.12em;margin:0;overflow-wrap:anywhere}.hero .hero-title .en{font-family:Cinzel,"Zhuque Fangsong",serif;font-style:normal;line-height:1.5}.hero{scroll-margin-top:calc(var(--index-height,72px) + 14px)}@media(max-width:740px){.hsfm-opening{width:calc(100% - 32px)}.hsfm-opening h1{font-size:44px}.hero .hero-title h2{font-size:clamp(32px,10vw,56px)}}');
+ '.hsfm-frontispiece{--paper:#d9cbb3;--surface:var(--texture-aged-silk);background-color:var(--paper);background-image:var(--surface),radial-gradient(ellipse at 15% 0%,#ffffff12,transparent 70%);background-size:640px 640px,100% 100%;background-repeat:repeat,no-repeat;background-position:0 calc(-1 * var(--index-height,0px)),0 0;padding-bottom:clamp(28px,4vw,64px);display:flow-root}.hsfm-opening{max-width:1480px;width:90%;margin:0 auto;padding:clamp(24px,4vw,64px) 0 clamp(16px,2vw,32px);text-align:center;color:#903d32;box-sizing:border-box}.hsfm-opening h1{font:400 clamp(42px,5.5vw,86px)/1.12 "Zhuque Fangsong",serif;letter-spacing:.06em;margin:0}.hsfm-opening .opening-en{font:400 clamp(13px,1.35vw,19px)/1.4 Cinzel,serif;letter-spacing:.13em;margin:.65em 0}.hsfm-opening .opening-deck{font:400 clamp(19px,2vw,30px)/1.45 "Zhuque Fangsong",serif;color:#30382f;margin:.65em 0 .25em}.hsfm-opening .opening-deck-en{font:400 clamp(13px,1.1vw,18px)/1.5 Cinzel,serif;color:#30382f;margin:0 auto;max-width:42em}.hsfm-opening .opening-links{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 28px;margin:1.2em 0 0}.hsfm-opening .opening-links a{color:#903d32;text-decoration:none;border-bottom:1px solid currentColor;font:400 16px/1.5 "Zhuque Fangsong",serif;padding:6px 0}.hsfm-opening .opening-links a[lang=en]{font-family:Cinzel,serif}.hsfm-opening a:focus-visible{outline:2px solid currentColor;outline-offset:4px}.hero .hero-title h2{font-family:"Zhuque Fangsong",serif;font-weight:400;font-size:clamp(40px,6.8vw,104px);line-height:1.03;letter-spacing:.12em;margin:0;overflow-wrap:anywhere}.hero .hero-title .en{font-family:Cinzel,"Zhuque Fangsong",serif;font-style:normal;line-height:1.5}.hero{scroll-margin-top:calc(var(--index-height,72px) + 14px)}@media(max-width:740px){.hsfm-opening{width:calc(100% - 32px)}.hsfm-opening h1{font-size:44px}.hero .hero-title h2{font-size:clamp(32px,10vw,56px)}}');
  // Replace the owning broadcast stylesheet with one responsive definition,
  // rather than adding another cascade layer to the historical fixed panels.
  out('editorial/broadcast.css', [
- '.hsfm-air{--zh:"Zhuque Fangsong",serif;--en:Cinzel,"Zhuque Fangsong",serif;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(12px,1.5vw,24px);width:90%;max-width:1480px;margin:0 auto clamp(28px,4vw,64px);align-items:stretch;color:#4e4031;font-family:var(--zh);font-weight:400}',
+ '.hsfm-air{--zh:"Zhuque Fangsong",serif;--en:Cinzel,"Zhuque Fangsong",serif;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(12px,1.5vw,24px);width:90%;max-width:1480px;margin:0 auto;align-items:stretch;color:#4e4031;font-family:var(--zh);font-weight:400}',
  '.hsfm-air *{box-sizing:border-box}.hsfm-air h2,.hsfm-air p,.hsfm-air figure{margin:0;font-weight:400}.hsfm-air [lang=zh-Hant],.hsfm-air h2{font-family:var(--zh)}.hsfm-air [lang=en],.hsfm-air .hsfm-en{font-family:var(--en)}',
  '.hsfm-signal,.hsfm-publication{min-width:0;min-height:clamp(320px,31vw,440px);padding:clamp(16px,2vw,32px);text-align:center;box-sizing:border-box}',
- '.hsfm-signal{display:grid;grid-template-rows:auto auto auto 1fr auto;align-items:center;justify-items:center;gap:10px;background:#efe9db url("/editorial/materials/spring-paper.webp") center/cover no-repeat;border:1px solid #bda06b}',
+ '.hsfm-signal{display:grid;grid-template-rows:auto auto auto 1fr auto;align-items:center;justify-items:center;gap:10px;background:transparent;border:0}',
  '.hsfm-signal header{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:2px 12px;align-items:center;justify-items:start;color:#903d32}.hsfm-signal h2{font-size:clamp(25px,2.5vw,40px);line-height:1.2}.hsfm-signal header .hsfm-en{grid-column:2;grid-row:2;font-size:12px;letter-spacing:.1em}',
  '.hsfm-window-logo{grid-row:1/3;position:relative;isolation:isolate;display:grid;grid-template-rows:1fr 1fr;align-content:center;justify-items:center;width:48px;height:48px;padding:9px 6px 8px;line-height:1;color:#903d32}.hsfm-window-outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1}.hsfm-window-characters{font-family:var(--zh);font-size:12px;align-self:end}.hsfm-window-logo [lang=en]{font-size:10px;align-self:start}.hsfm-window-outline path:first-child{transform-origin:50% 50%;animation:hsfm-window-wave 5s ease-in-out infinite}@keyframes hsfm-window-wave{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.055)}}@media(prefers-reduced-motion:reduce){.hsfm-window-outline path:first-child{animation:none}}',
  '.hsfm-date,.hsfm-air small{font:400 12px/1.5 var(--en)}.hsfm-thread{width:82%;height:1px;position:relative;background:#903d32}.hsfm-thread i{position:absolute;left:50%;top:50%;width:6px;height:6px;transform:translate(-50%,-50%) rotate(45deg);background:#903d32}',
@@ -412,7 +412,10 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
   html=html.replace(boundary,anthology+boundary);
   const opening='<section class="hsfm-opening" data-hs-no-translate aria-label="'+(en?'Publisher introduction':'出版者卷首')+'"><h1 lang="'+(en?'en':'zh-Hant')+'">'+(en?'Holy Spirit FM':'聖靈FM')+'</h1><p class="opening-en" lang="'+(en?'zh-Hant':'en')+'">'+(en?'聖靈FM':'HOLY SPIRIT FM')+'</p><p class="opening-deck" lang="zh-Hant">讓聖言進入日常，讓美成為傳遞的語言。</p><p class="opening-deck-en" lang="en">Bringing Scripture into everyday life through art.</p><nav class="opening-links" aria-label="'+(en?'Publication entrances':'出版入口')+'"><a href="#festive" lang="'+(en?'en':'zh-Hant')+'">'+(en?'Thematic editions':'聖經藝術專題')+'</a><a href="#volumes" lang="'+(en?'en':'zh-Hant')+'">'+(en?'Lingxi anthology':'靈溪山澗總集')+'</a></nav></section>';
   assert(html.includes('<section class="hsfm-air"'),'Broadcast not assembled '+file);
-  html=html.replace('<section class="hsfm-air"',opening+'<section class="hsfm-air"');
+  html=html.replace('<section class="hsfm-air"','<div class="hsfm-frontispiece">'+opening+'<section class="hsfm-air"');
+  const endOpening=html.indexOf('</section></section>',html.indexOf('<section class="hsfm-publication"'));
+  assert(endOpening>=0,'Broadcast ending missing '+file);
+  html=html.slice(0,endOpening+20)+'</div>'+html.slice(endOpening+20);
   html=html.replace('<h2 lang="zh-Hant">聖靈FM</h2><span class="hsfm-en" lang="en">HOLY SPIRIT FM</span>','<h2 lang="zh-Hant">卷首聖言</h2><span class="hsfm-en" lang="en">SCRIPTURE</span>');
   html=html.replace(/<title>[^<]*<\/title>/,'<title>'+(en?'Holy Spirit FM · Scripture, Art &amp; Publishing':'聖靈FM · 聖言與藝術出版')+'</title>');
   html=html.replace('aria-label="長卷目錄"','aria-label="聖靈FM出版目錄"');
@@ -421,6 +424,7 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
   assert(html.indexOf('class="hsfm-opening"')<html.indexOf('class="hsfm-air"')&&html.indexOf('id="festive"')<html.indexOf('class="hero"')&&html.indexOf('class="hero"')<html.indexOf('id="volumes"'),'Publication order '+file);
   assert.equal((html.match(/data-editorial-unit="(?:celebrations|faithfulness|spring)"/g)||[]).length,3,'Three peer exhibits '+file);
   html=html.replace(/broadcast\.css\?v=R03/g,'broadcast.css?v=publishing-r01').replace(/home-fonts\.css\?v=R04-fonts/g,'home-fonts.css?v=publishing-r01');
+  html=html.replace(/broadcast\.css\?v=publishing-r01/g,'broadcast.css?v=publishing-r02').replace(/home-fonts\.css\?v=publishing-r01/g,'home-fonts.css?v=publishing-r02').replace('src="/editorial/broadcast.js"','src="/editorial/broadcast.js?v=publishing-r02"');
   out(file,html);
  }
  // The anthology enters the third chapter before its original volume selector.
@@ -429,4 +433,21 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
  nav=nav.replace("sections[0]=document.querySelector('.hero');","sections[0]=document.querySelector('.hsfm-opening');\n  sections[2]=document.querySelector('.hero');");
  out('scroll-index.js',nav);
  console.log('HSFM-PUBLISHING-R01: publisher H1, scripture priority, three peer thematic exhibits before Lingxi, existing routes preserved');
+}
+
+
+// R02: preload and decode the next work, then commit its full editorial state.
+// Never expose a new caption over an old or partially downloaded bitmap.
+{
+ const file=path.join(root,'editorial/broadcast.js');
+ let js=read(file);
+ const old=js.slice(js.indexOf('function work(){'),js.indexOf('function pauseLabel'));
+ assert(old.startsWith('function work(){')&&old.includes('function edition(){'));
+ const next="let imageRequest=0;function work(){present(false)}function edition(){present(true)}function present(changeEdition){const seq=++imageRequest,ed=d.editions[ei],w=ed.works[wi],index=ei;et=wt=Date.now();const image=new Image();image.decoding='async';image.src=w.src;const apply=()=>{if(seq!==imageRequest)return;const old=q('.hsfm-work img');image.alt=w.title[en?'en':'zh'];image.width=724;image.height=2172;old.replaceWith(image);q('.hsfm-work a').href=prefix+w.route;q('.hsfm-work figcaption').textContent=w.title[en?'en':'zh'];q('.hsfm-publication').dataset.edition=ed.id;q('.hsfm-ed-copy h2').textContent=ed.zh;q('.hsfm-ed-copy .hsfm-en').textContent=ed.en;q('.hsfm-theme').textContent=ed.theme;q('.hsfm-theme-en').textContent=ed.themeEn;q('.hsfm-ed-ref').textContent=ed.ref+' · '+ed.refEn;q('.hsfm-ed-link').href=prefix+ed.route;q('.hsfm-offer').hidden=ed.id!=='banlan'||key<'2026-12-01'||key>'2026-12-19';el.querySelectorAll('[data-e]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.e===index)));et=wt=Date.now()};if(image.complete&&image.naturalWidth){image.decode().then(apply).catch(()=>{});}else image.decode().then(apply).catch(()=>{if(seq===imageRequest){et=wt=Date.now();console.warn('HSFM image unavailable',w.src)}});}";
+ js=js.replace(old,next);
+ // Give the initial static banner complete metadata before the first decode.
+ js=js.replace('syncDate();verse();edition();','syncDate();verse();q(\'.hsfm-ed-ref\').textContent=d.editions[0].ref+\' · \'+d.editions[0].refEn;q(\'.hsfm-work figcaption\').textContent=d.editions[0].works[0].title[en?\'en\':\'zh\'];q(\'.hsfm-offer\').hidden=key<\'2026-12-01\'||key>\'2026-12-19\';edition();');
+ out('editorial/broadcast.js',js);
+ cp.execFileSync(process.execPath,['--check',file]);
+ console.log('HSFM-PUBLISHING-R02: continuous inherited silk, transparent Scripture, atomic decoded artwork rotation');
 }
