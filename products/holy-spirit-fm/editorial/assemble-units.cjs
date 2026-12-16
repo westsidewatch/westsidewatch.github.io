@@ -121,6 +121,8 @@ require('node:child_process').execFileSync(process.execPath,[path.join(src,'migr
 require('node:child_process').execFileSync('python3',[path.join(src,'gold-material.py'),root],{stdio:'inherit'});
 // Publish exact approved spring edition fronts after the existing thematic assembly.
 require('node:child_process').execFileSync('python3',[path.join(src,'spring-r48','publish.py'),root],{stdio:'inherit'});
+// Recompose only the six festive reading areas using the same canonical typography.
+require('node:child_process').execFileSync('python3',[path.join(src,'festive-reading-r01.py'),root],{stdio:'inherit'});
 
 
 // Direct Cross sharing on the published editorial exhibits, with independent bilingual readings.
