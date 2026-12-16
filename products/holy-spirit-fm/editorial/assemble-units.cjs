@@ -479,3 +479,30 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
  }
  console.log('HSFM B01: asymmetric continuous spread with original Design Book horizontal lockup');
 }
+
+
+// B02 — separate the approved vertical VI waveform from its original wordmarks.
+// Retain original path geometry and ink; only editorial placement changes.
+{
+ const master=read(path.join(root,'design-book/lockup-vertical.svg'));
+ const cn=master.indexOf('<g fill="#35463E" transform="translate(16.6887 144.7625)" id="wordmark-cn-fm">');
+ const en=master.indexOf('<g fill="#35463E" transform="translate(12.6914 166.9063)" id="wordmark-en">');
+ assert(cn>0&&en>cn,'Canonical vertical wordmark groups missing');
+ const waveStart=master.indexOf('<defs>');
+ assert(waveStart>0);
+ const wrap=(view,body)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'">'+body+'</svg>';
+ out('editorial/vi-wave.svg',wrap('0 0 100 133',master.slice(waveStart,cn)));
+ out('editorial/vi-wordmark.svg',wrap('10 143 80 31',master.slice(cn,master.lastIndexOf('</svg>'))));
+ for(const file of ['index.html','en/index.html']){
+  let html=read(path.join(root,file));
+  const old='<h1><img src="/design-book/lockup-horizontal.svg" alt="聖靈FM · Holy Spirit FM" width="226" height="130"></h1>';
+  assert(html.includes(old));
+  html=html.replace(old,'<h1 class="hsfm-masthead"><img class="hsfm-mast-wave" src="/editorial/vi-wave.svg" alt="" width="100" height="133"><img class="hsfm-mast-wordmark" src="/editorial/vi-wordmark.svg" alt="聖靈FM · Holy Spirit FM" width="80" height="31"></h1>');
+  html=html.replace('broadcast.css?v=publishing-b01','broadcast.css?v=publishing-b02');
+  out(file,html);
+ }
+ out('editorial/broadcast.css',read(path.join(root,'editorial/broadcast.css'))+
+ '\n/* B02: typography leads; vertical waveform is a distinct editorial signal. */\n'+
+ '.hsfm-reading-page .hsfm-opening .hsfm-masthead{display:grid;grid-template-columns:clamp(38px,5vw,76px) minmax(0,1fr);align-items:center;gap:clamp(14px,2vw,30px);max-width:520px;margin:0 0 clamp(14px,2vw,28px)}.hsfm-reading-page .hsfm-opening .hsfm-masthead img{display:block;margin:0;height:auto;object-fit:contain}.hsfm-reading-page .hsfm-opening .hsfm-masthead .hsfm-mast-wave{width:100%;align-self:start}.hsfm-reading-page .hsfm-opening .hsfm-masthead .hsfm-mast-wordmark{width:100%;max-width:390px}.hsfm-reading-page .hsfm-opening .opening-deck,.hsfm-reading-page .hsfm-opening .opening-deck-en,.hsfm-reading-page .hsfm-opening .opening-links{margin-left:0}@media(max-width:740px){.hsfm-reading-page .hsfm-opening .hsfm-masthead{grid-template-columns:38px minmax(0,1fr);gap:12px;max-width:340px}}');
+ console.log('B02: original upright broadcast waveform and original bilingual wordmark paths, separate layout roles');
+}
