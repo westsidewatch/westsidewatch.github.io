@@ -181,8 +181,7 @@ jobs:
                 echo '7f9c1dfedc475f0c67427ed982a536b1a7c8fe6e730b0aefc6c4362aa7d36aee  /tmp/bp-1-08-front.jpg' | sha256sum -c -
                 curl -fsSL "$origin/images/festive/born-of-the-spirit.webp?commit=$(git rev-parse HEAD)" -o /tmp/bp-1-08-original.webp
                 echo 'd45d16da0e0d2475fac0039ec3fd28e0dbb8def185e4651601e7f83421a14d88  /tmp/bp-1-08-original.webp' | sha256sum -c -
-                curl -fsSL "$origin/images/festive/share-bp-1-08.png?commit=$(git rev-parse HEAD)" -o /tmp/bp-1-08-share.png
-                cmp dist/images/festive/share-bp-1-08.png /tmp/bp-1-08-share.png
+                verify_live_asset "images/festive/share-bp-1-08.png"
               fi
               if [ "$GITHUB_REF_NAME" = release/holy-spirit-fm ]; then
                 curl -fsSL -H 'Cache-Control: no-cache' "$origin/festive-data.js" -o /tmp/festive-live.js
