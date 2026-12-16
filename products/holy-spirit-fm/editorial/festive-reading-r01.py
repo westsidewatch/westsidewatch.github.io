@@ -63,7 +63,31 @@ for id,(name,box,xy,phrases,verse,ref,ink) in specs.items():
  sz=round(w*23/800);pitch=round(w*26/800);gap=round(w*9/800);lh=8*pitch+gap;fs={c:ImageFont.truetype(io.BytesIO(glyph[c]),sz) for c in set(''.join(P))};ef=ImageFont.truetype(str(cinzel),round(w*21/800));rf=ImageFont.truetype(str(cinzel),round(w*17/800));lineh=round(w*27/800)
  if id=='07':
   pitch=22;gap=4;lh=180;fs={c:ImageFont.truetype(io.BytesIO(glyph[c]),20) for c in set(''.join(P))};ef=ImageFont.truetype(str(cinzel),21);rf=ImageFont.truetype(str(cinzel),17);lineh=26
- if id=='09':
+ if id=='08':
+  # R09: retain identical lettering, spacing, line breaks and ink.
+  # Measure the complete bilingual group's actual painted bounds, then redraw
+  # it on the original clean background with a single horizontal translation.
+  def draw_08(draw,offset):
+   for group in range(2):
+    for j in range(4):
+     for k,ch in enumerate(P[group*4+j]):
+      draw.text((x+offset+(3-j)*pitch+pitch/2,y+group*(pitch*4+gap)+k*pitch+pitch/2),ch,font=fs[ch],fill=ink,anchor='mm')
+   sep=x+offset+4*pitch+5;cy=y+lh//2
+   draw.line((sep,y,sep,y+lh),fill=red,width=2)
+   draw.polygon([(sep,cy-4),(sep+4,cy),(sep,cy+4),(sep-4,cy)],fill=red)
+   ex=sep+12;rows=['EXCEPT A MAN BE BORN','AGAIN, HE CANNOT SEE THE','KINGDOM OF GOD.'];yy=y+(lh-(len(rows)*lineh+29))//2
+   for row in rows:
+    draw.text((ex,yy),row,font=ef,fill=ink,anchor='lt');yy+=lineh
+   draw.text((ex,yy+8),ref,font=rf,fill=ink,anchor='lt')
+  probe=Image.new('RGBA',(w,h),(0,0,0,0));draw_08(ImageDraw.Draw(probe),0)
+  bounds=probe.getbbox();assert bounds is not None
+  left,top,right,bottom=bounds;shift=round((w-left-right)/2)
+  assert shift>0,(id,'expected rightward translation',bounds,shift)
+  assert abs((left+right)/2+shift-w/2)<=0.5,(id,'reading centre')
+  assert left+shift>=0 and right+shift<=w and bottom<fy-20
+  draw_08(d,shift)
+  print('BP-1-08 R09 reading alignment',{'before':bounds,'shift_x':shift,'after_center':(left+right)/2+shift,'brand_center':w/2},flush=True)
+ elif id=='09':
   dx=round((w-2*x)/8);cy=y+4*pitch+5;sep=cy+5
   for j,p in enumerate(P):
    for k,ch in enumerate(p):d.text((x+(7-j)*dx+dx/2,y+k*pitch+pitch/2),ch,font=fs[ch],fill=ink,anchor='mm',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27))
@@ -84,7 +108,7 @@ for id,(name,box,xy,phrases,verse,ref,ink) in specs.items():
  new=np.array(out);allowed=(alpha>0)|(foot>0);allowed[by:by+brand.height,bx:bx+brand.width]=True
  textdiff=np.any(new!=clean,axis=2);ys,xs=np.where(textdiff);assert ys.min()>=y-2 and ys.max()<fy-20 and xs.min()>=x-2 and xs.max()<w-8,(id,'text bounds',xs.min(),ys.min(),xs.max(),ys.max());allowed|=textdiff
  assert not np.any(np.any(new!=a,axis=2)&~allowed)
- buf=io.BytesIO();out.save(buf,format='PNG');data=buf.getvalue();record={'id':id,'revision':'R08' if id=='01' else 'R07','published_sha256':hashlib.sha256(data).hexdigest(),'previous_front_sha256':entry['published_sha256'],'original_art_sha256':sha(art/name),'phrases':P,'verse':verse,'reference':ref,'chinese_font':'Zhuque Fangsong','font_sources':{c:sources[c] for c in sorted(set(''.join(P)))},'english_font':'Cinzel','red_line_rgb':list(red),'brand':'canonical archived vector','unchanged_outside_reading_and_brand':True}
+ buf=io.BytesIO();out.save(buf,format='PNG');data=buf.getvalue();record={'id':id,'revision':'R09' if id=='08' else ('R08' if id=='01' else 'R07'),'published_sha256':hashlib.sha256(data).hexdigest(),'previous_front_sha256':entry['published_sha256'],'original_art_sha256':sha(art/name),'phrases':P,'verse':verse,'reference':ref,'chinese_font':'Zhuque Fangsong','font_sources':{c:sources[c] for c in sorted(set(''.join(P)))},'english_font':'Cinzel','red_line_rgb':list(red),'brand':'canonical archived vector','unchanged_outside_reading_and_brand':True}
  entry['published_sha256']=record['published_sha256'];entry['bilingual_reading']=record;results.append((path,data,record));print('Festive reading',record['revision'],id,'OK',flush=True)
 assert len(results)==6
 for path,data,record in results:
