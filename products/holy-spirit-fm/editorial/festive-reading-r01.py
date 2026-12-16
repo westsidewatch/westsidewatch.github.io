@@ -81,14 +81,70 @@ for id,artname,expected,box,right,left,verse,ref,ink in specs:
     original=Image.open(art/artname).convert('RGB')
     if original.size!=before.size:original=original.resize(before.size,Image.Resampling.LANCZOS)
     ori=np.asarray(original)
-    # Confirm that source art is spatially registered against surrounding
-    # unchanged pixels before restoring the complete old reading region.
+    # Align the pinned original to the actual print proof, rather than
+    # assuming that equal aspect ratios imply equal artwork coordinates.
+    # Only the unchanged surroundings are used for registration validation.
+    import cv2
     margin=5
     outer=old[t-margin:b+margin,l-margin:r+margin].astype('int16')
-    original_outer=ori[t-margin:b+margin,l-margin:r+margin].astype('int16')
     edge=np.ones(outer.shape[:2],bool);edge[margin:-margin,margin:-margin]=False
-    error=np.abs(outer-original_outer)[edge]
-    assert np.median(error)<=12 and np.percentile(error,90)<=36,(id,'original registration',float(np.median(error)),float(np.percentile(error,90)))
+    def registration_score(candidate):
+        sample=candidate[t-margin:b+margin,l-margin:r+margin].astype('int16')
+        error=np.abs(outer-sample)[edge]
+        return float(np.median(error)),float(np.percentile(error,90))
+    candidates=[('identity',ori)]
+    initial=registration_score(ori)
+    if initial[0]>12 or initial[1]>36:
+        # Robust feature registration ignores typeset strokes and calligraphy.
+        # Similarity transforms only: no perspective or elastic deformation.
+        gray_old=cv2.cvtColor(old,cv2.COLOR_RGB2GRAY)
+        gray_ori=cv2.cvtColor(ori,cv2.COLOR_RGB2GRAY)
+        keymask=np.full((h,w),255,np.uint8)
+        keymask[max(0,t-16):min(h,b+16),max(0,l-16):min(w,r+16)]=0
+        keymask[round(h*.90):]=0
+        sift=cv2.SIFT_create(nfeatures=9000)
+        ko,do=sift.detectAndCompute(gray_ori,None)
+        kp,dp=sift.detectAndCompute(gray_old,keymask)
+        if do is not None and dp is not None:
+            pairs=cv2.BFMatcher().knnMatch(do,dp,k=2)
+            good=[m for pair in pairs if len(pair)==2 for m,n in [pair] if m.distance<.72*n.distance]
+            if len(good)>=16:
+                a=np.float32([ko[m.queryIdx].pt for m in good])
+                q=np.float32([kp[m.trainIdx].pt for m in good])
+                mat,inliers=cv2.estimateAffinePartial2D(a,q,method=cv2.RANSAC,ransacReprojThreshold=2.5,maxIters=5000,confidence=.999,refineIters=20)
+                if mat is not None and inliers is not None and int(inliers.sum())>=16:
+                    scale=float(np.hypot(mat[0,0],mat[1,0]))
+                    angle=abs(float(np.degrees(np.arctan2(mat[1,0],mat[0,0]))))
+                    if .80<=scale<=1.25 and angle<=1.5 and abs(mat[0,2])<=w*.20 and abs(mat[1,2])<=h*.20:
+                        aligned=cv2.warpAffine(ori,mat,(w,h),flags=cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_CONSTANT)
+                        valid=cv2.warpAffine(np.ones((h,w),np.uint8),mat,(w,h),flags=cv2.INTER_NEAREST)
+                        if np.all(valid[t-margin:b+margin,l-margin:r+margin]):
+                            candidates.append(('feature similarity',aligned))
+        # Correct small local translation of an otherwise matching original
+        # using the horizontal strips outside the reading block. Each strip
+        # votes independently, then the original protection check decides.
+        for label,candidate in list(candidates):
+            cg=cv2.cvtColor(candidate,cv2.COLOR_RGB2GRAY)
+            for top in (t-36,b+6):
+                if top<20 or top+24>=h-20 or r-l<60:continue
+                x0=max(20,l);x1=min(w-20,r)
+                if x1-x0<60:continue
+                patch=gray_old[top:top+24,x0:x1]
+                search=cg[top-20:top+44,x0-20:x1+20]
+                if patch.std()<6:continue
+                corr=cv2.matchTemplate(search,patch,cv2.TM_CCOEFF_NORMED)
+                _,peak,_,(dx,dy)=cv2.minMaxLoc(corr)
+                if peak<.65:continue
+                sx,sy=20-dx,20-dy
+                if not (sx or sy):continue
+                if l-margin-sx<0 or r+margin-sx>w or t-margin-sy<0 or b+margin-sy>h:continue
+                translated=cv2.warpAffine(candidate,np.float32([[1,0,sx],[0,1,sy]]),(w,h),flags=cv2.INTER_NEAREST,borderMode=cv2.BORDER_CONSTANT)
+                candidates.append((label+' local translation',translated))
+    # Original thresholds are unchanged; a nonmatching source still blocks.
+    passing=[(label,candidate,registration_score(candidate)) for label,candidate in candidates if registration_score(candidate)[0]<=12 and registration_score(candidate)[1]<=36]
+    assert passing,(id,'original registration',[(label,registration_score(candidate)) for label,candidate in candidates])
+    registration_method,ori,registration_error=min(passing,key=lambda item:(item[2][1],item[2][0]))
+    print('Festive original registration',id,registration_method,registration_error,flush=True)
     result=old.copy()
     result[t:b,l:r]=ori[t:b,l:r]
     out=Image.fromarray(result);draw=ImageDraw.Draw(out)
@@ -147,7 +203,7 @@ for id,artname,expected,box,right,left,verse,ref,ink in specs:
     assert changed.sum()>500 and not np.any(changed&~allowed),(id,'outside original idiom area')
     prior=sha(path);out.save(path)
     assert np.array_equal(np.asarray(Image.open(path).convert('RGB')),new)
-    record={'id':id,'previous_front_sha256':prior,'published_sha256':sha(path),'original_art_sha256':sha(art/artname),'box':[l,t,r,b],'chinese_font':'Zhuque Fangsong','font_sources':{c:sources[c] for c in sorted(set(left+right))},'english_font':'Cinzel','phrases':[right[:4],left[:4],right[4:],left[4:]],'verse':verse,'reference':ref,'red_line_rgb':list(red),'unchanged_outside_reading_area':True}
+    record={'id':id,'previous_front_sha256':prior,'published_sha256':sha(path),'original_art_sha256':sha(art/artname),'box':[l,t,r,b],'chinese_font':'Zhuque Fangsong','font_sources':{c:sources[c] for c in sorted(set(left+right))},'english_font':'Cinzel','phrases':[right[:4],left[:4],right[4:],left[4:]],'verse':verse,'reference':ref,'red_line_rgb':list(red),'registration_method':registration_method,'registration_error':list(registration_error),'unchanged_outside_reading_area':True}
     audit.append(record)
     entry=next(x for x in entries if x['id']==id)
     entry['published_sha256']=record['published_sha256']
