@@ -80,6 +80,17 @@ async function verifyScreenTitle(page,selector){
         assert.equal(await page.locator('.hsfm-air').count(),1);
         assert.equal(await page.locator('.hsfm-signal').count(),1);
         assert.equal(await page.locator('.hsfm-publication [data-e]').count(),4);
+        // R02: verify actual platform fonts, original window geometry, equal 2:1 desktop panels.
+        const geometry=await page.locator('.hsfm-air').evaluate(el=>{const a=el.querySelector('.hsfm-signal').getBoundingClientRect(),b=el.querySelector('.hsfm-publication').getBoundingClientRect();return {a:[a.width,a.height,a.top],b:[b.width,b.height,b.top]}});
+        assert(Math.abs(geometry.a[0]-geometry.b[0])<1&&Math.abs(geometry.a[1]-geometry.b[1])<1,JSON.stringify(geometry));
+        if(width===1440)assert(Math.abs(geometry.a[0]/geometry.a[1]-2)<.05&&Math.abs(geometry.a[2]-geometry.b[2])<1,JSON.stringify(geometry));
+        assert.equal(await page.locator('.hsfm-window-outline path').count(),2);
+        assert.equal(await page.locator('.hsfm-window-outline path').first().getAttribute('d'),await page.locator('.seed-seal .seal-outline path').first().getAttribute('d'));
+        for(const [selector,family] of [['.hsfm-signal h2','Zhuque Fangsong'],['.hsfm-verse p[lang=zh-Hant]','Zhuque Fangsong'],['.hsfm-verse p[lang=en]','Cinzel'],['.hsfm-ed-copy h2','Zhuque Fangsong'],['.hsfm-theme','Zhuque Fangsong'],['.hsfm-theme-en','Cinzel']]){
+          const loc=page.locator(selector);await loc.evaluate(async(e,f)=>{await document.fonts.load('400 16px "'+f+'"',e.textContent);await document.fonts.ready},family);
+          const session=await page.context().newCDPSession(page);
+          try{await session.send('DOM.enable');await session.send('CSS.enable');const {root}=await session.send('DOM.getDocument');const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector});const {fonts}=await session.send('CSS.getPlatformFontsForNode',{nodeId});assert(fonts.some(f=>f.isCustomFont&&(family==='Cinzel'?/cinzel/i:/zhuque|朱雀/i).test(f.familyName+' '+f.postScriptName)),selector+' '+JSON.stringify(fonts));}finally{await session.detach()}
+        }
         await page.locator('[data-pause="edition"]').click();
         for(const [i,theme] of ['不可少的只有一件','神奇妙的安排和預備','可安息的水邊','萬有本於他'].entries()){
           await page.locator('[data-e="'+i+'"]').click();
