@@ -452,3 +452,30 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
  cp.execFileSync(process.execPath,['--check',file]);
  console.log('HSFM-PUBLISHING-R02: continuous inherited silk, transparent Scripture, atomic decoded artwork rotation');
 }
+
+
+// HSFM-PUBLISHING-B01 — asymmetric editorial spread, canonical VI wordmark.
+{
+ const file=path.join(root,'editorial/broadcast.css');
+ out('editorial/broadcast.css',read(file)+
+ '\n/* B01 — publication spread, no independent cards or detached title band. */\n'+
+ '.hsfm-frontispiece{padding:0}.hsfm-frontispiece .hsfm-air{width:100%;max-width:none;gap:0;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:stretch}.hsfm-air .hsfm-reading-page{display:flex;flex-direction:column;min-width:0;padding:clamp(28px,4.5vw,72px) clamp(24px,6vw,100px);justify-content:center;gap:clamp(24px,3vw,48px)}.hsfm-reading-page .hsfm-opening{width:100%;padding:0;text-align:left;margin:0;max-width:none}.hsfm-reading-page .hsfm-opening h1{margin:0;line-height:0}.hsfm-reading-page .hsfm-opening h1 img{display:block;width:min(100%,320px);height:auto;object-fit:contain;margin-left:-4%;margin-top:-5%;margin-bottom:-3%}.hsfm-reading-page .opening-deck{font-size:clamp(17px,1.65vw,25px);margin:.3em 0}.hsfm-reading-page .opening-deck-en{margin:0;font-size:clamp(12px,1vw,15px)}.hsfm-reading-page .opening-links{justify-content:flex-start;gap:18px;margin:.85em 0 0}.hsfm-reading-page .hsfm-signal{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;min-height:0;padding:0;gap:10px}.hsfm-reading-page .hsfm-signal header{display:flex;align-items:center;justify-content:flex-start;gap:10px}.hsfm-reading-page .hsfm-signal h2{font-size:clamp(20px,1.8vw,29px)}.hsfm-reading-page .hsfm-window-logo{display:none}.hsfm-reading-page .hsfm-thread{width:100%;margin:3px 0}.hsfm-reading-page .hsfm-thread i{left:0}.hsfm-reading-page .hsfm-verse{padding:0;max-width:34em}.hsfm-reading-page .hsfm-verse p:first-child{font-size:clamp(22px,2.2vw,34px);line-height:1.55}.hsfm-reading-page .hsfm-verse p[lang=en]{font-size:clamp(14px,1.2vw,19px);line-height:1.6}.hsfm-reading-page .hsfm-control{justify-content:flex-start}.hsfm-air .hsfm-publication{padding:clamp(25px,3.4vw,54px);grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:clamp(16px,2vw,28px);min-height:0;align-content:center}.hsfm-air .hsfm-ed-copy{gap:5px}.hsfm-air .hsfm-ed-copy h2{font-size:clamp(32px,3.4vw,56px)}.hsfm-air .hsfm-work{grid-row:2;min-height:0;gap:8px}.hsfm-air .hsfm-work>a{width:min(100%,clamp(112px,12vw,190px));aspect-ratio:1/3}.hsfm-air .hsfm-ed-nav{grid-row:3;grid-column:1}.hsfm-air .hsfm-work figcaption{font-size:15px}.hsfm-air .hsfm-ed-nav button{font-size:12px}@media(max-width:740px){.hsfm-frontispiece .hsfm-air{grid-template-columns:minmax(0,1fr)}.hsfm-air .hsfm-reading-page{padding:28px 24px 36px;gap:24px}.hsfm-reading-page .hsfm-opening h1 img{width:min(100%,260px)}.hsfm-reading-page .hsfm-verse p:first-child{font-size:23px}.hsfm-air .hsfm-publication{padding:30px 20px;gap:18px}.hsfm-air .hsfm-work>a{width:min(100%,138px)}}');
+ for(const lang of ['zh','en']){
+  const file=(lang==='en'?'en/':'')+'index.html';let html=read(path.join(root,file));
+  const opening=html.match(/<section class="hsfm-opening"[\s\S]*?<\/section>/);
+  assert(opening,'Opening not found '+file);
+  let brand=opening[0].replace(/<h1[^>]*>[\s\S]*?<\/h1><p class="opening-en"[^>]*>[\s\S]*?<\/p>/,'<h1><img src="/design-book/lockup-horizontal.svg" alt="聖靈FM · Holy Spirit FM" width="226" height="130"></h1>');
+  assert(brand.includes('lockup-horizontal.svg'));
+  html=html.replace(opening[0],'');
+  const signal=html.indexOf('<section class="hsfm-signal">');
+  assert(signal>=0);
+  html=html.slice(0,signal)+'<div class="hsfm-reading-page">'+brand+html.slice(signal);
+  const right=html.indexOf('<section class="hsfm-publication"',signal);
+  assert(right>=0);
+  html=html.slice(0,right)+'</div>'+html.slice(right);
+  html=html.replace('broadcast.css?v=publishing-r02','broadcast.css?v=publishing-b01');
+  assert.equal((html.match(/class="hsfm-reading-page"/g)||[]).length,1);
+  out(file,html);
+ }
+ console.log('HSFM B01: asymmetric continuous spread with original Design Book horizontal lockup');
+}
