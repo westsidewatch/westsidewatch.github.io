@@ -41,9 +41,9 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
     await page.goto(origin+'/en/',{waitUntil:'domcontentloaded'});
     assert.equal(await page.locator('html').getAttribute('lang'),'en');
     assert.equal(await page.locator('.hs-language-control a[aria-current=page]').innerText(),'English');
-    assert.equal(await page.locator('.hs-christmas-hero img').count(),1);
-    assert((await page.locator('.hs-christmas-hero').innerText()).includes('closes December 19'));
-    assert((await page.locator('.hs-christmas-hero img').getAttribute('src')).includes('bp-1-01-front'));
+    assert.equal(await page.locator('.hsfm-publication img').count(),1);
+    assert((await page.locator('.hsfm-publication').innerText()).includes('closes December 19'));
+    assert((await page.locator('.hsfm-publication img').getAttribute('src')).includes('bp-1-01-front'));
     await page.locator('#hs-order-quantity').fill('5');await page.waitForFunction(()=>document.querySelector('#hs-order-message').value.includes('Sets requested: 5 (50 bookmarks)'));
     assert((await page.locator('#hs-order-message').inputValue()).includes('/en/#festive-order'));
     await page.locator('#festive-order').screenshot({path:'festive-bilingual-order-'+width+'.png'});
@@ -128,12 +128,13 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
     try{
       await page.clock.setFixedTime(new Date('2026-12-20T04:59:30Z'));
       await page.goto(origin+route,{waitUntil:'load'});
-      const promo=page.locator('.hs-christmas-hero,.hs-christmas-notice').first();
+      const home=route==='/'||route==='/en/';
+      const promo=page.locator(home?'.hsfm-offer':'.hs-christmas-notice').first();
       await promo.waitFor({state:'visible'});
       await page.clock.setFixedTime(new Date('2026-12-20T05:00:00Z'));
       await page.reload({waitUntil:'load'});
       assert.equal(await promo.isVisible(),false,'expired banner: '+route);
-      if(route==='/'||route==='/en/')assert(await page.locator('#festive-order-ended').isVisible());
+      if(home){assert(await page.locator('#festive-order-ended').isVisible());assert(await page.locator('.hsfm-air').isVisible());assert.equal(await page.locator('.hsfm-publication [data-e]').count(),4);}
     }finally{await page.close();}
   }
   // Every published route has a Chinese and English HTML counterpart.
