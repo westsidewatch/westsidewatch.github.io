@@ -1,0 +1,2 @@
+# 斒斕 R03
+2026-12-10 Toronto。作者確認五花角飾可用；保留原圖，WebP透明版 1734×907，SHA256 ba2090f30bb34897402739c6491bf4f50d91bf229b16ca3cc662d8b0bd05aa01。五花研究來源 FESTIVE-00-design-philosophy-v1.0.md（12-09）。四角各自等比裁取、依版面縮放；朱紅 #903D32；芥菜籽窗沿原輪廓，以珍珠中心及金線分隔。正文標題下加入路10:38–42和合本五節（https://bible.fhl.net/new/read.php?TABFLAG=1&VERSION=unv&chap=10&chineses=%E8%B7%AF&m=&sec=38-42），首頁、分享閱讀頁、彈窗及福音複製文案一致。作品專用社交卡由同源花飾渲染，原畫保持不變，獨立預覽待驗收。
