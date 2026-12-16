@@ -355,3 +355,22 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
  for(const file of ['editorial/broadcast-data.js','editorial/broadcast.js'])cp.execFileSync(process.execPath,['--check',path.join(root,file)]);
  console.log('HSFM-BROADCAST-R01: isolated bilingual homepage; four rotating editions; '+calendar.verses.length+' seed verses; date rules; no main-site changes');
 }
+
+
+// R10: force a new browser cache key for the one revised front, without altering
+// legacy archives or unrelated artwork. All current homepage/detail/share consumers.
+{
+ const version='?v=R10-cn-axis';
+ const pattern=/(imprint-r02\/bp-1-08-front\.png)(?![?])/g;
+ let count=0;
+ function walkR10(dir){for(const item of fs.readdirSync(dir,{withFileTypes:true})){
+  if(item.isDirectory()&&['images','fonts'].includes(item.name))continue;
+  const file=path.join(dir,item.name);
+  if(item.isDirectory()){walkR10(file);continue}
+  if(!/\.(html|js)$/.test(item.name))continue;
+  const before=read(file),after=before.replace(pattern,'$1'+version);
+  if(before!==after){fs.writeFileSync(file,after);count++}
+ }}
+ walkR10(root);assert(count>=4,'BP-1-08 revision cache keys missing');
+ console.log('BP-1-08 R10 versioned front consumers',count);
+}

@@ -81,12 +81,15 @@ for id,(name,box,xy,phrases,verse,ref,ink) in specs.items():
    draw.text((ex,yy+8),ref,font=rf,fill=ink,anchor='lt')
   probe=Image.new('RGBA',(w,h),(0,0,0,0));draw_08(ImageDraw.Draw(probe),0)
   bounds=probe.getbbox();assert bounds is not None
-  left,top,right,bottom=bounds;shift=round((w-left-right)/2)
+  left,top,right,bottom=bounds
+  # Author's supplied 1110px-wide proof: fixed bottom Chinese line spans approx. x215..897.
+  # Register its midpoint (556px) to native artwork width, not the English brand or red rule.
+  chinese_axis=w*556/1110;shift=round(chinese_axis-(left+right)/2)
   assert shift>0,(id,'expected rightward translation',bounds,shift)
-  assert abs((left+right)/2+shift-w/2)<=0.5,(id,'reading centre')
+  assert abs((left+right)/2+shift-chinese_axis)<=0.5,(id,'Chinese scripture centre')
   assert left+shift>=0 and right+shift<=w and bottom<fy-20
   draw_08(d,shift)
-  print('BP-1-08 R09 reading alignment',{'before':bounds,'shift_x':shift,'after_center':(left+right)/2+shift,'brand_center':w/2},flush=True)
+  print('BP-1-08 R10 Chinese-axis alignment',{'before':bounds,'shift_x':shift,'after_center':(left+right)/2+shift,'fixed_chinese_center':chinese_axis},flush=True)
  elif id=='09':
   dx=round((w-2*x)/8);cy=y+4*pitch+5;sep=cy+5
   for j,p in enumerate(P):
@@ -106,9 +109,12 @@ for id,(name,box,xy,phrases,verse,ref,ink) in specs.items():
   for row in rows:d.text((ex,yy),row,font=ef,fill=ink,anchor='lt',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27));yy+=lineh
   d.text((ex,yy+12 if id=='07' else yy+8),ref,font=rf,fill=ink,anchor='lt',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27))
  new=np.array(out);allowed=(alpha>0)|(foot>0);allowed[by:by+brand.height,bx:bx+brand.width]=True
+ if id=='08':
+  assert np.array_equal(new[bottom+8:fy-2],a[bottom+8:fy-2]),'BP-1-08 lower Chinese scripture pixels changed'
+  print('BP-1-08 R10: lower Chinese scripture pixel band preserved',flush=True)
  textdiff=np.any(new!=clean,axis=2);ys,xs=np.where(textdiff);assert ys.min()>=y-2 and ys.max()<fy-20 and xs.min()>=x-2 and xs.max()<w-8,(id,'text bounds',xs.min(),ys.min(),xs.max(),ys.max());allowed|=textdiff
  assert not np.any(np.any(new!=a,axis=2)&~allowed)
- buf=io.BytesIO();out.save(buf,format='PNG');data=buf.getvalue();record={'id':id,'revision':'R09' if id=='08' else ('R08' if id=='01' else 'R07'),'published_sha256':hashlib.sha256(data).hexdigest(),'previous_front_sha256':entry['published_sha256'],'original_art_sha256':sha(art/name),'phrases':P,'verse':verse,'reference':ref,'chinese_font':'Zhuque Fangsong','font_sources':{c:sources[c] for c in sorted(set(''.join(P)))},'english_font':'Cinzel','red_line_rgb':list(red),'brand':'canonical archived vector','unchanged_outside_reading_and_brand':True}
+ buf=io.BytesIO();out.save(buf,format='PNG');data=buf.getvalue();record={'id':id,'revision':'R10' if id=='08' else ('R08' if id=='01' else 'R07'),'published_sha256':hashlib.sha256(data).hexdigest(),'previous_front_sha256':entry['published_sha256'],'original_art_sha256':sha(art/name),'phrases':P,'verse':verse,'reference':ref,'chinese_font':'Zhuque Fangsong','font_sources':{c:sources[c] for c in sorted(set(''.join(P)))},'english_font':'Cinzel','red_line_rgb':list(red),'brand':'canonical archived vector','unchanged_outside_reading_and_brand':True}
  entry['published_sha256']=record['published_sha256'];entry['bilingual_reading']=record;results.append((path,data,record));print('Festive reading',record['revision'],id,'OK',flush=True)
 assert len(results)==6
 for path,data,record in results:
