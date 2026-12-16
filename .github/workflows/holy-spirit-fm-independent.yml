@@ -50,7 +50,7 @@ jobs:
           git rev-parse HEAD > dist/design-book/revision.txt
       - name: Compose and activate ten English bookmark imprints
         run: |
-          python3 -m pip install --break-system-packages Pillow numpy opencv-python-headless cairosvg fonttools
+          python3 -m pip install --break-system-packages Pillow numpy opencv-python-headless cairosvg fonttools brotli
           curl -fL --retry 3 'https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf' -o /tmp/Cinzel.ttf
           python3 products/holy-spirit-fm/editorial/en-imprints/compose.py
           python3 products/holy-spirit-fm/editorial/en-imprints/publish.py

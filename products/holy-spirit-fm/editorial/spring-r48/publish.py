@@ -2,6 +2,7 @@
 import hashlib, json, zlib, sys, shutil, re, html
 from pathlib import Path
 import numpy as np
+from zhuque_idioms import Zhuque
 from PIL import Image
 
 source = Path(__file__).resolve().parent
@@ -11,6 +12,7 @@ assert [x['id'] for x in items] == [f'S{i:02}' for i in range(1,11)]
 sha = lambda b: hashlib.sha256(b).hexdigest()
 dest = root/'images/spring/r48'
 dest.mkdir(parents=True,exist_ok=True)
+idiom_font = Zhuque(root)
 for a in items:
     i = a['id'].lower()
     original = source/(i+'-original.webp')
@@ -28,8 +30,11 @@ for a in items:
     arr[mask] = rgb
     assert sha(arr.tobytes()) == a['rgb_sha256'], i
     out = dest/(i+'-front.png')
-    Image.fromarray(arr.reshape(a['height'],a['width'],3)).save(out)
-    assert sha(Image.open(out).convert('RGB').tobytes()) == a['rgb_sha256'], i
+    approved = Image.fromarray(arr.reshape(a['height'],a['width'],3))
+    revised, font_proof = idiom_font.replace(int(i[1:]), approved, im)
+    revised.save(out)
+    assert sha(Image.open(out).convert('RGB').tobytes()) == font_proof['rgb_sha256'], i
+    a['idiom_font_verification'] = font_proof
     shutil.copyfile(original,dest/(i+'-original.webp'))
     a['published_sha256'] = sha(out.read_bytes())
 (dest/'manifest.json').write_text(json.dumps(items,ensure_ascii=False,indent=2))
