@@ -95,7 +95,7 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
     };
     try{
       await page.goto(origin+'/en/',{waitUntil:'domcontentloaded'});
-      await within('.scroll-mast .scroll-index');await within('.hero h1');
+      await within('.scroll-mast .scroll-index');await within('.hsfm-opening h1');await within('.hero h2');
       assert.equal(await page.locator('.scroll-index .index-en:visible').count(),7);
       assert.equal(await page.locator('.scroll-index .index-zh:visible').count(),0);
       await within('.hs-language-control');await within('#hs-order-title');
