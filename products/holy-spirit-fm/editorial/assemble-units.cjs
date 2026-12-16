@@ -155,19 +155,59 @@ bm023:['雅歌以隱基底的鳳仙花比喻所愛者的珍貴。願我們珍惜
 const directRaw=read(path.join(root,'festive-data.js')),directF=JSON.parse(directRaw.slice(directRaw.indexOf('{'),directRaw.lastIndexOf('}')+1));
 const directBundleRaw=read(path.join(root,'i18n/bilingual.js')),directBundle=JSON.parse(directBundleRaw.slice(directBundleRaw.indexOf('=')+1,directBundleRaw.indexOf(';\n')));
 const directData={};
+// Reader-first English editorial copy; keep previous authored text as archival material.
+const readerEnglish={
+  "s01": "What does it mean to begin again? In this Song of Songs painting, a fig and a flowering vine frame a quiet stretch of water. Spring is an invitation to rise, not merely a change in weather. Christians see in the risen Christ a deeper promise of renewal: our past need not have the final word.",
+  "s02": "A flourishing tree owes its strength to what cannot be seen. Jeremiah 17 compares trust in God to roots that reach water even during drought. This Chinese calligraphic blessing is therefore not a promise of uninterrupted success. It invites us to build a life on a faithful God when circumstances change.",
+  "s03": "The tiny flower in the cliff is easy to overlook. Its presence invites us to read Isaiah’s promise of a desert transformed by God, rather than to imagine that every hardship has an easy solution. Christian hope rests in the risen Jesus, whose life is stronger than death.",
+  "s04": "In a Chinese garden, flowers often speak where words fall short. The Song of Solomon’s fragrant garden celebrates the delight of love. Let this picture invite a practical response: because Christ first loved us, we can make the ordinary places we inhabit more welcoming to others.",
+  "s05": "The Chinese expression on this bookmark pictures a teacher’s pupils as an orchard of peach and plum trees. One flowering branch stands for a legacy that can extend far beyond a single life. In Matthew 28:20 Jesus gives his followers a commission: teach others to live by what he taught. The measure of that legacy is not our reputation, but lives formed by his words and sustained by his presence.",
+  "s06": "When worry makes tomorrow feel like a burden we must carry today, Jesus asks us to look at the flowers of the field. Matthew 6 is not an invitation to neglect our responsibilities. It is an invitation to trust the Father who knows our needs and to take the next faithful step.",
+  "s07": "An orchid does not announce its fragrance; its presence is simply noticed. Paul uses the image of fragrance in 2 Corinthians to describe the knowledge of Christ spreading through his people. The beauty of this artwork is an invitation to ask what others encounter through our lives: self-promotion, or the grace of Jesus?",
+  "s08": "A small bird shelters its young among blossoms. The Chinese blessing expresses a desire for safety, but Psalm 91 offers something deeper than a guarantee against difficulty: a God to whom we can turn for refuge. The shelter of his presence is the ground of Christian peace.",
+  "s09": "The olive tree in Hosea is a sign of restored life after estrangement from God. The Chinese title also recalls the returning son in Jesus’ parable. Together they invite anyone who feels far from home to discover that repentance is a response to the Father’s grace, not a payment for acceptance.",
+  "s10": "Psalm 23 begins with a relationship, not a landscape: the Lord is my shepherd. The open water and small drinking creature are an artistic invitation to rest in his care. Christians recognize that shepherd in Jesus, who lays down his life for the sheep and leads them even through dark valleys.",
+  "bm008": "The calligraphy welcomes spring’s arrival. A reader unfamiliar with the Chinese idiom can begin with the fig tree and vine in the Song of Songs: winter gives way to a season of invitation. For a Christian, new beginnings are an occasion to remember the life offered in Christ.",
+  "bm010": "A flower in an unlikely place gives visual form to a familiar human question: can hope survive when every apparent way forward has closed? Isaiah’s wilderness imagery points to God’s restoration, and the Christian hope is anchored in Jesus rather than in favourable circumstances.",
+  "bm024": "A fragrant path is a Chinese expression that suggests beauty encountered along the way. Read it alongside the Song’s garden imagery as an invitation to cherish love and relationships as gifts. The love of Christ makes everyday kindness an enduring witness.",
+  "bm025": "The turtledove in the Song of Songs heralds the arrival of spring. Its call and the flowering branch are small signs of a world worth noticing. Psalm 148 invites us to see such ordinary beauty as an occasion to praise the Creator.",
+  "bm033": "Fragrance offers a way to understand influence without applause. In 2 Corinthians, Paul speaks of Christ’s fragrance spreading through believers. This calligraphy and orchid invite a life whose quiet witness points beyond itself to Jesus.",
+  "bm020": "An olive tree can flourish again after seasons of barrenness. Hosea uses that image for Israel restored by God’s mercy. For anyone who has wandered from faith, the artwork offers an invitation to return to the One who heals rather than to earn a way back.",
+  "bm034": "The Chinese image of dripping water wearing through stone speaks of perseverance over time. Peter’s call to grow in self-control and endurance gives that image a Christian direction: faithfulness in small things, shaped by grace rather than an attempt to earn salvation.",
+  "bm027": "The Song of Songs uses the image of a gazelle to express the joy of the beloved’s approach. Here the calligraphy celebrates a precious relationship. Christian love is measured not simply by the joy of finding one another, but by learning to give ourselves faithfully as Christ did.",
+  "bm035": "Gratitude is more than a response to a good harvest. Paul’s invitation to give thanks in every circumstance asks us to notice God’s faithfulness in seasons of scarcity as well as abundance. Let this artwork become a reminder to receive each day with a thankful heart.",
+  "bm031": "The Lion of Judah in Revelation is a title of Christ, not an invitation to boast about personal power. The artwork invites courage grounded in his victory. Faithfulness becomes possible because our hope rests in what he has accomplished.",
+  "bm001": "The flowers of the field do not secure their own future, yet Jesus points to their beauty as evidence of the Father’s care. A Chinese blessing about freedom from worry becomes a practical invitation to pray, trust God and attend faithfully to today.",
+  "bm003": "A tree’s hidden roots make its visible growth possible. Jeremiah’s image of a tree beside water speaks to anyone who longs for steadiness amid uncertainty. Christian flourishing begins with trust in God, not with the appearance of success.",
+  "bm018": "The desire for safety expressed in this Chinese blessing is shared across cultures. Psalm 91 locates refuge in God’s faithfulness, not in an assurance that every danger will disappear. The sheltering bird makes that invitation to trust tangible.",
+  "bm023": "In the Song of Songs, the fragrant blossoms of En-gedi express the preciousness of the beloved. The calligraphy celebrates a fragrance that reaches others. In a Christian reading, it invites us to cherish people as gifts and to make the love of Christ perceptible through kindness."
+};
+const springEnglishTitles=["Spring Awakens","Rooted and Flourishing","Life Amid Adversity","A Path of Fragrance","A Legacy in Bloom","Free from Anxiety","A Pleasing Fragrance","Safe Under His Wings","The Prodigal Returns","The Lord Is My Shepherd"];
 for(const [n,old,refZh,refEn,zh,en] of directSpring){
  const x=directF.items.find(x=>x.id===old),y=directBundle.items[old];assert(x&&y&&x.description&&y.description&&x.message&&y.message&&x.conclusion&&y.conclusion,old);
  const k='s'+n;
- directData[k]={title:{zh:x.title,en:y.title},ref:{zh:refZh,en:refEn},reading:{zh:[x.title,refZh,zh,x.description,x.message,x.conclusion,'延伸經文：'+x.verse].join('\n\n'),en:[y.title,refEn,en,y.description,y.message,y.conclusion,'Further reading: '+y.verse].join('\n\n')},route:'/editorial/spring/'+k+'/',src:'/images/spring/r48/'+k+'-front.png',art:'/images/spring/r48/'+k+'-original.webp',edition:{zh:'春日溪畔',en:'Beside Restful Waters'}};
+ assert(readerEnglish[k],k);const titleEn=springEnglishTitles[Number(n)-1];
+ directData[k]={title:{zh:x.title,en:titleEn},ref:{zh:refZh,en:refEn},archiveEnglish:[y.title,refEn,en,y.description,y.message,y.conclusion,'Further reading: '+y.verse].join('\n\n'),reading:{zh:[x.title,refZh,zh,x.description,x.message,x.conclusion,'延伸經文：'+x.verse].join('\n\n'),en:[titleEn,refEn,readerEnglish[k],y.description,y.conclusion,'Further reading: '+y.verse].join('\n\n')},route:'/editorial/spring/'+k+'/',src:'/images/spring/r48/'+k+'-front.png',art:'/images/spring/r48/'+k+'-original.webp',edition:{zh:'春日溪畔',en:'Beside Restful Waters'}};
 }
 for(const b of bookmarks){
  const k=b.src.match(/\/(bm\d+)\.webp$/)[1],copy=directLingxi[k];assert(copy,k);
  const en=dict[b.title];assert(en,b.title);
- directData[k]={title:{zh:b.title,en},ref:{zh:b.verse,en:englishRef(b.verse)},reading:{zh:[b.title,b.verse,copy[0]].join('\n\n'),en:[en,englishRef(b.verse),copy[1]].join('\n\n')},route:'/share/'+k+'/',src:'/'+b.src,art:'/original/'+k+'/',edition:{zh:'靈溪山澗',en:'Lingxi Anthology'}};
+ directData[k]={title:{zh:b.title,en},ref:{zh:b.verse,en:englishRef(b.verse)},archiveEnglish:copy[1],reading:{zh:[b.title,b.verse,copy[0]].join('\n\n'),en:[en,englishRef(b.verse),readerEnglish[k]].join('\n\n')},route:'/share/'+k+'/',src:'/'+b.src,art:'/original/'+k+'/',edition:{zh:'靈溪山澗',en:'Lingxi Anthology'}};
 }
 assert.equal(Object.keys(directData).length,24);
 for(const lang of ['zh','en'])assert.equal(new Set(Object.values(directData).map(x=>x.reading[lang])).size,24);
-out('editorial/direct-share-data.js','window.HSEditorialDirectData='+JSON.stringify(directData)+';\n');
+const festiveBilingual={};
+const shareContextRaw=read(path.join(root,'editorial/share-context.js'));
+const shareContext=JSON.parse(shareContextRaw.slice(shareContextRaw.indexOf('{'),shareContextRaw.lastIndexOf('}')+1));
+for(const x of directF.items.filter(x=>x.id.startsWith('bp-1-'))){
+ const y=directBundle.items[x.id],code=x.id.slice(-2),isGold=x.editorialUnit==='faithfulness';assert(y&&x.description&&y.description,x.id);
+ const z=isGold?shareContext.context.zh:{theme:'不可少的只有一件',scriptureRef:directF.scriptureRef,scripture:directF.scripture,body:directF.body};
+ const n=isGold?shareContext.context.en:{theme:'Only One Thing Is Needed',scriptureRef:directBundle.scriptureRef,scripture:directBundle.scripture,body:directBundle.body};
+ festiveBilingual[x.id]={zh:[x.title+' · '+x.subject,x.verse,x.description,x.conclusion,z.theme,z.scriptureRef,...z.scripture,z.body].join('\\n\\n'),en:[y.title+' · '+y.subject,y.verse,y.description,y.conclusion,n.theme,n.scriptureRef,...n.scripture,n.body].join('\\n\\n')};
+}
+assert.equal(Object.keys(festiveBilingual).length,10);
+for(const lang of ['zh','en'])assert.equal(new Set(Object.values(festiveBilingual).map(x=>x[lang])).size,10);
+out('editorial/direct-share-data.js','window.HSEditorialDirectData='+JSON.stringify(directData)+';\\nwindow.HSEditorialFestiveBilingual='+JSON.stringify(festiveBilingual)+';\\n');
 out('editorial/direct-share.js',String.raw`'use strict';
 (()=>{
  const data=window.HSEditorialDirectData;
@@ -222,6 +262,7 @@ for(const lang of ['zh','en']){
   assert.equal((s.match(/class="editorial-cross-entry"/g)||[]).length,expected,unit+' '+lang);
   out(file,appendShareAssets(s,unit==='celebrations'||unit==='faithfulness'));
  }
+ for(const id of Object.keys(festiveBilingual)){const file=prefix+'festive/'+id+'/index.html';out(file,appendShareAssets(read(path.join(root,file))));}
  for(const [id,x] of Object.entries(directData)){
   const file=prefix+x.route.slice(1)+'index.html';let s=read(path.join(root,file));
   const desc='<meta property="og:description" content="'+e(x.reading[lang])+'">';
@@ -232,7 +273,7 @@ for(const lang of ['zh','en']){
 }
 let directCross=read(path.join(root,'cross-share.js'));
 const patchDirect=(from,to)=>{assert(directCross.includes(from),'Missing direct-share hook '+from);directCross=directCross.replace(from,to)};
-patchDirect("q('.hs-name').textContent=title;","q('.hs-name').textContent=title;d.querySelector('.editorial-reading')?.remove();if(opts.editorialReading){const r=document.createElement('section');r.className='editorial-reading';r.setAttribute('data-hs-no-translate','');const en=document.documentElement.lang==='en',first=en?'en':'zh',other=en?'zh':'en';const p=document.createElement('p');p.lang=first==='zh'?'zh-Hant':'en';p.textContent=opts.editorialReading[first];const details=document.createElement('details'),summary=document.createElement('summary'),alt=document.createElement('p');summary.textContent=en?'繁體中文':'English';alt.lang=other==='zh'?'zh-Hant':'en';alt.textContent=opts.editorialReading[other];details.append(summary,alt);r.append(p,details);for(const lang of [first,other]){const b=document.createElement('button');b.type='button';b.textContent=lang==='en'?'Copy English message and link':'複製中文文案及連結';b.onclick=async()=>{const text=opts.editorialReading[lang]+'\\n'+(lang==='en'?link.replace(/\\.dev\\/(?!en\\/)/,'.dev/en/'):link.replace(/\\.dev\\/en\\//,'.dev/'));try{await navigator.clipboard.writeText(text);status.textContent=lang==='en'?'Message copied.':'文案已複製。'}catch(e){const t=document.createElement('textarea');t.value=text;t.readOnly=true;r.append(t);t.focus();t.select()}};r.append(b)}q('.hs-editions').after(r);}");
+patchDirect("q('.hs-name').textContent=title;","q('.hs-name').textContent=title;d.querySelector('.editorial-reading')?.remove();const dualID=new URL(link,location.href).pathname.match(/\\/festive\\/(bp-1-\\d{2})\\//)?.[1],dual=opts.editorialReading||window.HSEditorialFestiveBilingual?.[dualID];if(dual){const r=document.createElement('section');r.className='editorial-reading';r.setAttribute('data-hs-no-translate','');const en=document.documentElement.lang==='en',first=en?'en':'zh',other=en?'zh':'en';const p=document.createElement('p');p.lang=first==='zh'?'zh-Hant':'en';p.textContent=dual[first];const details=document.createElement('details'),summary=document.createElement('summary'),alt=document.createElement('p');summary.textContent=en?'繁體中文':'English';alt.lang=other==='zh'?'zh-Hant':'en';alt.textContent=dual[other];details.append(summary,alt);if(opts.festive){p.hidden=true;}r.append(p,details);const urlFor=lang=>{const u=new URL(link);u.pathname=(lang==='en'?'/en':'')+u.pathname.replace(/^\\/en(?=\\/)/,'');return u.href};for(const lang of [first,other,'both']){const b=document.createElement('button');b.type='button';b.dataset.copyLanguage=lang;b.textContent=lang==='both'?(en?'Copy bilingual message and links':'複製中英文文案及連結'):lang==='en'?'Copy English message and link':'複製中文文案及連結';b.onclick=async()=>{const text=lang==='both'?[dual.zh,urlFor('zh'),dual.en,urlFor('en')].join('\\n\\n'):dual[lang]+'\\n'+urlFor(lang);try{await navigator.clipboard.writeText(text);status.textContent=en?'Message copied.':'文案已複製。'}catch(e){const t=document.createElement('textarea');t.value=text;t.readOnly=true;r.append(t);t.focus();t.select()}};r.append(b)}q('.hs-editions').after(r);}");
 patchDirect("native.disabled=wechat.disabled=opts.festive?false:!file","native.disabled=wechat.disabled=(opts.festive||opts.editorialReading)?false:!file");
 patchDirect("if(opts.festive)assistSync()","if(opts.festive||opts.editorialReading)assistSync()");
 patchDirect("if(!opts.festive){await shareImage(false);return}","if(!opts.festive&&!opts.editorialReading){await shareImage(false);return}");
