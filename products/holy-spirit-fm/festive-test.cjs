@@ -90,8 +90,9 @@ async function verifyScreenTitle(page,selector){
         assert(await page.evaluate(()=>{const a=document.querySelector('.hsfm-opening'),b=document.querySelector('.hsfm-signal'),c=document.querySelector('#festive'),d=document.querySelector('.hero'),e=document.querySelector('#volumes');return [a,b,c,d,e].every(Boolean)&&[a,b,c,d].every((x,i)=>x.compareDocumentPosition([b,c,d,e][i])&Node.DOCUMENT_POSITION_FOLLOWING)}));
         assert(await page.locator('.hsfm-verse').evaluate(el=>el.scrollHeight<=el.clientHeight+1),'Scripture must be readable without an internal scrollbar');
         assert.equal(await page.locator('.hsfm-signal h2').innerText(),'卷首聖言');
-        assert.equal(await page.locator('.hsfm-opening h1 img').getAttribute('src'),'/design-book/lockup-horizontal.svg');
-        assert(await page.locator('.hsfm-opening h1 img').evaluate(async im=>{await im.decode();return im.naturalWidth>0&&im.naturalHeight>0&&getComputedStyle(im).objectFit==='contain'}));
+        assert.equal(await page.locator('.hsfm-mast-wave').getAttribute('src'),'/editorial/vi-wave.svg');
+        assert.equal(await page.locator('.hsfm-mast-wordmark').getAttribute('src'),'/editorial/vi-wordmark.svg');
+        assert(await page.locator('.hsfm-masthead').evaluate(async el=>{const wave=el.querySelector('.hsfm-mast-wave'),mark=el.querySelector('.hsfm-mast-wordmark');await Promise.all([wave.decode(),mark.decode()]);const a=wave.getBoundingClientRect(),b=mark.getBoundingClientRect();return wave.naturalWidth>0&&mark.naturalWidth>0&&a.right<=b.left+1&&b.width>a.width*2&&a.height>0&&b.height>0;}),'Original upright waveform subordinate to bilingual masthead');
         for(const [selector,family] of [['.hsfm-signal h2','Zhuque Fangsong'],['.hsfm-verse p[lang=zh-Hant]','Zhuque Fangsong'],['.hsfm-verse p[lang=en]','Cinzel'],['.hsfm-ed-copy h2','Zhuque Fangsong'],['.hsfm-theme','Zhuque Fangsong'],['.hsfm-theme-en','Cinzel']]){
           const loc=page.locator(selector);await loc.evaluate(async(e,f)=>{await document.fonts.load('400 16px "'+f+'"',e.textContent);await document.fonts.ready},family);
           const session=await page.context().newCDPSession(page);
