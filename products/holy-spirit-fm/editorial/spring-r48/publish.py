@@ -38,6 +38,19 @@ for a in items:
     shutil.copyfile(original,dest/(i+'-original.webp'))
     a['published_sha256'] = sha(out.read_bytes())
 (dest/'manifest.json').write_text(json.dumps(items,ensure_ascii=False,indent=2))
+# Genuine painted details from the approved unlettered spring originals.
+ornaments = dest/'share-ornaments'
+ornaments.mkdir(exist_ok=True)
+for filename, leaf, bounds in [
+    ('left.webp','s01',(0,0,510,690)),
+    ('right.webp','s09',(0,0,682,780)),
+    ('foot.webp','s05',(65,1190,682,2048)),
+]:
+    detail = Image.open(source/(leaf+'-original.webp')).convert('RGB').crop(bounds)
+    detail.thumbnail((540,540),Image.Resampling.LANCZOS)
+    detail.save(ornaments/filename,'WEBP',quality=94)
+    assert (ornaments/filename).stat().st_size>1000
+
 
 names = ['Spring Awakens','Rooted and Flourishing','Life Amid Adversity','A Path of Fragrance','A Legacy in Bloom','Free from Anxiety','A Pleasing Fragrance','Safe Under His Wings','The Prodigal Returns','The Lord Is My Shepherd']
 refs = ['Song of Solomon 2:13','Jeremiah 17:8','Isaiah 35:1','Song of Solomon 4:14','Matthew 28:20','Matthew 6:28','2 Corinthians 2:15','Psalm 91:4','Hosea 14:6','Psalm 23:1']
