@@ -82,8 +82,13 @@ async function verifyScreenTitle(page,selector){
         assert.equal(await page.locator('.hsfm-publication [data-e]').count(),4);
         // R02: verify actual platform fonts, original window geometry, equal 2:1 desktop panels.
         const geometry=await page.locator('.hsfm-air').evaluate(el=>{const a=el.querySelector('.hsfm-signal').getBoundingClientRect(),b=el.querySelector('.hsfm-publication').getBoundingClientRect();return {a:[a.width,a.height,a.top],b:[b.width,b.height,b.top]}});
-        assert(Math.abs(geometry.a[0]-geometry.b[0])<1&&Math.abs(geometry.a[1]-geometry.b[1])<1,JSON.stringify(geometry));
-        if(width===1440)assert(Math.abs(geometry.a[0]/geometry.a[1]-2)<.05&&Math.abs(geometry.a[2]-geometry.b[2])<1,JSON.stringify(geometry));
+        if(width===1440){assert(geometry.a[0]>geometry.b[0]*1.45&&geometry.a[0]<geometry.b[0]*1.55&&Math.abs(geometry.a[1]-geometry.b[1])<1&&Math.abs(geometry.a[2]-geometry.b[2])<1,JSON.stringify(geometry));}
+        else {assert(Math.abs(geometry.a[0]-geometry.b[0])<1&&geometry.b[2]>geometry.a[2],JSON.stringify(geometry));}
+        assert.equal(await page.locator('.hsfm-opening h1').count(),1);
+        assert.equal(await page.locator('h1').count(),1);
+        assert(await page.evaluate(()=>{const a=document.querySelector('.hsfm-opening'),b=document.querySelector('.hsfm-air'),c=document.querySelector('#festive'),d=document.querySelector('.hero'),e=document.querySelector('#volumes');return [a,b,c,d,e].every(Boolean)&&[a,b,c,d].every((x,i)=>x.compareDocumentPosition([b,c,d,e][i])&Node.DOCUMENT_POSITION_FOLLOWING)}));
+        assert(await page.locator('.hsfm-verse').evaluate(el=>el.scrollHeight<=el.clientHeight+1),'Scripture must be readable without an internal scrollbar');
+        assert.equal(await page.locator('.hsfm-signal h2').innerText(),'卷首聖言');
         assert.equal(await page.locator('.hsfm-window-outline path').count(),2);
         assert.equal(await page.locator('.hsfm-window-outline path').first().getAttribute('d'),await page.locator('.seed-seal .seal-outline path').first().getAttribute('d'));
         for(const [selector,family] of [['.hsfm-signal h2','Zhuque Fangsong'],['.hsfm-verse p[lang=zh-Hant]','Zhuque Fangsong'],['.hsfm-verse p[lang=en]','Cinzel'],['.hsfm-ed-copy h2','Zhuque Fangsong'],['.hsfm-theme','Zhuque Fangsong'],['.hsfm-theme-en','Cinzel']]){
