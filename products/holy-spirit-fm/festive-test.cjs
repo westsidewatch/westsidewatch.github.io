@@ -99,16 +99,19 @@ async function verifyScreenTitle(page,selector){
         await page.locator('[data-pause="edition"]').click();
         for(const [i,theme] of ['不可少的只有一件','神奇妙的安排和預備','可安息的水邊','萬有本於他'].entries()){
           await page.locator('[data-e="'+i+'"]').click();
+          await page.waitForFunction(({index,theme})=>document.querySelector('[data-e="'+index+'"]').getAttribute('aria-pressed')==='true'&&document.querySelector('.hsfm-theme').textContent===theme&&document.querySelector('.hsfm-work img').complete,{index:i,theme});
           assert.equal(await page.locator('.hsfm-theme').innerText(),theme);
           const proof=await page.locator('.hsfm-work img').evaluate(async im=>{await im.decode();const r=im.getBoundingClientRect(),frame=im.parentElement.getBoundingClientRect(),css=getComputedStyle(im);return {src:im.getAttribute('src'),natural:[im.naturalWidth,im.naturalHeight],render:[r.width,r.height],frame:[frame.width,frame.height],fit:css.objectFit,position:css.objectPosition}});
           console.log('Broadcast bookmark proof',width,i,JSON.stringify(proof));
           assert(proof.natural[0]>0&&proof.natural[1]>0&&proof.frame[0]>0&&Math.abs(proof.frame[1]/proof.frame[0]-3)<0.03&&Math.abs(proof.render[0]-proof.frame[0])<1&&Math.abs(proof.render[1]-proof.frame[1])<1&&proof.fit==='contain',JSON.stringify(proof));
           const first=await page.locator('.hsfm-work img').getAttribute('src');
           await page.locator('[data-w="1"]').click();
+          await page.waitForFunction(previous=>{const im=document.querySelector('.hsfm-work img');return im.getAttribute('src')!==previous&&im.complete&&im.naturalWidth>0},first);
           assert.notEqual(await page.locator('.hsfm-work img').getAttribute('src'),first);
           assert.equal(await page.locator('.hsfm-offer').isVisible(),i===0);
         }
         await page.locator('[data-e="0"]').click();
+        await page.waitForFunction(()=>document.querySelector('[data-e="0"]').getAttribute('aria-pressed')==='true');
         const ref=await page.locator('.hsfm-verse small').innerText();
         await page.locator('[data-v="1"]').click();
         assert.notEqual(await page.locator('.hsfm-verse small').innerText(),ref);
