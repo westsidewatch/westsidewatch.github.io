@@ -84,7 +84,9 @@ async function verifyScreenTitle(page,selector){
         for(const [i,theme] of ['不可少的只有一件','神奇妙的安排和預備','可安息的水邊','萬有本於他'].entries()){
           await page.locator('[data-e="'+i+'"]').click();
           assert.equal(await page.locator('.hsfm-theme').innerText(),theme);
-          assert(await page.locator('.hsfm-work img').evaluate(async im=>{await im.decode();return im.naturalWidth>0&&Math.abs(im.naturalHeight/im.naturalWidth-3)<0.03&&getComputedStyle(im).objectFit==='contain'}));
+          const proof=await page.locator('.hsfm-work img').evaluate(async im=>{await im.decode();const r=im.getBoundingClientRect(),frame=im.parentElement.getBoundingClientRect(),css=getComputedStyle(im);return {src:im.getAttribute('src'),natural:[im.naturalWidth,im.naturalHeight],render:[r.width,r.height],frame:[frame.width,frame.height],fit:css.objectFit,position:css.objectPosition}});
+          console.log('Broadcast bookmark proof',width,i,JSON.stringify(proof));
+          assert(proof.natural[0]>0&&proof.natural[1]>0&&proof.frame[0]>0&&Math.abs(proof.frame[1]/proof.frame[0]-3)<0.03&&Math.abs(proof.render[0]-proof.frame[0])<1&&Math.abs(proof.render[1]-proof.frame[1])<1&&proof.fit==='contain',JSON.stringify(proof));
           const first=await page.locator('.hsfm-work img').getAttribute('src');
           await page.locator('[data-w="1"]').click();
           assert.notEqual(await page.locator('.hsfm-work img').getAttribute('src'),first);
