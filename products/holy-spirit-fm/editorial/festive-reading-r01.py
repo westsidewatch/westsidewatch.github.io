@@ -136,6 +136,8 @@ def publish_gold_r05(root):
  for id,(phrases,verse,ref,y,x,sx,sy) in specs.items():
   p=directory/f'bp-1-{id}-front.png';entry=next(e for e in entries if e['id']==id);assert sha(p)==entry['published_sha256']
   old=np.array(Image.open(p).convert('RGB'));artp=base/'tosa-r10'/f'bp-1-{id}-art.webp';art=np.array(Image.open(artp).convert('RGB'));assert old.shape==art.shape==(2172,724,3)
+  expected_input_rgb={'06':'25782d12e2e08a88209af43e4644678a69c1af866584edd070d7f37b87b035e1','04':'674da4a0d47f816940c52ecb880c665d41c4c869ef8b2ea140869be53acd7284','05':'b87e72ac4e13727c5af1a9d4e7e944de8b5903e91209f0bd4bde9b1366367ca1','10':'9660ba1c209084273d7cb675f6ec120e0abe21be09c25a2be26ae0c1f04da8f3'}
+  assert hashlib.sha256(old.tobytes()).hexdigest()==expected_input_rgb[id],(id,'input proof differs from R05 review source',hashlib.sha256(old.tobytes()).hexdigest())
   diff=np.abs(old.astype('int16')-art.astype('int16'));assert np.median(diff)<=3 and np.percentile(diff,90)<=8,(id,'source mismatch')
   result=old.copy();top=1400 if id=='05' else 1800;box=(5,top-10,719,top+215);restore(result,art,box)
   l,t,r,b=entry['footer_box'];footer=(l-3,t-3,r+3,b+3);restore(result,art,footer)
@@ -180,7 +182,8 @@ def publish_gold_r05(root):
   assert not np.any(np.any(new!=old,axis=2)&~allowed),(id,'outside edit zone')
   buf=io.BytesIO();im.save(buf,format='PNG');data=buf.getvalue()
   assert np.array_equal(np.asarray(Image.open(io.BytesIO(data)).convert('RGB')),new)
-  assert hashlib.sha256(new.tobytes()).hexdigest()==approved_rgb[id],(id,'approved R05 RGB mismatch')
+  actual_rgb=hashlib.sha256(new.tobytes()).hexdigest()
+  assert actual_rgb==approved_rgb[id],(id,'approved R05 RGB mismatch',actual_rgb,approved_rgb[id], 'input_rgb',hashlib.sha256(old.tobytes()).hexdigest())
   record={'id':id,'revision':'GC-BILINGUAL-R05','previous_front_sha256':entry['published_sha256'],'published_sha256':hashlib.sha256(data).hexdigest(),'approved_rgb_sha256':approved_rgb[id],'original_art_sha256':sha(artp),'phrases':P,'verse':verse,'reference':ref,'chinese_font':'Zhuque Fangsong','english_font':'Cinzel','red_line_rgb':list(red),'side_title':entry['title'],'title_gap_px':24,'english_inset_px':12,'unchanged_outside_edit_zones':True}
   stage.append((p,data,record));entry['published_sha256']=record['published_sha256'];entry['gold_bilingual_reading']=record
   print('GC-BILINGUAL-R05',id,'approved RGB OK',flush=True)
@@ -188,4 +191,21 @@ def publish_gold_r05(root):
  for p,data,rec in stage:
   p.write_bytes(data);assert sha(p)==rec['published_sha256']
  mf.write_text(json.dumps(entries,ensure_ascii=False,indent=2));(directory/'gold-reading-r05.json').write_text(json.dumps([r for _,_,r in stage],ensure_ascii=False,indent=2))
-publish_gold_r05(root)
+# Isolate the approved R05 renderer from the runner's floating dependencies.
+# Keep the six festive fronts on their existing, validated renderer.
+import subprocess, tempfile, os
+with tempfile.TemporaryDirectory(prefix='gc-r05-render-') as td:
+    venv=Path(td)/'venv'
+    subprocess.run([sys.executable,'-m','venv',str(venv)],check=True)
+    py=venv/'bin/python'
+    subprocess.run([str(py),'-m','pip','install','--disable-pip-version-check',
+        'Pillow==12.3.0','numpy==2.3.5','opencv-python-headless==4.13.0.92',
+        'CairoSVG==2.8.2','fonttools==4.63.0','brotli==1.2.0',
+        'cairocffi==1.7.1','cssselect2==0.9.0','tinycss2==1.5.1',
+        'cffi==2.0.0','pycparser==3.0','defusedxml==0.7.1','webencodings==0.5.1'],check=True)
+    # Extract only the gold function, not the six-front composition above it.
+    source=Path(__file__).read_text()
+    function=source[source.index('def publish_gold_r05(root):'):source.index('# Isolate the approved R05 renderer')]
+    runner=Path(td)/'render.py'
+    runner.write_text('from pathlib import Path\nimport sys\n'+function+'\npublish_gold_r05(Path(sys.argv[1]))\n')
+    subprocess.run([str(py),str(runner),str(root.resolve())],check=True)
