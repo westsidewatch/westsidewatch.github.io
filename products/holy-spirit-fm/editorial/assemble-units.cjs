@@ -203,11 +203,11 @@ for(const x of directF.items.filter(x=>x.id.startsWith('bp-1-'))){
  const y=directBundle.items[x.id],code=x.id.slice(-2),isGold=x.editorialUnit==='faithfulness';assert(y&&x.description&&y.description,x.id);
  const z=isGold?shareContext.context.zh:{theme:'不可少的只有一件',scriptureRef:directF.scriptureRef,scripture:directF.scripture,body:directF.body};
  const n=isGold?shareContext.context.en:{theme:'Only One Thing Is Needed',scriptureRef:directBundle.scriptureRef,scripture:directBundle.scripture,body:directBundle.body};
- festiveBilingual[x.id]={zh:[x.title+' · '+x.subject,x.verse,x.description,x.conclusion,z.theme,z.scriptureRef,...z.scripture,z.body].join('\\n\\n'),en:[y.title+' · '+y.subject,y.verse,y.description,y.conclusion,n.theme,n.scriptureRef,...n.scripture,n.body].join('\\n\\n')};
+ festiveBilingual[x.id]={zh:[x.title+' · '+x.subject,x.verse,x.description,x.conclusion,z.theme,z.scriptureRef,...z.scripture,z.body].join('\n\n'),en:[y.title+' · '+y.subject,y.verse,y.description,y.conclusion,n.theme,n.scriptureRef,...n.scripture,n.body].join('\n\n')};
 }
 assert.equal(Object.keys(festiveBilingual).length,10);
 for(const lang of ['zh','en'])assert.equal(new Set(Object.values(festiveBilingual).map(x=>x[lang])).size,10);
-out('editorial/direct-share-data.js','window.HSEditorialDirectData='+JSON.stringify(directData)+';\\nwindow.HSEditorialFestiveBilingual='+JSON.stringify(festiveBilingual)+';\\n');
+out('editorial/direct-share-data.js','window.HSEditorialDirectData='+JSON.stringify(directData)+';\nwindow.HSEditorialFestiveBilingual='+JSON.stringify(festiveBilingual)+';\n');
 out('editorial/direct-share.js',String.raw`'use strict';
 (()=>{
  const data=window.HSEditorialDirectData;
