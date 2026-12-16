@@ -81,16 +81,17 @@ async function verifyScreenTitle(page,selector){
         assert.equal(await page.locator('.hsfm-signal').count(),1);
         assert.equal(await page.locator('.hsfm-publication [data-e]').count(),4);
         // R02: verify actual platform fonts, original window geometry, equal 2:1 desktop panels.
-        const geometry=await page.locator('.hsfm-air').evaluate(el=>{const a=el.querySelector('.hsfm-signal').getBoundingClientRect(),b=el.querySelector('.hsfm-publication').getBoundingClientRect();return {a:[a.width,a.height,a.top],b:[b.width,b.height,b.top]}});
-        if(width===1440){assert(geometry.a[0]>geometry.b[0]*1.45&&geometry.a[0]<geometry.b[0]*1.55&&Math.abs(geometry.a[1]-geometry.b[1])<1&&Math.abs(geometry.a[2]-geometry.b[2])<1,JSON.stringify(geometry));}
-        else {assert(Math.abs(geometry.a[0]-geometry.b[0])<1&&geometry.b[2]>geometry.a[2],JSON.stringify(geometry));}
+        const geometry=await page.locator('.hsfm-air').evaluate(el=>{const a=el.querySelector('.hsfm-reading-page').getBoundingClientRect(),b=el.querySelector('.hsfm-publication').getBoundingClientRect(),v=el.querySelector('.hsfm-signal').getBoundingClientRect();return {a:[a.width,a.height,a.top,a.right],b:[b.width,b.height,b.top,b.left],v:[v.top,v.bottom]}});
+        if(width===1440){assert(geometry.a[0]>geometry.b[0]*1.45&&geometry.a[0]<geometry.b[0]*1.55&&Math.abs(geometry.a[1]-geometry.b[1])<1&&Math.abs(geometry.a[2]-geometry.b[2])<1&&Math.abs(geometry.a[3]-geometry.b[3])<1,JSON.stringify(geometry));}
+        else {assert(Math.abs(geometry.a[0]-geometry.b[0])<1&&geometry.b[2]>=geometry.a[2]+geometry.a[1]-1,JSON.stringify(geometry));}
+        assert(geometry.v[0]>=geometry.a[2]-1&&geometry.v[1]<=geometry.a[2]+geometry.a[1]+1,'Scripture contained in reading page');
         assert.equal(await page.locator('.hsfm-opening h1').count(),1);
         assert.equal(await page.locator('h1').count(),1);
-        assert(await page.evaluate(()=>{const a=document.querySelector('.hsfm-opening'),b=document.querySelector('.hsfm-air'),c=document.querySelector('#festive'),d=document.querySelector('.hero'),e=document.querySelector('#volumes');return [a,b,c,d,e].every(Boolean)&&[a,b,c,d].every((x,i)=>x.compareDocumentPosition([b,c,d,e][i])&Node.DOCUMENT_POSITION_FOLLOWING)}));
+        assert(await page.evaluate(()=>{const a=document.querySelector('.hsfm-opening'),b=document.querySelector('.hsfm-signal'),c=document.querySelector('#festive'),d=document.querySelector('.hero'),e=document.querySelector('#volumes');return [a,b,c,d,e].every(Boolean)&&[a,b,c,d].every((x,i)=>x.compareDocumentPosition([b,c,d,e][i])&Node.DOCUMENT_POSITION_FOLLOWING)}));
         assert(await page.locator('.hsfm-verse').evaluate(el=>el.scrollHeight<=el.clientHeight+1),'Scripture must be readable without an internal scrollbar');
         assert.equal(await page.locator('.hsfm-signal h2').innerText(),'卷首聖言');
-        assert.equal(await page.locator('.hsfm-window-logo img').getAttribute('src'),'/design-book/symbol.svg');
-        assert(await page.locator('.hsfm-window-logo img').evaluate(async im=>{await im.decode();return im.naturalWidth>0&&im.naturalHeight>0&&getComputedStyle(im).objectFit==='contain'}));
+        assert.equal(await page.locator('.hsfm-opening h1 img').getAttribute('src'),'/design-book/lockup-horizontal.svg');
+        assert(await page.locator('.hsfm-opening h1 img').evaluate(async im=>{await im.decode();return im.naturalWidth>0&&im.naturalHeight>0&&getComputedStyle(im).objectFit==='contain'}));
         for(const [selector,family] of [['.hsfm-signal h2','Zhuque Fangsong'],['.hsfm-verse p[lang=zh-Hant]','Zhuque Fangsong'],['.hsfm-verse p[lang=en]','Cinzel'],['.hsfm-ed-copy h2','Zhuque Fangsong'],['.hsfm-theme','Zhuque Fangsong'],['.hsfm-theme-en','Cinzel']]){
           const loc=page.locator(selector);await loc.evaluate(async(e,f)=>{await document.fonts.load('400 16px "'+f+'"',e.textContent);await document.fonts.ready},family);
           const session=await page.context().newCDPSession(page);
