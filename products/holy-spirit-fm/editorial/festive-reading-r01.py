@@ -90,3 +90,102 @@ assert len(results)==6
 for path,data,record in results:
  path.write_bytes(data);assert sha(path)==record['published_sha256']
 manifest.write_text(json.dumps(entries,ensure_ascii=False,indent=2));(directory/'reading-r01.json').write_text(json.dumps([r for _,_,r in results],ensure_ascii=False,indent=2))
+
+
+# GC-BILINGUAL-R05 — author-approved four native-size proofs.
+# Preserve the six festive results and E19 archives. Fail closed on RGB mismatch.
+def publish_gold_r05(root):
+ from PIL import Image,ImageDraw,ImageFont
+ from fontTools.ttLib import TTFont
+ import io,json,hashlib,numpy as np,cv2,cairosvg
+ base=root/'images/festive';directory=base/'imprint-r02';fontroot=root/'editorial/fonts';mf=directory/'manifest.json';entries=json.loads(mf.read_text())
+ specs={
+ '06':('彼此代禱 關懷備至 溫馨美好 好事將近 恭賀新禧 告別過去 迎向未來 充滿期待','FOR HE IS FAITHFUL THAT PROMISED.','HEBREWS 10:23',1785,210,520,164),
+ '04':('初次邂逅 佳人蒙面 含羞答答 芳心暗許 金童玉女 佳偶天成 明媒正娶 完美結合','AND THEY SHALL BE ONE FLESH.','GENESIS 2:24',1805,44,254,155),
+ '05':('比翼齊飛 唇齒相依 相親相愛 不離不棄 天長地久 執子之手 與子偕老 永結同心','CHARITY NEVER FAILETH.','1 CORINTHIANS 13:8',1405,110,225,145),
+ '10':('神的兒子 耶穌基督 獨生愛子 道成肉身 奇妙策士 全能的神 永在的父 和平之君','FOR UNTO US A CHILD IS BORN.','ISAIAH 9:6',1805,365,64,132)}
+ approved_rgb={'06':'5026a5f4474c09f62ec390409be35d2d07edcbd6b5564f070790780bd0528e9b','04':'a23ee11d4bdaa4b2bb152a1e122da029e7888394cbc8d219de3dd6a7c3085609','05':'f9db8ee8bf70f3a8fb63abcea5fe0b846a50594441f3a7278b1dd5086b3f6a06','10':'c1db58866293e0b9cee0ce7e477b04552bb0773838ec289b9638d3e4597b737e'}
+ needed=set(''.join(v[0].replace(' ','') for v in specs.values()));glyphs={};source={}
+ for p in sorted((fontroot/'fonts').glob('*.woff2')):
+  with TTFont(p,lazy=True) as f:
+   found={c for c in needed if ord(c) in (f.getBestCmap() or {})}
+   if found:
+    n=' '.join(f['name'].getDebugName(k) or '' for k in (1,4,6,16));assert 'zhuque' in n.lower() or '朱雀' in n
+    f.flavor=None;buf=io.BytesIO();f.save(buf)
+    for c in found:glyphs[c]=buf.getvalue();source[c]=hashlib.sha256(p.read_bytes()).hexdigest()
+    needed-=found
+  if not needed:break
+ assert not needed,needed
+ cinzel=fontroot/'Cinzel.ttf';assert 'cinzel' in TTFont(cinzel)['name'].getDebugName(1).lower()
+ sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+ def wrap(d,t,f,width):
+  lines=[];s=''
+  for word in t.split():
+   v=(s+' '+word).strip()
+   if s and d.textlength(v,font=f)>width:lines.append(s);s=word
+   else:s=v
+  return lines+[s]
+ def vector_mask(svg,w):
+  a=Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(),output_width=w))).convert('RGBA').getchannel('A');return a.crop(a.getbbox())
+ def restore(a,b,box):
+  l,t,r,bt=box;diff=np.max(np.abs(a[t:bt,l:r].astype('int16')-b[t:bt,l:r].astype('int16')),axis=2);m=cv2.dilate((diff>17).astype('uint8'),np.ones((5,5),np.uint8))>0
+  assert m.sum()>100
+  a[t:bt,l:r][m]=b[t:bt,l:r][m]
+  return m
+ stage=[];red=(151,63,49);ink=(53,33,22)
+ for id,(phrases,verse,ref,y,x,sx,sy) in specs.items():
+  p=directory/f'bp-1-{id}-front.png';entry=next(e for e in entries if e['id']==id);assert sha(p)==entry['published_sha256']
+  old=np.array(Image.open(p).convert('RGB'));artp=base/'tosa-r10'/f'bp-1-{id}-art.webp';art=np.array(Image.open(artp).convert('RGB'));assert old.shape==art.shape==(2172,724,3)
+  diff=np.abs(old.astype('int16')-art.astype('int16'));assert np.median(diff)<=3 and np.percentile(diff,90)<=8,(id,'source mismatch')
+  result=old.copy();top=1400 if id=='05' else 1800;box=(5,top-10,719,top+215);restore(result,art,box)
+  l,t,r,b=entry['footer_box'];footer=(l-3,t-3,r+3,b+3);restore(result,art,footer)
+  im=Image.fromarray(result);brand=vector_mask((root/'editorial/en-imprints/brand.svg').read_text(),round(724*.38));brand.thumbnail((300,18),Image.Resampling.LANCZOS);bx=(724-brand.width)//2;by=2105+(18-brand.height)//2;im.paste(ink,(bx,by,bx+brand.width,by+brand.height),brand)
+  side=vector_mask((directory/f'bp-1-{id}-title.svg').read_text(),240).transpose(Image.Transpose.ROTATE_270);side=side.resize((15,round(side.height*15/side.width)),Image.Resampling.LANCZOS);im.paste(ink,(sx,sy,sx+side.width,sy+side.height),side)
+  d=ImageDraw.Draw(im);sz=21;pitch=24;gap=9;lh=8*pitch+gap;P=phrases.split();assert len(P)==8 and all(len(c)==4 for c in P)
+  fs={c:ImageFont.truetype(io.BytesIO(glyphs[c]),sz) for c in set(''.join(P))};ef=ImageFont.truetype(str(cinzel),21);rf=ImageFont.truetype(str(cinzel),16)
+  for group in range(2):
+   for j in range(4):
+    for k,c in enumerate(P[group*4+j]):d.text((x+(3-j)*pitch+pitch/2,y+group*(pitch*4+gap)+k*pitch+pitch/2),c,font=fs[c],fill=ink,anchor='mm')
+  sep=x+4*pitch+5;cy=y+lh//2;d.line((sep,y,sep,y+lh),fill=red,width=2);d.polygon([(sep,cy-4),(sep+4,cy),(sep,cy+4),(sep-4,cy)],fill=red)
+  ex=sep+12;lines=wrap(d,verse,ef,min(365,724-ex-24,220 if id in ('04','10') else 365));lh_en=27;yy=y+(lh-(len(lines)*lh_en+26))//2
+  for line in lines:d.text((ex,yy),line,font=ef,fill=ink,anchor='lt');yy+=lh_en
+  d.text((ex,yy+8),ref,font=rf,fill=ink,anchor='lt')
+  left,top={'06':(558,131),'04':(306,141),'05':(298,148),'10':(79,115)}[id]
+  nx,ny=left-24-side.width,top+8
+  orig=np.asarray(Image.open(base/'e19'/f'bp-1-{id}-front.png').convert('RGB'))
+  im.paste(Image.fromarray(orig[sy:sy+side.height,sx:sx+side.width]),(sx,sy))
+  im.paste(ink,(nx,ny,nx+side.width,ny+side.height),side)
+  added=np.zeros(old.shape[:2],bool)
+  if id in ('06','05'):
+   m=Image.new('L',(724,2172));md=ImageDraw.Draw(m)
+   for group in range(2):
+    for j in range(4):
+     for k,c in enumerate(P[group*4+j]):md.text((x+(3-j)*pitch+pitch/2,y+group*(pitch*4+gap)+k*pitch+pitch/2),c,font=fs[c],fill=255,anchor='mm')
+   md.line((sep,y,sep,y+lh),fill=255,width=2);md.polygon([(sep,cy-4),(sep+4,cy),(sep,cy+4),(sep-4,cy)],fill=255)
+   yy=y+(lh-(len(lines)*27+26))//2
+   for line in lines:md.text((ex,yy),line,font=ef,fill=255,anchor='lt');yy+=27
+   md.text((ex,yy+8),ref,font=rf,fill=255,anchor='lt')
+   mask=np.asarray(m)>0;clean=np.array(im);clean[mask]=art[mask];im=Image.fromarray(clean);d=ImageDraw.Draw(im)
+   xx,yy,ee,ss=(520,1852,185,508) if id=='06' else (520,1570,150,508)
+   for j,phrase in enumerate(P):
+    for k,c in enumerate(phrase):d.text((xx+(7-j)*pitch+pitch/2,yy+k*pitch+pitch/2),c,font=fs[c],fill=ink,anchor='mm')
+   hh=4*pitch;cc=yy+hh//2;d.line((ss,yy,ss,yy+hh),fill=red,width=2);d.polygon([(ss,cc-4),(ss+4,cc),(ss,cc+4),(ss-4,cc)],fill=red)
+   ll=wrap(d,verse,ef,ss-ee-12);yyy=yy+(hh-(len(ll)*27+26))//2
+   for line in ll:d.text((ss-12,yyy),line,font=ef,fill=ink,anchor='rt');yyy+=27
+   d.text((ss-12,yyy+8),ref,font=rf,fill=ink,anchor='rt')
+   added=mask|np.any(np.asarray(im)!=clean,axis=2)
+  new=np.asarray(im);allowed=np.zeros(old.shape[:2],bool)
+  for L,T,R,B in (box,footer,(bx,by,bx+brand.width,by+brand.height),(sx,sy,sx+side.width,sy+side.height),(x-2,y-2,ex+370,y+lh+2)):allowed[T:B,L:R]=True
+  allowed[ny:ny+side.height,nx:nx+side.width]=True;allowed|=added
+  assert not np.any(np.any(new!=old,axis=2)&~allowed),(id,'outside edit zone')
+  buf=io.BytesIO();im.save(buf,format='PNG');data=buf.getvalue()
+  assert np.array_equal(np.asarray(Image.open(io.BytesIO(data)).convert('RGB')),new)
+  assert hashlib.sha256(new.tobytes()).hexdigest()==approved_rgb[id],(id,'approved R05 RGB mismatch')
+  record={'id':id,'revision':'GC-BILINGUAL-R05','previous_front_sha256':entry['published_sha256'],'published_sha256':hashlib.sha256(data).hexdigest(),'approved_rgb_sha256':approved_rgb[id],'original_art_sha256':sha(artp),'phrases':P,'verse':verse,'reference':ref,'chinese_font':'Zhuque Fangsong','english_font':'Cinzel','red_line_rgb':list(red),'side_title':entry['title'],'title_gap_px':24,'english_inset_px':12,'unchanged_outside_edit_zones':True}
+  stage.append((p,data,record));entry['published_sha256']=record['published_sha256'];entry['gold_bilingual_reading']=record
+  print('GC-BILINGUAL-R05',id,'approved RGB OK',flush=True)
+ assert len(stage)==4
+ for p,data,rec in stage:
+  p.write_bytes(data);assert sha(p)==rec['published_sha256']
+ mf.write_text(json.dumps(entries,ensure_ascii=False,indent=2));(directory/'gold-reading-r05.json').write_text(json.dumps([r for _,_,r in stage],ensure_ascii=False,indent=2))
+publish_gold_r05(root)
