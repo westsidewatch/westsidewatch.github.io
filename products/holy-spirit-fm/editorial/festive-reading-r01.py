@@ -9,7 +9,7 @@ import cv2,numpy as np,io,sys,json,hashlib,cairosvg
 root=Path(sys.argv[1]); art=root/'images/festive'; directory=art/'imprint-r02'; fonts=root/'editorial/fonts'
 manifest=directory/'manifest.json'; entries=json.loads(manifest.read_text()); red=(151,63,49)
 specs={
-'01':('emmanuel.png',(197,1916,754,2157),(258,2012,325),'道成肉身 神的帳幕 雅各天梯 接待耶穌 降世為人 設立人間 神人中保 聖靈內住','AND THE WORD WAS MADE FLESH, AND DWELT AMONG US.','JOHN 1:14',(255,250,233)),
+'01':('emmanuel.png',(197,1916,754,2157),(258,1904,325),'道成肉身 神的帳幕 雅各天梯 接待耶穌 降世為人 設立人間 神人中保 聖靈內住','AND THE WORD WAS MADE FLESH, AND DWELT AMONG US.','JOHN 1:14',(255,250,233)),
 '08':('born-of-the-spirit.webp',(38,1770,684,1948),(142,1765,345),'尼哥底母 虛心討教 耶穌強調 聖靈感動 夜訪夫子 促膝長談 重生得救 不可或缺','EXCEPT A MAN BE BORN AGAIN, HE CANNOT SEE THE KINGDOM OF GOD.','JOHN 3:3',(80,59,43)),
 '02':('five-blessings.webp',(44,1920,766,2158),(145,1914,390),'同心同德 緊緊跟隨 聖靈充滿 恩上加恩 清心愛主 聖靈澆灌 聖靈果子 喜樂滿懷','AND THEY WERE ALL FILLED WITH THE HOLY GHOST.','ACTS 2:4',(250,238,215)),
 '03':('rehoboth.webp',(514,1419,781,1765),(420,1690,248),'信靠順服 荒年撒種 百倍收成 重挖古井 屢次謙讓 海闊天空 寬闊之地 賜福同在','THE LORD HATH MADE ROOM FOR US, AND WE SHALL BE FRUITFUL IN THE LAND.','GENESIS 26:22',(68,44,48)),
@@ -84,8 +84,8 @@ for id,(name,box,xy,phrases,verse,ref,ink) in specs.items():
  new=np.array(out);allowed=(alpha>0)|(foot>0);allowed[by:by+brand.height,bx:bx+brand.width]=True
  textdiff=np.any(new!=clean,axis=2);ys,xs=np.where(textdiff);assert ys.min()>=y-2 and ys.max()<fy-20 and xs.min()>=x-2 and xs.max()<w-8,(id,'text bounds',xs.min(),ys.min(),xs.max(),ys.max());allowed|=textdiff
  assert not np.any(np.any(new!=a,axis=2)&~allowed)
- buf=io.BytesIO();out.save(buf,format='PNG');data=buf.getvalue();record={'id':id,'revision':'R07','published_sha256':hashlib.sha256(data).hexdigest(),'previous_front_sha256':entry['published_sha256'],'original_art_sha256':sha(art/name),'phrases':P,'verse':verse,'reference':ref,'chinese_font':'Zhuque Fangsong','font_sources':{c:sources[c] for c in sorted(set(''.join(P)))},'english_font':'Cinzel','red_line_rgb':list(red),'brand':'canonical archived vector','unchanged_outside_reading_and_brand':True}
- entry['published_sha256']=record['published_sha256'];entry['bilingual_reading']=record;results.append((path,data,record));print('Festive reading R07',id,'OK',flush=True)
+ buf=io.BytesIO();out.save(buf,format='PNG');data=buf.getvalue();record={'id':id,'revision':'R08' if id=='01' else 'R07','published_sha256':hashlib.sha256(data).hexdigest(),'previous_front_sha256':entry['published_sha256'],'original_art_sha256':sha(art/name),'phrases':P,'verse':verse,'reference':ref,'chinese_font':'Zhuque Fangsong','font_sources':{c:sources[c] for c in sorted(set(''.join(P)))},'english_font':'Cinzel','red_line_rgb':list(red),'brand':'canonical archived vector','unchanged_outside_reading_and_brand':True}
+ entry['published_sha256']=record['published_sha256'];entry['bilingual_reading']=record;results.append((path,data,record));print('Festive reading',record['revision'],id,'OK',flush=True)
 assert len(results)==6
 for path,data,record in results:
  path.write_bytes(data);assert sha(path)==record['published_sha256']
