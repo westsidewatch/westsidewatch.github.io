@@ -13,6 +13,23 @@
     for(let i=1;i<sections.length;i++){if(sections[i]&&sections[i].getBoundingClientRect().top<=threshold)n=i;}
     if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)n=sections.length-1;
     const id=links[n].dataset.chapter;
+    // Material is independent of chapter numbering: each visible exhibition owns its surface.
+    const probe=mast.getBoundingClientRect().bottom+2;
+    const surfaces=[...document.querySelectorAll('.hsfm-frontispiece,#editorial-entry .editorial-feature,#editorial-entry .feature-directory,#festive .editorial-order,.hero,#volumes,#art,#leaves,#forms,#editions,footer')];
+    const surface=surfaces.find(el=>{const r=el.getBoundingClientRect();return r.top<=probe&&r.bottom>probe});
+    const surfaceId=surface&&(surface.id||surface.className.split(' ')[0]);
+    if(surfaceId&&mast.dataset.surface!==surfaceId){
+      const cs=getComputedStyle(surface);
+      mast.dataset.surface=surfaceId;
+      for(const property of ['backgroundColor','backgroundImage','backgroundSize','backgroundRepeat'])mast.style[property]=cs[property];
+      const dark=surface.matches('.feature-red,.editorial-order,#leaves');
+      const ink=dark?'#f3eee3':(cs.getPropertyValue('--ink').trim()||cs.color);
+      const red=dark?'#e6b3a0':(cs.getPropertyValue('--red').trim()||'#903d32');
+      mast.style.setProperty('--paper',cs.backgroundColor);
+      mast.style.setProperty('--ink',ink);mast.style.setProperty('--red',red);
+      mast.style.setProperty('--muted',ink);mast.style.setProperty('--line',dark?'#c5a899':'#a99b80');
+      mast.style.color=ink;
+    }
     if(id===current)return;
     current=id;mast.dataset.chapter=id;
     mast.style.setProperty('--thread-progress',String(n/(links.length-1)*100)+'%');
