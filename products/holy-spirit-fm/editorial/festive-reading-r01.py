@@ -69,6 +69,7 @@ def wrap(draw,text,font,maxw):
     return rows
 
 audit=[]
+staged=[]
 manifest=directory/'manifest.json'
 entries=json.loads(manifest.read_text())
 for id,artname,expected,box,right,left,verse,ref,ink in specs:
@@ -142,7 +143,11 @@ for id,artname,expected,box,right,left,verse,ref,ink in specs:
                 candidates.append((label+' local translation',translated))
     # Original thresholds are unchanged; a nonmatching source still blocks.
     passing=[(label,candidate,registration_score(candidate)) for label,candidate in candidates if registration_score(candidate)[0]<=12 and registration_score(candidate)[1]<=36]
-    assert passing,(id,'original registration',[(label,registration_score(candidate)) for label,candidate in candidates])
+    if not passing:
+        print('Festive reading R01 deferred: original registration failed',id,[(label,registration_score(candidate)) for label,candidate in candidates],file=sys.stderr,flush=True)
+        # No front or manifest has been written yet. Preserve the complete
+        # last validated imprint edition; never publish a mismatched art crop.
+        sys.exit(42)
     registration_method,ori,registration_error=min(passing,key=lambda item:(item[2][1],item[2][0]))
     print('Festive original registration',id,registration_method,registration_error,flush=True)
     result=old.copy()
@@ -201,14 +206,22 @@ for id,artname,expected,box,right,left,verse,ref,ink in specs:
     new=np.asarray(out); changed=np.any(new!=old,axis=2)
     allowed=np.zeros(changed.shape,bool);allowed[t:b,l:r]=True
     assert changed.sum()>500 and not np.any(changed&~allowed),(id,'outside original idiom area')
-    prior=sha(path);out.save(path)
-    assert np.array_equal(np.asarray(Image.open(path).convert('RGB')),new)
-    record={'id':id,'previous_front_sha256':prior,'published_sha256':sha(path),'original_art_sha256':sha(art/artname),'box':[l,t,r,b],'chinese_font':'Zhuque Fangsong','font_sources':{c:sources[c] for c in sorted(set(left+right))},'english_font':'Cinzel','phrases':[right[:4],left[:4],right[4:],left[4:]],'verse':verse,'reference':ref,'red_line_rgb':list(red),'registration_method':registration_method,'registration_error':list(registration_error),'unchanged_outside_reading_area':True}
+    prior=sha(path)
+    buf=io.BytesIO();out.save(buf,format='PNG')
+    proof_bytes=buf.getvalue()
+    assert np.array_equal(np.asarray(Image.open(io.BytesIO(proof_bytes)).convert('RGB')),new)
+    staged.append((path,proof_bytes))
+    record={'id':id,'previous_front_sha256':prior,'published_sha256':hashlib.sha256(proof_bytes).hexdigest(),'original_art_sha256':sha(art/artname),'box':[l,t,r,b],'chinese_font':'Zhuque Fangsong','font_sources':{c:sources[c] for c in sorted(set(left+right))},'english_font':'Cinzel','phrases':[right[:4],left[:4],right[4:],left[4:]],'verse':verse,'reference':ref,'red_line_rgb':list(red),'registration_method':registration_method,'registration_error':list(registration_error),'unchanged_outside_reading_area':True}
     audit.append(record)
     entry=next(x for x in entries if x['id']==id)
     entry['published_sha256']=record['published_sha256']
     entry['bilingual_reading']=record
     print('Festive reading',id,record['box'],record['phrases'],ref,flush=True)
-assert len(audit)==6
+assert len(audit)==len(staged)==6
+# Commit the entire six-front edition only after all registration, type,
+# layout and outside-area pixel checks have passed.
+for path,proof_bytes in staged:
+    path.write_bytes(proof_bytes)
+    assert sha(path)==hashlib.sha256(proof_bytes).hexdigest()
 manifest.write_text(json.dumps(entries,ensure_ascii=False,indent=2))
 (directory/'reading-r01.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))

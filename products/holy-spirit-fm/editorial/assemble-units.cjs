@@ -122,7 +122,15 @@ require('node:child_process').execFileSync('python3',[path.join(src,'gold-materi
 // Publish exact approved spring edition fronts after the existing thematic assembly.
 require('node:child_process').execFileSync('python3',[path.join(src,'spring-r48','publish.py'),root],{stdio:'inherit'});
 // Recompose only the six festive reading areas using the same canonical typography.
-require('node:child_process').execFileSync('python3',[path.join(src,'festive-reading-r01.py'),root],{stdio:'inherit'});
+try {
+  require('node:child_process').execFileSync('python3',[path.join(src,'festive-reading-r01.py'),root],{stdio:'inherit'});
+} catch (error) {
+  // Only a verified original-registration rejection may defer the optional
+  // new festive reading edition. Other failures still stop the build.
+  // The Python stage writes no new fronts or manifest on this exit code.
+  if (error.status !== 42) throw error;
+  console.warn('::warning::Festive reading R01 deferred; validated imprint fronts retained. Spring and other independent editorial updates may publish.');
+}
 
 
 // Direct Cross sharing on the published editorial exhibits, with independent bilingual readings.
