@@ -2,7 +2,7 @@
 All reading type is rendered at physical 9pt/8.22pt, never bitmap-upscaled.
 """
 from pathlib import Path
-from PIL import Image,ImageDraw,ImageFont
+from PIL import Image,ImageDraw,ImageFont,ImageFilter
 import numpy as np,math,io,json,hashlib
 DEST=Path('print-proof')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -81,7 +81,30 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
     y+=gap
     for row in refs:d.text((axis if stacked else ex,y),row,font=rf,fill=color,anchor='mt' if stacked else 'lt');y+=rh
     bounds=layer.getbbox()
-    assert bounds[0]>=safe and bounds[1]>=safe and bounds[2]<=w-safe and bounds[3]<=h-safe,(id,'reading safe zone',bounds)
+    if stacked:
+        # Register to the actual final stroke of the unchanged author closing
+        # calligraphy, using exactly the native compositor's size and placement.
+        closing=Image.open(Path(cinzel).parent.parent/'emmanuel'/'closing.png').getchannel('A')
+        cw=118;chh=round(cw*closing.height/closing.width)
+        closing=closing.resize((cw,chh),Image.Resampling.LANCZOS)
+        closing_bbox=closing.getbbox()
+        assert closing_bbox is not None
+        closing_bottom=1950-chh+closing_bbox[3]
+        shift_y=closing_bottom-bounds[3]
+        shifted=Image.new('RGBA',(w,h))
+        shifted.alpha_composite(layer,(0,shift_y))
+        layer=shifted
+        bounds=layer.getbbox()
+        assert bounds[3]==closing_bottom,(id,'closing stroke alignment',bounds,closing_bottom)
+        # Same dark halo as the existing horizontal Chinese scripture:
+        # native compositor uses RGB(19,10,6), MaxFilter(5), GaussianBlur(1.7),
+        # and 78% alpha. No rectangular backing and no artwork retouch.
+        shade=Image.new('RGBA',(w,h))
+        shade.paste((19,10,6,255),(0,0,w,h),layer.getchannel('A').filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.7)).point(lambda a:round(.78*a)))
+        shade.alpha_composite(layer)
+        layer=shade
+    painted_bounds=layer.getbbox()
+    assert painted_bounds[0]>=safe and painted_bounds[1]>=safe and painted_bounds[2]<=w-safe and painted_bounds[3]<=h-safe,(id,'reading safe zone',painted_bounds)
     allow=mask.copy() | (np.asarray(layer)[:,:,3]>0)
     out=np.asarray(Image.alpha_composite(Image.fromarray(out).convert('RGBA'),layer).convert('RGB')).copy()
     title_status='existing title not independently registered; needs review'
@@ -111,6 +134,11 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
     if stacked:
         rec['reading_layout']='vertical Chinese phrases above horizontal English verse'
         rec['reading_divider']='horizontal red rule and mustard seed'
+        rec['closing_calligraphy_bottom_px']=closing_bottom
+        rec['reading_shift_y_px']=shift_y
+        rec['reading_ink_bottom_px']=bounds[3]
+        rec['reading_painted_box']=list(painted_bounds)
+        rec['reading_halo']='same as native Chinese scripture: RGB 19,10,6; max filter 5; Gaussian 1.7; alpha 78%'
     (DEST/f'bp-1-{id}-audit.json').write_text(json.dumps(rec,ensure_ascii=False,indent=2))
     print('UNIFIED PRINT PROOF',id,rec,flush=True)
     return rec
