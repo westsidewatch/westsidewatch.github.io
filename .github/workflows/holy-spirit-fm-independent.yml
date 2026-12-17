@@ -452,13 +452,12 @@ jobs:
               echo "Canonical production verified: ten first-volume bookmarks; four independent GC-R07 E10 shares and shared unlettered artwork"
               fi
               if [ -f dist/images/leaves/lingxi-r02-manifest.json ]; then
-                for id in 008 010 024 025 033 020 034 027 035 031 001 003 018 023; do
-                  asset="images/leaves/bm$id.webp"
-                  curl --retry 3 -fsSL -H 'Cache-Control: no-cache' "$origin/$asset?commit=$(git rev-parse HEAD)" -o /tmp/lingxi-live.webp
-                  cmp "dist/$asset" /tmp/lingxi-live.webp
+                # Check the three changed images first; retain exact byte comparison
+                # and allow the same edge propagation window as the other assets.
+                for id in 001 018 035 008 010 024 025 033 020 034 027 031 003 023; do
+                  verify_live_asset "images/leaves/bm$id.webp"
                 done
-                curl --retry 3 -fsSL -H 'Cache-Control: no-cache' "$origin/images/leaves/lingxi-r02-manifest.json?commit=$(git rev-parse HEAD)" -o /tmp/lingxi-live-manifest.json
-                cmp dist/images/leaves/lingxi-r02-manifest.json /tmp/lingxi-live-manifest.json
+                verify_live_asset "images/leaves/lingxi-r02-manifest.json"
                 verify_live_asset "images/leaves/lingxi-p08-p10-manifest.json"
                 echo "All fourteen current Lingxi leaves verified live, including three P08/P10 revisions"
               fi
