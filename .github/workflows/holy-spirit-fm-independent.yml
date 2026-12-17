@@ -50,6 +50,8 @@ jobs:
           python3 products/holy-spirit-fm/editorial/en-imprints/publish.py
       - name: Activate exact approved Lingxi R02 fourteen-leaf artwork
         run: python3 products/holy-spirit-fm/editorial/lingxi-r02/publish.py
+      - name: Activate three approved Lingxi P08/P10 web derivatives
+        run: python3 products/holy-spirit-fm/editorial/lingxi-p08-p10/publish.py
       - name: Assemble shared editorial units
         if: ${{ hashFiles('products/holy-spirit-fm/editorial/assemble-units.cjs') != '' }}
         run: |
@@ -457,7 +459,8 @@ jobs:
                 done
                 curl --retry 3 -fsSL -H 'Cache-Control: no-cache' "$origin/images/leaves/lingxi-r02-manifest.json?commit=$(git rev-parse HEAD)" -o /tmp/lingxi-live-manifest.json
                 cmp dist/images/leaves/lingxi-r02-manifest.json /tmp/lingxi-live-manifest.json
-                echo "All fourteen Lingxi R02 leaves verified live, including A Perfect Match"
+                verify_live_asset "images/leaves/lingxi-p08-p10-manifest.json"
+                echo "All fourteen current Lingxi leaves verified live, including three P08/P10 revisions"
               fi
               if [ -f dist/editorial/units.json ]; then
                 curl -fsSL -H 'Cache-Control: no-cache' "$origin/editorial/units.json?commit=$(git rev-parse HEAD)" -o /tmp/editorial-units-live.json
