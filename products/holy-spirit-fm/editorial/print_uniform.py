@@ -44,14 +44,50 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
         assert bounds[0]>=safe and bounds[2]<=w-safe and bounds[1]>=1699 and bounds[3]<=1912,(id,'paper window',bounds)
         allow=mask.copy()|(np.asarray(layer)[:,:,3]>0)
         out=np.asarray(Image.alpha_composite(Image.fromarray(out).convert('RGBA'),layer).convert('RGB')).copy()
+        # R02: recolour ONLY the fixed horizontal Chinese scripture.
+        # Recover its antialiased glyph coverage against the registered,
+        # text-free original artwork. No redraw, movement or scaling.
+        art_path=Path(cinzel).parent.parent.parent/'images/festive/psalm23.webp'
+        original=np.asarray(Image.open(art_path).convert('RGB').resize((w,h),Image.Resampling.LANCZOS))
+        L,T,R,B=160,1908,560,1978
+        before=out[T:B,L:R].astype(np.float32)
+        paper=original[T:B,L:R].astype(np.float32)
+        dark=paper[:,:,1]-before[:,:,1]
+        red_pixels=(before[:,:,0]-before[:,:,1]>55)&(dark>18)
+        assert np.count_nonzero(red_pixels)>500,(id,'horizontal scripture mask empty')
+        # Red source ink is estimated from the darkest registered strokes;
+        # the destination ink is exactly the reading-area RGB.
+        threshold=np.percentile(dark[red_pixels],85)
+        source_ink=np.median(before[red_pixels&(dark>=threshold)],axis=0)
+        denominator=np.maximum(paper[:,:,1]-source_ink[1],1)
+        coverage=np.clip(dark/denominator,0,1)
+        # Confine the edit to connected scripture strokes and their immediate
+        # antialias fringe, excluding the surrounding unlettered paper.
+        import cv2
+        n,labels,stats,_=cv2.connectedComponentsWithStats(red_pixels.astype(np.uint8),8)
+        valid=np.zeros(n,bool);valid[1:]=stats[1:,cv2.CC_STAT_AREA]>=4
+        core=valid[labels]
+        support=(cv2.dilate(core.astype(np.uint8),np.ones((3,3),np.uint8))>0)&(dark>3)
+        assert 500<int(support.sum())<15000,(id,'scripture support size',int(support.sum()))
+        yy0,xx0=np.where(support)
+        assert xx0.min()>0 and xx0.max()<R-L-1 and yy0.min()>0 and yy0.max()<B-T-1,(id,'scripture box clipped')
+        # Preserve the original glyph opacity and paper texture; only swap ink.
+        target_ink=np.array(ink[:3],np.float32)
+        # Recolour the registered original strokes, retaining the exact
+        # source silhouette and original local texture at their edges.
+        updated=np.clip(np.rint(before+coverage[...,None]*(target_ink-source_ink)),0,255).astype(np.uint8)
+        out[T:B,L:R][support]=updated[support]
+        allow[T:B,L:R]|=support
+        scripture_box=[L+int(xx0.min()),T+int(yy0.min()),L+int(xx0.max())+1,T+int(yy0.max())+1]
+        print('OVERFLOWING CUP R02 scripture ink',{'box':scripture_box,'source_ink':source_ink.tolist(),'target_ink':target_ink.tolist(),'pixels':int(support.sum())},flush=True)
         assert not np.any(np.any(out!=old,axis=2)&~allow)
         DEST.mkdir(exist_ok=True)
         target=DEST/'bp-1-09-front.png'
         Image.fromarray(out).save(target,dpi=(w*25.4/50,h*25.4/150))
         Image.fromarray(out).crop((safe,1675,w-safe,2020)).save(DEST/'bp-1-09-detail.png')
-        rec=dict(id=id,revision='Overflowing-Cup-R01',canvas=[w,h],trim_mm=[50,150],chinese_px=z,chinese_pt=round(z*50/w*72/25.4,2),english_px=e,english_pt=round(e*50/w*72/25.4,2),old_chinese_px=old_z,old_english_px=old_e,reading_box=list(bounds),safe_px=safe,side_title='horizontal original calligraphy retained; English heading placement and top safety require separate review',side_title_box=None,all_other_text_safety='original top calligraphy below 5mm safety; visual approval needed',outside_edit_support_identical=True,no_backing_panel=True,front_sha256=sha(target),word_break_review=False,reading_layout='four vertical Chinese phrases on left; horizontal English verse excerpt on right',reading_divider='vertical red rule and mustard seed',phrases=selected,verse=excerpt,reference=ref,previous_full_verse=verse,reading_halo='none')
+        rec=dict(id=id,revision='Overflowing-Cup-R02',horizontal_scripture_box=scripture_box,horizontal_scripture_ink=list(ink[:3]),horizontal_scripture_position_preserved=True,canvas=[w,h],trim_mm=[50,150],chinese_px=z,chinese_pt=round(z*50/w*72/25.4,2),english_px=e,english_pt=round(e*50/w*72/25.4,2),old_chinese_px=old_z,old_english_px=old_e,reading_box=list(bounds),safe_px=safe,side_title='horizontal original calligraphy retained; English heading placement and top safety require separate review',side_title_box=None,all_other_text_safety='original top calligraphy below 5mm safety; visual approval needed',outside_edit_support_identical=True,no_backing_panel=True,front_sha256=sha(target),word_break_review=False,reading_layout='four vertical Chinese phrases on left; horizontal English verse excerpt on right',reading_divider='vertical red rule and mustard seed',phrases=selected,verse=excerpt,reference=ref,previous_full_verse=verse,reading_halo='none')
         (DEST/'bp-1-09-audit.json').write_text(json.dumps(rec,ensure_ascii=False,indent=2))
-        print('OVERFLOWING CUP R01',rec,flush=True)
+        print('OVERFLOWING CUP R02',rec,flush=True)
         return rec
     # Two blocks of four vertical phrases; verse on the right, no background.
     pitch=math.ceil(z*1.12);gap=math.ceil(z*.24)
