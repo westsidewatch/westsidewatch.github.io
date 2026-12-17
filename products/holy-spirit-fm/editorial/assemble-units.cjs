@@ -547,3 +547,29 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
  }
  console.log('B03: local Instrument Serif, scripture/art optical hierarchy, compact exhibition unfolding, accessible responsive controls.');
 }
+
+
+// S05.3-01: install the selected local website typefaces for every live HTML route.
+{
+ const fontDir=path.join(src,'reading-font');
+ for(const name of ['Raleway-Variable','InstrumentSerif-Regular','InstrumentSerif-Italic']){
+  const input=path.join(fontDir,name+'.ttf'),target=path.join(fontRoot,name+'.woff2');
+  if(!fs.existsSync(target))cp.execFileSync('python3',['-c','from fontTools.ttLib import TTFont; import sys; f=TTFont(sys.argv[1]); f.flavor="woff2"; f.save(sys.argv[2])',input,target]);
+  assert(fs.statSync(target).size>1000,name);
+ }
+ fs.copyFileSync(path.join(fontDir,'Raleway-OFL.txt'),path.join(fontRoot,'Raleway-OFL.txt'));
+ fs.copyFileSync(path.join(fontDir,'OFL.txt'),path.join(fontRoot,'InstrumentSerif-OFL.txt'));
+ out('editorial/brand-type-s05.css',read(path.join(src,'brand-type-s05.css')));
+ const link='<link rel="stylesheet" href="/editorial/brand-type-s05.css?v=S05.3-01">';
+ let count=0;
+ function apply(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+  if(entry.isDirectory()&&['images','fonts','reading-font'].includes(entry.name))continue;
+  const f=path.join(dir,entry.name);if(entry.isDirectory()){apply(f);continue}
+  if(!/\.html$/.test(entry.name))continue;
+  let html=read(f);if(!/<\/head>/i.test(html))continue;
+  html=html.replace(/<\/head>/i,link+'</head>');
+  html=html.replace(/(<header class="unit-mast"><a href="[^"]+">)聖靈FM · Holy Spirit FM(<\/a>)/,'$1<img class="unit-vi" src="/design-book/wordmark-stacked.svg?v=S05.3-01" alt="聖靈FM · Holy Spirit FM" width="79" height="32">$2');
+  fs.writeFileSync(f,html);count++;
+ }}
+ apply(root);assert(count>=26,'Bilingual font coverage');console.log('S05.3-01 brand typography applied',count,'HTML routes');
+}

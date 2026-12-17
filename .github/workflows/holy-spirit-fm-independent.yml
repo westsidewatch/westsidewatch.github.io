@@ -169,6 +169,8 @@ jobs:
             if [ "$actual" = "$(git rev-parse HEAD)" ]; then
               curl -fsSL "$origin/design-book/?commit=$(git rev-parse HEAD)" -o /tmp/design-book-live.html
               grep -q 'id="cover-jacket-mask"' /tmp/design-book-live.html
+              grep -q 'Raleway ExtraBold 800' /tmp/design-book-live.html
+              for vi in design-book/wordmark-s05-3-01.svg design-book/wordmark-stacked.svg design-book/lockup-horizontal.svg design-book/lockup-vertical.svg design-book/identity-board.svg editorial/brand-type-s05.css editorial/fonts/Raleway-Variable.woff2 editorial/fonts/InstrumentSerif-Regular.woff2; do verify_live_asset "$vi"; done
               grep -q 'cover-10.png' /tmp/design-book-live.html
               curl -fsSL "$origin/images/cover-10.png?commit=$(git rev-parse HEAD)" -o /tmp/cover-10-live.png
               printf '%s  %s\n' 'd5e2361b5e46f9d33229acae71731f6ad27f7dd2be86c012facd8999cda15486' '/tmp/cover-10-live.png' | sha256sum -c -

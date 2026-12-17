@@ -16,7 +16,7 @@
  function draw(){
   if(!ready)return;const rev=++revision,wall=purpose==='wallpaper',mode=wall?'wallpaper':value('gift-mode'),ratio=value(wall?'wall-ratio':'gift-ratio'),[w,h]=(wall?wallDims:dims)[ratio];message.hidden=wall||mode!=='blessing';currentFile=null;share.disabled=copy.disabled=true;save.setAttribute('aria-disabled','true');open.setAttribute('aria-disabled','true');save.removeAttribute('href');open.removeAttribute('href');if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}
   canvas.width=w;canvas.height=h;ctx.fillStyle='#f2eee5';ctx.fillRect(0,0,w,h);if(wall){/* Wallpaper is art only: preserve all of the published bookmark; no added lettering, border or marks. */contain(w*.06,h*.22,w*.88,h*.70)}else{ctx.strokeStyle='#c6bba5';ctx.lineWidth=2;ctx.strokeRect(34,34,w-68,h-68);
-  text('HOLY SPIRIT FM',w/2,79,25,'#903d32','center','Georgia, serif');text('聖靈FM · 靈溪山澗',w/2,119,26);
+  text('HOLY SPIRIT FM',w/2,79,25,'#903d32','center','Raleway, sans-serif');text('聖靈FM · 靈溪山澗',w/2,119,26);
   const top=180,bottom=h-195,areaH=bottom-top;
   if(mode==='art'){contain(110,top,w-220,areaH-65);text(data.title,w/2,bottom-25,44);text(data.verse,w/2,bottom+20,24)}
   else{
@@ -37,5 +37,5 @@
  copy.addEventListener('click',async()=>{const file=currentFile;if(!file)return;try{if(!navigator.clipboard?.write||typeof ClipboardItem==='undefined')throw new Error('unsupported');await navigator.clipboard.write([new ClipboardItem({'image/png':file})]);status.textContent='圖片已複製，可貼到支援圖片的訊息或郵件。'}catch(e){status.textContent='此瀏覽器未允許直接複製圖片。請使用「開啟圖片」後長按或右鍵複製，或保存圖片。'}});
  share.addEventListener('click',()=>{if(currentFile)HSShare.open({title:data.title+' · 十架贈葉',link:HSShare.publicURL(location.pathname),file:currentFile,png:currentFile,text:'抓住救恩的紅線，分享十字架的榮耀。'})});
  mount.querySelector('[data-gift-link]').addEventListener('click',async()=>{const link=HSShare.publicURL(location.pathname);try{await navigator.clipboard.writeText(link);status.textContent='書籤連結已複製。'}catch(e){const field=document.createElement('input');field.readOnly=true;field.value=link;field.setAttribute('aria-label','書籤專屬連結');status.replaceChildren(field);field.style.width='100%';field.focus();field.select()}});
- Promise.all([original.decode(),document.fonts.load('36px '+zh,data.title+data.scripture).catch(()=>[])]).then(()=>{ready=true;draw()}).catch(()=>{status.textContent='原畫載入失敗，未生成贈葉。'});
+ Promise.all([original.decode(),document.fonts.load('36px '+zh,data.title+data.scripture).catch(()=>[]),document.fonts.load('400 25px Raleway','HOLY SPIRIT FM').catch(()=>[])]).then(()=>{ready=true;draw()}).catch(()=>{status.textContent='原畫載入失敗，未生成贈葉。'});
 })();
