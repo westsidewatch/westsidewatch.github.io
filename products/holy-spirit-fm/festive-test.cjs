@@ -80,9 +80,9 @@ async function verifyScreenTitle(page,selector){
         assert.equal(await page.locator('.hsfm-air').count(),1);
         assert.equal(await page.locator('.hsfm-signal').count(),1);
         assert.equal(await page.locator('.hsfm-publication [data-e]').count(),4);
-        // R02: verify actual platform fonts, original window geometry, equal 2:1 desktop panels.
+        // B03: verify the 54:46 spread, actual reading fonts and unchanged original VI.
         const geometry=await page.locator('.hsfm-air').evaluate(el=>{const a=el.querySelector('.hsfm-reading-page').getBoundingClientRect(),b=el.querySelector('.hsfm-publication').getBoundingClientRect(),v=el.querySelector('.hsfm-signal').getBoundingClientRect();return {a:[a.width,a.height,a.top,a.right],b:[b.width,b.height,b.top,b.left],v:[v.top,v.bottom]}});
-        if(width===1440){assert(geometry.a[0]>geometry.b[0]*1.45&&geometry.a[0]<geometry.b[0]*1.55&&Math.abs(geometry.a[1]-geometry.b[1])<1&&Math.abs(geometry.a[2]-geometry.b[2])<1&&Math.abs(geometry.a[3]-geometry.b[3])<1,JSON.stringify(geometry));}
+        if(width===1440){assert(Math.abs(geometry.a[0]/(geometry.a[0]+geometry.b[0])-.54)<.005&&Math.abs(geometry.a[1]-geometry.b[1])<1&&Math.abs(geometry.a[2]-geometry.b[2])<1&&Math.abs(geometry.a[3]-geometry.b[3])<1,JSON.stringify(geometry));}
         else {assert(Math.abs(geometry.a[0]-geometry.b[0])<1&&geometry.b[2]>=geometry.a[2]+geometry.a[1]-1,JSON.stringify(geometry));}
         assert(geometry.v[0]>=geometry.a[2]-1&&geometry.v[1]<=geometry.a[2]+geometry.a[1]+1,'Scripture contained in reading page');
         assert.equal(await page.locator('.hsfm-opening h1').count(),1);
@@ -93,10 +93,10 @@ async function verifyScreenTitle(page,selector){
         assert.equal(await page.locator('.hsfm-mast-wave').getAttribute('src'),'/editorial/vi-wave.svg');
         assert.equal(await page.locator('.hsfm-mast-wordmark').getAttribute('src'),'/editorial/vi-wordmark.svg');
         assert(await page.locator('.hsfm-masthead').evaluate(async el=>{const wave=el.querySelector('.hsfm-mast-wave'),mark=el.querySelector('.hsfm-mast-wordmark');await Promise.all([wave.decode(),mark.decode()]);const a=wave.getBoundingClientRect(),b=mark.getBoundingClientRect();return wave.naturalWidth>0&&mark.naturalWidth>0&&a.right<=b.left+1&&b.width>a.width*2&&a.height>0&&b.height>0;}),'Original upright waveform subordinate to bilingual masthead');
-        for(const [selector,family] of [['.hsfm-signal h2','Zhuque Fangsong'],['.hsfm-verse p[lang=zh-Hant]','Zhuque Fangsong'],['.hsfm-verse p[lang=en]','Cinzel'],['.hsfm-ed-copy h2','Zhuque Fangsong'],['.hsfm-theme','Zhuque Fangsong'],['.hsfm-theme-en','Cinzel']]){
+        for(const [selector,family] of [['.hsfm-signal h2','Zhuque Fangsong'],['.hsfm-verse p[lang=zh-Hant]','Zhuque Fangsong'],['.hsfm-verse p[lang=en]','Instrument Serif'],['.hsfm-ed-copy h2','Zhuque Fangsong'],['.hsfm-theme','Zhuque Fangsong'],['.hsfm-theme-en','Cinzel']]){
           const loc=page.locator(selector);await loc.evaluate(async(e,f)=>{await document.fonts.load('400 16px "'+f+'"',e.textContent);await document.fonts.ready},family);
           const session=await page.context().newCDPSession(page);
-          try{await session.send('DOM.enable');await session.send('CSS.enable');const {root}=await session.send('DOM.getDocument');const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector});const {fonts}=await session.send('CSS.getPlatformFontsForNode',{nodeId});assert(fonts.some(f=>f.isCustomFont&&(family==='Cinzel'?/cinzel/i:/zhuque|朱雀/i).test(f.familyName+' '+f.postScriptName)),selector+' '+JSON.stringify(fonts));}finally{await session.detach()}
+          try{await session.send('DOM.enable');await session.send('CSS.enable');const {root}=await session.send('DOM.getDocument');const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector});const {fonts}=await session.send('CSS.getPlatformFontsForNode',{nodeId});assert(fonts.some(f=>f.isCustomFont&&(family==='Cinzel'?/cinzel/i:family==='Instrument Serif'?/instrument\s*serif/i:/zhuque|朱雀/i).test(f.familyName+' '+f.postScriptName)),selector+' '+JSON.stringify(fonts));}finally{await session.detach()}
         }
         await page.locator('[data-pause="edition"]').click();
         for(const [i,theme] of ['不可少的只有一件','神奇妙的安排和預備','可安息的水邊','萬有本於他'].entries()){
