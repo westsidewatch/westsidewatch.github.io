@@ -126,69 +126,103 @@ audit=dict(id='02',revision='Pentecost-print-R04',canvas=[w,h],trim_mm=[50,150],
 (p/'index.html').write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>五福臨門｜R04</title><style>body{margin:24px;background:#eee9df;color:#302a23;font:16px system-ui}img{width:min(100%,682px);height:auto}a{color:#903d32}</style><h1>五福臨門 · PENTECOST</h1><p>50 × 150 mm · 5 mm安全線 · R04獨立校樣</p><p><a href="bp-1-02-heading.png">題名放大</a> · <a href="bp-1-02-detail.png">文字區放大</a> · <a href="bp-1-02-audit.json">驗收</a></p><a href="bp-1-02-front.png"><img src="bp-1-02-front.png"></a></html>')
 print(json.dumps(audit,ensure_ascii=False),flush=True)
 
-# Six-leaf footer comparison at identical physical scale; never alter other approved fronts.
-# Use exact pinned approved proof images; BP-1-03 is the current production edition, not yet print-revised.
-sources6={
- '01':('https://523e633b.holy-spirit-fm.pages.dev/bp-1-01-front.png','0e2bbdfcfe66663e31513b99e400f7914fd4284e4899934e1fd6dd4541d482d3'),
- '02':(None,sha(target)),
- '03':('https://holy-spirit-fm.pages.dev/images/festive/imprint-r02/bp-1-03-front.png',None),
- '07':('https://b040eb53.holy-spirit-fm.pages.dev/bp-1-07-front.png','8c7e760fb6dfe9f9abe4a9cf2c904dd7b8d9edc0b2ecd30bbe98c016aa45f23d'),
- '08':('https://523e633b.holy-spirit-fm.pages.dev/bp-1-08-front.png','06a23fe7fd495958a3a5e5618c987f321c80e90612e1153419164ec858db0acd'),
- '09':('https://de742c74.holy-spirit-fm.pages.dev/bp-1-09-front.png','faf561833de1bee05ef39ad543d04124703d9d175903874b90b5b98fc140a4ae')
+
+# Five-leaf footer master: use Emmanuel native type geometry; BP-1-09 is untouched.
+from tempfile import TemporaryDirectory
+from PIL import ImageFilter
+master_h=2172;master_w=724;master_font=46;master_y=2034;master_pitch=54
+master_brand_bottom_mm=5.625
+items={
+ '01':('https://523e633b.holy-spirit-fm.pages.dev/bp-1-01-front.png','0e2bbdfcfe66663e31513b99e400f7914fd4284e4899934e1fd6dd4541d482d3',None,None,None,None),
+ '02':(None,sha(target),'five-blessings.webp','他們就都被聖靈充滿',(250,238,215,255),[200,2190,605,2320]),
+ '03':('https://holy-spirit-fm.pages.dev/images/festive/imprint-r02/bp-1-03-front.png','4de84e4d22e4bc534b03347de3c5b8d5e37c7c52de01a5acc6f1e6e79b46174f','rehoboth.webp','我們必在這地昌盛',(245,232,203,255),[125,2200,690,2345]),
+ '07':('https://b040eb53.holy-spirit-fm.pages.dev/bp-1-07-front.png','8c7e760fb6dfe9f9abe4a9cf2c904dd7b8d9edc0b2ecd30bbe98c016aa45f23d','ascension.webp','藉著我們的主耶穌基督得勝',(255,255,255,255),[105,1870,575,1985]),
+ '08':('https://523e633b.holy-spirit-fm.pages.dev/bp-1-08-front.png','06a23fe7fd495958a3a5e5618c987f321c80e90612e1153419164ec858db0acd','born-of-the-spirit.webp','人若不重生，就不能見神的國',(80,59,43,255),[100,2038,625,2140]),
+ '09':('https://de742c74.holy-spirit-fm.pages.dev/bp-1-09-front.png','faf561833de1bee05ef39ad543d04124703d9d175903874b90b5b98fc140a4ae',None,None,None,None)
 }
-try:
-    from tempfile import TemporaryDirectory
-    with TemporaryDirectory() as tmp:
-        ww,hh=400,1200; strip=240; gutter=14; margin=30
-        sheet=Image.new('RGB',(6*ww+5*gutter+2*margin,hh+110),(245,242,235))
-        detail=Image.new('RGB',(6*ww+5*gutter+2*margin,strip+110),(245,242,235))
-        ds=ImageDraw.Draw(sheet);dd=ImageDraw.Draw(detail)
-        font=ImageFont.truetype(str(cinzel),18);small=ImageFont.truetype(str(cinzel),14)
-        comparison=[]
-        for i,(id,(url,expected)) in enumerate(sources6.items()):
-            fp=target if url is None else Path(tmp)/f'{id}.png'
-            if url:subprocess.run(['curl','-fL','--retry','2','--max-time','30',url,'-o',str(fp)],check=True)
-            if expected:assert sha(fp)==expected,(id,'source checksum')
-            im=Image.open(fp).convert('RGB');native_w,native_h=im.size
-            normalized=im.resize((800,2400),Image.Resampling.LANCZOS)
-            gray=np.asarray(normalized.convert('L'),dtype=np.float32)[2150:2400,100:700]
-            high=gray-cv2.GaussianBlur(gray,(0,0),2)
-            base=Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(),output_width=500))).convert('RGBA').getchannel('A');base=base.crop(base.getbbox())
-            best=(-1,None)
-            for tw in range(200,337,4):
-                for th in range(11,28):
-                    a=np.asarray(base.resize((tw,th),Image.Resampling.LANCZOS),dtype=np.float32)
-                    a=a-cv2.GaussianBlur(a,(0,0),2)
-                    result=cv2.matchTemplate(high,a,cv2.TM_CCOEFF_NORMED)
-                    mn,mx,ml,xl=cv2.minMaxLoc(result)
-                    score,loc=(mx,xl) if mx>=-mn else (-mn,ml)
-                    # Prefer centered candidates; the canonical mark is horizontally centered.
-                    if abs(loc[0]+100+tw/2-400)>18:continue
-                    if score>best[0]:best=(score,(loc[0]+100,loc[1]+2150,tw,th))
-            score,box=best
-            known=None
-            if id=='02':known=(h-brand_box[3])*150/h
-            if id=='07':known=(2048-1976)*150/2048
-            measurement=known if known is not None else ((2400-box[1]-box[3])*150/2400 if box and score>=.50 else None)
-            x=margin+i*(ww+gutter);y=46
-            sm=normalized.resize((ww,hh),Image.Resampling.LANCZOS)
-            sheet.paste(sm,(x,y));detail.paste(sm.crop((0,hh-strip,ww,hh)),(x,y))
-            label=f'BP-1-{id}'+('  R04' if id in ('02','07') else '')
-            for dr in (ds,dd):dr.text((x+ww/2,18),label,font=font,fill=(48,42,35),anchor='mt')
-            # Put ruler marks in gutters, not over the artwork.
-            for dr,yy in ((ds,y+hh-round(hh*5.3/150)),(dd,y+strip-round(hh*5.3/150))):
-                dr.line((x-7,yy,x,yy),fill=(155,52,38),width=2)
-                dr.line((x+ww,yy,x+ww+7,yy),fill=(155,52,38),width=2)
-            caption=('bottom %.2f mm'%measurement) if measurement is not None else 'manual verification'
-            ds.text((x+ww/2,y+hh+13),caption,font=small,fill=(48,42,35),anchor='mt')
-            dd.text((x+ww/2,y+strip+13),caption,font=small,fill=(48,42,35),anchor='mt')
-            comparison.append(dict(id=id,source=url or 'R04 local proof',source_sha256=sha(fp),native_size=[native_w,native_h],bottom_mm=measurement,match_score=round(score,4),template_box=box,measurement_basis='native layer bounds' if known is not None else 'template estimate; verify visually',changed=(id=='02')))
-        sheet.save(p/'six-fronts-footer-alignment.png')
-        detail.save(p/'six-footer-alignment-detail.png')
-        (p/'six-footer-alignment.json').write_text(json.dumps(comparison,ensure_ascii=False,indent=2))
-        print('SIX FOOTER COMPARISON',json.dumps(comparison,ensure_ascii=False),flush=True)
-        html=(p/'index.html').read_text()
-        (p/'index.html').write_text(html.replace('</html>','<p><a href="six-fronts-footer-alignment.png">六張全幅並列</a> · <a href="six-footer-alignment-detail.png">六張落款比較</a> · <a href="six-footer-alignment.json">落款測量</a></p></html>'))
-except Exception as exc:
-    print('SIX FOOTER COMPARISON INCOMPLETE',repr(exc),flush=True)
-    (p/'six-footer-alignment-error.txt').write_text(str(exc))
+needed5=set(''.join(v[3] or '' for v in items.values()))-set(glyph)
+for fontpath in sorted(Path(sys.argv[1]).glob('*.woff2')):
+    if not needed5:break
+    with TTFont(fontpath,lazy=True) as ft:
+        found={c for c in needed5 if ord(c) in (ft.getBestCmap() or {})}
+        if found:
+            assert 'zhuque' in ' '.join(ft['name'].getDebugName(k) or '' for k in (1,4,6,16)).lower() or '朱雀' in ' '.join(ft['name'].getDebugName(k) or '' for k in (1,4,6,16))
+            ft.flavor=None;buf=io.BytesIO();ft.save(buf)
+            for c in found:glyph[c]=buf.getvalue()
+            needed5-=found
+assert not needed5,needed5
+ww,hh=400,1200;strip=240;gutter=14;margin=30
+sheet=Image.new('RGB',(6*ww+5*gutter+2*margin,hh+100),(245,242,235))
+detail=Image.new('RGB',(6*ww+5*gutter+2*margin,strip+100),(245,242,235))
+ds=ImageDraw.Draw(sheet);ddraw=ImageDraw.Draw(detail);labfont=ImageFont.truetype(str(cinzel),18)
+records=[]
+with TemporaryDirectory() as tmp:
+    for i,(id,(url,expected,artname,versezh,color,box)) in enumerate(items.items()):
+        fp=target if url is None else Path(tmp)/f'{id}.png'
+        if url:subprocess.run(['curl','-fL','--retry','3','--max-time','40',url,'-o',str(fp)],check=True)
+        assert sha(fp)==expected,(id,'pinned source hash')
+        img=Image.open(fp).convert('RGB');W,H=img.size
+        source=np.array(img);new=source.copy()
+        if artname:
+            clean=np.array(Image.open(root/'images/festive'/artname).convert('RGB').resize((W,H),Image.Resampling.LANCZOS))
+            L,T,R,B=box
+            diff=np.max(np.abs(source[T:B,L:R].astype(np.int16)-clean[T:B,L:R].astype(np.int16)),axis=2)
+            assert np.median(diff)<12,(id,'registered footer source',float(np.median(diff)))
+            # Restore actual old text support from registered clean artwork; no new texture or inpainting.
+            if id in ('02','07'):
+                support=diff>0
+            else:
+                count,labels,stats,_=cv2.connectedComponentsWithStats((diff>13).astype(np.uint8),8)
+                keep=np.zeros(count,bool);keep[1:]=stats[1:,cv2.CC_STAT_AREA]>=4
+                support=cv2.dilate(keep[labels].astype(np.uint8),np.ones((7,7),np.uint8))>0
+            assert support.sum()>300,(id,'old lettering support empty')
+            new[T:B,L:R][support]=clean[T:B,L:R][support]
+            allowed=np.zeros((H,W),bool);allowed[T:B,L:R]=support
+            # Identical physical type size and native mm anchor to Emmanuel. Fit long lines by letter spacing only.
+            fs=round(master_font*W/master_w);cy=round(master_y*H/master_h)
+            fontmap=[ImageFont.truetype(io.BytesIO(glyph[c]),fs) for c in versezh]
+            max_pitch=(W*.8-fs-4)/max(1,len(versezh)-1)
+            pitch5=min(master_pitch*W/master_w,max_pitch)
+            overlay=Image.new('RGBA',(W,H));od=ImageDraw.Draw(overlay)
+            for j,(ch,face) in enumerate(zip(versezh,fontmap)):
+                od.text((W/2+(j-(len(versezh)-1)/2)*pitch5,cy),ch,font=face,fill=color,anchor='mm')
+            cb=overlay.getbbox()
+            # Center the actual visible ink (not merely character cells).
+            shift=round(W/2-(cb[0]+cb[2])/2)
+            if shift:
+                centered=Image.new('RGBA',(W,H));centered.alpha_composite(overlay,(shift,0));overlay=centered;cb=overlay.getbbox()
+            brand5=Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(),output_width=round(275*W/master_w)))).convert('RGBA').getchannel('A')
+            brand5=brand5.crop(brand5.getbbox())
+            # Use common physical mark dimensions and bottom edge.
+            brand5.thumbnail((round(275*W/master_w),round(18*H/master_h)),Image.Resampling.LANCZOS)
+            bx5=(W-brand5.width)//2;by5=H-round(H*master_brand_bottom_mm/150)-brand5.height
+            mark=Image.new('RGBA',(W,H));mark.paste(color,(bx5,by5,bx5+brand5.width,by5+brand5.height),brand5)
+            mb=mark.getbbox()
+            assert cb[0]>=math.ceil(W*.1) and cb[2]<=W-math.ceil(W*.1) and cb[3]<mb[1],(id,'text clearance',cb,mb)
+            assert mb[3]<=H-math.ceil(H/30)
+            overlay.alpha_composite(mark)
+            allowed|=np.asarray(overlay)[:,:,3]>0
+            new=np.array(Image.alpha_composite(Image.fromarray(new).convert('RGBA'),overlay).convert('RGB'))
+            assert not np.any(np.any(new!=source,axis=2)&~allowed),(id,'outside footer support')
+            out=p/f'bp-1-{id}-footer-master.png'
+            Image.fromarray(new).save(out,dpi=(W*25.4/50,H*25.4/150))
+            Image.fromarray(new).crop((0,round(H*.84),W,H)).save(p/f'bp-1-{id}-footer-master-detail.png')
+            rec=dict(id=id,revision='Emmanuel-footer-master-R01',source_sha256=expected,output_sha256=sha(out),chinese_text=versezh,font='Zhuque Fangsong',font_px=fs,font_pt=fs*50*72/(W*25.4),anchor_y_mm=cy*150/H,scripture_box=cb,brand_box=mb,brand_bottom_mm=(H-mb[3])*150/H,letter_pitch_px=pitch5,changed_only_footer=True,source_restored=True)
+        else:
+            out=p/f'bp-1-{id}-footer-master.png'
+            out.write_bytes(fp.read_bytes())
+            assert sha(out)==expected
+            rec=dict(id=id,revision='unchanged',source_sha256=expected,output_sha256=sha(out),reason='Emmanuel reference' if id=='01' else 'explicitly exempt Overflowing Cup')
+        records.append(rec)
+        sm=Image.fromarray(new).resize((ww,hh),Image.Resampling.LANCZOS)
+        x=margin+i*(ww+gutter);y=46
+        sheet.paste(sm,(x,y));detail.paste(sm.crop((0,hh-strip,ww,hh)),(x,y))
+        for dr in (ds,ddraw):
+            dr.text((x+ww/2,18),f'BP-1-{id}'+('  MASTER' if id=='01' else '  UNCHANGED' if id=='09' else ''),font=labfont,fill=(48,42,35),anchor='mt')
+        if id!='09':
+            for dr,off in ((ds,0),(ddraw,hh-strip)):
+                for yy in (y+round(hh*master_y/master_h)-off,y+hh-round(hh*master_brand_bottom_mm/150)-off):
+                    dr.line((x-7,yy,x,yy),fill=(155,52,38),width=2);dr.line((x+ww,yy,x+ww+7,yy),fill=(155,52,38),width=2)
+sheet.save(p/'five-aligned-six-fronts.png');detail.save(p/'five-aligned-footer-detail.png')
+(p/'five-aligned-footer-audit.json').write_text(json.dumps(records,ensure_ascii=False,indent=2))
+print('EMMANUEL FOOTER MASTER',json.dumps(records,ensure_ascii=False),flush=True)
