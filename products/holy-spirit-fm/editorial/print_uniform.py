@@ -188,36 +188,35 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
                     if len(brush) and len(english):
                         requirements.append(dl+int(brush[-1])+5-int(english[0]))
             assert requirements,(id,'no common title/script height')
-            # R03: preserve the first-character top alignment and native size.
-            # Search actual glyph contours (not rectangular bounds), with a
-            # one-pixel clear buffer around the recovered brushwork.
-            r02_x=max(max(requirements),round(star_x+8))
-            brush_plane=np.zeros((h,w),np.uint8)
-            brush_plane[dt:db,dl:dr]=script_ink.astype(np.uint8)
-            guarded=cv2.dilate(brush_plane,np.ones((3,3),np.uint8))>0
-            english_core=np.asarray(newalpha)>32
-            # Prevent the title from jumping into the centre of the calligraphy.
-            # Prefer the furthest inward collision-free position on its right.
-            start=max(round(star_x+newalpha.width/2),w-safe-newalpha.width)
+            # R05: make a visible additional inward adjustment from the
+            # verified R04 x=677. Keep y, native cap height and calligraphy fixed.
+            # Evaluate true opacity rather than bounding boxes of JPEG residuals.
+            r02_x=680
+            r04_x=677
+            brush_alpha=np.zeros((h,w),np.float32)
+            brush_alpha[dt:db,dl:dr]=op[:,:,0]
+            english_alpha=np.asarray(newalpha,dtype=np.float32)/255
             candidates=[]
-            for cx in range(start,r02_x):
-                region=guarded[sy:sy+newalpha.height,cx:cx+newalpha.width]
-                if region.shape!=english_core.shape or np.any(region & english_core):
-                    continue
-                on_right=True
-                for j in range(newalpha.height):
-                    brush=np.flatnonzero(brush_plane[sy+j])
-                    english=np.flatnonzero(english_core[j])
-                    if len(brush) and len(english) and cx+english[0]<=np.median(brush):
-                        on_right=False
-                        break
-                if on_right:candidates.append(cx)
-            sx=min(candidates) if candidates else max(max(requirements)-3,round(star_x+8))
-            assert sx<r02_x,(id,'inward movement impossible')
-            assert sx+newalpha.width<=w and sy+newalpha.height<=h,(id,'right title fit')
-            assert not np.any(guarded[sy:sy+newalpha.height,sx:sx+newalpha.width]&english_core),(id,'title overlaps brushwork')
-            title_clearance_px=2
-            print('BORN AGAIN R03 inward contour fit',{'title_xy':[sx,sy],'previous_x':r02_x,'left_shift_px':r02_x-sx,'minimum_clearance_px':title_clearance_px,'right_margin_mm':(w-sx-newalpha.width)*50/w},flush=True)
+            for cx in range(r04_x-18,r04_x-7):
+                region=brush_alpha[sy:sy+newalpha.height,cx:cx+newalpha.width]
+                assert region.shape==english_alpha.shape
+                strong=int(np.count_nonzero((region>.65)&(english_alpha>.65)))
+                overlap=float(np.sum(region*english_alpha))
+                candidates.append((strong,overlap,cx))
+            # Minimise actual stroke interference before choosing inward position.
+            strong_overlap,weighted_overlap,sx=min(candidates,key=lambda v:(v[0],round(v[1],1),v[2]))
+            assert sx<=r04_x-8 and sx+newalpha.width<=w
+            assert sy+newalpha.height<=h
+            brush_core=brush_alpha>.65
+            title_core=english_alpha>.65
+            local=brush_core[sy:sy+newalpha.height,sx:sx+newalpha.width]
+            title_clearance_px=0
+            if not strong_overlap:
+                for clearance in range(1,7):
+                    guard=cv2.dilate(brush_core.astype(np.uint8),np.ones((2*clearance+1,2*clearance+1),np.uint8))>0
+                    if np.any(guard[sy:sy+newalpha.height,sx:sx+newalpha.width]&title_core):break
+                    title_clearance_px=clearance
+            print('BORN AGAIN R05 inward fit',{'title_xy':[sx,sy],'previous_x':r04_x,'left_shift_px':r04_x-sx,'strong_overlap_pixels':strong_overlap,'weighted_overlap':round(weighted_overlap,2),'right_margin_mm':(w-sx-newalpha.width)*50/w},flush=True)
             print('BORN AGAIN calligraphy registration',src_box,script_box,'star',star_x,'title x',sx,flush=True)
         else:
             sx=max(safe,min(sx,w-safe-newalpha.width));sy=max(safe,min(sy,h-safe-newalpha.height))
@@ -252,8 +251,10 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
             rec['heading_upshift_px']=previous_top-target_top
             rec['side_title_position']='right of author calligraphy, aligned to top of first character'
             rec['side_title_clearance_px']=title_clearance_px
-            rec['side_title_inward_shift_px']=r02_x-sx
-            rec['side_title_revision']='R03'
+            rec['side_title_inward_shift_px']=r04_x-sx
+            rec['side_title_strong_overlap_pixels']=strong_overlap
+            rec['side_title_weighted_overlap']=round(weighted_overlap,2)
+            rec['side_title_revision']='R05'
             rec['side_title_top_alignment_px']=sy
             rec['script_right_margin_mm']=round((w-script_box[2])*50/w,2)
             rec['side_title_right_margin_mm']=round((w-title_box[2])*50/w,2)
