@@ -1,0 +1,116 @@
+"""BP-1-02 only: native typography over registered canonical artwork."""
+from pathlib import Path
+from PIL import Image,ImageDraw,ImageFont
+from fontTools.ttLib import TTFont
+import numpy as np,cv2,io,math,json,hashlib,sys,cairosvg,subprocess
+from print_uniform import side_mask
+root=Path('products/holy-spirit-fm');src=root/'images/festive/bp-1-02-front.jpg';art=root/'images/festive/five-blessings.webp'
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+assert subprocess.check_output(['git','hash-object',str(src)],text=True).strip()=='412e00fc4a906595c86ffc7c020700238fb8dbd6'
+assert sha(art)=='6265227f693636ff99b9e2cfb12db2e9f4a2346ef999d81bbe26ce6fc36b9319'
+old=np.array(Image.open(src).convert('RGB'));h,w=old.shape[:2]
+original=np.array(Image.open(art).convert('RGB').resize((w,h),Image.Resampling.LANCZOS))
+delta=np.max(np.abs(old.astype(np.int16)-original.astype(np.int16)),axis=2)
+assert np.median(delta)<=10,('registration',float(np.median(delta)))
+safe=math.ceil(w*.1); safe_y=math.ceil(h/30)
+# Extract artist's existing inlaid calligraphy, not a newly drawn typeface.
+l,t,r,b=[round(v) for v in (.72*w,.13*h,.93*w,.375*h)]
+patch=old[t:b,l:r];paper=original[t:b,l:r];dd=delta[t:b,l:r]
+cand=(dd>32).astype(np.uint8)
+n,lab,stats,_=cv2.connectedComponentsWithStats(cand,8)
+valid=np.zeros(n,bool);valid[1:]=stats[1:,cv2.CC_STAT_AREA]>=18
+core=valid[lab];support=cv2.dilate(core.astype(np.uint8),np.ones((3,3),np.uint8))>0
+# Preserve original multicolour stroke pixels; soften only the existing edge.
+alpha=np.clip((dd.astype(float)-10)/40,0,1)*support
+yy,xx=np.where(alpha>.03);assert len(xx)>3000
+ll,tt,rr,bb=xx.min(),yy.min(),xx.max()+1,yy.max()+1
+script=Image.fromarray(patch[tt:bb,ll:rr]).convert('RGBA')
+script.putalpha(Image.fromarray(np.rint(alpha[tt:bb,ll:rr]*255).astype(np.uint8)))
+sx=min(l+int(ll),w-safe-5-script.width);sy=t+int(tt)
+layer=Image.new('RGBA',(w,h));layer.alpha_composite(script,(sx,sy))
+script_box=layer.getbbox();assert script_box[0]>=safe and script_box[2]<=w-safe
+phrases=['同心同德','聖靈澆灌','聖靈充滿','聖靈果子']
+zh='他們就都被聖靈充滿';zhref='使徒行傳 2:4'
+verse='AND THEY WERE ALL FILLED WITH THE HOLY GHOST.';ref='ACTS 2:4'
+needed=set(''.join(phrases)+zh+zhref);glyph={};sources={}
+for p in sorted(Path(sys.argv[1]).glob('*.woff2')):
+    with TTFont(p,lazy=True) as f:
+        found={c for c in needed if ord(c) in (f.getBestCmap() or {})}
+        if found:
+            name=' '.join(f['name'].getDebugName(k) or '' for k in (1,4,6,16))
+            assert 'zhuque' in name.lower() or '朱雀' in name
+            f.flavor=None;buf=io.BytesIO();f.save(buf)
+            for c in found:glyph[c]=buf.getvalue();sources[c]=sha(p)
+            needed-=found
+    if not needed:break
+assert not needed,needed
+cinzel=Path(sys.argv[2]);assert 'cinzel' in TTFont(cinzel)['name'].getDebugName(1).lower()
+def px(pt):return math.ceil(w*25.4*pt/(50*72))
+z=px(9);e=px(8.22);rs=px(6.5);ef=ImageFont.truetype(str(cinzel),e);rf=ImageFont.truetype(str(cinzel),rs)
+ink=(250,238,215,255);red=(151,63,49,255)
+heading=side_mask('PENTECOST',cinzel,round(w*.035))
+tx=script_box[0]-heading.width-15;ty=script_box[1]+round(h*.035)
+title=Image.new('RGBA',(w,h));title.paste(ink,(tx,ty,tx+heading.width,ty+heading.height),heading)
+title_box=title.getbbox();assert title_box[2]<script_box[0]
+layer.alpha_composite(title)
+# Same visible-ink top alignment as the approved Triumphal R03.
+reading=Image.new('RGBA',(w,h));d=ImageDraw.Draw(reading)
+pitch=math.ceil(z*1.13);left=safe+7;sep=left+4*pitch+11;right=w-safe-7;ex=sep+14;ew=right-ex;axis=(ex+right)/2
+def wrap(s,f):
+    rows=[];line=''
+    for word in s.split():
+        q=(line+' '+word).strip()
+        if line and d.textlength(q,font=f)>ew:rows.append(line);line=word
+        else:line=q
+    if line:rows.append(line)
+    # Prefer balanced whole-word lines instead of a final single-word orphan.
+    if len(rows)>1 and len(rows[-1].split())==1:
+        words=rows[-2].split()
+        if len(words)>2 and d.textlength(words[-1]+' '+rows[-1],font=f)<=ew:
+            rows[-2]=' '.join(words[:-1]);rows[-1]=words[-1]+' '+rows[-1]
+    assert all(d.textlength(row,font=f)<=ew for row in rows)
+    return rows
+rows=wrap(verse,ef);refs=wrap(ref,rf);lh=math.ceil(e*1.13);rh=math.ceil(rs*1.12)
+eh=len(rows)*lh+8+len(refs)*rh;height=max(4*pitch,eh);top=round(h*.898)-height
+for j,p in enumerate(phrases):
+    col=Image.new('RGBA',(w,h));cd=ImageDraw.Draw(col)
+    for k,c in enumerate(p):
+        f=ImageFont.truetype(io.BytesIO(glyph[c]),z)
+        cd.text((left+(3-j+.5)*pitch,top+(k+.5)*pitch),c,font=f,fill=ink,anchor='mm')
+    bb=col.getbbox();reading.alpha_composite(col.crop(bb),(bb[0],top+3))
+mid=top+height//2;d.line((sep,top+3,sep,top+height-3),fill=red,width=4)
+d.polygon([(sep-7,mid),(sep,mid-7),(sep+7,mid),(sep,mid+7)],fill=red)
+en=Image.new('RGBA',(w,h));ed=ImageDraw.Draw(en);yy=top
+for row in rows:ed.text((axis,yy),row,font=ef,fill=ink,anchor='mt');yy+=lh
+yy+=8
+for row in refs:ed.text((axis,yy),row,font=rf,fill=ink,anchor='mt');yy+=rh
+bb=en.getbbox();reading.alpha_composite(en.crop(bb),(bb[0],top+3))
+reading_box=reading.getbbox();layer.alpha_composite(reading)
+def chinese_line(value,size,y):
+    fs=[ImageFont.truetype(io.BytesIO(glyph[c]),size) for c in value];widths=[f.getlength(c) for f,c in zip(fs,value)]
+    x=(w-sum(widths))/2;a=Image.new('RGBA',(w,h));dr=ImageDraw.Draw(a)
+    for c,f,step in zip(value,fs,widths):
+        dr.text((x+step/2,y),c,font=f,fill=ink,anchor='mm');x+=step
+    layer.alpha_composite(a);return a.getbbox()
+zh_box=chinese_line(zh,px(7.2),round(h*.917))
+ref_box=chinese_line(zhref,px(6.5),round(h*.934))
+svg=(root/'editorial/en-imprints/brand.svg').read_text()
+brand=Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(),output_width=round(w*.38)))).convert('RGBA').getchannel('A')
+brand=brand.crop(brand.getbbox())
+if brand.height>round(w*.027):brand=brand.resize((round(brand.width*round(w*.027)/brand.height),round(w*.027)),Image.Resampling.LANCZOS)
+bx=(w-brand.width)//2;by=h-safe_y-brand.height-4
+bl=Image.new('RGBA',(w,h));bl.paste(ink,(bx,by,bx+brand.width,by+brand.height),brand)
+brand_box=bl.getbbox();layer.alpha_composite(bl)
+assert reading_box[3]+7<zh_box[1] and zh_box[3]<ref_box[1] and ref_box[3]<brand_box[1],(reading_box,zh_box,ref_box,brand_box)
+for name,bb in [('script',script_box),('title',title_box),('reading',reading_box),('zh',zh_box),('ref',ref_box),('brand',brand_box)]:
+    assert bb[0]>=safe and bb[2]<=w-safe and bb[1]>=safe_y and bb[3]<=h-safe_y,(name,bb,safe,safe_y)
+final=np.array(Image.alpha_composite(Image.fromarray(original).convert('RGBA'),layer).convert('RGB'))
+assert not np.any(np.any(final!=original,axis=2)&(np.asarray(layer)[:,:,3]==0))
+p=Path('pentecost-proof');p.mkdir(exist_ok=True)
+target=p/'bp-1-02-front.png';Image.fromarray(final).save(target,dpi=(w*25.4/50,h*25.4/150))
+Image.fromarray(final).crop((0,round(h*.76),w,h)).save(p/'bp-1-02-detail.png')
+Image.fromarray(final).crop((max(0,title_box[0]-30),script_box[1]-30,w,script_box[3]+30)).save(p/'bp-1-02-heading.png')
+audit=dict(id='02',revision='Pentecost-print-R01',canvas=[w,h],trim_mm=[50,150],safe_px=[safe,safe_y],chinese_pt=round(z*50*72/(w*25.4),2),english_pt=round(e*50*72/(w*25.4),2),source_sha256=sha(src),art_sha256=sha(art),front_sha256=sha(target),script_box=script_box,title_box=title_box,reading_box=reading_box,chinese_scripture_box=zh_box,reference_box=ref_box,brand_box=brand_box,all_text_bounds_inside_5mm=True,original_art_unchanged_outside_lettering=True,original_calligraphy_extraction='registered source pixel mask; visual review required',reading_top_alignment=True,phrases=phrases,verse=verse,reference=ref,lines=rows,font_sources=sources,cinzel_sha256=sha(cinzel),visual_approval='pending')
+(p/'bp-1-02-audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
+(p/'index.html').write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>五福臨門｜R01</title><style>body{margin:24px;background:#eee9df;color:#302a23;font:16px system-ui}img{width:min(100%,682px);height:auto}a{color:#903d32}</style><h1>五福臨門 · PENTECOST</h1><p>50 × 150 mm · 5 mm安全線 · R01獨立校樣</p><p><a href="bp-1-02-heading.png">題名放大</a> · <a href="bp-1-02-detail.png">文字區放大</a> · <a href="bp-1-02-audit.json">驗收</a></p><a href="bp-1-02-front.png"><img src="bp-1-02-front.png"></a></html>')
+print(json.dumps(audit,ensure_ascii=False),flush=True)
