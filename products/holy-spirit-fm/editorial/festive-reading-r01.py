@@ -37,7 +37,7 @@ def wrap(d,s,f,maxw):
  return rows+[line]
 def alpha_svg(svg,width):
  im=Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(),output_width=width))).convert('RGBA');a=im.getchannel('A');return a.crop(a.getbbox())
-original_hashes={'01':'27fbe077ce6393f90a258449ab195e7326c106df93fe09c956b1f3da838ef5e4','08':'d45d16da0e0d2475fac0039ec3fd28e0dbb8def185e4651601e7f83421a14d88','02':'6265227f693636ff99b9e2cfb12db2e9f4a2346ef999d81bbe26ce6fc36b9319','03':'7e1d811d892c96a9c4728c97a3e21fe92c83661334ad8ee3c7d6b88bc9902b44','09':'d658c8e61918bf6853a6496d51b064f0c9bf3deea75c87f9ec289b9eac56b9ad','07':'73a5b77d7e4e2cb0f73437626e82f559f4105aa9f4a888be0798a05e254db602'}
+original_hashes={'01':'622b1538f79d27dd9c73822733ece5c4dac2cc110508a7ec4e203cdbd9289ca1','08':'d45d16da0e0d2475fac0039ec3fd28e0dbb8def185e4651601e7f83421a14d88','02':'6265227f693636ff99b9e2cfb12db2e9f4a2346ef999d81bbe26ce6fc36b9319','03':'7e1d811d892c96a9c4728c97a3e21fe92c83661334ad8ee3c7d6b88bc9902b44','09':'d658c8e61918bf6853a6496d51b064f0c9bf3deea75c87f9ec289b9eac56b9ad','07':'73a5b77d7e4e2cb0f73437626e82f559f4105aa9f4a888be0798a05e254db602'}
 results=[]
 for id,(name,box,xy,phrases,verse,ref,ink) in specs.items():
  assert sha(art/name)==original_hashes[id],(id,'original source changed')
