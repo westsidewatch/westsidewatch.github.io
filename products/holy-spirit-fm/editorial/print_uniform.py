@@ -11,6 +11,86 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
     old=np.asarray(old).copy();clean=np.asarray(clean)
     h,w=old.shape[:2];safe=math.ceil(w*.1)
     z=max(pt_px(w,9),math.ceil(old_z*4/3));e=max(pt_px(w,8.22),math.ceil(old_e*4/3))
+    if id in ('02','03','07'):
+        # Remaining three native print proofs. New glyphs only; existing
+        # canonical art and author lettering remain untouched outside old text.
+        selections={
+            '02':([0,5,2,6],'AND THEY WERE ALL FILLED WITH THE HOLY GHOST.','PENTECOST'),
+            '03':([0,4,6,7],'WE SHALL BE FRUITFUL IN THE LAND.','FLOURISHING GRACE'),
+            '07':([0,4,3,7],'VICTORY THROUGH OUR LORD JESUS CHRIST.','TRIUMPHAL')}
+        indices,excerpt,label=selections[id]
+        selected=[phrases[i] for i in indices]
+        out=old.copy();out[mask]=clean[mask]
+        layer=Image.new('RGBA',(w,h));d=ImageDraw.Draw(layer)
+        color=tuple(ink[:3])+(255,);red=(151,63,49,255)
+        faces={c:ImageFont.truetype(io.BytesIO(glyph[c]),z) for c in set(''.join(selected))}
+        ef=ImageFont.truetype(str(cinzel),e)
+        rf=ImageFont.truetype(str(cinzel),pt_px(w,6.5))
+        pitch=math.ceil(z*1.11)
+        xright=w-safe-5
+        if id=='03':
+            # Narrow open cloud at lower right, never extend left into pine.
+            xleft=round(w*.62);top=round(h*.605)
+            step=(xright-xleft)/4
+            axis=(xleft+xright)/2
+            assert step>=z,(id,step,z)
+            for j,phrase in enumerate(selected):
+                for k,c in enumerate(phrase):
+                    d.text((xright-(j+.5)*step,top+(k+.5)*pitch),c,font=faces[c],fill=color,anchor='mm')
+            sy=top+4*pitch+8
+            d.line((xleft+2,sy,xright-2,sy),fill=red,width=3)
+            d.polygon([(axis-6,sy),(axis,sy-6),(axis+6,sy),(axis,sy+6)],fill=red)
+            ex=xleft; ew=xright-xleft; yy=sy+13
+        else:
+            # Four vertical columns and horizontal English on the right.
+            xleft=safe+5;sep=xleft+4*pitch+8
+            top=round(h*(.793 if id=='02' else .798))
+            for j,phrase in enumerate(selected):
+                for k,c in enumerate(phrase):
+                    d.text((xleft+(3-j+.5)*pitch,top+(k+.5)*pitch),c,font=faces[c],fill=color,anchor='mm',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27,255))
+            mid=top+2*pitch
+            d.line((sep,top+3,sep,top+4*pitch-3),fill=red,width=3)
+            d.polygon([(sep-6,mid),(sep,mid-6),(sep+6,mid),(sep,mid+6)],fill=red)
+            ex=sep+12;ew=xright-ex;axis=(ex+xright)/2;yy=top
+        def wrap_words(value,font):
+            rows=[];line=''
+            for word in value.split():
+                t=(line+' '+word).strip()
+                if line and d.textlength(t,font=font)>ew:rows.append(line);line=word
+                else:line=t
+            if line:rows.append(line)
+            assert all(d.textlength(row,font=font)<=ew for row in rows),(id,rows,ew)
+            return rows
+        rows=wrap_words(excerpt,ef);refs=wrap_words(ref,rf)
+        lh=math.ceil(e*1.12);rh=math.ceil(rf.size*1.12)
+        eh=len(rows)*lh+7+len(refs)*rh
+        if id!='03':yy=top+max(0,(4*pitch-eh)//2)
+        for row in rows:
+            d.text((axis,yy),row,font=ef,fill=color,anchor='mt',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27,255));yy+=lh
+        yy+=7
+        for row in refs:d.text((axis,yy),row,font=rf,fill=color,anchor='mt');yy+=rh
+        bounds=layer.getbbox()
+        assert bounds and bounds[0]>=safe and bounds[2]<=w-safe and bounds[1]>=safe and bounds[3]<=h-safe,(id,bounds)
+        # Keep the existing lower Chinese line and the signature untouched.
+        assert bounds[3]<round(h*({'02':.925,'03':.91,'07':.933}[id])),(id,'reading crosses fixed scripture',bounds)
+        title_alpha=side_mask(label,cinzel,round(w*.036))
+        tx,ty={'02':(round(w*.685),round(h*.15)),'03':(round(w*.765),round(h*.11)),'07':(round(w*.24),round(h*.405))}[id]
+        title=Image.new('RGBA',(w,h));title.paste(color,(tx,ty,tx+title_alpha.width,ty+title_alpha.height),title_alpha)
+        tb=title.getbbox()
+        assert tb and tb[0]>=safe and tb[1]>=safe and tb[2]<=w-safe and tb[3]<=h-safe,(id,tb)
+        assert tb[3]<bounds[1],(id,'title collides with reading')
+        layer.alpha_composite(title)
+        allow=mask.copy()|(np.asarray(layer)[:,:,3]>0)
+        out=np.asarray(Image.alpha_composite(Image.fromarray(out).convert('RGBA'),layer).convert('RGB')).copy()
+        assert not np.any(np.any(out!=old,axis=2)&~allow)
+        DEST.mkdir(exist_ok=True)
+        target=DEST/f'bp-1-{id}-front.png'
+        Image.fromarray(out).save(target,dpi=(w*25.4/50,h*25.4/150))
+        Image.fromarray(out).crop((max(0,bounds[0]-15),max(0,bounds[1]-15),min(w,bounds[2]+15),min(h,bounds[3]+15))).save(DEST/f'bp-1-{id}-detail.png')
+        rec=dict(id=id,revision='remaining-three-R01',canvas=[w,h],trim_mm=[50,150],chinese_px=z,chinese_pt=round(z*50/w*72/25.4,2),english_px=e,english_pt=round(e*50/w*72/25.4,2),old_chinese_px=old_z,old_english_px=old_e,reading_box=list(bounds),safe_px=safe,side_title=label,side_title_box=list(tb),side_title_revision='R01-new-Cinzel',all_other_text_safety='legacy author calligraphy and existing footer require separate visual safety review',outside_edit_support_identical=True,no_backing_panel=True,front_sha256=sha(target),word_break_review=False,reading_layout='four vertical phrases above horizontal English excerpt' if id=='03' else 'four vertical Chinese phrases with horizontal English on right',phrases=selected,verse=excerpt,reference=ref,previous_full_verse=verse)
+        (DEST/f'bp-1-{id}-audit.json').write_text(json.dumps(rec,ensure_ascii=False,indent=2))
+        print('REMAINING THREE R01',json.dumps(rec,ensure_ascii=False),flush=True)
+        return rec
     if id=='09':
         # Overflowing Cup R01: this artwork has a narrow paper window bounded
         # by the boat, flowers, fixed Chinese scripture and fixed FM signature.
