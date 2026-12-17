@@ -11,6 +11,48 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
     old=np.asarray(old).copy();clean=np.asarray(clean)
     h,w=old.shape[:2];safe=math.ceil(w*.1)
     z=max(pt_px(w,9),math.ceil(old_z*4/3));e=max(pt_px(w,8.22),math.ceil(old_e*4/3))
+    if id=='09':
+        # Overflowing Cup R01: this artwork has a narrow paper window bounded
+        # by the boat, flowers, fixed Chinese scripture and fixed FM signature.
+        # Use the established four-phrase reading treatment, not the generic
+        # eight-phrase layout that encroaches upon the banquet illustration.
+        selected=[phrases[i] for i in (1,4,6,7)]
+        excerpt='MY CUP RUNNETH OVER.'
+        out=old.copy();out[mask]=clean[mask]
+        layer=Image.new('RGBA',(w,h));d=ImageDraw.Draw(layer)
+        color=tuple(ink[:3])+(255,);red=(151,63,49,255)
+        ef=ImageFont.truetype(str(cinzel),e)
+        rf=ImageFont.truetype(str(cinzel),pt_px(w,6.5))
+        x0,x1=125,595
+        top=1706;pitch=49;bottom=top+4*pitch
+        sep=337;axis=(sep+12+x1)/2
+        faces={c:ImageFont.truetype(io.BytesIO(glyph[c]),z) for c in set(''.join(selected))}
+        for j,phrase in enumerate(selected):
+            for k,c in enumerate(phrase):
+                d.text((x0+(3-j+.5)*49,top+(k+.5)*pitch),c,font=faces[c],fill=color,anchor='mm')
+        d.line((sep,top+5,sep,bottom-5),fill=red,width=4)
+        cy=(top+bottom)//2
+        d.polygon([(sep,cy-8),(sep+8,cy),(sep,cy+8),(sep-8,cy)],fill=red)
+        rows=['MY CUP','RUNNETH','OVER.']
+        for row in rows:
+            assert d.textlength(row,font=ef)<=x1-sep-14,(id,'verse width',row)
+        lh=49;rh=rf.size+5;yy=top+(bottom-top-(3*lh+8+rh))//2
+        for row in rows:
+            d.text((axis,yy),row,font=ef,fill=color,anchor='mt');yy+=lh
+        d.text((axis,yy+8),ref,font=rf,fill=color,anchor='mt')
+        bounds=layer.getbbox()
+        assert bounds[0]>=safe and bounds[2]<=w-safe and bounds[1]>=1699 and bounds[3]<=1912,(id,'paper window',bounds)
+        allow=mask.copy()|(np.asarray(layer)[:,:,3]>0)
+        out=np.asarray(Image.alpha_composite(Image.fromarray(out).convert('RGBA'),layer).convert('RGB')).copy()
+        assert not np.any(np.any(out!=old,axis=2)&~allow)
+        DEST.mkdir(exist_ok=True)
+        target=DEST/'bp-1-09-front.png'
+        Image.fromarray(out).save(target,dpi=(w*25.4/50,h*25.4/150))
+        Image.fromarray(out).crop((safe,1675,w-safe,2020)).save(DEST/'bp-1-09-detail.png')
+        rec=dict(id=id,revision='Overflowing-Cup-R01',canvas=[w,h],trim_mm=[50,150],chinese_px=z,chinese_pt=round(z*50/w*72/25.4,2),english_px=e,english_pt=round(e*50/w*72/25.4,2),old_chinese_px=old_z,old_english_px=old_e,reading_box=list(bounds),safe_px=safe,side_title='horizontal original calligraphy retained; English heading placement and top safety require separate review',side_title_box=None,all_other_text_safety='original top calligraphy below 5mm safety; visual approval needed',outside_edit_support_identical=True,no_backing_panel=True,front_sha256=sha(target),word_break_review=False,reading_layout='four vertical Chinese phrases on left; horizontal English verse excerpt on right',reading_divider='vertical red rule and mustard seed',phrases=selected,verse=excerpt,reference=ref,previous_full_verse=verse,reading_halo='none')
+        (DEST/'bp-1-09-audit.json').write_text(json.dumps(rec,ensure_ascii=False,indent=2))
+        print('OVERFLOWING CUP R01',rec,flush=True)
+        return rec
     # Two blocks of four vertical phrases; verse on the right, no background.
     pitch=math.ceil(z*1.12);gap=math.ceil(z*.24)
     x=max(safe+4,left_limit or 0);right=w-safe-4;sep=x+4*pitch+gap;ex=sep+gap
