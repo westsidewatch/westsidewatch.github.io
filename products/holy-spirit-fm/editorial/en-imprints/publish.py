@@ -9,14 +9,14 @@ for entry in audit:
     id=entry['id']; stem=f'bp-1-{id}-front'
     folder=root/'images/festive'
     if id in ('04','05','06','10'): folder=folder/'tosa-r10'
-    source=next(folder.glob(stem+'.*'))
+    source=folder/"emmanuel.png" if id=="01" else next(folder.glob(stem+'.*'))
     assert hashlib.sha256(source.read_bytes()).hexdigest()==entry['source_sha256']
     image=out/(stem+'.png');assert list(Image.open(image).size)==entry['size']
     # Keep archived canonical source files intact; change only live references.
     dest=directory/(stem+'.png');shutil.copyfile(image,dest)
     shutil.copyfile(out/f'bp-1-{id}-title.svg',directory/f'bp-1-{id}-title.svg')
     entry['published_path']=str(dest.relative_to(root));entry['published_sha256']=hashlib.sha256(dest.read_bytes()).hexdigest()
-    old=source.name; new='imprint-r02/'+dest.name
+    old="bp-1-01-front.jpg" if id=="01" else source.name; new='imprint-r02/'+dest.name
     for p in root.rglob('*'):
         if p.suffix not in ('.html','.js','.css') or not p.is_file():continue
         text=p.read_text()

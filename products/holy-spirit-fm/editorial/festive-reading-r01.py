@@ -15,7 +15,7 @@ specs={
 '03':('rehoboth.webp',(514,1419,781,1765),(420,1690,248),'信靠順服 荒年撒種 百倍收成 重挖古井 屢次謙讓 海闊天空 寬闊之地 賜福同在','THE LORD HATH MADE ROOM FOR US, AND WE SHALL BE FRUITFUL IN THE LAND.','GENESIS 26:22',(68,44,48)),
 '09':('psalm23.webp',(122,1722,594,1902),(146,1728,430),'造物主宰 大擺筵席 祝福滿滿 滿滿當當 貴重膏油 膏抹頭部 福杯滿溢 恩寵有加','THOU ANOINTEST MY HEAD WITH OIL; MY CUP RUNNETH OVER.','PSALM 23:5',(171,44,34)),
 '07':('ascension.webp',(35,1648,655,1846),(140,1655,325),'基督耶穌 三天三夜 起死回生 凱旋而歸 捨生取義 埋葬墳墓 生氣勃勃 旗開得勝','BUT THANKS BE TO GOD, WHICH GIVETH US THE VICTORY THROUGH OUR LORD JESUS CHRIST.','1 CORINTHIANS 15:57',(255,255,255))}
-needed=set(''.join(s[3].replace(' ','') for s in specs.values())); glyph={};sources={}
+needed=set('神與我們同在')|set(''.join(s[3].replace(' ','') for s in specs.values())); glyph={};sources={}
 for f in sorted((fonts/'fonts').glob('*.woff2')):
  with TTFont(f,lazy=True) as ft:
   found={c for c in needed if ord(c) in (ft.getBestCmap() or {})}
@@ -42,15 +42,15 @@ results=[]
 for id,(name,box,xy,phrases,verse,ref,ink) in specs.items():
  assert sha(art/name)==original_hashes[id],(id,'original source changed')
  path=directory/f'bp-1-{id}-front.png'; entry=next(e for e in entries if e['id']==id);assert sha(path)==entry['published_sha256'],(id,'input hash')
- a=np.array(Image.open(path).convert('RGB'));h,w=a.shape[:2];ori=np.array(Image.open(art/name).convert('RGB').resize((w,h),Image.Resampling.LANCZOS));l,t,r,b=box
  if id=='01':
-  # Fixed registration calibrated against this exact pinned Emmanuel original.
-  Y,X=np.mgrid[:h,:w].astype('float32');xx=(X-400)/400;yy=(Y-1900)/600
-  co=[[47.98316554549047,9.624765535873319,.12070597399373616,-23.86844087949392,.37351256757837964,.2569911256785666],[-12.458975636078165,.17150872760711207,14.647096682345364,.510321996589498,.13164025386051595,-.025361794649732938]]
-  dx,dy=[c[0]+c[1]*xx+c[2]*yy+c[3]*xx**2+c[4]*xx*yy+c[5]*yy**2 for c in co];ori=cv2.remap(ori,(X+dx).astype('float32'),(Y+dy).astype('float32'),cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REFLECT101)
-  fixed=ori.astype('float32')
-  for k,(gain,bias) in enumerate([(0.7043999800950757,5.180701336625684),(0.7024656548506223,7.363983098806583),(0.6890193955023742,11.896359844856006)]):fixed[:,:,k]=np.clip(fixed[:,:,k]*gain+bias,0,255)
-  ori=np.rint(fixed).astype('uint8')
+  assert sha(path)==sha(art/name)
+  from emmanuel_native import typeset
+  data=typeset(art/name,directory,glyph,cinzel,alpha_svg,root,phrases,verse,ref,red,ink)
+  record=dict(id=id,revision='native-01',published_sha256=hashlib.sha256(data).hexdigest(),original_art_sha256=sha(art/name),phrases=phrases.split(),verse=verse,reference=ref,chinese_font='Zhuque Fangsong',english_font='Cinzel',brand='canonical archived vector',overlay='emmanuel-letters.png',unchanged_outside_lettering=True)
+  entry['published_sha256']=record['published_sha256'];entry['bilingual_reading']=record
+  results.append((path,data,record))
+  continue
+ a=np.array(Image.open(path).convert('RGB'));h,w=a.shape[:2];ori=np.array(Image.open(art/name).convert('RGB').resize((w,h),Image.Resampling.LANCZOS));l,t,r,b=box
  # Recover original artwork, never a flat backing panel.
  mask=np.zeros((h,w),np.uint8);mask[t:b,l:r]=255
  alpha=cv2.GaussianBlur(mask.astype('float32')/255,(0,0),2.0);rest=np.rint(a*(1-alpha[...,None])+ori*alpha[...,None]).astype('uint8')
@@ -59,12 +59,6 @@ for id,(name,box,xy,phrases,verse,ref,ink) in specs.items():
  svg=(directory/f'bp-1-{id}-title.svg').read_text();nm=np.array(alpha_svg(svg,round(w*.8)));scale=min(mh/nm.shape[0],w*.88/nm.shape[1]);nm=cv2.resize(nm,(max(1,round(nm.shape[1]*scale)),max(1,round(nm.shape[0]*scale))),interpolation=cv2.INTER_AREA);nh,nw=nm.shape;nx=(w-nw)//2;ny=fy+(mh-nh)//2
  foot=np.zeros((h,w),np.uint8);foot[ny:ny+nh,nx:nx+nw]=nm;foot=cv2.dilate((foot>0).astype('uint8')*255,np.ones((3,3),np.uint8));rest=cv2.inpaint(rest,foot,3,cv2.INPAINT_TELEA)
  out=Image.fromarray(rest);d=ImageDraw.Draw(out);brand=alpha_svg((root/'editorial/en-imprints/brand.svg').read_text(),round(w*.38));brand=brand.resize((brand.width,max(1,round(brand.height*min(1,mh/brand.height)))),Image.Resampling.LANCZOS);bx=(w-brand.width)//2;by=fy+(mh-brand.height)//2;brandink=(171,44,34) if id=='09' else (80,60,42) if id=='08' else (245,232,203);out.paste(brandink,(bx,by,bx+brand.width,by+brand.height),brand)
- if id=='01':
-  # The separate 800px reading composite has a duplicated leg beyond the text mask.
-  patch=root/'editorial/emmanuel-reading-detail.png'
-  assert sha(patch)=='9148c128d498570cafd33d0747e8cf38a320cc539af66679682567a1d27b5a42'
-  assert out.size==(800,2400)
-  out.paste(Image.open(patch),(720,1890,800,2110))
  clean=np.array(out);d=ImageDraw.Draw(out);x,y,maxw=xy;P=phrases.split();assert len(P)==8 and all(len(p)==4 for p in P)
  sz=round(w*23/800);pitch=round(w*26/800);gap=round(w*9/800);lh=8*pitch+gap;fs={c:ImageFont.truetype(io.BytesIO(glyph[c]),sz) for c in set(''.join(P))};ef=ImageFont.truetype(str(cinzel),round(w*21/800));rf=ImageFont.truetype(str(cinzel),round(w*17/800));lineh=round(w*27/800)
  if id=='07':
@@ -115,13 +109,12 @@ for id,(name,box,xy,phrases,verse,ref,ink) in specs.items():
   for row in rows:d.text((ex,yy),row,font=ef,fill=ink,anchor='lt',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27));yy+=lineh
   d.text((ex,yy+12 if id=='07' else yy+8),ref,font=rf,fill=ink,anchor='lt',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27))
  new=np.array(out);allowed=(alpha>0)|(foot>0);allowed[by:by+brand.height,bx:bx+brand.width]=True
- if id=='01': allowed[1890:2110,720:800]=True
  if id=='08':
   assert np.array_equal(new[bottom+8:fy-2],a[bottom+8:fy-2]),'BP-1-08 lower Chinese scripture pixels changed'
   print('BP-1-08 R10: lower Chinese scripture pixel band preserved',flush=True)
  textdiff=np.any(new!=clean,axis=2);ys,xs=np.where(textdiff);assert ys.min()>=y-2 and ys.max()<fy-20 and xs.min()>=x-2 and xs.max()<w-8,(id,'text bounds',xs.min(),ys.min(),xs.max(),ys.max());allowed|=textdiff
  assert not np.any(np.any(new!=a,axis=2)&~allowed)
- buf=io.BytesIO();out.save(buf,format='PNG');data=buf.getvalue();record={'id':id,'revision':'R10' if id=='08' else ('R08' if id=='01' else 'R07'),'published_sha256':hashlib.sha256(data).hexdigest(),'previous_front_sha256':entry['published_sha256'],'original_art_sha256':sha(art/name),'phrases':P,'verse':verse,'reference':ref,'chinese_font':'Zhuque Fangsong','font_sources':{c:sources[c] for c in sorted(set(''.join(P)))},'english_font':'Cinzel','red_line_rgb':list(red),'brand':'canonical archived vector','unchanged_outside_reading_and_brand':True}
+ buf=io.BytesIO();out.save(buf,format='PNG');data=buf.getvalue();record={'id':id,'revision':'R10' if id=='08' else 'R07','published_sha256':hashlib.sha256(data).hexdigest(),'previous_front_sha256':entry['published_sha256'],'original_art_sha256':sha(art/name),'phrases':P,'verse':verse,'reference':ref,'chinese_font':'Zhuque Fangsong','font_sources':{c:sources[c] for c in sorted(set(''.join(P)))},'english_font':'Cinzel','red_line_rgb':list(red),'brand':'canonical archived vector','unchanged_outside_reading_and_brand':True}
  entry['published_sha256']=record['published_sha256'];entry['bilingual_reading']=record;results.append((path,data,record));print('Festive reading',record['revision'],id,'OK',flush=True)
 assert len(results)==6
 for path,data,record in results:

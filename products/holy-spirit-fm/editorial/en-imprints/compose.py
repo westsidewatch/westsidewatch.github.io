@@ -12,7 +12,7 @@ font=instantiateVariableFont(TTFont(fontfile),{'wght':400},inplace=False)
 font.save('/tmp/Cinzel-Regular.ttf')
 glyphs=font.getGlyphSet(); cmap=font.getBestCmap(); upem=font['head'].unitsPerEm
 items=[
- ('01','以馬內利','God With Us','jpg',None),
+ ('01','以馬內利','God With Us','png','emmanuel.png'),
  ('08','重生得救','Born of the Spirit','jpg','born-of-the-spirit.webp'),
  ('02','五福臨門','Grace Abounds','jpg','five-blessings.webp'),
  ('03','繁榮昌盛','Flourishing Grace','jpg','rehoboth.webp'),
@@ -61,6 +61,13 @@ manual={
  '09':{'sha':'0e33c0c30d3b8b3e0876b53153df821c7286ca9e273ba282e3faf01f88137065','box':(229,1983,491,2003),'color':(171,44,34)}}
 audit=[];cards=[]
 for id,zh,title,ext,artname in items:
+    if id=='01':
+        p=src/artname
+        assert Image.open(p).size==(724,2172)
+        (out/'bp-1-01-front.png').write_bytes(p.read_bytes())
+        (out/'bp-1-01-title.svg').write_text(vector(title,'#f5e8cb'))
+        audit.append(dict(id=id,title=title,status='proof',template='native-master',source_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),size=[724,2172]))
+        continue
     folder=src/'tosa-r10' if id in ('04','05','06','10') else src
     p=folder/f'bp-1-{id}-front.{ext}'; old=Image.open(p).convert('RGB')
     a=np.asarray(old).copy();h,w=a.shape[:2]
@@ -148,19 +155,12 @@ from PIL import Image, ImageFont, ImageDraw
 import numpy as np, hashlib, json, subprocess
 src=Path('products/holy-spirit-fm/images/festive')
 target=src/'bp-1-08-front.jpg'
-reference=src/'bp-1-01-front.jpg'
 assert subprocess.check_output(['git','hash-object',str(target)],text=True).strip()=='217cc34b7b406649e7252a724c2c97cee73d4557'
-assert subprocess.check_output(['git','hash-object',str(reference)],text=True).strip()=='b47ab8e47f45c38688aa71a9df5e95a59577b3b1'
 old=Image.open(target).convert('RGB')
-ref=Image.open(reference).convert('RGB')
 w,h=old.size
 assert w*3==h
-rw,rh=ref.size
-# Sample the pale gold of the existing EMMANUEL side lettering.
-roi=np.asarray(ref.crop((round(rw*.739),round(rh*.130),round(rw*.771),round(rh*.209))))
-pix=roi.reshape(-1,3).astype(int)
-selected=pix[(pix[:,0]>170)&(pix[:,1]>140)&(pix[:,0]>pix[:,2]+22)&(pix[:,1]>pix[:,2]+12)]
-rgb=tuple(int(v) for v in np.median(selected,axis=0)) if len(selected)>20 else (222,191,137)
+# Approved R02 sample from the retired Emmanuel lettering.
+rgb=(209,180,128)
 # Cinzel Regular, matching the narrow serif, uppercase glyphs,
 # clockwise rotation and generous tracking of the reference.
 s=4
