@@ -462,7 +462,7 @@ These files remain archived intact; they do not operate as independent OS author
 
 ## DELIVERY-FIRST｜交付優先執行協議・第13條（2026-12-17）
 
-本條適用於工程檢索、製作、回存、驗收及發布；完整協議見[倉庫代理工作指令](../../AGENTS.md)。保留原有驗收門禁，不改動原件或網站功能。
+本條適用於工程檢索、製作、回存、驗收及發布；完整協議見[中央代理工作指令（完整十三條）](https://github.com/westsidewatch/westsidewatch.github.io/blob/main/AGENTS.md)。保留原有驗收門禁，不改動原件或網站功能。
 
 **13. 工具證據與事實約束（Evidence-Based Execution）**
 
