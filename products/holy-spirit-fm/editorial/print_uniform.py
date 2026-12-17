@@ -14,7 +14,10 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
     # Two blocks of four vertical phrases; verse on the right, no background.
     pitch=math.ceil(z*1.12);gap=math.ceil(z*.24)
     x=max(safe+4,left_limit or 0);right=w-safe-4;sep=x+4*pitch+gap;ex=sep+gap
-    stacked=id=='01'
+    stacked=id in ('01','08')
+    if id=='08':
+        # Use the open stone pavement down to just above the unchanged Chinese verse.
+        bottom=2040
     if stacked:
         # Eight vertical Chinese columns above horizontal English scripture.
         ex=x
@@ -81,7 +84,7 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
     y+=gap
     for row in refs:d.text((axis if stacked else ex,y),row,font=rf,fill=color,anchor='mt' if stacked else 'lt');y+=rh
     bounds=layer.getbbox()
-    if stacked:
+    if id=='01':
         # Register to the actual final stroke of the unchanged author closing
         # calligraphy, using exactly the native compositor's size and placement.
         closing=Image.open(Path(cinzel).parent.parent/'emmanuel'/'closing.png').getchannel('A')
@@ -118,10 +121,57 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
         support=np.zeros((h,w),bool);support[t:b,l:r]=oldalpha>0
         out[support]=sideclean[support];allow|=support
         sx,sy=xy
-        sx=max(safe,min(sx,w-safe-newalpha.width));sy=max(safe,min(sy,h-safe-newalpha.height))
+        if id=='08':
+            # Exact registered text-free painting, not generated/inpainted art.
+            # Recover the original author's letter support from the old flattened front.
+            import cv2
+            art_path=Path(cinzel).parent.parent.parent/'images/festive/born-of-the-spirit.webp'
+            original=np.array(Image.open(art_path).convert('RGB'))
+            legacy=np.asarray(sideclean)
+            assert original.shape==legacy.shape==out.shape
+            L,T,R,B=575,225,710,665
+            a=legacy[T:B,L:R].astype('float32');b=original[T:B,L:R].astype('float32')
+            delta=np.max(np.abs(a-b),axis=2)
+            assert np.median(delta)<9,(id,'registered source mismatch')
+            # Exclude compression speckles; retain original thin connected strokes.
+            candidate=(delta>20).astype('uint8')
+            n,labels,stats,_=cv2.connectedComponentsWithStats(candidate,8)
+            valid=np.zeros(n,bool);valid[1:]=stats[1:,cv2.CC_STAT_AREA]>=5
+            core=valid[labels]
+            assert 1000<core.sum()<18000,(id,'calligraphy support',int(core.sum()))
+            support=cv2.dilate(core.astype('uint8'),np.ones((5,5),np.uint8))>0
+            alpha=np.clip((delta-5)/36,0,1)*support
+            # Isolate original texture/color from old artwork; no resampling of strokes.
+            aa=alpha[...,None]
+            fg=np.clip((a-(1-aa)*b)/np.maximum(aa,.001),0,255)
+            ys,xs=np.where(alpha>.06)
+            ll,tt,rr,bb=xs.min(),ys.min(),xs.max()+1,ys.max()+1
+            star_x=611 # native star center, verified on the registered original
+            src_box=(L+int(ll),T+int(tt),L+int(rr),T+int(bb))
+            dx=round(star_x-(src_box[0]+src_box[2])/2)
+            dy=max(0,245-src_box[1])
+            script_box=(src_box[0]+dx,src_box[1]+dy,src_box[2]+dx,src_box[3]+dy)
+            assert dx<0 and abs((script_box[0]+script_box[2])/2-star_x)<=.5
+            # Restore only the old letter support from the clean registered painting.
+            out[T:B,L:R][support]=original[T:B,L:R][support]
+            allow[T:B,L:R]|=support
+            dl,dt,dr,db=script_box
+            assert dl>=0 and dt>=245 and dr<=w and db<h
+            op=alpha[tt:bb,ll:rr,None]
+            dest=out[dt:db,dl:dr]
+            moved=np.rint(dest*(1-op)+fg[tt:bb,ll:rr]*op).astype('uint8')
+            out[dt:db,dl:dr]=moved
+            allow[dt:db,dl:dr]|=op[:,:,0]>0
+            # Put Born Again to the RIGHT of the calligraphy, not over its strokes.
+            sx=dr+9
+            sy=max(dt,sy)
+            assert sx+newalpha.width<=w and sy+newalpha.height<=h,(id,'right title fit')
+            print('BORN AGAIN calligraphy registration',src_box,script_box,'star',star_x,'title x',sx,flush=True)
+        else:
+            sx=max(safe,min(sx,w-safe-newalpha.width));sy=max(safe,min(sy,h-safe-newalpha.height))
         sideplane=Image.new('RGBA',(w,h));sideplane.paste(tuple(sideink[:3])+(255,),(sx,sy,sx+newalpha.width,sy+newalpha.height),newalpha)
         title_box=sideplane.getbbox()
-        assert title_box[0]>=safe and title_box[1]>=safe and title_box[2]<=w-safe and title_box[3]<=h-safe
+        assert title_box[0]>=safe and title_box[1]>=safe and title_box[2]<=(w if id=='08' else w-safe) and title_box[3]<=h-safe
         allow|=np.asarray(sideplane)[:,:,3]>0
         out=np.asarray(Image.alpha_composite(Image.fromarray(out).convert('RGBA'),sideplane).convert('RGB')).copy()
         title_status='150% native cap height; placement requires visual approval'
@@ -134,11 +184,22 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
     if stacked:
         rec['reading_layout']='vertical Chinese phrases above horizontal English verse'
         rec['reading_divider']='horizontal red rule and mustard seed'
-        rec['closing_calligraphy_bottom_px']=closing_bottom
-        rec['reading_shift_y_px']=shift_y
-        rec['reading_ink_bottom_px']=bounds[3]
-        rec['reading_painted_box']=list(painted_bounds)
-        rec['reading_halo']='same as native Chinese scripture: RGB 19,10,6; max filter 5; Gaussian 1.7; alpha 78%'
+        if id=='01':
+            rec['closing_calligraphy_bottom_px']=closing_bottom
+            rec['reading_shift_y_px']=shift_y
+            rec['reading_ink_bottom_px']=bounds[3]
+            rec['reading_painted_box']=list(painted_bounds)
+            rec['reading_halo']='same as native Chinese scripture: RGB 19,10,6; max filter 5; Gaussian 1.7; alpha 78%'
+        else:
+            rec['reading_halo']='none'
+            rec['script_original_box']=list(src_box)
+            rec['script_moved_box']=list(script_box)
+            rec['star_center_x']=star_x
+            rec['script_translation_px']=[dx,dy]
+            rec['side_title_position']='right of author calligraphy'
+            rec['script_right_margin_mm']=round((w-script_box[2])*50/w,2)
+            rec['side_title_right_margin_mm']=round((w-title_box[2])*50/w,2)
+            rec['all_other_text_safety']='visual proof only: star alignment and right-side title may violate 5 mm safety; review before printing'
     (DEST/f'bp-1-{id}-audit.json').write_text(json.dumps(rec,ensure_ascii=False,indent=2))
     print('UNIFIED PRINT PROOF',id,rec,flush=True)
     return rec
