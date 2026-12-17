@@ -387,7 +387,7 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
  fs.copyFileSync(path.join(fontDir,'Raleway-OFL.txt'),path.join(fontRoot,'Raleway-OFL.txt'));
  fs.copyFileSync(path.join(fontDir,'OFL.txt'),path.join(fontRoot,'InstrumentSerif-OFL.txt'));
  out('editorial/brand-type-s05.css',read(path.join(src,'brand-type-s05.css')));
- const link='<link rel="stylesheet" href="/editorial/brand-type-s05.css?v=S05.3-02">';
+ const link='<link rel="stylesheet" href="/editorial/brand-type-s05.css?v=S05.3-03">';
  let count=0;
  function apply(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
   if(entry.isDirectory()&&['images','fonts','reading-font'].includes(entry.name))continue;
