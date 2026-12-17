@@ -86,18 +86,30 @@ async function verifyScreenTitle(page,selector){
         assert.equal(await page.locator('h1').count(),1);
         assert(await page.evaluate(()=>{const a=document.querySelector('.hsfm-opening'),b=document.querySelector('.hsfm-signal'),c=document.querySelector('#festive'),d=document.querySelector('.hero'),e=document.querySelector('#volumes');return [a,b,c,d,e].every(Boolean)&&[a,b,c,d].every((x,i)=>x.compareDocumentPosition([b,c,d,e][i])&Node.DOCUMENT_POSITION_FOLLOWING)}));
         assert(await page.locator('.hsfm-verse').evaluate(el=>el.scrollHeight<=el.clientHeight+1),'Scripture must be readable without an internal scrollbar');
-        assert.equal(await page.locator('.hsfm-signal h2').innerText(),'卷首聖言');
+        assert.equal(await page.locator('.hsfm-air .hsfm-signal header,.hsfm-air .opening-links,.hsfm-air .opening-deck,.hsfm-air .opening-deck-en,.hsfm-air .hsfm-date,.hsfm-air .hsfm-thread,.hsfm-air .hsfm-control,.hsfm-air a').count(),0,'No extra controls or jumps');
+        assert.equal(await page.locator('.hsfm-air button').count(),1,'Only the cross share button');
+        await page.waitForFunction(()=>!!document.querySelector('.hsfm-air').dataset.verse);
+        await page.locator('.hsfm-scripture-art img').evaluate(i=>i.decode());
+        assert(await page.locator('.hsfm-scripture-art img').isVisible());
+        await page.evaluate(()=>{window.HSShare.open=opts=>{window.__broadcastShare=opts}});
+        await page.locator('.hsfm-scripture-share').click();
+        const shared=await page.evaluate(()=>({opts:window.__broadcastShare,verse:document.querySelector('.hsfm-air').dataset.verse,src:document.querySelector('.hsfm-scripture-art img').src,zh:document.querySelector('.hsfm-verse p[lang=zh-Hant]').textContent}));
+        assert(shared.opts.text.includes(shared.zh)&&shared.opts.src===shared.src&&new URL(shared.opts.link).searchParams.get('verse')===shared.verse);
+
         assert.equal(await page.locator('.hsfm-mast-wave').getAttribute('src'),'/editorial/vi-wave.svg');
         assert.equal(await page.locator('.hsfm-mast-wordmark').getAttribute('src'),'/editorial/vi-wordmark.svg');
         assert(await page.locator('.hsfm-masthead').evaluate(async el=>{const wave=el.querySelector('.hsfm-mast-wave'),mark=el.querySelector('.hsfm-mast-wordmark');await Promise.all([wave.decode(),mark.decode()]);const a=wave.getBoundingClientRect(),b=mark.getBoundingClientRect();return wave.naturalWidth>0&&mark.naturalWidth>0&&a.right<=b.left+1&&b.width>a.width*2&&a.height>0&&b.height>0;}),'Original upright waveform subordinate to bilingual masthead');
-        for(const [selector,family] of [['.hsfm-signal h2','Zhuque Fangsong'],['.hsfm-verse p[lang=zh-Hant]','Zhuque Fangsong'],['.hsfm-verse p[lang=en]','Instrument Serif']]){
+        for(const [selector,family] of [['.hsfm-verse p[lang=zh-Hant]','Zhuque Fangsong'],['.hsfm-verse p[lang=en]','Instrument Serif']]){
           const loc=page.locator(selector);await loc.evaluate(async(e,f)=>{await document.fonts.load('400 16px "'+f+'"',e.textContent);await document.fonts.ready},family);
           const session=await page.context().newCDPSession(page);
           try{await session.send('DOM.enable');await session.send('CSS.enable');const {root}=await session.send('DOM.getDocument');const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector});const {fonts}=await session.send('CSS.getPlatformFontsForNode',{nodeId});assert(fonts.some(f=>f.isCustomFont&&(family==='Raleway'?/raleway/i:family==='Instrument Serif'?/instrument\s*serif/i:family==='Cinzel'?/cinzel/i:/zhuque|朱雀/i).test(f.familyName+' '+f.postScriptName)),selector+' '+JSON.stringify(fonts));}finally{await session.detach()}
         }
-        const ref=await page.locator('.hsfm-verse small').innerText();
-        await page.locator('[data-v="1"]').click();
-        assert.notEqual(await page.locator('.hsfm-verse small').innerText(),ref);
+        // Snapshot links preserve the exact verse and original artwork.
+        const sharedURL=new URL(shared.opts.link);
+        await page.goto(sharedURL.href);
+        await page.waitForFunction(id=>document.querySelector('.hsfm-air').dataset.verse===id,shared.verse);
+        assert.equal(await page.locator('.hsfm-verse p[lang=zh-Hant]').innerText(),shared.zh);
+        assert.equal(await page.locator('.hsfm-scripture-art img').getAttribute('src'),new URL(shared.src).pathname);
         assert(await page.locator('.hsfm-air').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
         assert(!(await page.locator('.hsfm-offer,.hs-christmas-teaser a').allTextContents()).some(t=>/[←↑→↓↖↗↘↙↩↪➜➝➞➔➤❯›»⌄⌃]/u.test(t)));
         await page.locator('.hsfm-air').screenshot({path:'b03-01-scripture-only-'+width+'.png',timeout:15000});
