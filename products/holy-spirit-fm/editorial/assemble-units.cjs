@@ -52,17 +52,11 @@ const second={
 90:["雅歌的隱基底香花描寫所愛者的珍貴；本冊以此默想彼此珍惜，在基督愛的命令下學習以恩慈相待。","The fragrant blossom of En-gedi evokes the beloved's preciousness in the Song. Within this volume, it invites mutual appreciation and kindness under Christ's command to love."]
 };
 // Use the same published font families as the original standalone website.
-// Bundle the pinned Chinese font and Cinzel locally so visitors do not depend on a CDN.
-const os=require('node:os'),cp=require('node:child_process');
-const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hsfm-fonts-'));
-const fontRoot=path.join(root,'editorial','fonts');fs.mkdirSync(fontRoot,{recursive:true});
-try{
- const tarball=cp.execFileSync('npm',['pack','@free-fonts/zhuque-fangsong@1.0.0','--pack-destination',tmp,'--silent'],{encoding:'utf8',timeout:120000}).trim().split('\n').pop();
- cp.execFileSync('tar',['-xzf',path.join(tmp,tarball),'-C',tmp],{timeout:30000});
- const pkg=path.join(tmp,'package');
- fs.cpSync(path.join(pkg,'fonts'),path.join(fontRoot,'fonts'),{recursive:true});
- fs.copyFileSync(path.join(pkg,'zhuque-fangsong.css'),path.join(fontRoot,'zhuque-fangsong.css'));
- if(fs.existsSync(path.join(pkg,'LICENSE')))fs.copyFileSync(path.join(pkg,'LICENSE'),path.join(fontRoot,'Zhuque-LICENSE'));
+// Use the checked-in Zhuque files for both bookmark composition and web typography.
+const cp=require('node:child_process');
+const fontRoot=path.join(root,'editorial','fonts');
+require('./zhuque.cjs').prepare(fontRoot);
+{
  const cinzel='/tmp/Cinzel.ttf';assert(fs.existsSync(cinzel),'Canonical Cinzel source missing');
  fs.copyFileSync(cinzel,path.join(fontRoot,'Cinzel.ttf'));
  const cormorant=path.join(fontRoot,'CormorantGaramond.ttf');
@@ -71,7 +65,7 @@ try{
  assert(fs.statSync(path.join(fontRoot,'Cinzel.ttf')).size>10000);
  assert(fs.statSync(cormorant).size>10000);
  assert(read(path.join(fontRoot,'zhuque-fangsong.css')).includes('Zhuque Fangsong'));
-}finally{fs.rmSync(tmp,{recursive:true,force:true});}
+}
 const typography=`@import url('/editorial/fonts/zhuque-fangsong.css');
 @font-face{font-family:Cinzel;src:url('/editorial/fonts/Cinzel.ttf') format('truetype');font-weight:400 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Cormorant Garamond";src:url('/editorial/fonts/CormorantGaramond.ttf') format('truetype');font-weight:300 700;font-style:normal;font-display:swap}
