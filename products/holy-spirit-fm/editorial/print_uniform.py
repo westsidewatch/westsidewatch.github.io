@@ -14,6 +14,11 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
     # Two blocks of four vertical phrases; verse on the right, no background.
     pitch=math.ceil(z*1.12);gap=math.ceil(z*.24)
     x=max(safe+4,left_limit or 0);right=w-safe-4;sep=x+4*pitch+gap;ex=sep+gap
+    stacked=id=='01'
+    if stacked:
+        # Eight vertical Chinese columns above horizontal English scripture.
+        ex=x
+        sep=None
     ew=right-ex
     ef=ImageFont.truetype(str(cinzel),e)
     rf=ImageFont.truetype(str(cinzel),max(math.ceil(old_e*4/3),pt_px(w,6.5)))
@@ -40,26 +45,41 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
     lh=math.ceil(e*1.18);rh=math.ceil(rf.size*1.18)
     ch=8*pitch+gap;eh=len(rows)*lh+gap+len(refs)*rh
     height=max(ch,eh)+2*gap
+    if stacked:
+        ch=4*pitch
+        height=ch+eh+5*gap
     bottom=min(int(bottom),h-safe-4);top=bottom-height
     assert top>=safe,(id,'reading cannot fit',top,height)
     out=old.copy();out[mask]=clean[mask]
     layer=Image.new('RGBA',(w,h));d=ImageDraw.Draw(layer);color=tuple(ink[:3])+(255,)
     red=(151,63,49,255);cy=top+height//2
-    y=top+(height-ch)//2
+    y=top+gap if stacked else top+(height-ch)//2
     assert len(phrases)==8 and all(len(p)==4 for p in phrases)
     faces={c:ImageFont.truetype(io.BytesIO(glyph[c]),z) for c in set(''.join(phrases))}
-    for group in range(2):
-        for j in range(4):
-            for k,c in enumerate(phrases[group*4+j]):
-                d.text((x+(3-j)*pitch+pitch/2,y+group*(4*pitch+gap)+k*pitch+pitch/2),c,font=faces[c],fill=color,anchor='mm',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27,255))
-    d.line((sep,top+gap,sep,bottom-gap),fill=red,width=max(3,round(w*4/724)))
-    r=max(6,round(w*8/724))
-    d.polygon([(sep,cy-r),(sep+r,cy),(sep,cy+r),(sep-r,cy)],fill=red)
-    y=top+(height-eh)//2
+    if stacked:
+        axis=(x+right)/2
+        assert 8*pitch<=right-x,(id,'vertical row too wide')
+        step=(right-x)/8
+        for j,phrase in enumerate(phrases):
+            for k,c in enumerate(phrase):
+                d.text((right-(j+.5)*step,y+k*pitch+pitch/2),c,font=faces[c],fill=color,anchor='mm')
+        sep_y=y+ch+gap
+        d.line((x,sep_y,right,sep_y),fill=red,width=max(3,round(w*4/724)))
+        r=max(6,round(w*8/724))
+        d.polygon([(axis-r,sep_y),(axis,sep_y-r),(axis+r,sep_y),(axis,sep_y+r)],fill=red)
+    else:
+        for group in range(2):
+            for j in range(4):
+                for k,c in enumerate(phrases[group*4+j]):
+                    d.text((x+(3-j)*pitch+pitch/2,y+group*(4*pitch+gap)+k*pitch+pitch/2),c,font=faces[c],fill=color,anchor='mm',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27,255))
+        d.line((sep,top+gap,sep,bottom-gap),fill=red,width=max(3,round(w*4/724)))
+        r=max(6,round(w*8/724))
+        d.polygon([(sep,cy-r),(sep+r,cy),(sep,cy+r),(sep-r,cy)],fill=red)
+    y=sep_y+2*gap if stacked else top+(height-eh)//2
     for row in rows:
-        d.text((ex,y),row,font=ef,fill=color,anchor='lt',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27,255));y+=lh
+        d.text((axis if stacked else ex,y),row,font=ef,fill=color,anchor='mt' if stacked else 'lt',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27,255));y+=lh
     y+=gap
-    for row in refs:d.text((ex,y),row,font=rf,fill=color,anchor='lt');y+=rh
+    for row in refs:d.text((axis if stacked else ex,y),row,font=rf,fill=color,anchor='mt' if stacked else 'lt');y+=rh
     bounds=layer.getbbox()
     assert bounds[0]>=safe and bounds[1]>=safe and bounds[2]<=w-safe and bounds[3]<=h-safe,(id,'reading safe zone',bounds)
     allow=mask.copy() | (np.asarray(layer)[:,:,3]>0)
@@ -88,6 +108,9 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
     Image.fromarray(out).save(target,dpi=(w*25.4/50,h*25.4/150))
     Image.fromarray(out).crop((safe,max(0,bounds[1]-20),w-safe,min(h,bounds[3]+20))).save(DEST/f'bp-1-{id}-detail.png')
     rec=dict(id=id,canvas=[w,h],trim_mm=[50,150],chinese_px=z,chinese_pt=round(z*50/w*72/25.4,2),english_px=e,english_pt=round(e*50/w*72/25.4,2),old_chinese_px=old_z,old_english_px=old_e,reading_box=list(bounds),safe_px=safe,side_title=title_status,side_title_box=title_box,all_other_text_safety='verified by transparent layer' if legacy_safe else 'legacy flattened calligraphy and footer require visual / mask verification',outside_edit_support_identical=True,no_backing_panel=True,front_sha256=sha(target),word_break_review=any(probe.textlength(word,font=ef)>ew for word in verse.split()))
+    if stacked:
+        rec['reading_layout']='vertical Chinese phrases above horizontal English verse'
+        rec['reading_divider']='horizontal red rule and mustard seed'
     (DEST/f'bp-1-{id}-audit.json').write_text(json.dumps(rec,ensure_ascii=False,indent=2))
     print('UNIFIED PRINT PROOF',id,rec,flush=True)
     return rec
