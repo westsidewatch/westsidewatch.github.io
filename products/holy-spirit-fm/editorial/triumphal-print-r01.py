@@ -1,4 +1,4 @@
-"""BP-1-07 only: registered artwork and native typesetting, print R02."""
+"""BP-1-07 only: registered artwork and native typesetting, print R03."""
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
 from fontTools.ttLib import TTFont
@@ -80,7 +80,7 @@ ef=ImageFont.truetype(str(cinzel),e);rf=ImageFont.truetype(str(cinzel),rs)
 white=(255,255,255,255);red=(151,63,49,255)
 from print_uniform import side_mask
 heading=side_mask('TRIUMPHAL',cinzel,26)
-tx=script_box[2]+10;ty=script_box[1]+32
+tx=script_box[2]+10;ty=script_box[1]+76
 title=Image.new('RGBA',(w,h));title.paste(white,(tx,ty,tx+heading.width,ty+heading.height),heading)
 title_box=title.getbbox();assert title_box[0]>script_box[2]
 layer.alpha_composite(title)
@@ -115,7 +115,7 @@ def contrast_place(img, shifts, name):
     _,dx,dy,poor,good=max(candidates)
     moved=Image.new('RGBA',(w,h));moved.alpha_composite(img.crop(bounds),(l+dx,t+dy))
     return moved,(dx,dy),dict(low_contrast_fraction=round(poor,4),high_contrast_fraction=round(good,4),baseline_low_contrast_fraction=round(metric(0,0)[1],4))
-layer,heading_shift,heading_contrast=contrast_place(layer,[(0,0)]+[(x,y) for x in range(0,25,8) for y in range(-144,-23,8)],'heading')
+layer,heading_shift,heading_contrast=contrast_place(layer,[(0,0)],'heading')
 def shifted(bounds,shift):
     x,y=shift;return (bounds[0]+x,bounds[1]+y,bounds[2]+x,bounds[3]+y)
 script_box=shifted(script_box,heading_shift);title_box=shifted(title_box,heading_shift)
@@ -138,19 +138,26 @@ lh=math.ceil(e*1.14);rh=math.ceil(rs*1.12);eh=len(rows)*lh+8+len(refs)*rh
 height=max(4*pitch,eh);top=1865-height
 assert top>=1560,(top,height,rows,refs)
 cy=top+height/2
+ink_top=top+3
 for j,p in enumerate(phrases):
+    col=Image.new('RGBA',(w,h));cd=ImageDraw.Draw(col)
     for k,c in enumerate(p):
         f=ImageFont.truetype(io.BytesIO(glyph[c]),z)
-        d.text((left+(3-j+.5)*pitch,cy+(k-1.5)*pitch),c,font=f,fill=white,anchor='mm')
+        cd.text((left+(3-j+.5)*pitch,top+(k+.5)*pitch),c,font=f,fill=white,anchor='mm')
+    bb=col.getbbox()
+    reading.alpha_composite(col.crop(bb),(bb[0],ink_top))
 d.line((sep,top+3,sep,top+height-3),fill=red,width=4)
 d.polygon([(sep-8,cy),(sep,cy-8),(sep+8,cy),(sep,cy+8)],fill=red)
-yy=top+(height-eh)//2
+en=Image.new('RGBA',(w,h));ed=ImageDraw.Draw(en)
+yy=top
 for row in rows:
-    d.text((axis,yy),row,font=ef,fill=white,anchor='mt');yy+=lh
+    ed.text((axis,yy),row,font=ef,fill=white,anchor='mt');yy+=lh
 yy+=8
 for row in refs:
-    d.text((axis,yy),row,font=rf,fill=white,anchor='mt');yy+=rh
-reading,reading_shift,reading_contrast=contrast_place(reading,[(0,y) for y in range(-96,1,4)],'reading')
+    ed.text((axis,yy),row,font=rf,fill=white,anchor='mt');yy+=rh
+bb=en.getbbox()
+reading.alpha_composite(en.crop(bb),(bb[0],ink_top))
+reading,reading_shift,reading_contrast=contrast_place(reading,[(0,-8)],'reading')
 reading_box=reading.getbbox()
 assert reading_box[3]<1875,(reading_box,rows,refs)
 layer.alpha_composite(reading)
@@ -185,7 +192,7 @@ p=Path('triumphal-proof');p.mkdir(exist_ok=True)
 target=p/'bp-1-07-front.png';Image.fromarray(final).save(target,dpi=(w*25.4/50,h*25.4/150))
 Image.fromarray(final).crop((0,1400,w,h)).save(p/'bp-1-07-detail.png')
 Image.fromarray(final).crop((0,max(0,script_box[1]-35),min(w,title_box[2]+35),min(h,max(script_box[3],title_box[3])+35))).save(p/'bp-1-07-heading.png')
-audit=dict(id='07',revision='Triumphal-print-R02',heading_contrast=heading_contrast,reading_contrast=reading_contrast,reading_translation=reading_shift,canvas=[w,h],trim_mm=[50,150],safe_px=safe,chinese_pt=round(z*50*72/(w*25.4),2),english_pt=round(e*50*72/(w*25.4),2),source_sha256=sha(src),art_sha256=sha(art),front_sha256=sha(target),script_box=script_box,script_translation=[dx,dy],title_box=title_box,reading_box=reading_box,chinese_scripture_box=zh_box,chinese_reference_box=ref_box,brand_box=brand_box,all_text_bounds_inside_5mm=True,outside_edit_support_identical=True,white_ink=True,no_backing_panel=True,phrases=phrases,verse='VICTORY THROUGH OUR LORD JESUS CHRIST.',reference='1 CORINTHIANS 15:57',font_sources=font_hashes,cinzel_sha256=sha(cinzel),visual_approval='pending')
+audit=dict(id='07',revision='Triumphal-print-R03',heading_contrast=heading_contrast,reading_contrast=reading_contrast,reading_translation=reading_shift,canvas=[w,h],trim_mm=[50,150],safe_px=safe,chinese_pt=round(z*50*72/(w*25.4),2),english_pt=round(e*50*72/(w*25.4),2),source_sha256=sha(src),art_sha256=sha(art),front_sha256=sha(target),script_box=script_box,script_translation=[dx,dy],title_box=title_box,reading_box=reading_box,chinese_scripture_box=zh_box,chinese_reference_box=ref_box,brand_box=brand_box,all_text_bounds_inside_5mm=True,outside_edit_support_identical=True,white_ink=True,no_backing_panel=True,phrases=phrases,verse='VICTORY THROUGH OUR LORD JESUS CHRIST.',reference='1 CORINTHIANS 15:57',font_sources=font_hashes,cinzel_sha256=sha(cinzel),visual_approval='pending')
 (p/'bp-1-07-audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
-(p/'index.html').write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>凱旋而歸｜R02印刷校樣</title><style>body{margin:24px;background:#eee9df;color:#302a23;font:16px system-ui}img{width:min(100%,682px);height:auto}a{color:#903d32}</style><h1>凱旋而歸 · TRIUMPHAL</h1><p>50 × 150 mm · 5 mm安全線 · R02獨立校樣，非正式發布</p><p><a href="bp-1-07-detail.png">文字區放大</a> · <a href="bp-1-07-heading.png">題名放大</a> · <a href="bp-1-07-audit.json">驗收數據</a></p><a href="bp-1-07-front.png"><img src="bp-1-07-front.png" alt="凱旋而歸完整校樣"></a></html>')
+(p/'index.html').write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>凱旋而歸｜R03印刷校樣</title><style>body{margin:24px;background:#eee9df;color:#302a23;font:16px system-ui}img{width:min(100%,682px);height:auto}a{color:#903d32}</style><h1>凱旋而歸 · TRIUMPHAL</h1><p>50 × 150 mm · 5 mm安全線 · R03獨立校樣，非正式發布</p><p><a href="bp-1-07-detail.png">文字區放大</a> · <a href="bp-1-07-heading.png">題名放大</a> · <a href="bp-1-07-audit.json">驗收數據</a></p><a href="bp-1-07-front.png"><img src="bp-1-07-front.png" alt="凱旋而歸完整校樣"></a></html>')
 print(json.dumps(audit,ensure_ascii=False),flush=True)
