@@ -149,14 +149,20 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
             star_x=611 # native star center, verified on the registered original
             src_box=(L+int(ll),T+int(tt),L+int(rr),T+int(bb))
             dx=round(star_x-(src_box[0]+src_box[2])/2)
-            dy=max(0,245-src_box[1])
+            # R04: raise the paired headings by 20 native pixels (1.38 mm).
+            # The previous proof extended to y680, across the roof line.
+            # Keep the original brush scale and star axis; use the open
+            # sky between the bright star and the first building silhouette.
+            previous_top=245
+            target_top=225
+            dy=target_top-src_box[1]
             script_box=(src_box[0]+dx,src_box[1]+dy,src_box[2]+dx,src_box[3]+dy)
             assert dx<0 and abs((script_box[0]+script_box[2])/2-star_x)<=.5
             # Restore only the old letter support from the clean registered painting.
             out[T:B,L:R][support]=original[T:B,L:R][support]
             allow[T:B,L:R]|=support
             dl,dt,dr,db=script_box
-            assert dl>=0 and dt>=245 and dr<=w and db<h
+            assert dl>=0 and dt==target_top and dr<=w and db<=660,(id,'R04 sky placement',script_box)
             op=alpha[tt:bb,ll:rr,None]
             dest=out[dt:db,dl:dr]
             moved=np.rint(dest*(1-op)+fg[tt:bb,ll:rr]*op).astype('uint8')
@@ -242,6 +248,8 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
             rec['script_moved_box']=list(script_box)
             rec['star_center_x']=star_x
             rec['script_translation_px']=[dx,dy]
+            rec['heading_vertical_revision']='R04: paired title and calligraphy raised 20 px; star and roof clearance requires visual review'
+            rec['heading_upshift_px']=previous_top-target_top
             rec['side_title_position']='right of author calligraphy, aligned to top of first character'
             rec['side_title_clearance_px']=title_clearance_px
             rec['side_title_inward_shift_px']=r02_x-sx
