@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>B04 · 聖靈FM 構圖復刻研究</title><style>html,body{margin:0;height:100%;background:#e5dac3}iframe{display:block;width:100%;height:100%;border:0}#error{position:fixed;inset:auto 1rem 1rem;background:#fff;padding:1rem;color:#903d32}#error[hidden]{display:none}</style></head>
+<body><iframe id="page" title="聖靈FM 首頁構圖研究" src="/" allow="web-share; clipboard-write"></iframe><p id="error" hidden role="alert">未能取得既有首頁構圖，未替換原版。</p>
+<script>
+'use strict';
+const frame=document.getElementById('page'),mode=new URLSearchParams(location.search).get('study')==='b'?'b':'a';
+const art=[
+ ['/images/spring/r48/s10-original.webp','耶和華是我的牧者'],
+ ['/images/spring/r48/s01-original.webp','大地迎春'],
+ ['/images/spring/r48/s02-original.webp','根深葉茂'],
+ ['/images/spring/r48/s04-original.webp','花香滿徑'],
+ ['/images/festive/emmanuel.png','以馬內利'],
+ ['/images/festive/bp-1-04-art.webp','佳偶天成']
+];
+frame.addEventListener('load',()=>{try{
+ const d=frame.contentDocument, win=frame.contentWindow, panel=d.querySelector('.hsfm-reading-page'), intro=panel?.querySelector('.hsfm-opening'), signal=panel?.querySelector('.hsfm-signal');
+ if(!panel||!intro||!signal)throw Error('Missing B03 baseline');
+ const sheet=d.createElement('style');sheet.textContent=`
+ .hsfm-air .hsfm-reading-page.b04-study{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-content:stretch;padding:clamp(24px,3.2vw,60px);gap:clamp(14px,1.8vw,30px)}
+ .b04-study .hsfm-opening{margin:0!important;padding:0!important;max-width:none!important;align-self:start}
+ .b04-study .hsfm-opening .hsfm-masthead{max-width:min(100%,320px)!important}
+ .b04-study .opening-deck,.b04-study .opening-deck-en,.b04-study .opening-links{display:none!important}
+ .b04-study .b04-composition{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.65fr);gap:clamp(18px,2.6vw,44px);align-items:center;min-width:0}
+ .b04-study .b04-art{margin:0;display:grid;align-content:center;justify-items:center;min-width:0;gap:8px}
+ .b04-study .b04-art>button{padding:0;border:0;background:none;display:block;min-height:0;cursor:pointer;width:100%;color:inherit}
+ .b04-study .b04-art img{display:block;width:100%;height:auto;max-height:510px;aspect-ratio:1/3;object-fit:contain}
+ .b04-study .b04-art figcaption{font:400 12px/1.5 var(--ui);text-align:center;color:#6c5d4b}
+ .b04-study .b04-change{border:0!important;background:none!important;padding:4px 8px!important;color:#903d32!important;min-height:44px!important;font:400 13px/1.5 var(--ui)!important;cursor:pointer}
+ .b04-study .b04-copy{min-width:0;display:flex;flex-direction:column;gap:clamp(12px,1.4vw,22px);justify-content:center}
+ .b04-study .hsfm-signal{padding:0!important;gap:8px!important;min-width:0!important;justify-content:flex-start!important}
+ .b04-study .hsfm-signal header{gap:8px!important}
+ .b04-study .hsfm-signal h2{font-size:clamp(16px,1.45vw,23px)!important}
+ .b04-study .hsfm-thread{width:100%!important}
+ .b04-study .hsfm-verse{gap:clamp(8px,1vw,14px)!important;max-width:none!important}
+ .b04-study .hsfm-verse p:first-child{font-size:clamp(24px,2.2vw,34px)!important;line-height:1.5!important;overflow-wrap:anywhere}
+ .b04-study .hsfm-verse p[lang=en]{font-size:clamp(19px,1.65vw,25px)!important;line-height:1.4!important}
+ .b04-study .hsfm-control{justify-content:flex-start!important;gap:0!important;margin-top:0!important}
+ .b04-study .b04-share{display:flex;align-items:center;gap:12px;color:#903d32}
+ .b04-study .b04-share>button{display:block;min-width:56px;min-height:56px;padding:0;border:0;background:none;color:inherit;cursor:pointer;flex:0 0 56px}
+ .b04-study .b04-share svg{display:block;width:56px;height:56px}
+ .b04-study .b04-share p{font-size:clamp(13px,1.2vw,18px);margin:0!important;line-height:1.4}
+ .b04-study .b04-share small{font:400 13px/1.3 var(--reading);display:block;color:#6c5d4b}
+ .b04-study .b04-status{font-size:12px;color:#903d32;margin:0!important}
+ .b04-study.b04-b .b04-composition{grid-template-columns:minmax(0,1.55fr) minmax(0,.86fr);gap:clamp(16px,2vw,32px)}
+ .b04-study.b04-b .b04-art{grid-column:2;grid-row:1}
+ .b04-study.b04-b .b04-copy{grid-column:1;grid-row:1}
+ .b04-study.b04-b .b04-share{justify-content:flex-end;border-top:1px solid #a7896c;padding-top:10px}
+ @media(max-width:1050px) and (min-width:741px){.hsfm-air .hsfm-reading-page.b04-study{padding:24px;gap:16px}.b04-study .b04-composition,.b04-study.b04-b .b04-composition{grid-template-columns:minmax(0,.8fr) minmax(0,1.35fr);gap:14px}.b04-study.b04-b .b04-composition{grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr)}}
+ @media(max-width:740px){.hsfm-air .hsfm-reading-page.b04-study{padding:24px 20px;gap:20px}.b04-study .b04-composition,.b04-study.b04-b .b04-composition{gap:16px;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}.b04-study.b04-b .b04-composition{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)}.b04-study .hsfm-verse p:first-child{font-size:22px!important}.b04-study .hsfm-verse p[lang=en]{font-size:19px!important}.b04-study .b04-share{gap:8px}.b04-study .b04-share>button,.b04-study .b04-share svg{width:44px;height:44px;min-width:44px;min-height:44px;flex-basis:44px}}
+ @media(max-width:370px){.b04-study .b04-composition,.b04-study.b04-b .b04-composition{grid-template-columns:minmax(0,1fr)}.b04-study .b04-art,.b04-study.b04-b .b04-art{grid-column:1;grid-row:1}.b04-study .b04-copy,.b04-study.b04-b .b04-copy{grid-column:1;grid-row:2}.b04-study .b04-art>button{width:110px}}
+ `;
+ d.head.append(sheet);panel.classList.add('b04-study','b04-'+mode);
+ const comp=d.createElement('div');comp.className='b04-composition';
+ const figure=d.createElement('figure');figure.className='b04-art';
+ const ab=d.createElement('button');ab.type='button';ab.setAttribute('aria-label','換一幅原畫');const im=d.createElement('img');im.width=724;im.height=2172;ab.append(im);
+ const caption=d.createElement('figcaption'),change=d.createElement('button');change.type='button';change.className='b04-change';change.textContent='換畫 · Change art';figure.append(ab,caption,change);
+ let idx=0;const show=async(i)=>{const item=art[i];const next=new win.Image();next.src=item[0];try{await next.decode();im.src=next.src;im.alt=item[1];caption.textContent=item[1];idx=i}catch(e){caption.textContent='原畫未能載入';}};const cycle=()=>show((idx+1)%art.length);ab.onclick=change.onclick=cycle;
+ const copy=d.createElement('div');copy.className='b04-copy';copy.append(signal);
+ const share=d.createElement('div');share.className='b04-share';share.innerHTML='<button type="button" aria-label="點擊十字架，分享當前經文"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 C53 6 55 5.8 61 7 C78 11 89 22 93 39 C94.2 45 94 47 98 50 C94 53 94.2 55 93 61 C89 78 78 89 61 93 C55 94.2 53 94 50 98 C47 94 45 94.2 39 93 C22 89 11 78 7 61 C5.8 55 6 53 2 50 C6 47 5.8 45 7 39 C11 22 22 11 39 7 C45 5.8 47 6 50 2 Z" stroke="currentColor" stroke-width="1.3" fill="none"/><g transform="translate(27.2 13.9) scale(1.9)"><path d="M12 0V38" stroke="currentColor" stroke-width=".5" opacity=".45"/><path d="M12 5V33 M3 14H21" fill="none" stroke="currentColor" stroke-width="1.8"/></g></svg></button><div><p>點擊十字架，讓聖言廣傳。</p><small>Touch the Cross. Share the Word.</small></div>';
+ const status=d.createElement('p');status.className='b04-status';status.setAttribute('role','status');share.querySelector('button').onclick=async()=>{const text=signal.querySelector('.hsfm-verse').innerText+'\n'+location.origin+'/';try{if(navigator.share)await navigator.share({title:'聖靈FM · 卷首聖言',text});else {await navigator.clipboard.writeText(text);status.textContent='已複製經文。'}}catch(e){if(e.name!=='AbortError')status.textContent='本預覽暫不支援分享。';}};copy.append(share,status);comp.append(figure,copy);panel.append(comp);show(0);
+ // The enclosing seed-window geometry and inner cross are existing VI primitives; this is only a composition study, not a new master.
+ }catch(e){document.getElementById('error').hidden=false;}});
+</script></body></html>
