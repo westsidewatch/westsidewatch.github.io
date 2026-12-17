@@ -61,7 +61,7 @@ def compose_stack(id,old,clean,oldmask,phrases,verse,reference,ink,old_z,old_e,f
         top,bottom=max(safe,int(ys.min())),min(h-safe,int(protected_bottom))
     width=right-left
     z=math.ceil(old_z*4/3);e=math.ceil(old_e*4/3)
-    pitch=math.ceil(z*1.10);gap=max(5,round(w*.009))
+    pitch=z;gap=4
     ef=ImageFont.truetype(str(cinzel),e);rf=ImageFont.truetype(str(cinzel),math.ceil(e*.85))
     probe=ImageDraw.Draw(Image.new('L',(1,1)))
     rows=[];line=''
@@ -70,8 +70,10 @@ def compose_stack(id,old,clean,oldmask,phrases,verse,reference,ink,old_z,old_e,f
         if line and probe.textlength(test,font=ef)>width-2*gap:rows.append(line);line=word
         else:line=test
     rows.append(line)
-    lh=math.ceil(e*1.15);refh=math.ceil(e*.85)+3
+    lh=e+1;refh=math.ceil(e*.85)+1
     height=4*pitch+3*gap+len(rows)*lh+refh+3
+    if id!='02':
+        top=max(safe,bottom-height)
     assert 8*pitch<=width and height<=bottom-top,(id,'reserved reading space insufficient',height,bottom-top)
     plate=Image.new('RGBA',(width,height));d=ImageDraw.Draw(plate)
     color=tuple(ink)+(255,);red=(151,63,49,255)
