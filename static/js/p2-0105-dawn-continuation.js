@@ -17,7 +17,9 @@
  const mix=(a,b,t)=>a+(b-a)*t;
  let queued=false,at=0,entryProgress=0,entryClock=0,entryTarget=0,rafId=0;
  const embedded=new URLSearchParams(location.search).get('embed')==='1'&&parent!==window;
- let hostDistance=0,hostLegacyProgress=0,hostActive=false;
+ const directRealm=new URLSearchParams(location.search).get('realm')==='1';
+ const nativeMerci=directRealm&&embedded&&new URLSearchParams(location.search).get('entry')==='merci'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let hostDistance=directRealm?(nativeMerci?27.58:28.40):0,hostLegacyProgress=directRealm?1:0,hostActive=directRealm;
  function originalLegacy(d){const x=Math.min(d,6.5),inv=vh=>vh<=3.25?.7*vh/3.25:.7+.3*(vh-3.25)/2;const vh=x<=3.0775?(x<=1.8?.1+x*(.4/1.8):.5+x-1.8):x<=4.4?2.37+(x-3.0775)/(4.4-3.0775)*.99:3.36+(x-4.4)/(6.5-4.4)*1.89;return clamp(inv(vh));}
  // R87 / one source-owned exit, one shared engraved register, then MERSI.
  // These stations are shared by layout and QA; d=28.4 remains the already
@@ -96,9 +98,9 @@
    distance:Math.min(d,26.3),legacyProgress:embedded?hostLegacyProgress:originalLegacy(d),
    active:(!embedded||hostActive)&&!retired,mastheadSplit:ease((d-26.45)/.18),
    mastheadCenter:(()=>{const r=twins.getBoundingClientRect(),s=prior.getBoundingClientRect();return {x:r.left+r.width/2-s.left,y:r.top+r.height/2-s.top,size:r.height}})()};
-  if(child?.P2ApplyHomePose)child.P2ApplyHomePose(pose);
-  else child?.postMessage(pose,location.origin);
-  prior.style.visibility=retired?'hidden':'visible';
+  if(!directRealm){if(child?.P2ApplyHomePose)child.P2ApplyHomePose(pose);
+  else child?.postMessage(pose,location.origin);}
+  prior.style.visibility=directRealm||retired?'hidden':'visible';
   prior.style.transform='none';
   prior.style.opacity='1';
   prior.style.pointerEvents=d>relay.holdEnd?'none':'auto';
@@ -125,7 +127,7 @@
   stage.dataset.p205MerciEntry=phase.toFixed(4);
   stage.dataset.p205MerciLeft=leftReveal.toFixed(4);
   stage.dataset.p205MerciRight=rightReveal.toFixed(4);
-  stage.dataset.p205MerciMethod='original-olive-to-opposed-merci';
+  stage.dataset.p205MerciMethod=directRealm?'direct-native-opposed-merci':'original-olive-to-opposed-merci';
   twins.style.visibility=d>=27.13?'visible':'hidden';
    // Keep the original paired masthead rendered above the image stage.
    squares.forEach(square=>{square.style.visibility=d>=27.13?'visible':'hidden';square.style.opacity='1';});
@@ -146,6 +148,7 @@
  addEventListener('scroll',()=>{if(entryProgress>.001&&progress()<26.23)resetEntry();schedule()},{passive:true});
  addEventListener('resize',schedule,{passive:true});prior.addEventListener('load',schedule);
   window.P2ApplyHomePose=data=>{
+   if(directRealm)return;
   const d=Number(data.distance),legacy=Number(data.legacyProgress);
   if(!Number.isFinite(d)||!Number.isFinite(legacy))return;
   hostDistance=clamp(d,0,32.3);hostLegacyProgress=clamp(legacy);hostActive=data.active!==false;
@@ -1767,7 +1770,7 @@
  const previewParams=new URLSearchParams(location.search);
  const requestedLayer=previewParams.get('layer')||(/^\/dawn-library\/(?:index\.html)?$/.test(location.pathname)?'second':null);
  const initial=Number(previewParams.get('d')??26.1);
- if(embedded){schedule();return;}
+ if(embedded){schedule();if(nativeMerci){let start=0;const begin=performance.now();const tick=now=>{const ready=imageSides.every(side=>side.current.complete&&side.current.naturalWidth>0);if(!start){if(!ready&&now-begin<1800){requestAnimationFrame(tick);return;}start=now;}const t=clamp((now-start)/1050);hostDistance=mix(relay.merciStart,28.40,t);paint();if(t<1)requestAnimationFrame(tick);else stage.dataset.p205DirectEntry='settled';};requestAnimationFrame(tick);}return;}
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   // Direct review URL: enter the actual second/third reading layer without
   // asking the reviewer to discover the long scroll + 7.6s click gesture.

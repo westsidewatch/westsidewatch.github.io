@@ -376,3 +376,13 @@ html.ws-dawn-active body.home .ws-dawn-scripture,
 html.ws-dawn-active body.home .ws-dawn-scripture :is(.sites-home-slogan-zh,.sites-home-scripture,.ws-scripture-reference){
  color:#fff!important;
 }
+
+/* R03: dimension the index by its actual paired-square and bilingual labels. */
+body.home .sites-home-nav--floating .sites-home-nav__panel-links{grid-template-rows:none!important;grid-auto-rows:minmax(46px,auto)!important;row-gap:clamp(6px,1vh,12px)!important;align-items:center!important}
+body.home .sites-home-nav--floating .sites-home-nav__panel-links>a{font-size:clamp(16px,1.55vw,26px)!important;min-height:46px!important;align-self:center!important;box-sizing:border-box!important}
+body.home .sites-home-nav--floating .sites-home-nav__panel-links>a .ws-realm-label{line-height:1.12!important;min-height:0!important;overflow-wrap:normal}
+@media(max-width:700px),(max-height:570px){body.home .sites-home-nav--floating .sites-home-nav__panel-links>a{grid-area:auto!important;min-height:44px!important}}
+
+/* R14 film ownership: menu holds the real homepage film beneath its upper curtain. */
+html.ws-home-menu-open{overflow:hidden!important;overscroll-behavior:none}
+html.ws-home-menu-open body.home .sites-home-nav__panel-links{overscroll-behavior:contain}

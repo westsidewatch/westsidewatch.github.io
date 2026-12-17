@@ -4,6 +4,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),smooth=v=>{v=clamp(v,0,1);return 
 // Same positional curve and stagger as the homepage navigation; no timed playback.
 const embeddedScene=p=>p<=.7?p/.7*3.25:3.25+(p-.7)/.3*2.0;
 const foldEase=v=>v<.5?8*v**4:1-(-2*v+2)**4/2;
+const directChurch=new URLSearchParams(location.search).get('churchOnly')==='1';
 const magazineProof=new URLSearchParams(location.search).get('magazineProof')==='1';
 // An opt-in direct Church/P2 acceptance view; ordinary scroll film is untouched.
 const churchPreview=new URLSearchParams(location.search).get('churchPreview')==='1';
@@ -62,8 +63,15 @@ function drawScene(vh,now){
  planes.forEach((el,i)=>{
   // Seven independent top-anchored curtains, staggered like the navigation.
   // Easing shapes the fold by position; it never continues after scroll stops.
-  const phase=clamp((reveal*1.11-i*.065)/.72,0,1),opened=foldEase(phase);
-  el.style.setProperty('transform','scale3d(1,'+opened.toFixed(6)+',1)');el.style.zIndex=String(i+1);el.style.visibility='visible';
+  const phase=directChurch?clamp((reveal*1.24-i*.12)/.52,0,1):clamp((reveal*1.11-i*.065)/.72,0,1);
+  const opened=directChurch?smooth(phase):foldEase(phase);
+  if(directChurch){
+   // Reveal a real-sized sheet, rather than vertically squeezing the church wordmark.
+   el.style.transform='none';
+   el.style.clipPath='inset(0 0 '+((1-opened)*100).toFixed(4)+'% 0)';
+   el.dataset.foldOpen=opened.toFixed(6);
+  }else el.style.setProperty('transform','scale3d(1,'+opened.toFixed(6)+',1)');
+  el.style.zIndex=String(i+1);el.style.visibility='visible';
  });
  // Keep the completed identity until the rising surface physically covers it.
  wrap.style.visibility=rise<1?'visible':'hidden';wrap.style.opacity='1';
@@ -90,6 +98,8 @@ function drawScene(vh,now){
  // For the magazine takeover, all church hit targets are disabled again.
  church.style.pointerEvents=showChurch&&vh>=2.37&&magazineProgress===0?'auto':'none';
  root.dataset.p2Phase=vh<.65?'identity':vh<1.72?'ocean-rise':vh<2.37?'red-sea':magazineProgress>=.999?'magazine':magazineProgress>0?'church-to-magazine':'church';
+ const indexHost=root.dataset.p2Phase==='church'?churchPanel.querySelector('.church-p2-index'):root.querySelector('.stage');
+ if(indexHost&&index.parentElement!==indexHost)indexHost.appendChild(index);
  // P2 choreography: Red Sea opens first (1.72–2.37), then the native
  // maquette construction grows from 0 to 100% (2.50–3.27).  The remaining
  // church hold ends at the ORIGINAL magazine threshold 3.36.  All phases

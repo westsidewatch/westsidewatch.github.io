@@ -48,7 +48,8 @@
  // Production's home page is the only scroll authority. The approved 01–03
  // iframe keeps its exact source and receives its original published pose.
  const embedded=document.documentElement.classList.contains('p2-main-embedded');
- let hostDistance=null,hostLegacyProgress=null,hostActive=true,hostSplit=0,hostCenter=null;
+ const directRealm=new URLSearchParams(location.search).get('realm')==='1';
+ let hostDistance=directRealm?24.10:null,hostLegacyProgress=directRealm?1:null,hostActive=true,hostSplit=0,hostCenter=null;
  const currentDistance=()=>hostDistance===null?
   clamp(-track.getBoundingClientRect().top/Math.max(1,innerHeight),0,T.end):hostDistance;
  const ease=v=>{const u=clamp(v);return u*u*(3-2*u)};
@@ -766,6 +767,7 @@
  }
  let lastGeometry=null,queued=false;
  function measure(){
+  if(directRealm){const r=stage.getBoundingClientRect();return {x:0,y:0,w:r.width,h:r.height,plate:{x:r.width/2,y:0,w:r.width/2,h:r.height}};}
   const doc=base.contentDocument;
   const one=doc?.querySelector('#emmaus .emmaus__left');
   const plate=doc?.querySelector('#emmaus .emmaus__right');
@@ -1033,8 +1035,8 @@
    legacyProgress:hostLegacyProgress===null?originalProgress(d):hostLegacyProgress,
    active:embedded?hostActive:true
   };
-  if(child?.P2ApplyHomePose)child.P2ApplyHomePose(pose);
-  else child?.postMessage(pose,location.origin);
+  if(!directRealm){if(child?.P2ApplyHomePose)child.P2ApplyHomePose(pose);
+  else child?.postMessage(pose,location.origin);}
   const g=measure();
   output.textContent=d.toFixed(2);slider.value=String(d);
   stage.dataset.p2Distance=d.toFixed(4);
@@ -1441,6 +1443,7 @@
   // The home scroll drives all P2 distance. A nested continuation must not
   // create a second vertical scrollbar or alter the released 01–03 clock.
   window.P2ApplyHomePose=data=>{
+   if(directRealm)return;
    const distance=Number(data.distance),legacy=Number(data.legacyProgress);
    if(!Number.isFinite(distance)||!Number.isFinite(legacy))return;
    hostDistance=clamp(distance,0,T.end);
