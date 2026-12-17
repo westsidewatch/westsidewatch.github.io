@@ -1,0 +1,48 @@
+name: HSFM Triumphal isolated print proof
+on:
+  push:
+    branches: ['preview/holy-spirit-fm-triumphal-print-20261217']
+    paths: ['products/holy-spirit-fm/editorial/triumphal-print-r01.py','.github/workflows/holy-spirit-fm-triumphal-proof.yml']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch canonical typography
+        run: |
+          python3 -m pip install --break-system-packages Pillow numpy opencv-python-headless cairosvg fonttools brotli
+          mkdir -p /tmp/zhuque
+          npm pack @free-fonts/zhuque-fangsong@1.0.0 --pack-destination /tmp/zhuque --silent
+          tar -xzf /tmp/zhuque/*.tgz -C /tmp/zhuque
+          curl -fL --retry 3 'https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf' -o /tmp/Cinzel.ttf
+      - name: Compose BP-1-07 only and audit exact edit support
+        run: |
+          python3 products/holy-spirit-fm/editorial/triumphal-print-r01.py /tmp/zhuque/package/fonts /tmp/Cinzel.ttf
+          git rev-parse HEAD > triumphal-proof/revision.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HSFM-Triumphal-R01
+          path: triumphal-proof/
+      - name: Deploy isolated proof only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy triumphal-proof --project-name=holy-spirit-fm --branch=print-triumphal --commit-hash="$(git rev-parse HEAD)"
+      - name: Verify published proof bytes
+        run: |
+          for file in triumphal-proof/*; do
+            asset="${file##*/}"
+            ok=0
+            for i in $(seq 1 12); do
+              if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "https://print-triumphal.holy-spirit-fm.pages.dev/$asset?revision=$(git rev-parse HEAD)&attempt=$i-$(date +%s%N)" -o /tmp/print-live && cmp -s "$file" /tmp/print-live; then ok=1; break; fi
+              sleep 3
+            done
+            test "$ok" = 1
+            echo "Verified $asset"
+          done
