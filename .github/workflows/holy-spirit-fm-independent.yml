@@ -55,6 +55,47 @@ jobs:
         run: |
           node --check products/holy-spirit-fm/editorial/assemble-units.cjs
           node products/holy-spirit-fm/editorial/assemble-units.cjs dist
+      - name: Activate two author-approved final print fronts
+        if: ${{ github.ref_name == 'release/holy-spirit-fm' }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, re, subprocess, shutil
+          from PIL import Image
+          root=Path('dist')
+          assets=root/'images/festive/imprint-r02'
+          origin='https://523e633b.holy-spirit-fm.pages.dev'
+          approvals={'01':('Emmanuel-R03','0e2bbdfcfe66663e31513b99e400f7914fd4284e4899934e1fd6dd4541d482d3'),'08':('Born-Again-R06','06a23fe7fd495958a3a5e5618c987f321c80e90612e1153419164ec858db0acd')}
+          def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          manifest=assets/'manifest.json'
+          data=json.loads(manifest.read_text())
+          for item,(edition,expected) in approvals.items():
+              filename=f'bp-1-{item}-front.png'
+              tmp=Path('/tmp')/filename
+              subprocess.run(['curl','-fL','--retry','3','--max-time','60',f'{origin}/{filename}','-o',str(tmp)],check=True)
+              assert digest(tmp)==expected,(item,'approved PNG checksum mismatch')
+              assert Image.open(tmp).size==(724,2172)
+              shutil.copyfile(tmp,assets/filename)
+              for row in data:
+                  if row['id']==item:
+                      row.update(edition=edition,published_sha256=expected,approved_print_source=f'{origin}/{filename}')
+              pattern=re.compile(r'(imprint-r02/'+re.escape(filename)+r')(?:\?v=[A-Za-z0-9._-]+)?')
+              count=0
+              for file in root.rglob('*'):
+                  if file.suffix not in ('.html','.js','.css') or not file.is_file():continue
+                  before=file.read_text()
+                  after,n=pattern.subn(lambda m:m.group(1)+'?v='+edition,before)
+                  if n and after!=before:
+                      file.write_text(after);count+=1
+              assert count>=4,(item,'front consumer coverage',count)
+              for prefix in ('','en/'):
+                  for page in ('index.html','share-card.html'):
+                      assert f'imprint-r02/{filename}?v={edition}' in (root/f'{prefix}festive/bp-1-{item}/{page}').read_text(),(item,prefix,page)
+              print('Approved final front activated',item,edition,expected,count,flush=True)
+          manifest.write_text(json.dumps(data,ensure_ascii=False,indent=2))
+          reverse=root/'images/festive/shared-reverse-qr-c.svg'
+          assert digest(reverse)=='dc9c16c0916e50d54d80e05f7d35000b828fd7dd9144107419380db3d5b09133','approved shared reverse mismatch'
+          PY
       - name: Install Chromium
         timeout-minutes: 4
         run: |
@@ -316,6 +357,17 @@ jobs:
                   verify_live_asset "${prefix}editorial/spring/index.html" "${prefix}editorial/spring/"
                 done
                 echo "Spring R48: ten approved fronts and original artworks verified live"
+              fi
+              if [ "$GITHUB_REF_NAME" = release/holy-spirit-fm ]; then
+                for item in 01 08; do
+                  verify_live_asset "images/festive/imprint-r02/bp-1-$item-front.png"
+                  for prefix in "" "en/"; do
+                    verify_live_asset "${prefix}festive/bp-1-$item/index.html" "${prefix}festive/bp-1-$item/"
+                    verify_live_asset "${prefix}festive/bp-1-$item/share-card.html"
+                  done
+                done
+                verify_live_asset "images/festive/shared-reverse-qr-c.svg"
+                echo "Emmanuel R03 and Born Again R06 final print fronts and shared reverse verified on production"
               fi
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
