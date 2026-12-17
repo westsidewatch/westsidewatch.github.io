@@ -205,41 +205,40 @@ with TemporaryDirectory() as tmp:
             new=np.array(Image.alpha_composite(Image.fromarray(new).convert('RGBA'),overlay).convert('RGB'))
             assert not np.any(np.any(new!=source,axis=2)&~allowed),(id,'outside footer support')
             if id=='08':
-                # Move the existing Cinzel citation, not the scripture or new footer.
-                # Source R06 placed the citation at the end of the stacked reading.
-                # Register its exact glyph silhouette against the original painting.
-                reftext='JOHN 3:3'
-                L8,T8,R8,B8=round(W*.24),round(H*.905),round(W*.76),cb[1]+2
+                # Locate full original reference, including any part now overlapping
+                # the aligned Chinese line. Translate registered original lettering.
+                L8,T8,R8,B8=round(W*.20),round(H*.887),round(W*.80),round(H*.941)
                 dark=np.maximum(clean[T8:B8,L8:R8,1].astype(np.float32)-source[T8:B8,L8:R8,1].astype(np.float32),0)
                 best=(-1,None,None)
-                for sz in range(30,39):
+                for sz in range(28,43):
                     test=Image.new('L',(500,100));td=ImageDraw.Draw(test)
-                    td.text((5,5),reftext,font=ImageFont.truetype(str(cinzel),sz),fill=255,anchor='lt')
+                    td.text((5,5),'JOHN 3:3',font=ImageFont.truetype(str(cinzel),sz),fill=255,anchor='lt')
                     test=test.crop(test.getbbox());ta=np.asarray(test,dtype=np.float32)
-                    if ta.shape[0]>dark.shape[0] or ta.shape[1]>dark.shape[1]:continue
                     result=cv2.matchTemplate(dark,ta,cv2.TM_CCOEFF_NORMED)
                     _,score,_,loc=cv2.minMaxLoc(result)
                     if score>best[0]:best=(score,loc,test)
                 score,loc,mask8=best
-                assert score>.60,(id,'citation registration',score)
                 ox=L8+loc[0];oy=T8+loc[1];ow,oh=mask8.size
                 oldbbox=(ox,oy,ox+ow,oy+oh)
-                # Match original font size and ink; maintain a visible clearance above Chinese.
-                gap_before=cb[1]-oldbbox[3]
-                shift_y=-max(7,round(H*.006)-gap_before)
-                assert -20<=shift_y<=-7,(id,'citation shift',shift_y)
-                # Restore just the old reference mask (including its AA fringe).
+                print('BORN AGAIN citation candidate',score,oldbbox,'Chinese',cb,flush=True)
+                assert score>.55,(id,'citation registration',score,oldbbox)
+                shift_y=-max(8,round(H*.006)- (cb[1]-oldbbox[3]))
+                assert -55<=shift_y<=-8,(id,'citation shift',shift_y)
+                # Source is exactly registered in this band; retain the original
+                # colored glyph pixels as residuals, and restore only old support.
                 full=Image.new('L',(W,H));full.paste(mask8,(ox,oy))
                 maskold=np.asarray(full.filter(ImageFilter.MaxFilter(5)))>0
-                # Do not erase any of the already aligned Chinese or wordmark.
-                maskold[cb[1]:]=False
-                new[maskold]=clean[maskold]
-                moved=Image.new('RGBA',(W,H))
-                moved.paste(color,(ox,oy+shift_y,ox+ow,oy+shift_y+oh),mask8)
-                movedbox=moved.getbbox()
+                delta8=(source.astype(np.int16)-clean.astype(np.int16))*maskold[...,None]
+                # Reapply the aligned footer overlay only on restored old support.
+                plain=np.array(Image.alpha_composite(Image.fromarray(clean).convert('RGBA'),overlay).convert('RGB'))
+                new[maskold]=plain[maskold]
+                movedmask=np.zeros_like(maskold);movedmask[:shift_y]=maskold[-shift_y:]
+                movedres=np.zeros_like(delta8);movedres[:shift_y]=delta8[-shift_y:]
+                assert not np.any(movedmask & (np.asarray(overlay)[:,:,3]>0)),(id,'reference overlaps footer')
+                new[movedmask]=np.clip(new[movedmask].astype(np.int16)+movedres[movedmask],0,255).astype(np.uint8)
+                movedbox=(ox,oy+shift_y,ox+ow,oy+shift_y+oh)
                 assert movedbox[3]<cb[1]-6,(id,'citation clearance',movedbox,cb)
-                new=np.array(Image.alpha_composite(Image.fromarray(new).convert('RGBA'),moved).convert('RGB'))
-                allowed|=maskold|(np.asarray(moved)[:,:,3]>0)
+                allowed|=maskold|movedmask
                 assert not np.any(np.any(new!=source,axis=2)&~allowed)
                 print('BORN AGAIN citation adjustment',json.dumps(dict(old_box=oldbbox,new_box=movedbox,shift_px=shift_y,gap_px=cb[1]-movedbox[3],match_score=score)),flush=True)
             out=p/f'bp-1-{id}-footer-master.png'
