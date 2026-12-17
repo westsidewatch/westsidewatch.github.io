@@ -1,0 +1,105 @@
+"""Unified print proof, separate output; original compositors remain authoritative.
+All reading type is rendered at physical 9pt/8.22pt, never bitmap-upscaled.
+"""
+from pathlib import Path
+from PIL import Image,ImageDraw,ImageFont
+import numpy as np,math,io,json,hashlib
+DEST=Path('print-proof')
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def pt_px(w,pt):return math.ceil(w*25.4*pt/(50*72))
+def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=None,left_limit=None,old_z=21,old_e=21,legacy_safe=False):
+    old=np.asarray(old).copy();clean=np.asarray(clean)
+    h,w=old.shape[:2];safe=math.ceil(w*.1)
+    z=max(pt_px(w,9),math.ceil(old_z*4/3));e=max(pt_px(w,8.22),math.ceil(old_e*4/3))
+    # Two blocks of four vertical phrases; verse on the right, no background.
+    pitch=math.ceil(z*1.12);gap=math.ceil(z*.24)
+    x=max(safe+4,left_limit or 0);right=w-safe-4;sep=x+4*pitch+gap;ex=sep+gap
+    ew=right-ex
+    ef=ImageFont.truetype(str(cinzel),e)
+    rf=ImageFont.truetype(str(cinzel),max(math.ceil(old_e*4/3),pt_px(w,6.5)))
+    probe=ImageDraw.Draw(Image.new('L',(1,1)))
+    def wrap(s,f):
+        rows=[];line=''
+        for word in s.split():
+            test=(line+' '+word).strip()
+            if line and probe.textlength(test,font=f)>ew:rows.append(line);line=word
+            else:line=test
+        if line:rows.append(line)
+        # A long unbreakable word may be broken without compressing type.
+        out=[]
+        for row in rows:
+            if probe.textlength(row,font=f)<=ew:out.append(row);continue
+            piece=''
+            for ch in row:
+                if piece and probe.textlength(piece+ch,font=f)>ew:
+                    out.append(piece);piece=ch
+                else:piece+=ch
+            if piece:out.append(piece)
+        return out
+    rows=wrap(verse,ef);refs=wrap(ref,rf)
+    lh=math.ceil(e*1.18);rh=math.ceil(rf.size*1.18)
+    ch=8*pitch+gap;eh=len(rows)*lh+gap+len(refs)*rh
+    height=max(ch,eh)+2*gap
+    bottom=min(int(bottom),h-safe-4);top=bottom-height
+    assert top>=safe,(id,'reading cannot fit',top,height)
+    out=old.copy();out[mask]=clean[mask]
+    layer=Image.new('RGBA',(w,h));d=ImageDraw.Draw(layer);color=tuple(ink[:3])+(255,)
+    red=(151,63,49,255);cy=top+height//2
+    y=top+(height-ch)//2
+    assert len(phrases)==8 and all(len(p)==4 for p in phrases)
+    faces={c:ImageFont.truetype(io.BytesIO(glyph[c]),z) for c in set(''.join(phrases))}
+    for group in range(2):
+        for j in range(4):
+            for k,c in enumerate(phrases[group*4+j]):
+                d.text((x+(3-j)*pitch+pitch/2,y+group*(4*pitch+gap)+k*pitch+pitch/2),c,font=faces[c],fill=color,anchor='mm',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27,255))
+    d.line((sep,top+gap,sep,bottom-gap),fill=red,width=max(3,round(w*4/724)))
+    r=max(6,round(w*8/724))
+    d.polygon([(sep,cy-r),(sep+r,cy),(sep,cy+r),(sep-r,cy)],fill=red)
+    y=top+(height-eh)//2
+    for row in rows:
+        d.text((ex,y),row,font=ef,fill=color,anchor='lt',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27,255));y+=lh
+    y+=gap
+    for row in refs:d.text((ex,y),row,font=rf,fill=color,anchor='lt');y+=rh
+    bounds=layer.getbbox()
+    assert bounds[0]>=safe and bounds[1]>=safe and bounds[2]<=w-safe and bounds[3]<=h-safe,(id,'reading safe zone',bounds)
+    allow=mask.copy() | (np.asarray(layer)[:,:,3]>0)
+    out=np.asarray(Image.alpha_composite(Image.fromarray(out).convert('RGBA'),layer).convert('RGB')).copy()
+    title_status='existing title not independently registered; needs review'
+    title_box=None
+    if side:
+        # side=(old bounding box, registered clean source, original exact mask,
+        # fresh vector-derived mask at 150%, new anchor, ink)
+        box,sideclean,oldalpha,newalpha,xy,sideink=side
+        l,t,r,b=box
+        assert oldalpha.shape==(b-t,r-l)
+        support=np.zeros((h,w),bool);support[t:b,l:r]=oldalpha>0
+        out[support]=sideclean[support];allow|=support
+        sx,sy=xy
+        sx=max(safe,min(sx,w-safe-newalpha.width));sy=max(safe,min(sy,h-safe-newalpha.height))
+        sideplane=Image.new('RGBA',(w,h));sideplane.paste(tuple(sideink[:3])+(255,),(sx,sy,sx+newalpha.width,sy+newalpha.height),newalpha)
+        title_box=sideplane.getbbox()
+        assert title_box[0]>=safe and title_box[1]>=safe and title_box[2]<=w-safe and title_box[3]<=h-safe
+        allow|=np.asarray(sideplane)[:,:,3]>0
+        out=np.asarray(Image.alpha_composite(Image.fromarray(out).convert('RGBA'),sideplane).convert('RGB')).copy()
+        title_status='150% native cap height; placement requires visual approval'
+    assert not np.any(np.any(out!=old,axis=2)&~allow),(id,'outside letter support')
+    DEST.mkdir(exist_ok=True)
+    target=DEST/f'bp-1-{id}-front.png'
+    Image.fromarray(out).save(target,dpi=(w*25.4/50,h*25.4/150))
+    Image.fromarray(out).crop((safe,max(0,bounds[1]-20),w-safe,min(h,bounds[3]+20))).save(DEST/f'bp-1-{id}-detail.png')
+    rec=dict(id=id,canvas=[w,h],trim_mm=[50,150],chinese_px=z,chinese_pt=round(z*50/w*72/25.4,2),english_px=e,english_pt=round(e*50/w*72/25.4,2),old_chinese_px=old_z,old_english_px=old_e,reading_box=list(bounds),safe_px=safe,side_title=title_status,side_title_box=title_box,all_other_text_safety='verified by transparent layer' if legacy_safe else 'legacy flattened calligraphy and footer require visual / mask verification',outside_edit_support_identical=True,no_backing_panel=True,front_sha256=sha(target),word_break_review=any(probe.textlength(word,font=ef)>ew for word in verse.split()))
+    (DEST/f'bp-1-{id}-audit.json').write_text(json.dumps(rec,ensure_ascii=False,indent=2))
+    print('UNIFIED PRINT PROOF',id,rec,flush=True)
+    return rec
+def side_mask(label,cinzel,target_cap,tracking=.12):
+    # Draw from font at native size, not from previous raster lettering.
+    size=target_cap
+    while True:
+        f=ImageFont.truetype(str(cinzel),size)
+        b=f.getbbox(label)
+        if b[3]-b[1]>=target_cap:break
+        size+=1
+    m=Image.new('L',(math.ceil(sum(f.getlength(c)+size*tracking for c in label))+24,size*3));d=ImageDraw.Draw(m);x=8
+    for c in label:
+        d.text((x,8),c,font=f,fill=255,anchor='lt');x+=f.getlength(c)+size*tracking
+    return m.crop(m.getbbox()).transpose(Image.Transpose.ROTATE_270)

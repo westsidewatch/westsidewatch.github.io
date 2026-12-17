@@ -16,7 +16,7 @@ def typeset(master, directory, glyph, cinzel, alpha_svg, root, phrases, verse, r
             a.paste(0,(0,0,a.width,round(a.height*.04)))
         w,h = 118,round(118*a.height/a.width)
         a = a.resize((w,h),Image.Resampling.LANCZOS)
-        x,y = (563,217) if name=='title' else (43,1950-h)
+        x,y = (521,217) if name=='title' else (85,1950-h)
         patches=[ImageOps.fit(base.crop(box).convert('RGB'),a.size,Image.Resampling.LANCZOS)
                  for box in [(58,1781,304,1998),(50,185,123,253)]]
         tex=Image.blend(*patches,.37)
@@ -54,7 +54,8 @@ def typeset(master, directory, glyph, cinzel, alpha_svg, root, phrases, verse, r
         d.text((362+(i-2.5)*54,2034),ch,font=chinese(ch,46),fill=ink,anchor='mm')
     brand=alpha_svg((root/'editorial/en-imprints/brand.svg').read_text(),275)
     brand.thumbnail((275,18),Image.Resampling.LANCZOS)
-    text.paste((245,232,203,255),((724-brand.width)//2,2088,(724+brand.width)//2,2088+brand.height),brand)
+    text.paste((245,232,203,255),((724-brand.width)//2,2072,(724+brand.width)//2,2072+brand.height),brand)
+    from print_uniform import reading,side_mask
     side=Image.new('L',(1100,130))
     pen=ImageDraw.Draw(side)
     f=ImageFont.truetype(str(cinzel),100)
@@ -75,6 +76,26 @@ def typeset(master, directory, glyph, cinzel, alpha_svg, root, phrases, verse, r
     front=Image.alpha_composite(base,letters).convert('RGB')
     untouched=np.asarray(letters)[:,:,3]==0
     assert np.array_equal(np.asarray(front)[untouched],np.asarray(base.convert('RGB'))[untouched])
+    # Remove only old reading and side title; retain original script, horizontal
+    # Chinese scripture and brand. The common proof renderer adds larger type.
+    cleantext=text.copy()
+    cleantext.paste((0,0,0,0),(220,1715,724,1934))
+    cleantext.paste((0,0,0,0),(530,278,558,452))
+    kept=plane()
+    for layer,radius in [(script,4),(cleantext,1.7)]:
+        shade=plane()
+        shade.paste((19,10,6,255),(0,0,*base.size),layer.getchannel('A').filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(radius)).point(lambda a:round(.78*a)))
+        kept.alpha_composite(shade);kept.alpha_composite(layer)
+    cleanfront=np.asarray(Image.alpha_composite(base,kept).convert('RGB')).copy()
+    oldfront=np.asarray(front).copy()
+    # Only glyph shadows/ink from old reading and title differ.
+    change=np.any(oldfront!=cleanfront,axis=2)
+    new_side=side_mask('EMMANUEL',cinzel,29)
+    sideclean=cleanfront
+    # Reading function restores both retired glyph supports before adding type.
+    # Empty old-side mask: it is already part of 'change'.
+    sideproof=((534,282,553,447),sideclean,np.zeros((165,19),dtype=np.uint8),new_side,(509-new_side.width,282),(226,196,143))
+    reading('01',oldfront,cleanfront,change,phrases.split(),verse,ref,ink,glyph,cinzel,1950,side=sideproof,left_limit=215,old_z=21,old_e=19,legacy_safe=False)
     buf=io.BytesIO()
     front.save(buf,format='PNG')
     return buf.getvalue()

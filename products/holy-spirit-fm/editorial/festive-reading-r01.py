@@ -114,6 +114,15 @@ for id,(name,box,xy,phrases,verse,ref,ink) in specs.items():
   print('BP-1-08 R10: lower Chinese scripture pixel band preserved',flush=True)
  textdiff=np.any(new!=clean,axis=2);ys,xs=np.where(textdiff);assert ys.min()>=y-2 and ys.max()<fy-20 and xs.min()>=x-2 and xs.max()<w-8,(id,'text bounds',xs.min(),ys.min(),xs.max(),ys.max());allowed|=textdiff
  assert not np.any(np.any(new!=a,axis=2)&~allowed)
+ # Separate uniform proof, with registered canonical old lettering support.
+ from print_uniform import reading,side_mask
+ side_proof=None
+ if id=='08' and entry.get('side_title'):
+  title=entry['side_title'];l,t,r,b=title['box'];legacy=np.array(Image.open(art/'bp-1-08-front.jpg').convert('RGB'))
+  m=np.any(new[t:b,l:r]!=legacy[t:b,l:r],axis=2).astype('uint8')*255
+  newtitle=side_mask(title['display'],cinzel,math.ceil((r-l)*1.5))
+  side_proof=((l,t,r,b),legacy,m,newtitle,(l-(newtitle.width-(r-l)),t),title['color'])
+ reading(id,new,clean,textdiff,P,verse,ref,ink,glyph,cinzel,min(int(ys.max())+1,fy-20),side=side_proof,old_z=20 if id=='07' else round(w*23/800),old_e=21 if id=='07' else round(w*21/800))
  buf=io.BytesIO();out.save(buf,format='PNG');data=buf.getvalue();record={'id':id,'revision':'R10' if id=='08' else 'R07','published_sha256':hashlib.sha256(data).hexdigest(),'previous_front_sha256':entry['published_sha256'],'original_art_sha256':sha(art/name),'phrases':P,'verse':verse,'reference':ref,'chinese_font':'Zhuque Fangsong','font_sources':{c:sources[c] for c in sorted(set(''.join(P)))},'english_font':'Cinzel','red_line_rgb':list(red),'brand':'canonical archived vector','unchanged_outside_reading_and_brand':True}
  entry['published_sha256']=record['published_sha256'];entry['bilingual_reading']=record;results.append((path,data,record));print('Festive reading',record['revision'],id,'OK',flush=True)
 assert len(results)==6
@@ -173,6 +182,7 @@ def publish_gold_r05(root):
   l,t,r,b=entry['footer_box'];footer=(l-3,t-3,r+3,b+3);restore(result,art,footer)
   im=Image.fromarray(result);brand=vector_mask((root/'editorial/en-imprints/brand.svg').read_text(),round(724*.38));brand.thumbnail((300,18),Image.Resampling.LANCZOS);bx=(724-brand.width)//2;by=2105+(18-brand.height)//2;im.paste(ink,(bx,by,bx+brand.width,by+brand.height),brand)
   side=vector_mask((directory/f'bp-1-{id}-title.svg').read_text(),240).transpose(Image.Transpose.ROTATE_270);side=side.resize((15,round(side.height*15/side.width)),Image.Resampling.LANCZOS);im.paste(ink,(sx,sy,sx+side.width,sy+side.height),side)
+  initial_clean=np.asarray(im).copy()
   d=ImageDraw.Draw(im);sz=21;pitch=24;gap=9;lh=8*pitch+gap;P=phrases.split();assert len(P)==8 and all(len(c)==4 for c in P)
   fs={c:ImageFont.truetype(io.BytesIO(glyphs[c]),sz) for c in set(''.join(P))};ef=ImageFont.truetype(str(cinzel),21);rf=ImageFont.truetype(str(cinzel),16)
   for group in range(2):
@@ -182,6 +192,7 @@ def publish_gold_r05(root):
   ex=sep+12;lines=wrap(d,verse,ef,min(365,724-ex-24,220 if id in ('04','10') else 365));lh_en=27;yy=y+(lh-(len(lines)*lh_en+26))//2
   for line in lines:d.text((ex,yy),line,font=ef,fill=ink,anchor='lt');yy+=lh_en
   d.text((ex,yy+8),ref,font=rf,fill=ink,anchor='lt')
+  initial_mask=np.any(np.asarray(im)!=initial_clean,axis=2)
   left,top={'06':(558,131),'04':(306,141),'05':(298,148),'10':(79,115)}[id]
   nx,ny=left-24-side.width,top+8
   orig=np.asarray(Image.open(base/'e19'/f'bp-1-{id}-front.png').convert('RGB'))
@@ -205,7 +216,9 @@ def publish_gold_r05(root):
    ll=wrap(d,verse,ef,ss-ee-12);yyy=yy+(hh-(len(ll)*27+26))//2
    for line in ll:d.text((ss-12,yyy),line,font=ef,fill=ink,anchor='rt');yyy+=27
    d.text((ss-12,yyy+8),ref,font=rf,fill=ink,anchor='rt')
-   added=mask|np.any(np.asarray(im)!=clean,axis=2)
+   final_reading_clean=clean.copy();final_reading_mask=np.any(np.asarray(im)!=clean,axis=2)
+   added=mask|final_reading_mask
+  if id not in ('06','05'):final_reading_clean,final_reading_mask=initial_clean,initial_mask
   new=np.asarray(im);allowed=np.zeros(old.shape[:2],bool)
   for L,T,R,B in (box,footer,(bx,by,bx+brand.width,by+brand.height),(sx,sy,sx+side.width,sy+side.height),(x-2,y-2,ex+370,y+lh+2)):allowed[T:B,L:R]=True
   allowed[ny:ny+side.height,nx:nx+side.width]=True;allowed|=added
@@ -214,6 +227,14 @@ def publish_gold_r05(root):
   assert np.array_equal(np.asarray(Image.open(io.BytesIO(data)).convert('RGB')),new)
   actual_rgb=hashlib.sha256(new.tobytes()).hexdigest()
   assert actual_rgb==approved_rgb[id],(id,'approved R05 RGB mismatch',actual_rgb,approved_rgb[id], 'input_rgb',hashlib.sha256(old.tobytes()).hexdigest())
+  from print_uniform import reading
+  # Exact old side title support from the canonical vector, original E19 pixels beneath it.
+  vector=(directory/f'bp-1-{id}-title.svg').read_text()
+  bigger=vector_mask(vector,720).transpose(Image.Transpose.ROTATE_270)
+  cap=math.ceil(side.width*1.5);bigger=bigger.resize((cap,round(bigger.height*cap/bigger.width)),Image.Resampling.LANCZOS)
+  sb=(nx,ny,nx+side.width,ny+side.height)
+  side_proof=(sb,orig,np.asarray(side),bigger,(nx-(cap-side.width),ny),ink)
+  reading(id,new,final_reading_clean,final_reading_mask,P,verse,ref,ink,glyphs,cinzel,int(np.where(final_reading_mask)[0].max())+1,side=side_proof,old_z=21,old_e=21)
   record={'id':id,'revision':'GC-BILINGUAL-R05','previous_front_sha256':entry['published_sha256'],'published_sha256':hashlib.sha256(data).hexdigest(),'approved_rgb_sha256':approved_rgb[id],'original_art_sha256':sha(artp),'phrases':P,'verse':verse,'reference':ref,'chinese_font':'Zhuque Fangsong','english_font':'Cinzel','red_line_rgb':list(red),'side_title':entry['title'],'title_gap_px':24,'english_inset_px':12,'unchanged_outside_edit_zones':True}
   stage.append((p,data,record));entry['published_sha256']=record['published_sha256'];entry['gold_bilingual_reading']=record
   print('GC-BILINGUAL-R05',id,'approved RGB OK',flush=True)
