@@ -147,3 +147,6 @@ footer{padding:26px 8vw 36px}
 
 header.scroll-mast[data-chapter="festive"]{--paper:#17242e;--ink:#f2e7d0;--red:#e7ba8d;--muted:#e2d2b8;--line:#81765e;--surface:var(--texture-ink-silk)}
 header.scroll-mast[data-chapter="festive"]{--paper:#903D32;--ink:#F1EFE7;--red:#F1EFE7;--muted:#F1EFE7;--line:#c49a83;--surface:none}
+
+/* S05.3-01 official vector imprint; the existing mustard-window seal is separate. */
+.scroll-mast .mast-imprint .mast-vi{display:block;width:clamp(78px,7vw,112px);height:auto;max-width:100%;object-fit:contain}@media(max-width:650px){.scroll-mast .mast-imprint .mast-vi{width:78px}}
