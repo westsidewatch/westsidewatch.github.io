@@ -174,8 +174,30 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
             # of the brushwork. Keep the original font, size and calligraphy.
             script_ink=op[:,:,0]>.20
             yy,xx=np.where(script_ink)
-            sy=dt+int(yy.min())
+            # R06: align the actual centre of the leading B to the centre
+            # of the first brush character (重), not the heading's upper edge.
+            # In the registered source the first character occupies roughly
+            # the first quarter; locate its lower inter-character gap.
+            rowmass=np.count_nonzero(op[:,:,0]>.65,axis=1)
+            first_top=int(yy.min())
+            scan_lo=first_top+round((db-dt)*.22)
+            scan_hi=min(len(rowmass)-2,first_top+round((db-dt)*.29))
+            assert scan_hi>scan_lo
+            cut=min(range(scan_lo,scan_hi+1),key=lambda k:(int(rowmass[max(0,k-3):k+4].sum()),abs(k-(first_top+(db-dt)*.25))))
+            first_rows=np.flatnonzero(rowmass[first_top:cut]>1)
+            assert len(first_rows)>20
+            first_bottom=first_top+int(first_rows[-1])+1
+            first_center=dt+(first_top+first_bottom)/2
             title_ink=np.asarray(newalpha)>0
+            b_rows=np.flatnonzero(np.any(title_ink,axis=1))
+            gaps=np.flatnonzero(np.diff(b_rows)>1)
+            assert len(gaps)>0,(id,'leading B separator')
+            b_top=int(b_rows[0])
+            b_bottom=int(b_rows[gaps[0]])+1
+            b_center=(b_top+b_bottom)/2
+            sy=round(first_center-b_center)
+            assert abs(sy+b_center-first_center)<=.5
+            print('BORN AGAIN R06 B-centre alignment',{'first_character_y':[dt+first_top,dt+first_bottom],'first_character_center_y':first_center,'B_center_y':sy+b_center,'title_y':sy},flush=True)
             # Match row-by-row stroke silhouettes; leave at least 4 native
             # pixels (0.28 mm) between overlapping-height ink contours.
             # Choose the leftmost position that is still on the right.
@@ -216,7 +238,7 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
                     guard=cv2.dilate(brush_core.astype(np.uint8),np.ones((2*clearance+1,2*clearance+1),np.uint8))>0
                     if np.any(guard[sy:sy+newalpha.height,sx:sx+newalpha.width]&title_core):break
                     title_clearance_px=clearance
-            print('BORN AGAIN R05 inward fit',{'title_xy':[sx,sy],'previous_x':r04_x,'left_shift_px':r04_x-sx,'strong_overlap_pixels':strong_overlap,'weighted_overlap':round(weighted_overlap,2),'right_margin_mm':(w-sx-newalpha.width)*50/w},flush=True)
+            print('BORN AGAIN R06 inward fit',{'title_xy':[sx,sy],'previous_x':r04_x,'left_shift_px':r04_x-sx,'strong_overlap_pixels':strong_overlap,'weighted_overlap':round(weighted_overlap,2),'right_margin_mm':(w-sx-newalpha.width)*50/w},flush=True)
             print('BORN AGAIN calligraphy registration',src_box,script_box,'star',star_x,'title x',sx,flush=True)
         else:
             sx=max(safe,min(sx,w-safe-newalpha.width));sy=max(safe,min(sy,h-safe-newalpha.height))
@@ -249,13 +271,15 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
             rec['script_translation_px']=[dx,dy]
             rec['heading_vertical_revision']='R04: paired title and calligraphy raised 20 px; star and roof clearance requires visual review'
             rec['heading_upshift_px']=previous_top-target_top
-            rec['side_title_position']='right of author calligraphy, aligned to top of first character'
+            rec['side_title_position']='right of author calligraphy, leading B centred vertically on first character'
             rec['side_title_clearance_px']=title_clearance_px
             rec['side_title_inward_shift_px']=r04_x-sx
             rec['side_title_strong_overlap_pixels']=strong_overlap
             rec['side_title_weighted_overlap']=round(weighted_overlap,2)
-            rec['side_title_revision']='R05'
-            rec['side_title_top_alignment_px']=sy
+            rec['side_title_revision']='R06'
+            rec['first_character_center_y']=first_center
+            rec['leading_B_center_y']=sy+b_center
+            rec['side_title_top_px']=sy
             rec['script_right_margin_mm']=round((w-script_box[2])*50/w,2)
             rec['side_title_right_margin_mm']=round((w-title_box[2])*50/w,2)
             rec['all_other_text_safety']='visual proof only: star alignment and right-side title may violate 5 mm safety; review before printing'
