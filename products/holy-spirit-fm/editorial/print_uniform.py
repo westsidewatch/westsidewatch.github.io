@@ -64,7 +64,7 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
             for k,c in enumerate(phrase):
                 d.text((right-(j+.5)*step,y+k*pitch+pitch/2),c,font=faces[c],fill=color,anchor='mm')
         sep_y=y+ch+gap
-        d.line((x,sep_y,right,sep_y),fill=red,width=max(3,round(w*4/724)))
+        d.line((x+8,sep_y,right-8,sep_y),fill=red,width=max(3,round(w*4/724)))
         r=max(6,round(w*8/724))
         d.polygon([(axis-r,sep_y),(axis,sep_y-r),(axis+r,sep_y),(axis,sep_y+r)],fill=red)
     else:
