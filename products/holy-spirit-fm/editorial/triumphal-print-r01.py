@@ -172,8 +172,8 @@ def chinese_line(value,size,y):
         dr.text((x+step/2,y),c,font=f,fill=white,anchor='mm');x+=step
     layer.alpha_composite(a);return a.getbbox()
 zh_box=chinese_line(zh,px(7.2),1897)
-ref_box=chinese_line(zhref,px(6.5),1930)
-assert zh_box[1]>reading_box[3]+5 and ref_box[1]>zh_box[3],(reading_box,zh_box,ref_box)
+ref_box=None # Omit only bottom Chinese scripture citation
+assert zh_box[1]>reading_box[3]+5,(reading_box,zh_box)
 # Canonical English vector wordmark only, centered inside trim safety.
 svg=(root/'editorial/en-imprints/brand.svg').read_text()
 brand=Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(),output_width=round(w*.38)))).convert('RGBA').getchannel('A')
@@ -181,9 +181,9 @@ brand=brand.crop(brand.getbbox())
 if brand.height>20:brand=brand.resize((round(brand.width*20/brand.height),20),Image.Resampling.LANCZOS)
 bx=(w-brand.width)//2;by=h-safe-brand.height-3
 brand_layer=Image.new('RGBA',(w,h));brand_layer.paste(white,(bx,by,bx+brand.width,by+brand.height),brand)
-brand_box=brand_layer.getbbox();assert brand_box[1]>ref_box[3]+2,(brand_box,ref_box)
+brand_box=brand_layer.getbbox();assert brand_box[1]>zh_box[3]+2,(brand_box,zh_box)
 layer.alpha_composite(brand_layer)
-for name,bounds in [('script',script_box),('title',title_box),('reading',reading_box),('scripture',zh_box),('reference',ref_box),('brand',brand_box)]:
+for name,bounds in [('script',script_box),('title',title_box),('reading',reading_box),('scripture',zh_box),('brand',brand_box)]:
     assert bounds[0]>=safe and bounds[1]>=safe and bounds[2]<=w-safe and bounds[3]<=h-safe,(name,bounds,safe)
 allow|=np.asarray(layer)[:,:,3]>0
 final=np.array(Image.alpha_composite(Image.fromarray(out).convert('RGBA'),layer).convert('RGB'))
@@ -192,7 +192,7 @@ p=Path('triumphal-proof');p.mkdir(exist_ok=True)
 target=p/'bp-1-07-front.png';Image.fromarray(final).save(target,dpi=(w*25.4/50,h*25.4/150))
 Image.fromarray(final).crop((0,1400,w,h)).save(p/'bp-1-07-detail.png')
 Image.fromarray(final).crop((0,max(0,script_box[1]-35),min(w,title_box[2]+35),min(h,max(script_box[3],title_box[3])+35))).save(p/'bp-1-07-heading.png')
-audit=dict(id='07',revision='Triumphal-print-R03',heading_contrast=heading_contrast,reading_contrast=reading_contrast,reading_translation=reading_shift,canvas=[w,h],trim_mm=[50,150],safe_px=safe,chinese_pt=round(z*50*72/(w*25.4),2),english_pt=round(e*50*72/(w*25.4),2),source_sha256=sha(src),art_sha256=sha(art),front_sha256=sha(target),script_box=script_box,script_translation=[dx,dy],title_box=title_box,reading_box=reading_box,chinese_scripture_box=zh_box,chinese_reference_box=ref_box,brand_box=brand_box,all_text_bounds_inside_5mm=True,outside_edit_support_identical=True,white_ink=True,no_backing_panel=True,phrases=phrases,verse='VICTORY THROUGH OUR LORD JESUS CHRIST.',reference='1 CORINTHIANS 15:57',font_sources=font_hashes,cinzel_sha256=sha(cinzel),visual_approval='pending')
+audit=dict(id='07',revision='Triumphal-print-R04',heading_contrast=heading_contrast,reading_contrast=reading_contrast,reading_translation=reading_shift,canvas=[w,h],trim_mm=[50,150],safe_px=safe,chinese_pt=round(z*50*72/(w*25.4),2),english_pt=round(e*50*72/(w*25.4),2),source_sha256=sha(src),art_sha256=sha(art),front_sha256=sha(target),script_box=script_box,script_translation=[dx,dy],title_box=title_box,reading_box=reading_box,chinese_scripture_box=zh_box,chinese_reference_box=ref_box,brand_box=brand_box,all_text_bounds_inside_5mm=True,outside_edit_support_identical=True,white_ink=True,no_backing_panel=True,phrases=phrases,verse='VICTORY THROUGH OUR LORD JESUS CHRIST.',reference='1 CORINTHIANS 15:57',font_sources=font_hashes,cinzel_sha256=sha(cinzel),visual_approval='pending')
 (p/'bp-1-07-audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
-(p/'index.html').write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>凱旋而歸｜R03印刷校樣</title><style>body{margin:24px;background:#eee9df;color:#302a23;font:16px system-ui}img{width:min(100%,682px);height:auto}a{color:#903d32}</style><h1>凱旋而歸 · TRIUMPHAL</h1><p>50 × 150 mm · 5 mm安全線 · R03獨立校樣，非正式發布</p><p><a href="bp-1-07-detail.png">文字區放大</a> · <a href="bp-1-07-heading.png">題名放大</a> · <a href="bp-1-07-audit.json">驗收數據</a></p><a href="bp-1-07-front.png"><img src="bp-1-07-front.png" alt="凱旋而歸完整校樣"></a></html>')
+(p/'index.html').write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>凱旋而歸｜R04印刷校樣</title><style>body{margin:24px;background:#eee9df;color:#302a23;font:16px system-ui}img{width:min(100%,682px);height:auto}a{color:#903d32}</style><h1>凱旋而歸 · TRIUMPHAL</h1><p>50 × 150 mm · 5 mm安全線 · R04獨立校樣，非正式發布</p><p><a href="bp-1-07-detail.png">文字區放大</a> · <a href="bp-1-07-heading.png">題名放大</a> · <a href="bp-1-07-audit.json">驗收數據</a></p><a href="bp-1-07-front.png"><img src="bp-1-07-front.png" alt="凱旋而歸完整校樣"></a></html>')
 print(json.dumps(audit,ensure_ascii=False),flush=True)
