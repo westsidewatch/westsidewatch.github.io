@@ -1,4 +1,4 @@
-name: Lingxi R03 isolated preview
+name: Lingxi R04 isolated preview
 on:
   push:
     branches: ['preview/lingxi-print-r03-20261217']
@@ -13,23 +13,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify R03 proof assets
+      - name: Verify R04 proof assets
         run: |
-          cd products/holy-spirit-fm/editorial/lingxi-print-r03
-          echo 'bd910d349294853f1c4636b619ed3579b310b868ddaf317dc29e46487e6844f6  BM035.jpg' | sha256sum -c -
-          echo 'af3614288d8dd96fb118423a66f2f484d065711ff61dd368f5e6213cf32f7924  BM001.jpg' | sha256sum -c -
-          echo 'a1cae5b96402ef0116b3107f7a36f4418b9dceaa861b49d15ce9376610145fc5  BM018.jpg' | sha256sum -c -
+          cd products/holy-spirit-fm/editorial/lingxi-print-r04
+          echo '28de2ef5740d1e5d4f8006e7c20e5e71f297dccfbd619b16f756f979043afa5e  BM035.jpg' | sha256sum -c -
+          echo '668c1a197752488cc1b26eaa36cebd5e1963ff283c936e36e4ab82815a3525f1  BM001.jpg' | sha256sum -c -
+          echo '26420576ba0d25a2a2f7948d65c524820f35b49a4dcf30a2ba1d86b78a612128  BM018.jpg' | sha256sum -c -
       - name: Deploy isolated preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes wrangler@4 pages deploy products/holy-spirit-fm/editorial/lingxi-print-r03 --project-name=holy-spirit-fm --branch=lingxi-print-r03 --commit-hash="$(git rev-parse HEAD)"
+        run: npx --yes wrangler@4 pages deploy products/holy-spirit-fm/editorial/lingxi-print-r04 --project-name=holy-spirit-fm --branch=lingxi-print-r04 --commit-hash="$(git rev-parse HEAD)"
       - name: Verify remote preview
         run: |
           for f in index.html BM035.jpg BM001.jpg BM018.jpg manifest.json; do
             ok=0
             for attempt in $(seq 1 12); do
-              if curl -fsSL --max-time 20 "https://lingxi-print-r03.holy-spirit-fm.pages.dev/$f?commit=$(git rev-parse HEAD)&attempt=$attempt" -o /tmp/lingxi-live && cmp -s "products/holy-spirit-fm/editorial/lingxi-print-r03/$f" /tmp/lingxi-live; then ok=1; break; fi
+              if curl -fsSL --max-time 20 "https://lingxi-print-r04.holy-spirit-fm.pages.dev/$f?commit=$(git rev-parse HEAD)&attempt=$attempt" -o /tmp/lingxi-live && cmp -s "products/holy-spirit-fm/editorial/lingxi-print-r04/$f" /tmp/lingxi-live; then ok=1; break; fi
               sleep 3
             done
             test "$ok" = 1
