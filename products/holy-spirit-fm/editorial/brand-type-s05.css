@@ -11,3 +11,7 @@ html[lang=en] h1:not(#cover-title):not([lang=zh-Hant]),html[lang=en] .feature-br
 .hsfm-air .hsfm-verse p[lang=en]{font-synthesis:none}
 .unit-mast .unit-vi{display:block;width:112px;height:auto;object-fit:contain}
 @media(max-width:650px){.unit-mast .unit-vi{width:88px}}
+
+/* S05.3-02: semantic second-level exhibition titles are paragraphs in the legacy template. */
+#editorial-entry .feature-title[lang=en]{font-family:var(--ui)!important;font-weight:300!important;font-style:normal;letter-spacing:.045em}
+#editorial-entry .feature-title[lang=zh-Hant]{font-family:"Zhuque Fangsong","朱雀仿宋",serif!important;font-weight:400!important}
