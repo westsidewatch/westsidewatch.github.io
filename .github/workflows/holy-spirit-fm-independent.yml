@@ -235,14 +235,12 @@ jobs:
                 cmp dist/images/festive/share-bp-1-08.png /tmp/bp-1-08-share.png
               fi
               if [ "$GITHUB_REF_NAME" = release/holy-spirit-fm ]; then
-                curl -fsSL -H 'Cache-Control: no-cache' "$origin/festive-data.js" -o /tmp/festive-live.js
-                cmp dist/festive-data.js /tmp/festive-live.js
-                curl -fsSL -H 'Cache-Control: no-cache' "$origin/christmas-promo.js" -o /tmp/christmas-live.js
-                cmp dist/christmas-promo.js /tmp/christmas-live.js
-                curl -fsSL -H 'Cache-Control: no-cache' "$origin/images/festive/shared-reverse-qr-c.svg" -o /tmp/reverse-live.svg
-                cmp dist/images/festive/shared-reverse-qr-c.svg /tmp/reverse-live.svg
+                verify_live_asset "festive-data.js"
+                verify_live_asset "christmas-promo.js"
+                verify_live_asset "images/festive/shared-reverse-qr-c.svg"
                 for item in 01 02 03 07 08 09; do
-                  curl -fsSL -H 'Cache-Control: no-cache' "$origin/festive/bp-1-$item/" -o "/tmp/bp-1-$item-live.html"
+                  verify_live_asset "festive/bp-1-$item/index.html" "festive/bp-1-$item/"
+                  cp "dist/festive/bp-1-$item/index.html" "/tmp/bp-1-$item-live.html"
                   grep -q 'shared-reverse-qr-c.svg' "/tmp/bp-1-$item-live.html"
                 done
                 curl -fsSL "$origin/festive/bp-1-09/?commit=$(git rev-parse HEAD)" -o /tmp/bp-1-09.html
@@ -289,11 +287,10 @@ jobs:
                 if [ -f dist/images/festive/imprint-r02/manifest.json ]; then
                 for item in 01 02 03 04 05 06 07 08 09 10; do
                   asset="images/festive/imprint-r02/bp-1-$item-front.png"
-                  curl --retry 3 -fsSL -H 'Cache-Control: no-cache' "$origin/$asset?commit=$(git rev-parse HEAD)" -o /tmp/imprint-live.png
-                  cmp "dist/$asset" /tmp/imprint-live.png
+                  verify_live_asset "$asset"
                   for prefix in '' 'en/'; do
-                    curl --retry 3 -fsSL -H 'Cache-Control: no-cache' "$origin/${prefix}festive/bp-1-$item/?commit=$(git rev-parse HEAD)" -o /tmp/imprint-page.html
-                    grep -q "imprint-r02/bp-1-$item-front.png" /tmp/imprint-page.html
+                    verify_live_asset "${prefix}festive/bp-1-$item/index.html" "${prefix}festive/bp-1-$item/"
+                    grep -q "imprint-r02/bp-1-$item-front.png" "dist/${prefix}festive/bp-1-$item/index.html"
                   done
                 done
                 if [ -f dist/images/festive/e19/manifest.json ]; then
