@@ -204,10 +204,88 @@ with TemporaryDirectory() as tmp:
             allowed|=np.asarray(overlay)[:,:,3]>0
             new=np.array(Image.alpha_composite(Image.fromarray(new).convert('RGBA'),overlay).convert('RGB'))
             assert not np.any(np.any(new!=source,axis=2)&~allowed),(id,'outside footer support')
+            if id=='08':
+                # Move the existing Cinzel citation, not the scripture or new footer.
+                # Source R06 placed the citation at the end of the stacked reading.
+                # Register its exact glyph silhouette against the original painting.
+                reftext='JOHN 3:3'
+                L8,T8,R8,B8=round(W*.24),round(H*.905),round(W*.76),cb[1]+2
+                dark=np.maximum(clean[T8:B8,L8:R8,1].astype(np.float32)-source[T8:B8,L8:R8,1].astype(np.float32),0)
+                best=(-1,None,None)
+                for sz in range(30,39):
+                    test=Image.new('L',(500,100));td=ImageDraw.Draw(test)
+                    td.text((5,5),reftext,font=ImageFont.truetype(str(cinzel),sz),fill=255,anchor='lt')
+                    test=test.crop(test.getbbox());ta=np.asarray(test,dtype=np.float32)
+                    if ta.shape[0]>dark.shape[0] or ta.shape[1]>dark.shape[1]:continue
+                    result=cv2.matchTemplate(dark,ta,cv2.TM_CCOEFF_NORMED)
+                    _,score,_,loc=cv2.minMaxLoc(result)
+                    if score>best[0]:best=(score,loc,test)
+                score,loc,mask8=best
+                assert score>.60,(id,'citation registration',score)
+                ox=L8+loc[0];oy=T8+loc[1];ow,oh=mask8.size
+                oldbbox=(ox,oy,ox+ow,oy+oh)
+                # Match original font size and ink; maintain a visible clearance above Chinese.
+                gap_before=cb[1]-oldbbox[3]
+                shift_y=-max(7,round(H*.006)-gap_before)
+                assert -20<=shift_y<=-7,(id,'citation shift',shift_y)
+                # Restore just the old reference mask (including its AA fringe).
+                full=Image.new('L',(W,H));full.paste(mask8,(ox,oy))
+                maskold=np.asarray(full.filter(ImageFilter.MaxFilter(5)))>0
+                # Do not erase any of the already aligned Chinese or wordmark.
+                maskold[cb[1]:]=False
+                new[maskold]=clean[maskold]
+                moved=Image.new('RGBA',(W,H))
+                moved.paste(color,(ox,oy+shift_y,ox+ow,oy+shift_y+oh),mask8)
+                movedbox=moved.getbbox()
+                assert movedbox[3]<cb[1]-6,(id,'citation clearance',movedbox,cb)
+                new=np.array(Image.alpha_composite(Image.fromarray(new).convert('RGBA'),moved).convert('RGB'))
+                allowed|=maskold|(np.asarray(moved)[:,:,3]>0)
+                assert not np.any(np.any(new!=source,axis=2)&~allowed)
+                print('BORN AGAIN citation adjustment',json.dumps(dict(old_box=oldbbox,new_box=movedbox,shift_px=shift_y,gap_px=cb[1]-movedbox[3],match_score=score)),flush=True)
             out=p/f'bp-1-{id}-footer-master.png'
             Image.fromarray(new).save(out,dpi=(W*25.4/50,H*25.4/150))
             Image.fromarray(new).crop((0,round(H*.84),W,H)).save(p/f'bp-1-{id}-footer-master-detail.png')
-            rec=dict(id=id,revision='Emmanuel-footer-master-R01',source_sha256=expected,output_sha256=sha(out),chinese_text=versezh,font='Zhuque Fangsong',font_px=fs,font_pt=fs*50*72/(W*25.4),anchor_y_mm=cy*150/H,scripture_box=cb,brand_box=mb,brand_bottom_mm=(H-mb[3])*150/H,letter_pitch_px=pitch5,changed_only_footer=True,source_restored=True)
+            rec=dict(id=id,revision='Emmanuel-footer-master-R02' if id=='08' else 'Emmanuel-footer-master-R01',source_sha256=expected,output_sha256=sha(out),chinese_text=versezh,font='Zhuque Fangsong',font_px=fs,font_pt=fs*50*72/(W*25.4),anchor_y_mm=cy*150/H,scripture_box=cb,brand_box=mb,brand_bottom_mm=(H-mb[3])*150/H,letter_pitch_px=pitch5,changed_only_footer=True,source_restored=True)
+        elif id=='09':
+            # Move the existing Chinese line and canonical mark together.
+            # Reuse actual pixels/coverage from R02; the red ornament is not edited.
+            clean=np.array(Image.open(root/'images/festive/psalm23.webp').convert('RGB').resize((W,H),Image.Resampling.LANCZOS))
+            L9,T9,R9,B9=160,1908,560,2014
+            a=source[T9:B9,L9:R9].astype(np.float32);b=clean[T9:B9,L9:R9].astype(np.float32)
+            dark=b[:,:,1]-a[:,:,1]
+            core=(a[:,:,0]-a[:,:,1]>40)&(dark>12)
+            n,labels,stats,_=cv2.connectedComponentsWithStats(core.astype(np.uint8),8)
+            keep=np.zeros(n,bool);keep[1:]=stats[1:,cv2.CC_STAT_AREA]>=3
+            support=(cv2.dilate(keep[labels].astype(np.uint8),np.ones((5,5),np.uint8))>0)&(dark>2)
+            yy,xx=np.where(support)
+            assert 800<len(xx)<20000,(id,'footer glyph support',len(xx))
+            oldbox=(L9+int(xx.min()),T9+int(yy.min()),L9+int(xx.max())+1,T9+int(yy.max())+1)
+            # Preserve existing anti-aliased strokes by translating their registered colour residual.
+            delta9=(a-b)*support[...,None]
+            # Conservative downward shift; require an untouched clearance from the strong red artwork.
+            shift9=12
+            # Check clearance at the horizontal extent of the lower wordmark.
+            bx0,bx1=220,500
+            ornament=(clean[:,:,0].astype(np.int16)-clean[:,:,1].astype(np.int16)>65)&(clean[:,:,1]<145)
+            wordrows=np.where(support[:,max(0,bx0-L9):min(R9-L9,bx1-L9)].any(axis=1))[0]
+            brandbottom=T9+int(wordrows[-1])+1
+            below=np.flatnonzero(ornament[brandbottom:,bx0:bx1].any(axis=1))
+            firstorn=brandbottom+int(below[0]) if len(below) else H
+            shift9=min(shift9,firstorn-brandbottom-8)
+            assert shift9>=4,(id,'ornament clearance',firstorn,brandbottom)
+            new[T9:B9,L9:R9][support]=clean[T9:B9,L9:R9][support]
+            dest=new[T9+shift9:B9+shift9,L9:R9]
+            updated=np.clip(np.rint(dest.astype(np.float32)+delta9),0,255).astype(np.uint8)
+            dest[support]=updated[support]
+            allowed9=np.zeros((H,W),bool);allowed9[T9:B9,L9:R9]|=support;allowed9[T9+shift9:B9+shift9,L9:R9]|=support
+            assert not np.any(np.any(new!=source,axis=2)&~allowed9)
+            # No text is placed on the decorative border.
+            assert not np.any(ornament[T9+shift9:B9+shift9,L9:R9]&support)
+            out=p/f'bp-1-{id}-footer-master.png'
+            Image.fromarray(new).save(out,dpi=(W*25.4/50,H*25.4/150))
+            Image.fromarray(new).crop((0,round(H*.84),W,H)).save(p/f'bp-1-{id}-footer-master-detail.png')
+            rec=dict(id=id,revision='Overflowing-Cup-footer-R03',source_sha256=expected,output_sha256=sha(out),old_box=oldbox,new_box=[oldbox[0],oldbox[1]+shift9,oldbox[2],oldbox[3]+shift9],shift_px=shift9,ornament_clearance_px=firstorn-brandbottom-shift9,changed_only_footer=True)
+            print('OVERFLOWING CUP footer adjustment',json.dumps(rec),flush=True)
         else:
             out=p/f'bp-1-{id}-footer-master.png'
             out.write_bytes(fp.read_bytes())
@@ -218,7 +296,7 @@ with TemporaryDirectory() as tmp:
         x=margin+i*(ww+gutter);y=46
         sheet.paste(sm,(x,y));detail.paste(sm.crop((0,hh-strip,ww,hh)),(x,y))
         for dr in (ds,ddraw):
-            dr.text((x+ww/2,18),f'BP-1-{id}'+('  MASTER' if id=='01' else '  UNCHANGED' if id=='09' else ''),font=labfont,fill=(48,42,35),anchor='mt')
+            dr.text((x+ww/2,18),f'BP-1-{id}'+('  MASTER' if id=='01' else '  R03' if id=='09' else ''),font=labfont,fill=(48,42,35),anchor='mt')
         if id!='09':
             for dr,off in ((ds,0),(ddraw,hh-strip)):
                 for yy in (y+round(hh*master_y/master_h)-off,y+hh-round(hh*master_brand_bottom_mm/150)-off):
