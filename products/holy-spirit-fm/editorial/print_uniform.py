@@ -163,9 +163,30 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
             out[dt:db,dl:dr]=moved
             allow[dt:db,dl:dr]|=op[:,:,0]>0
             # Put Born Again to the RIGHT of the calligraphy, not over its strokes.
-            sx=dr+9
-            sy=max(dt,sy)
+            # R02: align the actual top of the English glyphs to the first
+            # brush character, then tuck the English into the right contour
+            # of the brushwork. Keep the original font, size and calligraphy.
+            script_ink=op[:,:,0]>.20
+            yy,xx=np.where(script_ink)
+            sy=dt+int(yy.min())
+            title_ink=np.asarray(newalpha)>0
+            # Match row-by-row stroke silhouettes; leave at least 4 native
+            # pixels (0.28 mm) between overlapping-height ink contours.
+            # Choose the leftmost position that is still on the right.
+            requirements=[]
+            for j in range(newalpha.height):
+                iy=sy+j-dt
+                if 0<=iy<script_ink.shape[0]:
+                    brush=np.flatnonzero(script_ink[iy])
+                    english=np.flatnonzero(title_ink[j])
+                    if len(brush) and len(english):
+                        requirements.append(dl+int(brush[-1])+5-int(english[0]))
+            assert requirements,(id,'no common title/script height')
+            sx=max(max(requirements),round(star_x+8))
+            assert sx<=dr+9,(id,'title moved right unexpectedly',sx)
             assert sx+newalpha.width<=w and sy+newalpha.height<=h,(id,'right title fit')
+            title_clearance_px=min(sx-x+5 for x in requirements)
+            print('BORN AGAIN R02 top alignment and contour tuck',{'title_xy':[sx,sy],'clearance_px':title_clearance_px,'right_margin_mm':(w-sx-newalpha.width)*50/w},flush=True)
             print('BORN AGAIN calligraphy registration',src_box,script_box,'star',star_x,'title x',sx,flush=True)
         else:
             sx=max(safe,min(sx,w-safe-newalpha.width));sy=max(safe,min(sy,h-safe-newalpha.height))
@@ -196,7 +217,9 @@ def reading(id,old,clean,mask,phrases,verse,ref,ink,glyph,cinzel,bottom,side=Non
             rec['script_moved_box']=list(script_box)
             rec['star_center_x']=star_x
             rec['script_translation_px']=[dx,dy]
-            rec['side_title_position']='right of author calligraphy'
+            rec['side_title_position']='right of author calligraphy, aligned to top of first character'
+            rec['side_title_clearance_px']=title_clearance_px
+            rec['side_title_top_alignment_px']=sy
             rec['script_right_margin_mm']=round((w-script_box[2])*50/w,2)
             rec['side_title_right_margin_mm']=round((w-title_box[2])*50/w,2)
             rec['all_other_text_safety']='visual proof only: star alignment and right-side title may violate 5 mm safety; review before printing'
