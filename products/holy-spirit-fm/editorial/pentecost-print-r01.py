@@ -100,16 +100,19 @@ def chinese_line(value,size,y):
     for c,f,step in zip(value,fs,widths):
         dr.text((x+step/2,y),c,font=f,fill=ink,anchor='mm');x+=step
     layer.alpha_composite(a);return a.getbbox()
-zh_box=chinese_line(zh,px(7.2),round(h*.917))
+zh_box=chinese_line(zh,px(7.2),round(h*.917)+21)
 ref_box=None # Omit only bottom Chinese scripture citation
 svg=(root/'editorial/en-imprints/brand.svg').read_text()
 brand=Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(),output_width=round(w*.38)))).convert('RGBA').getchannel('A')
 brand=brand.crop(brand.getbbox())
 if brand.height>round(w*.027):brand=brand.resize((round(brand.width*round(w*.027)/brand.height),round(w*.027)),Image.Resampling.LANCZOS)
-bx=(w-brand.width)//2;by=h-safe_y-brand.height-4
+bx=(w-brand.width)//2;by=h-round(h*5.3/150)-brand.height
 bl=Image.new('RGBA',(w,h));bl.paste(ink,(bx,by,bx+brand.width,by+brand.height),brand)
 brand_box=bl.getbbox();layer.alpha_composite(bl)
 assert reading_box[3]+7<zh_box[1] and zh_box[3]<brand_box[1],(reading_box,zh_box,brand_box)
+footer_gap_mm=(brand_box[1]-zh_box[3])*150/h
+footer_bottom_mm=(h-brand_box[3])*150/h
+assert abs(footer_gap_mm-3.22)<.13 and abs(footer_bottom_mm-5.3)<.07,(footer_gap_mm,footer_bottom_mm)
 for name,bb in [('script',script_box),('title',title_box),('reading',reading_box),('zh',zh_box),('brand',brand_box)]:
     assert bb[0]>=safe and bb[2]<=w-safe and bb[1]>=safe_y and bb[3]<=h-safe_y,(name,bb,safe,safe_y)
 final=np.array(Image.alpha_composite(Image.fromarray(original).convert('RGBA'),layer).convert('RGB'))
@@ -118,7 +121,7 @@ p=Path('pentecost-proof');p.mkdir(exist_ok=True)
 target=p/'bp-1-02-front.png';Image.fromarray(final).save(target,dpi=(w*25.4/50,h*25.4/150))
 Image.fromarray(final).crop((0,round(h*.76),w,h)).save(p/'bp-1-02-detail.png')
 Image.fromarray(final).crop((max(0,title_box[0]-30),script_box[1]-30,w,script_box[3]+30)).save(p/'bp-1-02-heading.png')
-audit=dict(id='02',revision='Pentecost-print-R03',canvas=[w,h],trim_mm=[50,150],safe_px=[safe,safe_y],chinese_pt=round(z*50*72/(w*25.4),2),english_pt=round(e*50*72/(w*25.4),2),source_sha256=sha(src),art_sha256=sha(art),front_sha256=sha(target),script_box=script_box,title_box=title_box,reading_box=reading_box,chinese_scripture_box=zh_box,reference_box=ref_box,brand_box=brand_box,all_text_bounds_inside_5mm=True,original_art_unchanged_outside_lettering=True,original_calligraphy_extraction='registered source pixel mask; visual review required',reading_center_alignment=True,axis_alignment=alignment,phrases=phrases,verse=verse,reference=ref,lines=rows,font_sources=sources,cinzel_sha256=sha(cinzel),visual_approval='pending')
+audit=dict(id='02',revision='Pentecost-print-R04',canvas=[w,h],trim_mm=[50,150],safe_px=[safe,safe_y],chinese_pt=round(z*50*72/(w*25.4),2),english_pt=round(e*50*72/(w*25.4),2),source_sha256=sha(src),art_sha256=sha(art),front_sha256=sha(target),script_box=script_box,title_box=title_box,reading_box=reading_box,chinese_scripture_box=zh_box,reference_box=ref_box,brand_box=brand_box,footer_gap_mm=footer_gap_mm,footer_bottom_mm=footer_bottom_mm,footer_reference='Triumphal R04 approved-layout geometry',all_text_bounds_inside_5mm=True,original_art_unchanged_outside_lettering=True,original_calligraphy_extraction='registered source pixel mask; visual review required',reading_center_alignment=True,axis_alignment=alignment,phrases=phrases,verse=verse,reference=ref,lines=rows,font_sources=sources,cinzel_sha256=sha(cinzel),visual_approval='pending')
 (p/'bp-1-02-audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
-(p/'index.html').write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>五福臨門｜R03</title><style>body{margin:24px;background:#eee9df;color:#302a23;font:16px system-ui}img{width:min(100%,682px);height:auto}a{color:#903d32}</style><h1>五福臨門 · PENTECOST</h1><p>50 × 150 mm · 5 mm安全線 · R03獨立校樣</p><p><a href="bp-1-02-heading.png">題名放大</a> · <a href="bp-1-02-detail.png">文字區放大</a> · <a href="bp-1-02-audit.json">驗收</a></p><a href="bp-1-02-front.png"><img src="bp-1-02-front.png"></a></html>')
+(p/'index.html').write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>五福臨門｜R04</title><style>body{margin:24px;background:#eee9df;color:#302a23;font:16px system-ui}img{width:min(100%,682px);height:auto}a{color:#903d32}</style><h1>五福臨門 · PENTECOST</h1><p>50 × 150 mm · 5 mm安全線 · R04獨立校樣</p><p><a href="bp-1-02-heading.png">題名放大</a> · <a href="bp-1-02-detail.png">文字區放大</a> · <a href="bp-1-02-audit.json">驗收</a></p><a href="bp-1-02-front.png"><img src="bp-1-02-front.png"></a></html>')
 print(json.dumps(audit,ensure_ascii=False),flush=True)
