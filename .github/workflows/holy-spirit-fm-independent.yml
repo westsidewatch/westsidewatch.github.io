@@ -1,7 +1,7 @@
 name: Holy Spirit FM independent product preview
 on:
   push:
-    branches: ['design/holy-spirit-fm-independent-r01-20261207', 'release/holy-spirit-fm-r19', 'main']
+    branches: ['release/holy-spirit-fm']
     paths: ['products/holy-spirit-fm/**','products/holy-spirit-fm-test.cjs','.github/workflows/holy-spirit-fm-independent.yml']
 concurrency:
   group: holy-spirit-fm-independent-design-r01
@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   preview:
+    if: github.ref_name == 'release/holy-spirit-fm'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
