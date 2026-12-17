@@ -84,6 +84,33 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
    }finally{await page.close()}
   }
 
+  // S05.3-03: validate text ranges inside all seven cells after real font load, at breakpoint edges too.
+  {
+    const page=await browser.newPage({viewport:{width:1440,height:900}});
+    try{
+      await page.goto(origin+'/en/',{waitUntil:'domcontentloaded'});
+      await page.evaluate(()=>document.fonts.ready);
+      for(const width of [320,390,650,651,768,980,981,1024,1280,1440,1920,2048,2560]){
+        await page.setViewportSize({width,height:900});
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+        const cells=await page.locator('.scroll-index .index-leaf').evaluateAll(links=>links.map(a=>{
+          const cell=a.getBoundingClientRect(),labels=[...a.querySelectorAll('.index-num,.index-zh,.index-en')].filter(e=>e.getClientRects().length).map(e=>{
+            const range=document.createRange();range.selectNodeContents(e);
+            return {text:e.textContent,font:getComputedStyle(e).fontFamily,rects:[...range.getClientRects()].map(r=>({left:r.left,right:r.right,top:r.top,bottom:r.bottom}))};
+          });return {left:cell.left,right:cell.right,top:cell.top,bottom:cell.bottom,labels};
+        }));
+        assert.equal(cells.length,7);
+        for(const c of cells)for(const label of c.labels){
+          assert.match(label.font,/^"?Instrument Serif/i,label.text+' serif navigation');
+          for(const r of label.rects)assert(r.left>=c.left-1.5&&r.right<=c.right+1.5&&r.top>=c.top-1.5&&r.bottom<=c.bottom+1.5,JSON.stringify({width,label:label.text,r,c}));
+        }
+        for(let i=1;i<cells.length;i++)assert(cells[i-1].right<=cells[i].left+1.5,'fold cells overlap at '+width);
+        if(width===1440||width===390)await page.locator('header.scroll-mast').screenshot({path:'hsfm-serif-navigation-'+width+'.png'});
+      }
+      const cdp=await page.context().newCDPSession(page);
+      try{await cdp.send('DOM.enable');await cdp.send('CSS.enable');const {root}=await cdp.send('DOM.getDocument');const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:'.scroll-index .index-zh'});const {fonts}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});assert(fonts.some(f=>f.isCustomFont&&f.glyphCount>0&&/instrument\s*serif/i.test(f.familyName+' '+f.postScriptName)),JSON.stringify(fonts));}finally{await cdp.detach()}
+    }finally{await page.close()}
+  }
   // R02: narrow English mobile layouts, including the smallest 320px phone.
   for(const width of [320,430]){
     const page=await browser.newPage({viewport:{width,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
