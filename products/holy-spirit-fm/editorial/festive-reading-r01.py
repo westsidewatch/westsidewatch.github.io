@@ -114,6 +114,9 @@ for id,(name,box,xy,phrases,verse,ref,ink) in specs.items():
   print('BP-1-08 R10: lower Chinese scripture pixel band preserved',flush=True)
  textdiff=np.any(new!=clean,axis=2);ys,xs=np.where(textdiff);assert ys.min()>=y-2 and ys.max()<fy-20 and xs.min()>=x-2 and xs.max()<w-8,(id,'text bounds',xs.min(),ys.min(),xs.max(),ys.max());allowed|=textdiff
  assert not np.any(np.any(new!=a,axis=2)&~allowed)
+ if __import__('os').environ.get('HSFM_PRINT_PROOF')=='1':
+  from print_compose import compose_proof
+  compose_proof(id,new,clean,textdiff,P,verse,ref,ink,20 if id=='07' else round(w*23/800),21 if id=='07' else round(w*21/800),glyph,cinzel,root/'print-r01',int(ys.min()),int(min(fy-20,ys.max()+1)))
  buf=io.BytesIO();out.save(buf,format='PNG');data=buf.getvalue();record={'id':id,'revision':'R10' if id=='08' else ('R08' if id=='01' else 'R07'),'published_sha256':hashlib.sha256(data).hexdigest(),'previous_front_sha256':entry['published_sha256'],'original_art_sha256':sha(art/name),'phrases':P,'verse':verse,'reference':ref,'chinese_font':'Zhuque Fangsong','font_sources':{c:sources[c] for c in sorted(set(''.join(P)))},'english_font':'Cinzel','red_line_rgb':list(red),'brand':'canonical archived vector','unchanged_outside_reading_and_brand':True}
  entry['published_sha256']=record['published_sha256'];entry['bilingual_reading']=record;results.append((path,data,record));print('Festive reading',record['revision'],id,'OK',flush=True)
 assert len(results)==6
