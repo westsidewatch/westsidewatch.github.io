@@ -156,11 +156,13 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
       await page.clock.setFixedTime(new Date('2026-12-20T04:59:30Z'));
       await page.goto(origin+route,{waitUntil:'load'});
       const home=route==='/'||route==='/en/';
-      const promo=page.locator(home?'.hsfm-offer':'.hs-christmas-notice').first();
-      await promo.waitFor({state:'visible'});
+      const promo=page.locator('.hsfm-offer').first();
+      assert.equal(await page.locator('.hs-christmas-notice').count(),0,'No promotional strip: '+route);
+      if(home)await promo.waitFor({state:'visible'});
       await page.clock.setFixedTime(new Date('2026-12-20T05:00:00Z'));
       await page.reload({waitUntil:'load'});
-      assert.equal(await promo.isVisible(),false,'expired banner: '+route);
+      assert.equal(await page.locator('.hs-christmas-notice').count(),0,'No promotional strip after deadline: '+route);
+      if(home)assert.equal(await promo.isVisible(),false,'expired banner: '+route);
       if(home){assert(await page.locator('#festive-order-ended').isVisible());assert(await page.locator('.hsfm-air').isVisible());assert.equal(await page.locator('.hsfm-publication [data-e]').count(),4);}
     }finally{await page.close();}
   }

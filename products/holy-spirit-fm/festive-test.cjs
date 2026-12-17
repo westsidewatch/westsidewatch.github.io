@@ -212,8 +212,7 @@ async function verifyScreenTitle(page,selector){
         for (const id of ['bp-1-01','bp-1-02','bp-1-03','bp-1-08','bp-1-09','bp-1-07','bp-1-06','bp-1-04','bp-1-05','bp-1-10']) {
           console.log('festive detail', width, id);
           await page.goto('http://127.0.0.1:4173/festive/'+id+'/', {waitUntil:'domcontentloaded'});
-          assert.equal(await page.locator('.hs-christmas-notice a').getAttribute('href'),'https://holy-spirit-fm.pages.dev/#festive-order');
-          assert(!/CAD\s*\$|\$\s*\d/.test(await page.locator('.hs-christmas-notice').innerText()),'Detail-page banner must not display prices');
+          assert.equal(await page.locator('.hs-christmas-notice').count(),0,'No promotional strip above editorial pages');
           if(require('node:fs').existsSync('dist/images/festive/imprint-r02/manifest.json'))assert((await page.locator('.festive-bookmark-front').getAttribute('src')).includes('imprint-r02/'));await decodeImage(page.locator('.festive-bookmark-front'));await decodeImage(page.locator('.festive-bookmark-back'));assert.equal(await page.locator('.festive-original').count(),0);assert(!(await page.locator('.festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
           assert.equal(await page.locator('.festive-share-hero .festive-corner-art span').count(),4);
           assert((await page.locator('.festive-share-hero .festive-corner-art span').first().evaluate(el=>getComputedStyle(el).backgroundImage)).includes('five-flower-corners.webp'));
