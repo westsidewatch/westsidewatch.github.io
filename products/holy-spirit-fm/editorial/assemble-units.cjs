@@ -573,3 +573,24 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
  }}
  apply(root);assert(count>=26,'Bilingual font coverage');console.log('S05.3-01 brand typography applied',count,'HTML routes');
 }
+
+ // B03-01: remove only the homepage right-hand rotating banner; keep left page and original spread.
+ {
+  for(const file of ['index.html','en/index.html']){
+   let html=read(path.join(root,file));
+   const banner=/<section class="hsfm-publication"[^>]*>[\s\S]*?<\/section>/;
+   assert(banner.test(html),'Missing original homepage banner '+file);
+   html=html.replace(banner,'').replace('broadcast.css?v=publishing-b03','broadcast.css?v=publishing-b03-01').replace('broadcast.js?v=publishing-r02','broadcast.js?v=publishing-b03-01');
+   out(file,html);
+  }
+  const css=read(path.join(root,'editorial/broadcast.css'));
+  out('editorial/broadcast.css',css+'\n/* Keep the B03 left page position and empty right paper field. */\n@media(min-width:741px){.hsfm-frontispiece .hsfm-air{min-height:clamp(520px,44vw,760px)}}\n');
+  let js=read(path.join(root,'editorial/broadcast.js'));
+  const init=/syncDate\(\);verse\(\);q\('\.hsfm-ed-ref'\)[\s\S]*?(?=setInterval\()/;
+  assert(init.test(js),'Missing broadcast initialization');
+  js=js.replace(init,"syncDate();verse();pauseLabel(q('[data-pause=verse]'),vPause);");
+  assert(js.includes('if(syncDate()){verse();edition()}')&&js.includes("if(!ePause&&!q('.hsfm-publication')"));
+  js=js.replace('if(syncDate()){verse();edition()}','if(syncDate()){verse()}').replace("if(!ePause&&!q('.hsfm-publication')","if(q('.hsfm-publication')&&!ePause&&!q('.hsfm-publication')");
+  out('editorial/broadcast.js',js);
+  cp.execFileSync(process.execPath,['--check',path.join(root,'editorial/broadcast.js')]);
+ }
