@@ -46,7 +46,7 @@ for id,(name,box,xy,phrases,verse,ref,ink) in specs.items():
   assert sha(path)==sha(art/name)
   from emmanuel_native import typeset
   data=typeset(art/name,directory,glyph,cinzel,alpha_svg,root,phrases,verse,ref,red,ink)
-  record=dict(id=id,revision='native-01',published_sha256=hashlib.sha256(data).hexdigest(),original_art_sha256=sha(art/name),phrases=phrases.split(),verse=verse,reference=ref,chinese_font='Zhuque Fangsong',english_font='Cinzel',brand='canonical archived vector',overlay='emmanuel-letters.png',unchanged_outside_lettering=True)
+  record=dict(id=id,revision='native-02-R12',published_sha256=hashlib.sha256(data).hexdigest(),original_art_sha256=sha(art/name),phrases=phrases.split(),verse=verse,reference=ref,chinese_font='Zhuque Fangsong',english_font='Cinzel',brand='canonical archived vector',overlay='emmanuel-letters.png',unchanged_outside_lettering=True)
   entry['published_sha256']=record['published_sha256'];entry['bilingual_reading']=record
   results.append((path,data,record))
   continue
