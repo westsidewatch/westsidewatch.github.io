@@ -485,14 +485,12 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
 // Retain original path geometry and ink; only editorial placement changes.
 {
  const master=read(path.join(root,'design-book/lockup-vertical.svg'));
- const cn=master.indexOf('<g fill="#35463E" transform="translate(16.6887 144.7625)" id="wordmark-cn-fm">');
- const en=master.indexOf('<g fill="#35463E" transform="translate(12.6914 166.9063)" id="wordmark-en">');
- assert(cn>0&&en>cn,'Canonical vertical wordmark groups missing');
+ const cn=master.indexOf('<g fill="#35463E" transform="translate(',master.indexOf('<circle cx="50" cy="50" r="4.3"'));
+ assert(cn>0&&master.slice(cn,cn+150).includes('id="wordmark-cn-fm"'),'Canonical S05.3 wordmark group missing');
  const waveStart=master.indexOf('<defs>');
  assert(waveStart>0);
- const wrap=(view,body)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'">'+body+'</svg>';
- out('editorial/vi-wave.svg',wrap('0 0 100 133',master.slice(waveStart,cn)));
- out('editorial/vi-wordmark.svg',wrap('10 143 80 31',master.slice(cn,master.lastIndexOf('</svg>'))));
+ out('editorial/vi-wave.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 133">'+master.slice(waveStart,cn)+'</svg>');
+ out('editorial/vi-wordmark.svg',read(path.join(root,'design-book/wordmark-stacked.svg')));
  for(const file of ['index.html','en/index.html']){
   let html=read(path.join(root,file));
   const old='<h1><img src="/design-book/lockup-horizontal.svg" alt="聖靈FM · Holy Spirit FM" width="226" height="130"></h1>';
