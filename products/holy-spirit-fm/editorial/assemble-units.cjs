@@ -406,7 +406,6 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
   const oldHero=html.match(/<section class="hero">[\s\S]*?<\/section>/);
   assert(oldHero,'Lingxi anthology hero missing '+file);
   let anthology=oldHero[0].replace(/<h1([^>]*)>([\s\S]*?)<\/h1>/,'<h2$1>$2</h2>');
-  anthology=anthology.replace('One continuous landscape.<br>Ten pictorial languages.',en?'Of him, and through him,<br>and to him, are all things.':'萬有都是本於他，倚靠他，歸於他。<br><span lang="en">Romans 11:36</span>');
   html=html.replace(oldHero[0],'');
   const boundary='<section class="section" id="volumes">';
   assert(html.includes(boundary),'Anthology boundary missing '+file);
@@ -520,7 +519,6 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
  out('editorial/unit.css',unit+'\n'+faces+'\n'+'.scripture-pair>div[lang="en"] blockquote,.bi>p[lang="en"],p[lang="en"]:not(.eyebrow):not(.ref){font-family:var(--en);font-size:clamp(20px,1.5vw,24px);line-height:1.72;letter-spacing:.025em;font-weight:400;font-synthesis:none}');
  const home=read(path.join(root,'editorial/home-fonts.css'));
  out('editorial/home-fonts.css',home+'\n'+faces+'\n'+
- 'html[lang=en] #editorial-entry .feature-deck,html[lang=en] .essay p,html[lang=en] .festive-scripture blockquote,html[lang=en] .section .description, #editorial-entry p.feature-deck[lang=en]{font:400 clamp(20px,1.55vw,24px)/1.72 "Instrument Serif",serif;letter-spacing:.025em;text-transform:none;font-synthesis:none}'+
  '.scroll-mast .index-zh{font-size:clamp(14px,1.05vw,18px)}.scroll-mast .index-en{font-size:clamp(10px,.8vw,13px)}.scroll-mast .index-leaf:focus-visible{outline:2px solid currentColor;outline-offset:4px}');
  const css=read(path.join(root,'editorial/broadcast.css'));
  out('editorial/broadcast.css',css+'\n'+
@@ -532,11 +530,7 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
  '@media(max-width:1050px) and (min-width:741px){.hsfm-frontispiece .hsfm-air{grid-template-columns:minmax(0,52fr) minmax(0,48fr);--spread-pad:24px}.hsfm-air .hsfm-publication{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:520px}.hsfm-air .hsfm-work>a{width:100%}}'+
  '@media(max-width:740px){.hsfm-frontispiece .hsfm-air{grid-template-columns:minmax(0,1fr);--spread-pad:24px}.hsfm-air .hsfm-reading-page{padding:30px 24px 36px;gap:28px}.hsfm-reading-page .hsfm-verse p:first-child{font-size:27px}.hsfm-reading-page .hsfm-verse p[lang=en]{font-size:23px;line-height:1.65}.hsfm-air .hsfm-publication{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0;padding:28px 20px;gap:12px}.hsfm-air .hsfm-work>a{width:min(100%,148px)}.hsfm-air .hsfm-ed-copy h2{font-size:32px}.hsfm-air .hsfm-theme{font-size:21px}.hsfm-air .hsfm-ed-nav{justify-content:center;flex-wrap:wrap}.hsfm-air .hsfm-ed-nav button{font-size:13px}}'+
  '@media(prefers-reduced-motion:reduce){.hsfm-frontispiece *{animation:none!important;transition:none!important}}');
- // Each exhibit begins with compact editorial notes beside its actual artwork,
- // not a repeated title screen. Preserve the original artwork sequence and share controls.
- out('editorial/exhibition.css',read(path.join(root,'editorial/exhibition.css'))+'\n'+
- '#editorial-entry .editorial-feature{min-height:0;padding:clamp(30px,4vw,70px) max(4vw,18px)}#editorial-entry .feature-inner{max-width:1480px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);grid-template-rows:auto auto auto auto auto auto auto;column-gap:clamp(24px,4vw,64px);align-items:start;text-align:left}#editorial-entry .feature-kicker,#editorial-entry .feature-brand,#editorial-entry .feature-title,#editorial-entry .feature-en,#editorial-entry .feature-ref,#editorial-entry .feature-deck,#editorial-entry .feature-enter{grid-column:1;margin:0 0 .65em;text-align:left;justify-self:start}#editorial-entry .feature-brand{font-size:clamp(36px,3.8vw,60px)}#editorial-entry .feature-title{font-size:clamp(20px,2vw,32px)}#editorial-entry .feature-en{font-size:clamp(14px,1.25vw,19px)}#editorial-entry .feature-deck{font-size:clamp(17px,1.4vw,23px);line-height:1.7}#editorial-entry .feature-grid,#editorial-entry .feature-grid.four{grid-column:2;grid-row:1/7;max-width:none;width:100%;margin:0;align-self:center}#editorial-entry .feature-status{grid-column:2;grid-row:7;text-align:center;margin:.7em 0 0}#editorial-entry .feature-panorama{grid-column:2;grid-row:8;width:100%;max-width:none;margin:1em 0 0}#editorial-entry .feature-enter{align-self:start;margin-top:.5em}#editorial-entry .feature-grid figure{text-align:center}'+
- '@media(max-width:900px){#editorial-entry .feature-inner{display:flex;flex-direction:column;align-items:stretch;text-align:left}#editorial-entry .feature-grid,#editorial-entry .feature-grid.four{margin:1em 0 .5em;max-width:none}#editorial-entry .feature-enter{align-self:flex-start}#editorial-entry .feature-status{text-align:left}#editorial-entry .feature-panorama{margin:1em 0}}');
+ // Preserve production exhibition.css without B03 layout overrides.
  for(const file of ['index.html','en/index.html']){
   let html=read(path.join(root,file));
   assert(html.includes('broadcast.css?v=publishing-b02'));
