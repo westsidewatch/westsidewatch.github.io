@@ -29,13 +29,7 @@ jobs:
           git hash-object dist/images/cover-05.png | grep -Fx '17ec1f41bab12c262301f7405b019dc909774d66'
           if [ -f dist/festive-data.js ]; then
             mkdir -p dist/images/festive
-            tmp=$(mktemp)
-            for i in $(seq -w 0 15); do
-              curl --retry 2 -fsSL "https://raw.githubusercontent.com/westsidewatch/westsidewatch.github.io/2a67562c82076fb86ac307496cce6288fbc3d092/preview/festive-emmanuel-r7-c5/art-part-$i.b64" >> "$tmp"
-            done
-            base64 -d "$tmp" > dist/images/festive/emmanuel.png
-            rm "$tmp"
-            echo "27fbe077ce6393f90a258449ab195e7326c106df93fe09c956b1f3da838ef5e4  dist/images/festive/emmanuel.png" | sha256sum -c -
+            echo "622b1538f79d27dd9c73822733ece5c4dac2cc110508a7ec4e203cdbd9289ca1  dist/images/festive/emmanuel.png" | sha256sum -c -
             echo "6265227f693636ff99b9e2cfb12db2e9f4a2346ef999d81bbe26ce6fc36b9319  dist/images/festive/five-blessings.webp" | sha256sum -c -
             if [ -f dist/images/festive/five-flower-corners.webp ]; then
               echo "ba2090f30bb34897402739c6491bf4f50d91bf229b16ca3cc662d8b0bd05aa01  dist/images/festive/five-flower-corners.webp" | sha256sum -c -
