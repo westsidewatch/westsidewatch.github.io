@@ -394,26 +394,22 @@ jobs:
                 grep -q '恩典盈溢' /tmp/bp-1-09.html
                 grep -q '永恆福分' /tmp/bp-1-09.html
                 for asset in bp-1-03-front.jpg share-bp-1-03.png; do
-                  curl -fsSL "$origin/images/festive/$asset?commit=$(git rev-parse HEAD)" -o "/tmp/$asset"
-                  cmp "dist/images/festive/$asset" "/tmp/$asset"
+                  verify_live_asset "images/festive/$asset"
                 done
                 for asset in bp-1-09-front.jpg psalm23.webp share-bp-1-09.png; do
-                  curl -fsSL "$origin/images/festive/$asset?commit=$(git rev-parse HEAD)" -o "/tmp/$asset"
-                  cmp "dist/images/festive/$asset" "/tmp/$asset"
+                  verify_live_asset "images/festive/$asset"
                 done
                 grep -q '復活得勝' /tmp/bp-1-07-live.html
                 grep -q '第三日從死裡復活' /tmp/bp-1-07-live.html
                 for asset in bp-1-07-front.png ascension.webp share-bp-1-07.png; do
-                  curl -fsSL "$origin/images/festive/$asset?commit=$(git rev-parse HEAD)" -o "/tmp/$asset"
-                  cmp "dist/images/festive/$asset" "/tmp/$asset"
+                  verify_live_asset "images/festive/$asset"
                 done
                 for item in 06 04 05 10; do
                   curl -fsSL "$origin/festive/bp-1-$item/?commit=$(git rev-parse HEAD)" -o "/tmp/bp-1-$item-live.html"
                   grep -q 'gc-r07-four-panel-art.webp' "/tmp/bp-1-$item-live.html"
                   grep -q 'shared-reverse-qr-c.svg' "/tmp/bp-1-$item-live.html"
                   for asset in bp-1-$item-front.webp bp-1-$item-art.webp share-bp-1-$item.png; do
-                    curl -fsSL "$origin/images/festive/$asset?commit=$(git rev-parse HEAD)" -o "/tmp/$asset"
-                    cmp "dist/images/festive/$asset" "/tmp/$asset"
+                    verify_live_asset "images/festive/$asset"
                   done
                 done
                 curl -fsSL "$origin/images/festive/gc-r07-four-panel-art.webp?commit=$(git rev-parse HEAD)" -o /tmp/gc-r07-four-panel-art.webp
