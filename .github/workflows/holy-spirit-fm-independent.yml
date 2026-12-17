@@ -1,81 +1,37 @@
-name: HSFM unified print proof
+name: Lingxi R03 isolated preview
 on:
   push:
-    branches: ['preview/holy-spirit-fm-print-unified-20261217']
-    paths: ['products/holy-spirit-fm/editorial/**','.github/workflows/holy-spirit-fm-independent.yml']
+    branches: ['preview/lingxi-print-r03-20261217']
 permissions:
   contents: read
 jobs:
-  proof:
+  preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Assemble independent website
+      - name: Verify R03 proof assets
         run: |
-          mkdir -p dist/images
-          cp -r products/holy-spirit-fm/. dist/
-          node products/holy-spirit-fm/christmas-assemble.cjs dist
-          if [ -f products/holy-spirit-fm/i18n/assemble.cjs ]; then node products/holy-spirit-fm/i18n/assemble.cjs dist; node --check dist/i18n/bilingual.js; fi
-          node --check dist/christmas-promo.js
-          cp static/images/holy-spirit-fm/{scroll,cover-01,cover-02,cover-03,cover-04,cover-05,cover-06,cover-07,cover-08,cover-09}.webp dist/images/
-          printf '%s  %s\n' 'd5e2361b5e46f9d33229acae71731f6ad27f7dd2be86c012facd8999cda15486' 'dist/images/cover-10.png' | sha256sum -c -
-          git hash-object dist/images/cover-05.png | grep -Fx '17ec1f41bab12c262301f7405b019dc909774d66'
-          if [ -f dist/festive-data.js ]; then
-            mkdir -p dist/images/festive
-            echo "622b1538f79d27dd9c73822733ece5c4dac2cc110508a7ec4e203cdbd9289ca1  dist/images/festive/emmanuel.png" | sha256sum -c -
-            echo "6265227f693636ff99b9e2cfb12db2e9f4a2346ef999d81bbe26ce6fc36b9319  dist/images/festive/five-blessings.webp" | sha256sum -c -
-            if [ -f dist/images/festive/five-flower-corners.webp ]; then
-              echo "ba2090f30bb34897402739c6491bf4f50d91bf229b16ca3cc662d8b0bd05aa01  dist/images/festive/five-flower-corners.webp" | sha256sum -c -
-            fi
-            node --check dist/festive.js
-            node --check dist/festive-data.js
-          fi
-          node --check dist/app.js
-          node --check dist/cross-share.js
-          node --check dist/cross-gift.js
-          node --check dist/design-book/book.js
-          git rev-parse HEAD > dist/design-book/revision.txt
-      - name: Compose and activate ten English bookmark imprints
-        run: |
-          python3 -m pip install --break-system-packages Pillow numpy opencv-python-headless cairosvg fonttools brotli
-          curl -fL --retry 3 'https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf' -o /tmp/Cinzel.ttf
-          python3 products/holy-spirit-fm/editorial/en-imprints/compose.py
-          python3 products/holy-spirit-fm/editorial/en-imprints/publish.py
-      - name: Activate exact approved Lingxi R02 fourteen-leaf artwork
-        run: python3 products/holy-spirit-fm/editorial/lingxi-r02/publish.py
-      - name: Assemble shared editorial units
-        env:
-          PYTHONPATH: ${{ github.workspace }}/products/holy-spirit-fm/editorial
-        if: ${{ hashFiles('products/holy-spirit-fm/editorial/assemble-units.cjs') != '' }}
-        run: |
-          node --check products/holy-spirit-fm/editorial/assemble-units.cjs
-          node products/holy-spirit-fm/editorial/assemble-units.cjs dist
-      - name: Assemble ten print proofs and audit
-        run: |
-          python3 products/holy-spirit-fm/editorial/print-uniform-finalize.py
-          git rev-parse HEAD > print-proof/revision.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: HSFM-ten-unified-print-proofs
-          path: print-proof/
-      - name: Deploy isolated print proof
+          cd products/holy-spirit-fm/editorial/lingxi-print-r03
+          echo 'bd910d349294853f1c4636b619ed3579b310b868ddaf317dc29e46487e6844f6  BM035.jpg' | sha256sum -c -
+          echo 'af3614288d8dd96fb118423a66f2f484d065711ff61dd368f5e6213cf32f7924  BM001.jpg' | sha256sum -c -
+          echo 'a1cae5b96402ef0116b3107f7a36f4418b9dceaa861b49d15ce9376610145fc5  BM018.jpg' | sha256sum -c -
+      - name: Deploy isolated preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes wrangler@4 pages deploy print-proof --project-name=holy-spirit-fm --branch=print-unified --commit-hash="$(git rev-parse HEAD)"
-      - name: Verify every proof byte-for-byte
+        run: npx --yes wrangler@4 pages deploy products/holy-spirit-fm/editorial/lingxi-print-r03 --project-name=holy-spirit-fm --branch=lingxi-print-r03 --commit-hash="$(git rev-parse HEAD)"
+      - name: Verify remote preview
         run: |
-          for file in print-proof/*; do
-            asset="${file##*/}"
+          for f in index.html BM035.jpg BM001.jpg BM018.jpg manifest.json; do
             ok=0
-            for i in $(seq 1 12); do
-              if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "https://print-unified.holy-spirit-fm.pages.dev/$asset?revision=$(git rev-parse HEAD)&attempt=$i-$(date +%s%N)" -o /tmp/print-live && cmp -s "$file" /tmp/print-live; then ok=1; break; fi
+            for attempt in $(seq 1 12); do
+              if curl -fsSL --max-time 20 "https://lingxi-print-r03.holy-spirit-fm.pages.dev/$f?commit=$(git rev-parse HEAD)&attempt=$attempt" -o /tmp/lingxi-live && cmp -s "products/holy-spirit-fm/editorial/lingxi-print-r03/$f" /tmp/lingxi-live; then ok=1; break; fi
               sleep 3
             done
             test "$ok" = 1
-            echo "Verified $asset"
+            echo "Verified $f"
           done
