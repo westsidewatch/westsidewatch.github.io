@@ -67,8 +67,17 @@ jobs:
           from pathlib import Path
           p=Path('dist/print-r01'); items=sorted(p.glob('bp-1-*-front.png')); assert len(items)==6,items
           (p/'index.html').write_text('<!doctype html><meta charset=utf-8><title>PRINT R01 · first six front proofs</title><style>body{background:#eee;margin:24px;font:16px serif}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}img{width:100%;height:auto}</style><h1>PRINT R01 · six reading proofs</h1><p>Reading area enlarged; side title and all-text safety not yet verified.</p><main>'+''.join(f'<a href="{x.name}"><img src="{x.name}">{x.stem}</a>' for x in items)+'</main>')
+          en=Path('dist/en/print-r01'); en.mkdir(parents=True,exist_ok=True)
+          (en/'index.html').write_text((p/'index.html').read_text().replace('<html','<html lang="en"').replace('src="bp-1-', 'src="/print-r01/bp-1-').replace('href="bp-1-', 'href="/print-r01/bp-1-'))
           PY
           fi
+      - name: Upload six native-resolution print proofs separately
+        if: ${{ github.ref_name == 'design/holy-spirit-fm-print-r01-20261217' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRINT-R01-six-front-proofs
+          path: dist/print-r01/
+          if-no-files-found: error
       - name: Install Chromium
         timeout-minutes: 10
         run: |
