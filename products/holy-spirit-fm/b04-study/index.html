@@ -3,7 +3,7 @@
 <body><iframe id="page" title="聖靈FM 首頁構圖研究" src="/" allow="web-share; clipboard-write"></iframe><p id="error" hidden role="alert">未能取得既有首頁構圖，未替換原版。</p>
 <script>
 'use strict';
-const frame=document.getElementById('page'),mode=new URLSearchParams(location.search).get('study')==='b'?'b':'a';
+const frame=document.getElementById('page'),requested=new URLSearchParams(location.search).get('study'),mode=['b','c'].includes(requested)?requested:'a';
 const art=[
  ['/images/spring/r48/s10-original.webp','耶和華是我的牧者'],
  ['/images/spring/r48/s01-original.webp','大地迎春'],
@@ -58,6 +58,55 @@ frame.addEventListener('load',()=>{try{
  const copy=d.createElement('div');copy.className='b04-copy';copy.append(signal);
  const share=d.createElement('div');share.className='b04-share';share.innerHTML='<button type="button" aria-label="點擊十字架，分享當前經文"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 C53 6 55 5.8 61 7 C78 11 89 22 93 39 C94.2 45 94 47 98 50 C94 53 94.2 55 93 61 C89 78 78 89 61 93 C55 94.2 53 94 50 98 C47 94 45 94.2 39 93 C22 89 11 78 7 61 C5.8 55 6 53 2 50 C6 47 5.8 45 7 39 C11 22 22 11 39 7 C45 5.8 47 6 50 2 Z" stroke="currentColor" stroke-width="1.3" fill="none"/><g transform="translate(27.2 13.9) scale(1.9)"><path d="M12 0V38" stroke="currentColor" stroke-width=".5" opacity=".45"/><path d="M12 5V33 M3 14H21" fill="none" stroke="currentColor" stroke-width="1.8"/></g></svg></button><div><p>點擊十字架，讓聖言廣傳。</p><small>Touch the Cross. Share the Word.</small></div>';
  const status=d.createElement('p');status.className='b04-status';status.setAttribute('role','status');share.querySelector('button').onclick=async()=>{const text=signal.querySelector('.hsfm-verse').innerText+'\n'+location.origin+'/';try{if(navigator.share)await navigator.share({title:'聖靈FM · 卷首聖言',text});else {await navigator.clipboard.writeText(text);status.textContent='已複製經文。'}}catch(e){if(e.name!=='AbortError')status.textContent='本預覽暫不支援分享。';}};copy.append(share,status);comp.append(figure,copy);panel.append(comp);show(0);
+
+ if(mode==='c'){
+  const air=panel.closest('.hsfm-air'),edition=air?.querySelector('.hsfm-publication'),book=edition?.querySelector('.hsfm-work img');
+  if(!air||!edition||!book)throw Error('Missing original editorial banner');
+  air.classList.add('b04-vangogh');
+  const atmosphere=d.createElement('div');atmosphere.className='b04-atmosphere';atmosphere.setAttribute('aria-hidden','true');
+  const detail=d.createElement('div');detail.className='b04-atmosphere-detail';
+  const paper=d.createElement('div');paper.className='b04-atmosphere-paper';atmosphere.append(detail,paper);air.prepend(atmosphere);
+  const flower=d.createElement('img');flower.className='b04-flower';flower.alt='';flower.setAttribute('aria-hidden','true');flower.src='/images/spring/r48/share-ornaments/left.webp';flower.onerror=()=>flower.remove();air.append(flower);
+  const css=d.createElement('style');css.textContent=`
+   /* B04-R02: Fabrique museum reference, one art field; original book stays intact. */
+   .hsfm-frontispiece .hsfm-air.b04-vangogh{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);overflow:hidden;align-items:stretch;background:#e8deca url('/editorial/materials/spring-paper.webp') center/cover no-repeat;gap:0!important}
+   .b04-vangogh .b04-atmosphere{position:absolute;z-index:-1;inset:0;pointer-events:none;overflow:hidden}
+   .b04-vangogh .b04-atmosphere-detail{position:absolute;inset:0 0 0 48%;background:var(--b04-material,#903d32) var(--b04-detail,none) center 46%/cover no-repeat;transition:background-color .3s;filter:none}
+   .b04-vangogh .b04-atmosphere-detail:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(28,23,20,.08),rgba(28,23,20,.52) 35%,rgba(28,23,20,.12) 78%),linear-gradient(0deg,rgba(28,23,20,.75),transparent 28%);pointer-events:none}
+   .b04-vangogh .b04-atmosphere-paper{position:absolute;inset:0;background:#e8deca url('/editorial/materials/spring-paper.webp') center/cover no-repeat;mask-image:linear-gradient(90deg,#000 0%,#000 46%,#000b 51%,transparent 60%);-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 46%,#000b 51%,transparent 60%)}
+   .hsfm-air.b04-vangogh .hsfm-reading-page.b04-study{background:transparent!important;position:relative;z-index:1;padding:clamp(24px,3vw,54px) clamp(24px,3.4vw,60px)!important}
+   .b04-vangogh .b04-composition{grid-template-columns:minmax(0,.74fr) minmax(0,1.64fr)!important;gap:clamp(16px,2.3vw,40px)!important}
+   .b04-vangogh .b04-art img{max-height:490px}
+   .hsfm-air.b04-vangogh .hsfm-publication{background:transparent!important;position:relative;z-index:1;box-shadow:none!important;border:0!important;color:#fff7e6!important;grid-template-columns:minmax(0,1.14fr) minmax(0,.8fr);grid-template-rows:1fr auto;align-content:center;align-items:center;gap:clamp(14px,2vw,30px);padding:clamp(24px,3.1vw,55px) clamp(20px,3vw,54px) clamp(24px,3vw,52px) clamp(24px,3.5vw,60px)!important;min-height:clamp(540px,46vw,760px)}
+   .b04-vangogh .hsfm-ed-copy{justify-items:start;text-align:left;align-content:center;gap:10px;text-shadow:0 2px 12px #211a15bb;position:relative}
+   .b04-vangogh .hsfm-ed-copy h2{font-size:clamp(38px,4vw,68px)!important;line-height:1.1}
+   .b04-vangogh .hsfm-ed-copy .hsfm-theme{font-size:clamp(20px,1.85vw,30px)!important}
+   .b04-vangogh .hsfm-ed-copy a{color:inherit!important}
+   .b04-vangogh .hsfm-work{align-self:center;gap:7px}
+   .b04-vangogh .hsfm-work>a{width:min(100%,clamp(100px,11vw,185px))!important;aspect-ratio:1/3;box-shadow:0 12px 32px #17120d55}
+   .b04-vangogh .hsfm-work figcaption,.b04-vangogh .hsfm-work-nav{color:#fff7e6!important;text-shadow:0 1px 5px #211a15}
+   .b04-vangogh .hsfm-ed-nav{border-color:#fff7e680!important;align-self:end;color:#fff7e6!important}
+   .b04-vangogh .b04-flower{position:absolute;z-index:0;pointer-events:none;bottom:0;left:0;max-width:clamp(65px,10vw,160px);max-height:24%;object-fit:contain;opacity:.8}
+   @media(max-width:1050px) and (min-width:741px){.hsfm-air.b04-vangogh .hsfm-publication{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);padding:24px!important}.b04-vangogh .hsfm-ed-copy h2{font-size:35px!important}.b04-vangogh .b04-composition{gap:12px!important}}
+   @media(max-width:740px){.hsfm-frontispiece .hsfm-air.b04-vangogh{grid-template-columns:1fr}.b04-vangogh .b04-atmosphere{display:none}.hsfm-air.b04-vangogh .hsfm-publication{background:linear-gradient(90deg,#211915a8,#21191530),var(--b04-detail,none) center/cover,var(--b04-material,#903d32)!important;min-height:380px;padding:24px!important}.b04-vangogh .hsfm-ed-copy h2{font-size:36px!important}.b04-vangogh .hsfm-work>a{width:min(100%,135px)!important}.b04-vangogh .b04-flower{display:none}}
+   @media(prefers-reduced-motion:reduce){.b04-vangogh .b04-atmosphere-detail{transition:none}}
+  `;d.head.append(css);
+  const sources={banlan:'/images/festive/emmanuel.png',gold:'/images/festive/bp-1-06-art.webp',spring:'/images/spring/r48/s04-original.webp',lingxi:null};
+  const colors={banlan:'#903d32',gold:'#987740',spring:'#77856b',lingxi:'#506b66'};
+  const materials={banlan:'/editorial/materials/lacquer-r06.webp',gold:'/editorial/materials/gold-r06.webp',spring:'/editorial/materials/spring-paper.webp',lingxi:'/editorial/materials/spring-paper.webp'};
+  const festive={'01':'emmanuel.png','02':'five-blessings.webp','03':'rehoboth.webp','04':'bp-1-04-art.webp','05':'bp-1-05-art.webp','06':'bp-1-06-art.webp','07':'ascension.webp','08':'born-of-the-spirit.webp','09':'psalm23.webp','10':'bp-1-10-art.webp'};
+  let revision=0;
+  const backdrop=async()=>{const token=++revision,key=edition.dataset.edition||'banlan',src=book.getAttribute('src')||'';let url=sources[key]||materials[key]||materials.spring;
+   const spring=src.match(/(s\d{2})-front\.(?:png|webp)/i),fest=src.match(/bp-1-(\d{2})-front\.(?:png|jpg|webp)/i);
+   if(key==='spring'&&spring)url='/images/spring/r48/'+spring[1]+'-original.webp';
+   if((key==='banlan'||key==='gold')&&fest&&festive[fest[1]])url='/images/festive/'+festive[fest[1]];
+   if(key==='lingxi')url=src||materials.lingxi;
+   const image=new win.Image();image.src=url;
+   try{await image.decode();if(token!==revision)return;air.style.setProperty('--b04-material',colors[key]||colors.banlan);air.style.setProperty('--b04-detail','url("'+image.src.replace(/"/g,'%22')+'")')}
+   catch(e){if(token===revision){air.style.setProperty('--b04-material',colors[key]||colors.banlan);air.style.setProperty('--b04-detail','url("'+(materials[key]||materials.spring)+'")')}}
+  };
+  new win.MutationObserver(backdrop).observe(edition,{attributes:true,attributeFilter:['data-edition','src'],subtree:true});backdrop();
+ }
  // The enclosing seed-window geometry and inner cross are existing VI primitives; this is only a composition study, not a new master.
  }catch(e){document.getElementById('error').hidden=false;}});
 </script></body></html>
