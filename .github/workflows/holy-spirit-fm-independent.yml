@@ -55,7 +55,7 @@ jobs:
         run: |
           node --check products/holy-spirit-fm/editorial/assemble-units.cjs
           node products/holy-spirit-fm/editorial/assemble-units.cjs dist
-      - name: Activate three author-approved final print fronts
+      - name: Activate four author-approved final print fronts
         if: ${{ github.ref_name == 'release/holy-spirit-fm' }}
         run: |
           python3 - <<'PY'
@@ -67,16 +67,17 @@ jobs:
           origin='https://523e633b.holy-spirit-fm.pages.dev'
           approvals={'01':('Emmanuel-R03','0e2bbdfcfe66663e31513b99e400f7914fd4284e4899934e1fd6dd4541d482d3'),'08':('Born-Again-R06','06a23fe7fd495958a3a5e5618c987f321c80e90612e1153419164ec858db0acd')}
           approvals['09']=('Overflowing-Cup-R02','faf561833de1bee05ef39ad543d04124703d9d175903874b90b5b98fc140a4ae')
+          approvals['07']=('Triumphal-R03','e02456e97c3fceb03f7a744c83391cc269d11538e3e6cc2c0f8fd93adddc5ea5')
           def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
           manifest=assets/'manifest.json'
           data=json.loads(manifest.read_text())
           for item,(edition,expected) in approvals.items():
               filename=f'bp-1-{item}-front.png'
-              source='https://de742c74.holy-spirit-fm.pages.dev' if item=='09' else origin
+              source={'09':'https://de742c74.holy-spirit-fm.pages.dev','07':'https://41940c52.holy-spirit-fm.pages.dev'}.get(item,origin)
               tmp=Path('/tmp')/filename
               subprocess.run(['curl','-fL','--retry','3','--max-time','60',f'{source}/{filename}','-o',str(tmp)],check=True)
               assert digest(tmp)==expected,(item,'approved PNG checksum mismatch')
-              assert Image.open(tmp).size==((720,2160) if item=='09' else (724,2172))
+              assert Image.open(tmp).size=={'09':(720,2160),'07':(682,2048)}.get(item,(724,2172))
               if item=='09':
                   import numpy as np
                   r01=Path('/tmp/cup-r01.png')
@@ -370,7 +371,7 @@ jobs:
                 echo "Spring R48: ten approved fronts and original artworks verified live"
               fi
               if [ "$GITHUB_REF_NAME" = release/holy-spirit-fm ]; then
-                for item in 01 08 09; do
+                for item in 01 07 08 09; do
                   verify_live_asset "images/festive/imprint-r02/bp-1-$item-front.png"
                   for prefix in "" "en/"; do
                     verify_live_asset "${prefix}festive/bp-1-$item/index.html" "${prefix}festive/bp-1-$item/"
@@ -378,7 +379,7 @@ jobs:
                   done
                 done
                 verify_live_asset "images/festive/shared-reverse-qr-c.svg"
-                echo "Emmanuel R03, Born Again R06 and Overflowing Cup R02 final print fronts and shared reverse verified on production"
+                echo "Emmanuel R03, Triumphal R03, Born Again R06 and Overflowing Cup R02 final print fronts and shared reverse verified on production"
               fi
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
