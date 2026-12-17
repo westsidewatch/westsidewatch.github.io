@@ -59,6 +59,12 @@ for id,(name,box,xy,phrases,verse,ref,ink) in specs.items():
  svg=(directory/f'bp-1-{id}-title.svg').read_text();nm=np.array(alpha_svg(svg,round(w*.8)));scale=min(mh/nm.shape[0],w*.88/nm.shape[1]);nm=cv2.resize(nm,(max(1,round(nm.shape[1]*scale)),max(1,round(nm.shape[0]*scale))),interpolation=cv2.INTER_AREA);nh,nw=nm.shape;nx=(w-nw)//2;ny=fy+(mh-nh)//2
  foot=np.zeros((h,w),np.uint8);foot[ny:ny+nh,nx:nx+nw]=nm;foot=cv2.dilate((foot>0).astype('uint8')*255,np.ones((3,3),np.uint8));rest=cv2.inpaint(rest,foot,3,cv2.INPAINT_TELEA)
  out=Image.fromarray(rest);d=ImageDraw.Draw(out);brand=alpha_svg((root/'editorial/en-imprints/brand.svg').read_text(),round(w*.38));brand=brand.resize((brand.width,max(1,round(brand.height*min(1,mh/brand.height)))),Image.Resampling.LANCZOS);bx=(w-brand.width)//2;by=fy+(mh-brand.height)//2;brandink=(171,44,34) if id=='09' else (80,60,42) if id=='08' else (245,232,203);out.paste(brandink,(bx,by,bx+brand.width,by+brand.height),brand)
+ if id=='01':
+  # The separate 800px reading composite has a duplicated leg beyond the text mask.
+  patch=root/'editorial/emmanuel-reading-detail.png'
+  assert sha(patch)=='9148c128d498570cafd33d0747e8cf38a320cc539af66679682567a1d27b5a42'
+  assert out.size==(800,2400)
+  out.paste(Image.open(patch),(720,1890,800,2110))
  clean=np.array(out);d=ImageDraw.Draw(out);x,y,maxw=xy;P=phrases.split();assert len(P)==8 and all(len(p)==4 for p in P)
  sz=round(w*23/800);pitch=round(w*26/800);gap=round(w*9/800);lh=8*pitch+gap;fs={c:ImageFont.truetype(io.BytesIO(glyph[c]),sz) for c in set(''.join(P))};ef=ImageFont.truetype(str(cinzel),round(w*21/800));rf=ImageFont.truetype(str(cinzel),round(w*17/800));lineh=round(w*27/800)
  if id=='07':
@@ -109,6 +115,7 @@ for id,(name,box,xy,phrases,verse,ref,ink) in specs.items():
   for row in rows:d.text((ex,yy),row,font=ef,fill=ink,anchor='lt',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27));yy+=lineh
   d.text((ex,yy+12 if id=='07' else yy+8),ref,font=rf,fill=ink,anchor='lt',stroke_width=1 if id=='02' else 0,stroke_fill=(55,39,27))
  new=np.array(out);allowed=(alpha>0)|(foot>0);allowed[by:by+brand.height,bx:bx+brand.width]=True
+ if id=='01': allowed[1890:2110,720:800]=True
  if id=='08':
   assert np.array_equal(new[bottom+8:fy-2],a[bottom+8:fy-2]),'BP-1-08 lower Chinese scripture pixels changed'
   print('BP-1-08 R10: lower Chinese scripture pixel band preserved',flush=True)
