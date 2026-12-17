@@ -54,8 +54,9 @@ title=Image.new('RGBA',(w,h));title.paste(ink,(tx,ty,tx+heading.width,ty+heading
 title_box=title.getbbox();assert title_box[2]<script_box[0]
 layer.alpha_composite(title)
 # Same visible-ink top alignment as the approved Triumphal R03.
+# R02: central star-ray axis; symmetric visible-ink gaps and vertical centering.
 reading=Image.new('RGBA',(w,h));d=ImageDraw.Draw(reading)
-pitch=math.ceil(z*1.13);left=safe+7;sep=left+4*pitch+11;right=w-safe-7;ex=sep+14;ew=right-ex;axis=(ex+right)/2
+pitch=math.ceil(z*1.13);sep=w//2;gap=22;ew=min(sep-safe,w-safe-sep)-gap-5
 def wrap(s,f):
     rows=[];line=''
     for word in s.split():
@@ -63,29 +64,36 @@ def wrap(s,f):
         if line and d.textlength(q,font=f)>ew:rows.append(line);line=word
         else:line=q
     if line:rows.append(line)
-    # Prefer balanced whole-word lines instead of a final single-word orphan.
     if len(rows)>1 and len(rows[-1].split())==1:
         words=rows[-2].split()
         if len(words)>2 and d.textlength(words[-1]+' '+rows[-1],font=f)<=ew:
             rows[-2]=' '.join(words[:-1]);rows[-1]=words[-1]+' '+rows[-1]
-    assert all(d.textlength(row,font=f)<=ew for row in rows)
+    assert all(d.textlength(row,font=f)<=ew for row in rows),(rows,ew)
     return rows
-rows=wrap(verse,ef);refs=wrap(ref,rf);lh=math.ceil(e*1.13);rh=math.ceil(rs*1.12)
-eh=len(rows)*lh+8+len(refs)*rh;height=max(4*pitch,eh);top=round(h*.898)-height
+cn=Image.new('RGBA',(w,h))
 for j,p in enumerate(phrases):
     col=Image.new('RGBA',(w,h));cd=ImageDraw.Draw(col)
     for k,c in enumerate(p):
         f=ImageFont.truetype(io.BytesIO(glyph[c]),z)
-        cd.text((left+(3-j+.5)*pitch,top+(k+.5)*pitch),c,font=f,fill=ink,anchor='mm')
-    bb=col.getbbox();reading.alpha_composite(col.crop(bb),(bb[0],top+3))
-mid=top+height//2;d.line((sep,top+3,sep,top+height-3),fill=red,width=4)
-d.polygon([(sep-7,mid),(sep,mid-7),(sep+7,mid),(sep,mid+7)],fill=red)
-en=Image.new('RGBA',(w,h));ed=ImageDraw.Draw(en);yy=top
-for row in rows:ed.text((axis,yy),row,font=ef,fill=ink,anchor='mt');yy+=lh
+        cd.text((80+(3-j+.5)*pitch,80+(k+.5)*pitch),c,font=f,fill=ink,anchor='mm')
+    bb=col.getbbox();cn.alpha_composite(col.crop(bb),(bb[0],80))
+cn=cn.crop(cn.getbbox())
+rows=wrap(verse,ef);refs=wrap(ref,rf);lh=math.ceil(e*1.13);rh=math.ceil(rs*1.12)
+en=Image.new('RGBA',(w,h));ed=ImageDraw.Draw(en);yy=80
+for row in rows:ed.text((w//2,yy),row,font=ef,fill=ink,anchor='mt');yy+=lh
 yy+=8
-for row in refs:ed.text((axis,yy),row,font=rf,fill=ink,anchor='mt');yy+=rh
-bb=en.getbbox();reading.alpha_composite(en.crop(bb),(bb[0],top+3))
+for row in refs:ed.text((w//2,yy),row,font=rf,fill=ink,anchor='mt');yy+=rh
+en=en.crop(en.getbbox())
+height=max(cn.height,en.height);top=round(h*.898)-height;mid=top+height//2
+cx=sep-gap-cn.width;cy=top+(height-cn.height)//2
+ex=sep+gap;ey=top+(height-en.height)//2
+assert cx>=safe and ex+en.width<=w-safe,(cx,ex,en.width,safe)
+reading.alpha_composite(cn,(cx,cy));reading.alpha_composite(en,(ex,ey))
+d.line((sep,top,sep,top+height-1),fill=red,width=4)
+d.polygon([(sep-7,mid),(sep,mid-7),(sep+7,mid),(sep,mid+7)],fill=red)
 reading_box=reading.getbbox();layer.alpha_composite(reading)
+alignment=dict(axis_x=sep,axis_basis='canvas centre; star-ray registration requires visual review',left_gap_px=sep-(cx+cn.width),right_gap_px=ex-sep,chinese_center_y=cy+cn.height/2,english_center_y=ey+en.height/2)
+assert alignment['left_gap_px']==alignment['right_gap_px'] and abs(alignment['chinese_center_y']-alignment['english_center_y'])<=1
 def chinese_line(value,size,y):
     fs=[ImageFont.truetype(io.BytesIO(glyph[c]),size) for c in value];widths=[f.getlength(c) for f,c in zip(fs,value)]
     x=(w-sum(widths))/2;a=Image.new('RGBA',(w,h));dr=ImageDraw.Draw(a)
@@ -110,7 +118,7 @@ p=Path('pentecost-proof');p.mkdir(exist_ok=True)
 target=p/'bp-1-02-front.png';Image.fromarray(final).save(target,dpi=(w*25.4/50,h*25.4/150))
 Image.fromarray(final).crop((0,round(h*.76),w,h)).save(p/'bp-1-02-detail.png')
 Image.fromarray(final).crop((max(0,title_box[0]-30),script_box[1]-30,w,script_box[3]+30)).save(p/'bp-1-02-heading.png')
-audit=dict(id='02',revision='Pentecost-print-R01',canvas=[w,h],trim_mm=[50,150],safe_px=[safe,safe_y],chinese_pt=round(z*50*72/(w*25.4),2),english_pt=round(e*50*72/(w*25.4),2),source_sha256=sha(src),art_sha256=sha(art),front_sha256=sha(target),script_box=script_box,title_box=title_box,reading_box=reading_box,chinese_scripture_box=zh_box,reference_box=ref_box,brand_box=brand_box,all_text_bounds_inside_5mm=True,original_art_unchanged_outside_lettering=True,original_calligraphy_extraction='registered source pixel mask; visual review required',reading_top_alignment=True,phrases=phrases,verse=verse,reference=ref,lines=rows,font_sources=sources,cinzel_sha256=sha(cinzel),visual_approval='pending')
+audit=dict(id='02',revision='Pentecost-print-R02',canvas=[w,h],trim_mm=[50,150],safe_px=[safe,safe_y],chinese_pt=round(z*50*72/(w*25.4),2),english_pt=round(e*50*72/(w*25.4),2),source_sha256=sha(src),art_sha256=sha(art),front_sha256=sha(target),script_box=script_box,title_box=title_box,reading_box=reading_box,chinese_scripture_box=zh_box,reference_box=ref_box,brand_box=brand_box,all_text_bounds_inside_5mm=True,original_art_unchanged_outside_lettering=True,original_calligraphy_extraction='registered source pixel mask; visual review required',reading_center_alignment=True,axis_alignment=alignment,phrases=phrases,verse=verse,reference=ref,lines=rows,font_sources=sources,cinzel_sha256=sha(cinzel),visual_approval='pending')
 (p/'bp-1-02-audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
-(p/'index.html').write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>五福臨門｜R01</title><style>body{margin:24px;background:#eee9df;color:#302a23;font:16px system-ui}img{width:min(100%,682px);height:auto}a{color:#903d32}</style><h1>五福臨門 · PENTECOST</h1><p>50 × 150 mm · 5 mm安全線 · R01獨立校樣</p><p><a href="bp-1-02-heading.png">題名放大</a> · <a href="bp-1-02-detail.png">文字區放大</a> · <a href="bp-1-02-audit.json">驗收</a></p><a href="bp-1-02-front.png"><img src="bp-1-02-front.png"></a></html>')
+(p/'index.html').write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>五福臨門｜R02</title><style>body{margin:24px;background:#eee9df;color:#302a23;font:16px system-ui}img{width:min(100%,682px);height:auto}a{color:#903d32}</style><h1>五福臨門 · PENTECOST</h1><p>50 × 150 mm · 5 mm安全線 · R02獨立校樣</p><p><a href="bp-1-02-heading.png">題名放大</a> · <a href="bp-1-02-detail.png">文字區放大</a> · <a href="bp-1-02-audit.json">驗收</a></p><a href="bp-1-02-front.png"><img src="bp-1-02-front.png"></a></html>')
 print(json.dumps(audit,ensure_ascii=False),flush=True)
