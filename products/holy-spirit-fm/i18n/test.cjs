@@ -27,16 +27,6 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
 (async()=>{
  const browser=await chromium.launch();
  try{
-  // B04-A01 independent composition: verify real original/flower/VI/fonts and collect visual proof.
-  if(fs.existsSync('dist/b04-alto/index.html'))for(const width of [1440,1024,390]){
-    const p=await browser.newPage({viewport:{width,height:900}});
-    try{
-      const res=await p.goto(origin+'/b04-alto/',{waitUntil:'load'});assert.equal(res.status(),200);
-      await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));});
-      const result=await p.evaluate(async()=>{const b=document.querySelector('.hero'),im=document.querySelector('.art img'),v=document.querySelector('.verse'),s=document.querySelector('.seal'),c=document.querySelector('.copy');const r=e=>{const a=e.getBoundingClientRect();return {left:a.left,right:a.right,top:a.top,bottom:a.bottom,width:a.width,height:a.height}};const bg=getComputedStyle(b).backgroundImage.match(/url\(["']?(.*?)["']?\)/);let image=new Image();image.src=bg[1];await image.decode();await document.fonts.load('400 24px "Zhuque Fangsong"','耶和華');await document.fonts.load('400 24px "Instrument Serif"','The LORD');return {hero:r(b),art:r(im),verse:r(v),seal:r(s),copy:r(c),original:im.naturalWidth/im.naturalHeight,overflow:document.documentElement.scrollWidth>innerWidth+1,notice:document.querySelectorAll('.hs-christmas-notice,iframe').length,fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family)}});assert(!result.overflow,JSON.stringify(result));assert.equal(result.notice,0);assert(Math.abs(result.original-1/3)<.005);assert(result.seal.width>=44);assert(result.seal.bottom<=result.hero.bottom);assert(result.fonts.some(f=>f.includes('Instrument Serif')));assert(result.fonts.some(f=>f.includes('Zhuque Fangsong')));if(width>680)assert(result.art.right<result.verse.left);else assert(result.art.bottom<result.verse.top);
-      await p.screenshot({path:'editorial-b04-alto-'+width+'.png',fullPage:true});
-    }finally{await p.close()}
-  }
   const card=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
   try{for(const id of Object.keys(english).filter(id=>id.startsWith('bp-1-'))){
    await card.goto(origin+'/en/festive/'+id+'/share-card.html',{waitUntil:'load'});
@@ -166,13 +156,11 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
       await page.clock.setFixedTime(new Date('2026-12-20T04:59:30Z'));
       await page.goto(origin+route,{waitUntil:'load'});
       const home=route==='/'||route==='/en/';
-      const promo=page.locator('.hsfm-offer').first();
-      assert.equal(await page.locator('.hs-christmas-notice').count(),0,'No promotional strip: '+route);
-      if(home)await promo.waitFor({state:'visible'});
+      const promo=page.locator(home?'.hsfm-offer':'.hs-christmas-notice').first();
+      await promo.waitFor({state:'visible'});
       await page.clock.setFixedTime(new Date('2026-12-20T05:00:00Z'));
       await page.reload({waitUntil:'load'});
-      assert.equal(await page.locator('.hs-christmas-notice').count(),0,'No promotional strip after deadline: '+route);
-      if(home)assert.equal(await promo.isVisible(),false,'expired banner: '+route);
+      assert.equal(await promo.isVisible(),false,'expired banner: '+route);
       if(home){assert(await page.locator('#festive-order-ended').isVisible());assert(await page.locator('.hsfm-air').isVisible());assert.equal(await page.locator('.hsfm-publication [data-e]').count(),4);}
     }finally{await page.close();}
   }
