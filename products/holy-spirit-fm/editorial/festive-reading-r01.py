@@ -5,7 +5,7 @@ Stage all six before writing any published front.
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
 from fontTools.ttLib import TTFont
-import cv2,numpy as np,io,sys,json,hashlib,cairosvg
+import cv2,numpy as np,io,sys,json,hashlib,cairosvg,math
 root=Path(sys.argv[1]); art=root/'images/festive'; directory=art/'imprint-r02'; fonts=root/'editorial/fonts'
 manifest=directory/'manifest.json'; entries=json.loads(manifest.read_text()); red=(151,63,49)
 specs={
@@ -136,7 +136,7 @@ manifest.write_text(json.dumps(entries,ensure_ascii=False,indent=2));(directory/
 def publish_gold_r05(root):
  from PIL import Image,ImageDraw,ImageFont
  from fontTools.ttLib import TTFont
- import io,json,hashlib,numpy as np,cv2,cairosvg
+ import io,json,hashlib,numpy as np,cv2,cairosvg,math
  base=root/'images/festive';directory=base/'imprint-r02';fontroot=root/'editorial/fonts';mf=directory/'manifest.json';entries=json.loads(mf.read_text())
  specs={
  '06':('彼此代禱 關懷備至 溫馨美好 好事將近 恭賀新禧 告別過去 迎向未來 充滿期待','FOR HE IS FAITHFUL THAT PROMISED.','HEBREWS 10:23',1785,210,520,164),
