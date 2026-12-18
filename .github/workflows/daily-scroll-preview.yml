@@ -1,0 +1,38 @@
+name: Daily scripture scroll isolated preview
+on:
+  push:
+    branches: [design/daily-scripture-scroll-e03]
+  workflow_dispatch:
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: westside-scripture-calendar
+          repository: westsidewatch/holy-spirit-fm-publishing
+          run-id: 50282609445
+          github-token: ${{ secrets.SCRIPTURE_CALENDAR_READ_TOKEN }}
+          path: calendar-input
+      - name: Prepare restricted preview
+        run: |
+          mkdir -p preview/daily preview/images/festive preview/editorial/materials preview/editorial/fonts
+          src=products/holy-spirit-fm
+          cp "$src/daily-scroll.css" "$src/daily-scroll.js" preview/
+          cp "$src/editorial/brand-type-s05.css" preview/editorial/
+          cp "$src/editorial/fonts/"*.woff2 preview/editorial/fonts/
+          cp "$src/editorial/materials/gold-r06.webp" preview/editorial/materials/
+          cp "$src/images/festive/five-flower-corners.webp" preview/images/festive/
+          cp calendar-input/daily/*.json preview/daily/
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          s=Path('products/holy-spirit-fm/index.html').read_text()
+          hero=re.search(r'<section class="daily-scroll".*?</section>',s,re.S).group()
+          Path('preview/index.html').write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="daily-scroll.css"><script defer src="daily-scroll.js"></script>'+hero+'</html>')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-scroll-restricted-preview
+          path: preview/
