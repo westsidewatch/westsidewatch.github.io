@@ -51,7 +51,7 @@ for name,sha in [('gold-r06','2efdb3c27b1aae8c98aa9f51259ba4dec04bf6547d52b469d9
         im.verify()
 for file,selectors in [('exhibition.css',lambda t:'#editorial-entry .feature-'+t),('unit.css',lambda t:'.collection.'+t+',.topic-grid a.'+t)]:
     with (root/'editorial'/file).open('a',encoding='utf-8') as f:
-        f.write('\n/* GC-MATERIAL-R06.1 — approved exact source fields; proportional full-area coverage */\n')
+        f.write('\n/* GC-MATERIAL-R07 — approved exact source fields; proportional full-area coverage */\n')
         for theme,name,color in [('gold','gold-r06','d2ad65'),('red','lacquer-r06','903d32')]:
             f.write(selectors(theme)+'{background-color:#'+color+';background-image:url("/editorial/materials/'+name+'.webp");background-repeat:no-repeat;background-size:cover;background-position:center;}\n')
             if file=='unit.css':
@@ -60,6 +60,6 @@ for p in [root/'index.html',root/'en/index.html',*list((root/'editorial').rglob(
     html=p.read_text()
     for version in ['R05.1','R04-fonts','GC-MATERIAL-R01','GC-MATERIAL-R02','GC-MATERIAL-R03','GC-MATERIAL-R04','GC-MATERIAL-R05','GC-MATERIAL-R06']:
         for css in ['exhibition.css','unit.css']:
-            html=html.replace('/editorial/'+css+'?v='+version,'/editorial/'+css+'?v=GC-MATERIAL-R06.1')
+            html=html.replace('/editorial/'+css+'?v='+version,'/editorial/'+css+'?v=GC-MATERIAL-R07')
     p.write_text(html)
-print('GC-MATERIAL-R06.1: approved gold and lacquer fields cover all exhibition surfaces without seams; original samples archived')
+print('GC-MATERIAL-R07: approved gold and lacquer fields cover all exhibition surfaces without seams; original samples archived')
