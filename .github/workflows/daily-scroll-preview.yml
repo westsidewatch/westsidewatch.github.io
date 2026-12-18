@@ -20,7 +20,6 @@ jobs:
           curl -fsSL https://holy-spirit-fm.pages.dev/editorial/fonts/InstrumentSerif-Regular.woff2 -o preview/editorial/fonts/InstrumentSerif-Regular.woff2
           curl -fsSL https://holy-spirit-fm.pages.dev/editorial/fonts/InstrumentSerif-Italic.woff2 -o preview/editorial/fonts/InstrumentSerif-Italic.woff2
           cp "$src/editorial/materials/gold-r06.webp" preview/editorial/materials/
-          cp "$src/images/festive/psalm23.webp" preview/images/festive/
           python - <<'PY'
           from pathlib import Path
           import re,json
@@ -32,10 +31,9 @@ jobs:
         run: |
           test -s preview/index.html
           test -s preview/daily-scroll.js
-          test -s preview/images/festive/psalm23.webp
-          grep -q 'daily-scroll-art' preview/index.html
-          grep -q 'psalm23.webp' preview/index.html
+          grep -q 'daily-scroll-scene' preview/index.html
           grep -q 'writing-mode:vertical-rl' preview/daily-scroll.css
+          grep -q -- '--zh-anchor:58%' preview/daily-scroll.css
       - uses: actions/upload-artifact@v4
         with:
           name: daily-scroll-restricted-preview
