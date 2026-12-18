@@ -1,1 +1,33 @@
-(()=>{const root=document.querySelector('.daily-scroll');if(!root)return;const date=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const requested=new URL(location.href).searchParams.get('scripture');const day=/^\d{4}-\d{2}-\d{2}$/.test(requested||'')?requested:date;const zh=root.querySelector('.daily-scroll-zh'),en=root.querySelector('.daily-scroll-en'),share=root.querySelector('button');share.disabled=true;fetch('./daily/'+day.slice(0,4)+'.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(data=>{const v=data.days[day];if(!v?.zh?.text||!v?.en?.text)throw Error('Missing scripture');for(const [el,lang] of [[zh,'zh'],[en,'en']]){el.textContent=lang==='zh'?v[lang].text.replace(/\s+/g,''):v[lang].text;const cite=document.createElement('cite');cite.textContent=v[lang].resolvedReference||v.reference;el.append(cite);}share.disabled=false;share.onclick=async()=>{const url=new URL(location.href);url.searchParams.set('scripture',day);if(navigator.share)await navigator.share({title:'聖靈FM',text:v.zh.text.replace(/\s+/g,'')+'\n'+v.en.text,url:url.href});else await navigator.clipboard.writeText(url.href);};}).catch(()=>{zh.textContent='經文資料尚未接入';en.textContent='Scripture data unavailable';});})();
+(()=>{
+  const root=document.querySelector('.daily-scroll');if(!root)return;
+  const localDay=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const requested=new URL(location.href).searchParams.get('scripture');
+  const day=/^\d{4}-\d{2}-\d{2}$/.test(requested||'')?requested:localDay;
+  const zh=root.querySelector('.daily-scroll-zh'),en=root.querySelector('.daily-scroll-en'),share=root.querySelector('.daily-scroll-share');
+  const sample={reference:'Psalm 23:1',zh:{text:'耶和華是我的牧者，我必不至缺乏。',translation:'和合本'},en:{text:'The LORD is my shepherd; I shall not want.',translation:'KJV'}};
+  let current=sample;
+  function render(v,demo){
+    current=v;
+    for(const [el,lang] of [[zh,'zh'],[en,'en']]){
+      el.replaceChildren(document.createTextNode(lang==='zh'?v[lang].text.replace(/\s+/g,''):v[lang].text));
+      const cite=document.createElement('cite');
+      cite.textContent=(v[lang].resolvedReference||v.reference)+' · '+v[lang].translation+(demo?' · 長卷樣張 / Preview':'');
+      el.append(cite);
+    }
+    root.dataset.preview=demo?'sample':'daily';
+    share.disabled=false;
+  }
+  render(sample,true);
+  fetch('./daily/'+day.slice(0,4)+'.json').then(r=>{if(!r.ok)throw Error('Annual data unavailable');return r.json()}).then(data=>{
+    const v=data.days?.[day];if(!v?.zh?.text||!v?.en?.text)throw Error('Date unavailable');
+    render(v,false);
+  }).catch(()=>{});
+  share.onclick=async()=>{
+    const url=new URL(location.href);
+    if(root.dataset.preview==='daily')url.searchParams.set('scripture',day);
+    else url.searchParams.delete('scripture');
+    const value=current.zh.text+'\n'+current.en.text+'\n'+current.reference+(root.dataset.preview==='sample'?'\n長卷樣張 / Preview':'');
+    try{if(navigator.share)await navigator.share({title:'聖靈FM｜經文宋畫長卷',text:value,url:url.href});else if(navigator.clipboard)await navigator.clipboard.writeText(value+'\n'+url.href);}
+    catch(err){if(err.name!=='AbortError')console.warn('Share unavailable',err);}
+  };
+})();
