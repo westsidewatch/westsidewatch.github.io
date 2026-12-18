@@ -14,8 +14,11 @@ jobs:
           src=products/holy-spirit-fm
           cp "$src/daily-scroll.css" "$src/daily-scroll.js" preview/
           cp "$src/editorial/brand-type-s05.css" preview/editorial/
-          cp "$src/editorial/fonts/"*.woff2 preview/editorial/fonts/
           cp "$src/editorial/fonts/zhuque-fangsong.css" preview/editorial/fonts/
+          cp -R "$src/editorial/fonts/fonts" preview/editorial/fonts/
+          curl -fsSL https://holy-spirit-fm.pages.dev/editorial/fonts/Raleway-Variable.woff2 -o preview/editorial/fonts/Raleway-Variable.woff2
+          curl -fsSL https://holy-spirit-fm.pages.dev/editorial/fonts/InstrumentSerif-Regular.woff2 -o preview/editorial/fonts/InstrumentSerif-Regular.woff2
+          curl -fsSL https://holy-spirit-fm.pages.dev/editorial/fonts/InstrumentSerif-Italic.woff2 -o preview/editorial/fonts/InstrumentSerif-Italic.woff2
           cp "$src/editorial/materials/gold-r06.webp" preview/editorial/materials/
           cp "$src/images/festive/five-flower-corners.webp" preview/images/festive/
           python - <<'PY'
