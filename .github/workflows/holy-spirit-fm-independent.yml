@@ -539,10 +539,15 @@ jobs:
       - name: Assemble display-only proof
         run: |
           mkdir proof
-          cp products/holy-spirit-fm/editorial/lingxi-p08-p10/bm018.webp proof/
-          cp products/holy-spirit-fm/editorial/lingxi-p08-p10/preview-r42.html proof/index.html
+          npm install --no-save --no-package-lock playwright@1.55.0
+          npx playwright install chromium
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{const b=await chromium.launch({headless:true});try{const p=await b.newPage();await p.goto('file://'+process.cwd()+'/products/holy-spirit-fm/editorial/lingxi-p08-p10/bm003-stress-t01.html');await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('1 / 1 校樣已載入'));const data=await p.locator('#grid canvas').evaluate(c=>c.toDataURL('image/webp',.85));require('fs').writeFileSync('proof/bm003.webp',Buffer.from(data.split(',')[1],'base64'));}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          JS
           python3 -m pip install Pillow
-          python3 -c "from PIL import Image; from pathlib import Path; p=Path('proof/bm018.webp'); im=Image.open(p); assert im.format=='WEBP' and im.width<=360 and im.height<=1080 and p.stat().st_size<=400000"
+          python3 -c "from PIL import Image; p='proof/bm003.webp'; im=Image.open(p); im.thumbnail((360,1080)); im.save(p,quality=85)"
+          printf '%s' '<!doctype html><meta charset="utf-8"><title>BM003 T01</title><h1>根深葉茂 T01</h1><img src="bm003.webp" style="max-height:85vh;max-width:100%">' > proof/index.html
       - name: Deploy isolated proof
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -554,8 +559,8 @@ jobs:
         run: |
           origin=https://instant-bookmark-r42.holy-spirit-fm.pages.dev
           for attempt in $(seq 1 12); do
-            if curl -fsSL --max-time 30 "$origin/bm018.webp?commit=$GITHUB_SHA" -o /tmp/live.webp && cmp proof/bm018.webp /tmp/live.webp && curl -fsSL --max-time 30 "$origin/?commit=$GITHUB_SHA" -o /tmp/live.html && cmp proof/index.html /tmp/live.html; then
-              sha256sum proof/bm018.webp /tmp/live.webp
+            if curl -fsSL --max-time 30 "$origin/bm003.webp?commit=$GITHUB_SHA" -o /tmp/live.webp && cmp proof/bm003.webp /tmp/live.webp && curl -fsSL --max-time 30 "$origin/?commit=$GITHUB_SHA" -o /tmp/live.html && cmp proof/index.html /tmp/live.html; then
+              sha256sum proof/bm003.webp /tmp/live.webp
               echo "Verified preview: $origin/"
               exit 0
             fi
