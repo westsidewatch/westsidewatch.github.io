@@ -25,12 +25,15 @@ async function getRevision(db,work,v){
  const m=await db.prepare('SELECT version FROM masters WHERE work=? AND version=? AND ready=1').bind(work,v).first();
  if(!m)throw Error('Unknown revision');return {master:v,edits:{}}
 }
+async function readChunks(db,w,v,count){
+ const result=[];
+ for(let seq=0;seq<count;seq+=8){const rows=(await db.prepare('SELECT seq,body FROM master_chunks WHERE work=? AND version=? AND seq>=? AND seq<? ORDER BY seq').bind(w,v,seq,seq+8).all()).results;result.push(...rows)}
+ if(result.length!==count||result.some((r,i)=>r.seq!==i))throw Error('Incomplete master');return result.map(r=>r.body).join('');
+}
 async function source(db,w,v){
  const m=await db.prepare('SELECT * FROM masters WHERE work=? AND version=? AND ready=1').bind(w,v).first();
  if(!m)throw Error('Master unavailable');
- const rows=(await db.prepare('SELECT body FROM master_chunks WHERE work=? AND version=? ORDER BY seq').bind(w,v).all()).results;
- if(rows.length!==m.chunks)throw Error('Incomplete master');
- return rows.map(x=>x.body).join('');
+ return await readChunks(db,w,v,m.chunks);
 }
 function render(s,edits,guides){
  let css='html,body{margin:0!important;padding:0!important;background:transparent!important}.leaf{margin:0!important;position:relative!important}body>*:not(.leaf){display:none!important}';
@@ -62,7 +65,9 @@ export async function onRequest({request,env}){
  }
  if(p==='/api/master/start'&&request.method==='POST'){
  const b=await request.json();
- if(!validWork(b.work)||!validVersion(b.version)||typeof b.name!=='string'||b.name.length>80||!['approved','candidate'].includes(b.status)||!Number.isInteger(b.chunks)||b.chunks<1||b.chunks>100||!/^([0-9a-f]{64})$/.test(b.digest))throw Error('Invalid master metadata');
+ if(!validWork(b.work)||!validVersion(b.version)||typeof b.name!=='string'||b.name.length>80||!['approved','candidate'].includes(b.status)||!Number.isInteger(b.chunks)||b.chunks<1||b.chunks>200||!/^([0-9a-f]{64})$/.test(b.digest))throw Error('Invalid master metadata');
+ const existing=await db.prepare('SELECT * FROM masters WHERE work=? AND version=?').bind(b.work,b.version).first();
+ if(existing){if(existing.ready||existing.digest!==b.digest||existing.chunks!==b.chunks||existing.status!==b.status||existing.name!==b.name)throw Error('Version exists or metadata differs');return json({ok:true,resumed:true})}
  await db.prepare('INSERT INTO masters(work,version,name,digest,chunks,status) VALUES(?,?,?,?,?,?)').bind(b.work,b.version,b.name,b.digest,b.chunks,b.status).run();
  return json({ok:true},201)
  }
@@ -75,8 +80,7 @@ export async function onRequest({request,env}){
  if(p==='/api/master/finish'&&request.method==='POST'){
  const b=await request.json();const m=await db.prepare('SELECT * FROM masters WHERE work=? AND version=?').bind(b.work,b.version).first();
  if(!m||m.ready)throw Error('Master missing or locked');
- const rows=(await db.prepare('SELECT body FROM master_chunks WHERE work=? AND version=? ORDER BY seq').bind(b.work,b.version).all()).results;
- const s=rows.map(x=>x.body).join('');if(rows.length!==m.chunks||await hash(s)!==m.digest||!s.includes('class="leaf"'))throw Error('Master checksum or source structure mismatch');
+ const s=await readChunks(db,b.work,b.version,m.chunks);if(await hash(s)!==m.digest||!s.includes('class="leaf"'))throw Error('Master checksum or source structure mismatch');
  await db.prepare('UPDATE masters SET ready=1 WHERE work=? AND version=? AND ready=0').bind(b.work,b.version).run();return json({ok:true})
  }
  if(p==='/api/preview'){
