@@ -11,7 +11,7 @@ for x in m["items"]:
     data=p.read_bytes()
     assert len(data)==x["size"] and hashlib.sha256(data).hexdigest()==x["sha256"],x["id"]
     with Image.open(p) as im:
-        assert im.format=="WEBP" and im.size==(260,724),x["id"]
+        assert im.format=="WEBP" and im.size==(m['width'],m['height']),x["id"]
         im.verify()
     out=dest/p.name
     assert out.exists() and baseline[p.name]!=x["sha256"],x["id"]
