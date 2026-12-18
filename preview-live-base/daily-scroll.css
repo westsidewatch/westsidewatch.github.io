@@ -32,3 +32,5 @@ linear-gradient(90deg,#e8e0cf 0%,#f2eddf 47%,#e9e1cf 100%)}
 .scroll-mast .brand:hover,.scroll-mast .brand:focus-visible{opacity:.92;filter:grayscale(.25) blur(0)}
 .scroll-mast .brand:hover::after,.scroll-mast .brand:focus-visible::after{opacity:.15}
 @media (prefers-reduced-motion:reduce){.scroll-mast .brand::after{animation:none}}
+.scroll-mast .mast-vi-horizontal{width:170px;height:auto;display:block}
+@media(max-width:760px){.scroll-mast .mast-vi-horizontal{width:128px}}
