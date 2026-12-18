@@ -3,7 +3,8 @@
   const localDay=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const requested=new URL(location.href).searchParams.get('scripture');
   const day=/^\d{4}-\d{2}-\d{2}$/.test(requested||'')?requested:localDay;
-  const zh=root.querySelector('.daily-scroll-zh'),en=root.querySelector('.daily-scroll-en'),share=root.querySelector('.daily-scroll-share');
+  const zh=root.querySelector('.daily-scroll-zh'),en=root.querySelector('.daily-scroll-en'),share=root.querySelector('.daily-scroll-share'),stamp=root.querySelector('.daily-scroll-mark time');
+  if(stamp)stamp.dateTime=day,stamp.textContent=day;
   const sample={reference:'Psalm 23:1',zh:{text:'耶和華是我的牧者，我必不至缺乏。',translation:'和合本'},en:{text:'The LORD is my shepherd; I shall not want.',translation:'KJV'}};
   let current=sample;
   function render(v,demo){
