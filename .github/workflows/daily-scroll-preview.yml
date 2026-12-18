@@ -8,13 +8,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: westside-scripture-calendar
-          repository: westsidewatch/holy-spirit-fm-publishing
-          run-id: 50282609445
-          github-token: ${{ secrets.SCRIPTURE_CALENDAR_READ_TOKEN }}
-          path: calendar-input
+      - name: Retrieve verified central artifact by ID
+        env:
+          GH_TOKEN: ${{ secrets.SCRIPTURE_CALENDAR_READ_TOKEN || secrets.GH_PAT || secrets.GITHUB_PAT }}
+        run: |
+          gh api repos/westsidewatch/holy-spirit-fm-publishing/actions/artifacts/17219658452/zip > /tmp/calendar.zip
+          mkdir -p calendar-input
+          unzip -q /tmp/calendar.zip -d calendar-input
       - name: Prepare restricted preview
         run: |
           mkdir -p preview/daily preview/images/festive preview/editorial/materials preview/editorial/fonts
