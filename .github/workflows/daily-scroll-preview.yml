@@ -46,3 +46,18 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           npx --yes wrangler@4 pages deploy preview --project-name=holy-spirit-fm --branch=e03-daily-scroll --commit-hash="$(git rev-parse HEAD)"
+      - name: Verify deployed scroll page
+        run: |
+          origin=https://e03-daily-scroll.holy-spirit-fm.pages.dev
+          for i in $(seq 1 12); do
+            if curl -fsSL -H 'Cache-Control: no-cache' "$origin/?verify=$i-$(date +%s)" -o /tmp/e03.html; then
+              grep -q 'daily-scroll' /tmp/e03.html
+              grep -q '經文宋畫長卷' /tmp/e03.html
+              curl -fsSL "$origin/daily-scroll.css?verify=$i" -o /tmp/e03.css
+              grep -q 'writing-mode:vertical-rl' /tmp/e03.css
+              echo "Verified live preview: $origin"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
