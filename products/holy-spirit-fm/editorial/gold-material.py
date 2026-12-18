@@ -51,15 +51,15 @@ for name,sha in [('gold-r06','2efdb3c27b1aae8c98aa9f51259ba4dec04bf6547d52b469d9
         im.verify()
 for file,selectors in [('exhibition.css',lambda t:'#editorial-entry .feature-'+t),('unit.css',lambda t:'.collection.'+t+',.topic-grid a.'+t)]:
     with (root/'editorial'/file).open('a',encoding='utf-8') as f:
-        f.write('\n/* GC-MATERIAL-R06 — approved exact source fields */\n')
+        f.write('\n/* GC-MATERIAL-R06.1 — approved exact source fields; proportional full-area coverage */\n')
         for theme,name,color in [('gold','gold-r06','d2ad65'),('red','lacquer-r06','903d32')]:
-            f.write(selectors(theme)+'{background-color:#'+color+';background-image:url("/editorial/materials/'+name+'.webp");background-repeat:no-repeat;background-size:max(100%, 1440px) auto;background-position:center 43%;}\n')
+            f.write(selectors(theme)+'{background-color:#'+color+';background-image:url("/editorial/materials/'+name+'.webp");background-repeat:no-repeat;background-size:cover;background-position:center;}\n')
             if file=='unit.css':
-                f.write('.collection.'+theme+'{background-attachment:fixed;background-size:max(100vw, 1440px, 150vh) auto;}\n')
+                f.write('.collection.'+theme+'{background-attachment:fixed;background-size:cover;}\n')
 for p in [root/'index.html',root/'en/index.html',*list((root/'editorial').rglob('index.html')),*list((root/'en/editorial').rglob('index.html'))]:
     html=p.read_text()
-    for version in ['R05.1','R04-fonts','GC-MATERIAL-R01','GC-MATERIAL-R02','GC-MATERIAL-R03','GC-MATERIAL-R04','GC-MATERIAL-R05']:
+    for version in ['R05.1','R04-fonts','GC-MATERIAL-R01','GC-MATERIAL-R02','GC-MATERIAL-R03','GC-MATERIAL-R04','GC-MATERIAL-R05','GC-MATERIAL-R06']:
         for css in ['exhibition.css','unit.css']:
-            html=html.replace('/editorial/'+css+'?v='+version,'/editorial/'+css+'?v=GC-MATERIAL-R06')
+            html=html.replace('/editorial/'+css+'?v='+version,'/editorial/'+css+'?v=GC-MATERIAL-R06.1')
     p.write_text(html)
-print('GC-MATERIAL-R06: approved gold and lacquer fields, exact inherited Lingxi silk; original samples archived')
+print('GC-MATERIAL-R06.1: approved gold and lacquer fields cover all exhibition surfaces without seams; original samples archived')
