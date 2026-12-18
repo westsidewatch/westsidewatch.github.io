@@ -1,7 +1,7 @@
 name: Holy Spirit FM independent product preview
 on:
   push:
-    branches: ['release/holy-spirit-fm']
+    branches: ['release/holy-spirit-fm', 'preview/instant-bookmark-r42']
     paths: ['products/holy-spirit-fm/**','products/holy-spirit-fm-test.cjs','.github/workflows/holy-spirit-fm-independent.yml']
 concurrency:
   group: holy-spirit-fm-independent-${{ github.ref_name }}
@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   preview:
+    if: ${{ github.ref_name == 'release/holy-spirit-fm' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -528,4 +529,36 @@ jobs:
             sleep 5
           done
           echo "Live revision does not match this commit" >&2
+          exit 1
+
+  bookmark-preview:
+    if: ${{ github.ref_name == 'preview/instant-bookmark-r42' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble display-only proof
+        run: |
+          mkdir proof
+          cp products/holy-spirit-fm/editorial/lingxi-p08-p10/bm018.webp proof/
+          cp products/holy-spirit-fm/editorial/lingxi-p08-p10/preview-r42.html proof/index.html
+          python3 -m pip install Pillow
+          python3 -c "from PIL import Image; from pathlib import Path; p=Path('proof/bm018.webp'); im=Image.open(p); assert im.format=='WEBP' and im.width<=360 and im.height<=1080 and p.stat().st_size<=400000"
+      - name: Deploy isolated proof
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test "$GITHUB_REF_NAME" = preview/instant-bookmark-r42
+          npx --yes wrangler@4 pages deploy proof --project-name=holy-spirit-fm --branch=instant-bookmark-r42 --commit-hash="$GITHUB_SHA"
+      - name: Verify remote bytes
+        run: |
+          origin=https://instant-bookmark-r42.holy-spirit-fm.pages.dev
+          for attempt in $(seq 1 12); do
+            if curl -fsSL --max-time 30 "$origin/bm018.webp?commit=$GITHUB_SHA" -o /tmp/live.webp && cmp proof/bm018.webp /tmp/live.webp && curl -fsSL --max-time 30 "$origin/?commit=$GITHUB_SHA" -o /tmp/live.html && cmp proof/index.html /tmp/live.html; then
+              sha256sum proof/bm018.webp /tmp/live.webp
+              echo "Verified preview: $origin/"
+              exit 0
+            fi
+            sleep 5
+          done
           exit 1
