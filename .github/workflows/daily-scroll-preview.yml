@@ -1,61 +1,43 @@
-name: Daily scripture scroll isolated preview
+name: Holy Spirit FM homepage E03 preview
 on:
   push:
     branches: [design/daily-scripture-scroll-e03]
+    paths:
+      - 'products/holy-spirit-fm/**'
+      - '.github/workflows/daily-scroll-preview.yml'
   workflow_dispatch:
 jobs:
   preview:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Assemble standalone scroll with licensed sample text
+      - name: Assemble complete Holy Spirit FM preview website
         run: |
-          mkdir -p preview/daily preview/images/festive preview/editorial/materials preview/editorial/fonts
-          src=products/holy-spirit-fm
-          cp "$src/daily-scroll.css" "$src/daily-scroll.js" preview/
-          cp "$src/editorial/brand-type-s05.css" preview/editorial/
-          cp "$src/editorial/fonts/zhuque-fangsong.css" preview/editorial/fonts/
-          cp -R "$src/editorial/fonts/fonts" preview/editorial/fonts/
-          curl -fsSL https://holy-spirit-fm.pages.dev/editorial/fonts/Raleway-Variable.woff2 -o preview/editorial/fonts/Raleway-Variable.woff2
-          curl -fsSL https://holy-spirit-fm.pages.dev/editorial/fonts/InstrumentSerif-Regular.woff2 -o preview/editorial/fonts/InstrumentSerif-Regular.woff2
-          curl -fsSL https://holy-spirit-fm.pages.dev/editorial/fonts/InstrumentSerif-Italic.woff2 -o preview/editorial/fonts/InstrumentSerif-Italic.woff2
-          cp "$src/editorial/materials/gold-r06.webp" preview/editorial/materials/
-          python - <<'PY'
-          from pathlib import Path
-          import re,json
-          s=Path('products/holy-spirit-fm/index.html').read_text()
-          hero=re.search(r'<section class="daily-scroll".*?</section>',s,re.S).group()
-          Path('preview/index.html').write_text('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>聖靈FM｜經文宋畫長卷 · 隔離預覽</title><link rel="stylesheet" href="daily-scroll.css"><script defer src="daily-scroll.js"></script></head><body style="margin:0;background:#e8dfc8">'+hero+'</body></html>')
-          PY
-      - name: Verify preview source integrity
-        run: |
-          test -s preview/index.html
-          test -s preview/daily-scroll.js
-          grep -q 'daily-scroll-scene' preview/index.html
-          grep -q 'writing-mode:vertical-rl' preview/daily-scroll.css
-          grep -q -- '--zh-anchor:58%' preview/daily-scroll.css
-      - uses: actions/upload-artifact@v4
-        with:
-          name: daily-scroll-restricted-preview
-          path: preview/
-      - name: Deploy isolated preview to existing Pages project
+          rm -rf dist
+          mkdir -p dist
+          cp -R products/holy-spirit-fm/. dist/
+          node --check dist/daily-scroll.js
+          grep -q 'data-zh-anchor="58"' dist/index.html
+          grep -q 'daily-scroll-scene' dist/index.html
+          grep -q -- '--zh-anchor:58%' dist/daily-scroll.css
+      - name: Deploy to the established design preview site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx --yes wrangler@4 pages deploy preview --project-name=holy-spirit-fm --branch=e03-daily-scroll --commit-hash="$(git rev-parse HEAD)"
-      - name: Verify deployed scroll page
+          npx --yes wrangler@4 pages deploy dist --project-name=holy-spirit-fm --branch=design-r01 --commit-hash="$(git rev-parse HEAD)"
+      - name: Verify E03 inside complete preview website
         run: |
-          origin=https://e03-daily-scroll.holy-spirit-fm.pages.dev
+          origin=https://design-r01.holy-spirit-fm.pages.dev
           for i in $(seq 1 12); do
-            if curl -fsSL -H 'Cache-Control: no-cache' "$origin/?verify=$i-$(date +%s)" -o /tmp/e03.html; then
-              grep -q 'daily-scroll' /tmp/e03.html
-              grep -q '經文宋畫長卷' /tmp/e03.html
-              curl -fsSL "$origin/daily-scroll.css?verify=$i" -o /tmp/e03.css
-              grep -q 'writing-mode:vertical-rl' /tmp/e03.css
-              echo "Verified live preview: $origin"
+            if curl -fsSL -H 'Cache-Control: no-cache, no-store' "$origin/?commit=$(git rev-parse HEAD)&verify=$i" -o /tmp/home.html; then
+              grep -q 'data-zh-anchor="58"' /tmp/home.html
+              grep -q 'daily-scroll-scene' /tmp/home.html
+              curl -fsSL -H 'Cache-Control: no-cache, no-store' "$origin/daily-scroll.css?commit=$(git rev-parse HEAD)&verify=$i" -o /tmp/e03.css
+              grep -q -- '--zh-anchor:58%' /tmp/e03.css
+              echo "Verified full-site E03 preview: $origin"
               exit 0
             fi
             sleep 5
