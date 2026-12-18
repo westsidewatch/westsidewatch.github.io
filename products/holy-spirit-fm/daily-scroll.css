@@ -1,25 +1,26 @@
 @import url('./editorial/brand-type-s05.css');
-.daily-scroll{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(520px,52vw,760px);background:
-radial-gradient(ellipse at 26% 76%,rgba(99,91,57,.055),transparent 31%),
-linear-gradient(90deg,#ece7d8 0%,#f1eddf 46%,#e8e1cf 100%);
-color:#3f392d;padding:0}
-.daily-scroll::before{content:"";position:absolute;inset:0;z-index:-3;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 24%,rgba(77,67,45,.035));mix-blend-mode:multiply}
-.daily-scroll::after{content:"";position:absolute;left:4%;right:4%;bottom:4.5%;height:1px;background:linear-gradient(90deg,transparent,rgba(74,65,48,.24) 16%,rgba(74,65,48,.24) 84%,transparent)}
-.daily-scroll-art{position:absolute;left:-2%;bottom:-3%;width:53%;height:94%;object-fit:contain;object-position:left bottom;z-index:-1;filter:saturate(.9) contrast(.96);opacity:.96}
-.daily-scroll-mark{position:absolute;top:5.5%;left:5.5%;font-family:Raleway,"Zhuque Fangsong",sans-serif;font-size:clamp(10px,.85vw,13px);letter-spacing:.16em;text-transform:uppercase;color:rgba(63,57,45,.62)}
-.daily-scroll-mark time{display:block;margin-top:.5rem;font-family:"Instrument Serif",Georgia,serif;font-size:1.05em;letter-spacing:.08em;text-transform:none}
-.daily-scroll-zh{position:absolute;top:15%;right:13%;height:63%;max-width:31%;writing-mode:vertical-rl;text-orientation:mixed;font-family:"Zhuque Fangsong","朱雀仿宋",serif;font-size:clamp(27px,3.05vw,46px);line-height:1.92;letter-spacing:.075em;color:#3a352b}
-.daily-scroll-en{position:absolute;left:46%;bottom:12%;width:min(33%,430px);font-family:"Instrument Serif",Georgia,serif;font-size:clamp(18px,1.75vw,27px);line-height:1.34;letter-spacing:.012em;color:rgba(58,53,43,.82)}
-.daily-scroll cite{display:block;font-size:.46em;line-height:1.2;font-style:normal;letter-spacing:.08em;opacity:.68;margin-top:1.1em}
-.daily-scroll-zh cite{margin-inline-start:1.25em}
-.daily-scroll-share{position:absolute;right:5%;bottom:5%;width:42px;height:54px;border:0;background:transparent;color:#7b302c;font-size:31px;line-height:1;cursor:pointer;opacity:.78;transition:opacity .18s ease,transform .18s ease}
-.daily-scroll-share:hover,.daily-scroll-share:focus-visible{opacity:1;transform:translateY(-2px)}
-.daily-scroll-share:disabled{opacity:.34;cursor:default}
+.daily-scroll{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(560px,56vw,800px);background:#efe9d9;color:#302d25;padding:0}
+.daily-scroll::before{content:"";position:absolute;inset:0;z-index:-4;background:
+linear-gradient(90deg,rgba(69,61,43,.028) 1px,transparent 1px) 0 0/38px 38px,
+linear-gradient(rgba(69,61,43,.018) 1px,transparent 1px) 0 0/38px 38px,
+radial-gradient(circle at 72% 22%,rgba(255,255,255,.5),transparent 26%),
+linear-gradient(90deg,#e8e0cd 0%,#f3eee1 42%,#ebe2cd 100%)}
+.daily-scroll::after{content:"";position:absolute;left:3.5%;right:3.5%;bottom:5%;height:1px;background:rgba(74,63,45,.18)}
+.daily-scroll-art{position:absolute;left:-7%;bottom:-8%;width:62%;height:108%;object-fit:contain;object-position:left bottom;z-index:-2;filter:saturate(.82) contrast(.92) brightness(1.02);opacity:.92}
+.daily-scroll-mark{position:absolute;top:6%;left:5%;font-family:Raleway,"Zhuque Fangsong",sans-serif;font-size:11px;letter-spacing:.18em;color:rgba(48,45,37,.58)}
+.daily-scroll-mark span{display:block}.daily-scroll-mark time{display:block;margin-top:.5rem;font-family:"Instrument Serif",Georgia,serif;font-size:13px;letter-spacing:.08em}
+.daily-scroll-mark b{display:block;margin-top:.45rem;font:600 9px/1 Raleway,sans-serif;letter-spacing:.2em;color:#8f3832}
+.daily-scroll-zh{position:absolute;top:10%;right:7.5%;height:70%;max-width:33%;writing-mode:vertical-rl;text-orientation:mixed;font-family:"Zhuque Fangsong","朱雀仿宋",serif;font-size:clamp(30px,3.6vw,54px);line-height:1.86;letter-spacing:.08em;color:#2f2c25;text-shadow:0 1px rgba(255,255,255,.3)}
+.daily-scroll-en{position:absolute;left:47%;bottom:12%;width:min(34%,470px);font-family:"Instrument Serif",Georgia,serif;font-size:clamp(18px,1.9vw,29px);line-height:1.28;color:rgba(47,44,37,.78)}
+.daily-scroll cite{display:block;font-size:.42em;font-style:normal;letter-spacing:.09em;opacity:.6;margin-top:1.1em}
+.daily-scroll-zh cite{margin-inline-start:1.5em}
+.daily-scroll-share{position:absolute;right:4.5%;bottom:4%;width:46px;height:58px;border:1px solid rgba(135,48,43,.2);background:rgba(255,255,255,.08);color:#8b332e;font-size:31px;line-height:1;cursor:pointer;opacity:.84}
+.daily-scroll-share:hover,.daily-scroll-share:focus-visible{opacity:1;background:rgba(255,255,255,.22)}
 @media(max-width:760px){
- .daily-scroll{min-height:680px}
- .daily-scroll-art{left:-11%;bottom:0;width:72%;height:57%;opacity:.9}
- .daily-scroll-mark{top:4.2%;left:6%}
- .daily-scroll-zh{top:12%;right:7%;height:48%;max-width:57%;font-size:clamp(25px,7vw,35px);line-height:1.72}
- .daily-scroll-en{left:8%;bottom:10%;width:66%;font-size:20px;line-height:1.28}
- .daily-scroll-share{right:6%;bottom:4.5%}
+ .daily-scroll{min-height:720px}
+ .daily-scroll-art{left:-20%;bottom:-2%;width:92%;height:58%;opacity:.86}
+ .daily-scroll-mark{top:4.5%;left:6%}
+ .daily-scroll-zh{top:10%;right:5%;height:48%;max-width:62%;font-size:clamp(29px,8vw,38px);line-height:1.7}
+ .daily-scroll-en{left:7%;bottom:9%;width:72%;font-size:20px}
+ .daily-scroll-share{right:5%;bottom:3.5%}
 }
