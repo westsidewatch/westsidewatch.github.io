@@ -1,1 +1,0 @@
-"""Doré research-layer primitives."""

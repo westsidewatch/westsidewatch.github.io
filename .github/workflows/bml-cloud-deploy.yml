@@ -1,0 +1,47 @@
+name: BML Cloud independent deployment
+on:
+  push:
+    branches: [deploy/bml-cloud-studio]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bml-cloud-studio
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: bml-cloud
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Provision independent Pages and persistent database
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          python provision.py
+      - name: Initialize persistent version registry
+        run: npx --yes wrangler@4 d1 execute BML_DB --remote --file=schema.sql
+      - name: Deploy private studio
+        run: npx --yes wrangler@4 pages deploy dist --project-name=hsfm-bml-cloud --branch=main --commit-hash="$(git rev-parse HEAD)"
+      - name: Verify HTTPS service and authorization boundary
+        run: |
+          set -euo pipefail
+          origin=https://hsfm-bml-cloud.pages.dev
+          for i in $(seq 1 12); do
+            if curl -fsS "$origin/api/health" > /tmp/bml-health.json && python -c 'import json; v=json.load(open("/tmp/bml-health.json")); assert v["service"]=="bml-cloud" and v["database"]==True'; then break; fi
+            sleep 5
+          done
+          python -c 'import json; v=json.load(open("/tmp/bml-health.json")); assert v["service"]=="bml-cloud" and v["database"]==True'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$origin/api/works")" = 401
+          curl -fsS "$origin/" | grep -q 'BML Cloud'
+          echo "HTTPS and private data gate verified: $origin"

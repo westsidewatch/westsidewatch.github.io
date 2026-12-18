@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS masters (work TEXT NOT NULL, version TEXT NOT NULL, name TEXT NOT NULL, digest TEXT NOT NULL, chunks INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('approved','candidate')), ready INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(work,version));
+CREATE TABLE IF NOT EXISTS master_chunks (work TEXT NOT NULL, version TEXT NOT NULL, seq INTEGER NOT NULL, body TEXT NOT NULL, PRIMARY KEY(work,version,seq));
+CREATE TABLE IF NOT EXISTS revisions (id TEXT PRIMARY KEY, work TEXT NOT NULL, parent TEXT NOT NULL, master TEXT NOT NULL, edits TEXT NOT NULL, note TEXT NOT NULL, created TEXT NOT NULL);
