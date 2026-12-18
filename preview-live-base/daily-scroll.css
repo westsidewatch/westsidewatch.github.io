@@ -38,3 +38,8 @@ linear-gradient(90deg,#e8e0cf 0%,#f2eddf 47%,#e9e1cf 100%)}
 /* Gold section: texture fills whole section; nav follows same texture */
 .feature-gold{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
 .scroll-mast.mast-gold{--paper:#d2ad65;--ink:#47361d;--red:#903d32;--muted:#5b4630;--line:#a98c69;background-color:#d2ad65;background-image:url("https://holy-spirit-fm.pages.dev/editorial/materials/gold-r06.webp");background-size:cover;background-position:center}
+
+/* Scroll prototype: bookmark art joined as one Song-style handscroll */
+.daily-scroll-scene{display:flex;align-items:stretch;gap:0;overflow:hidden}
+.daily-scroll-scene img{height:100%;width:auto;object-fit:cover;object-position:center 30%;flex:0 0 auto;filter:saturate(.92)}
+.daily-scroll::before{background:linear-gradient(90deg,#e8e0cf,#f2eddf 47%,#e9e1cf)}
