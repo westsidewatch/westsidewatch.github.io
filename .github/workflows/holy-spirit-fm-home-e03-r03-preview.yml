@@ -1,0 +1,47 @@
+name: Holy Spirit FM E03 R03 current-site preview
+on:
+  push:
+    branches: ['preview/holy-spirit-fm-home-e03-r03']
+  workflow_dispatch:
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble current complete Holy Spirit FM site
+        run: |
+          rm -rf dist
+          mkdir -p dist/images
+          cp -R products/holy-spirit-fm/. dist/
+          node products/holy-spirit-fm/christmas-assemble.cjs dist
+          if [ -f products/holy-spirit-fm/i18n/assemble.cjs ]; then node products/holy-spirit-fm/i18n/assemble.cjs dist; fi
+          cp static/images/holy-spirit-fm/{scroll,cover-01,cover-02,cover-03,cover-04,cover-05,cover-06,cover-07,cover-08,cover-09}.webp dist/images/
+          node --check dist/app.js
+          node --check dist/daily-scroll.js
+          grep -q 'E03 · R03' dist/index.html
+          grep -q 'data-zh-anchor="58"' dist/index.html
+          git rev-parse HEAD > dist/design-book/revision.txt
+      - name: Deploy current-site E03 preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy dist --project-name=holy-spirit-fm --branch=home-e03-r03 --commit-hash="$(git rev-parse HEAD)"
+      - name: Verify current-site preview
+        run: |
+          origin=https://home-e03-r03.holy-spirit-fm.pages.dev
+          for i in $(seq 1 12); do
+            if curl -fsSL -H 'Cache-Control: no-cache, no-store' "$origin/?verify=$i-$(date +%s)" -o /tmp/home.html; then
+              grep -q 'E03 · R03' /tmp/home.html
+              grep -q 'data-zh-anchor="58"' /tmp/home.html
+              curl -fsSL "$origin/festive.css?verify=$i" -o /tmp/festive.css
+              echo "Verified current full-site preview: $origin"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
