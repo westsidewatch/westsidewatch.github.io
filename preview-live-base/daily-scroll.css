@@ -24,12 +24,12 @@ linear-gradient(90deg,#e8e0cf 0%,#f2eddf 47%,#e9e1cf 100%)}
  .daily-scroll-share{right:5%;bottom:3.5%}
 }
 /* Header logo: smoke-like, colourless, follows nav material */
-.scroll-mast .brand{position:relative;opacity:.48;filter:grayscale(1) blur(.45px);mix-blend-mode:luminosity;transition:opacity .4s ease,filter .4s ease}
+.scroll-mast .brand{position:relative;opacity:.48;filter:blur(.45px);mix-blend-mode:luminosity;transition:opacity .4s ease,filter .4s ease}
 .scroll-mast .brand .seed-seal{color:inherit}
-.scroll-mast .brand .mast-vi{filter:grayscale(1) contrast(.85)}
+.scroll-mast .brand .mast-vi{filter:none;color:inherit}
 .scroll-mast .brand::after{content:"";position:absolute;inset:-18% -12%;pointer-events:none;background:radial-gradient(ellipse at 30% 60%,rgba(255,255,255,.55),transparent 55%),radial-gradient(ellipse at 70% 35%,rgba(255,255,255,.35),transparent 60%);filter:blur(9px);mix-blend-mode:screen;animation:logo-mist 7s ease-in-out infinite alternate}
 @keyframes logo-mist{from{transform:translate(-3%,2%) scale(1);opacity:.45}to{transform:translate(4%,-3%) scale(1.12);opacity:.85}}
-.scroll-mast .brand:hover,.scroll-mast .brand:focus-visible{opacity:.92;filter:grayscale(.25) blur(0)}
+.scroll-mast .brand:hover,.scroll-mast .brand:focus-visible{opacity:.92;filter:blur(0)}
 .scroll-mast .brand:hover::after,.scroll-mast .brand:focus-visible::after{opacity:.15}
 @media (prefers-reduced-motion:reduce){.scroll-mast .brand::after{animation:none}}
 .scroll-mast .mast-vi-horizontal{width:170px;height:auto;display:block}
