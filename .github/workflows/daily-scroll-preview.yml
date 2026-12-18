@@ -8,31 +8,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Retrieve verified central artifact by ID
-        env:
-          GH_TOKEN: ${{ secrets.SCRIPTURE_CALENDAR_READ_TOKEN || secrets.GH_PAT || secrets.GITHUB_PAT }}
-        run: |
-          gh api repos/westsidewatch/holy-spirit-fm-publishing/actions/artifacts/17219658452/zip > /tmp/calendar.zip
-          mkdir -p calendar-input
-          unzip -q /tmp/calendar.zip -d calendar-input
-      - name: Prepare restricted preview
+      - name: Assemble standalone scroll with licensed sample text
         run: |
           mkdir -p preview/daily preview/images/festive preview/editorial/materials preview/editorial/fonts
           src=products/holy-spirit-fm
           cp "$src/daily-scroll.css" "$src/daily-scroll.js" preview/
           cp "$src/editorial/brand-type-s05.css" preview/editorial/
           cp "$src/editorial/fonts/"*.woff2 preview/editorial/fonts/
+          cp "$src/editorial/fonts/zhuque-fangsong.css" preview/editorial/fonts/
           cp "$src/editorial/materials/gold-r06.webp" preview/editorial/materials/
           cp "$src/images/festive/five-flower-corners.webp" preview/images/festive/
-          cp calendar-input/daily/*.json preview/daily/
           python - <<'PY'
           from pathlib import Path
-          import re
+          import re,json
           s=Path('products/holy-spirit-fm/index.html').read_text()
           hero=re.search(r'<section class="daily-scroll".*?</section>',s,re.S).group()
-          Path('preview/index.html').write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="daily-scroll.css"><script defer src="daily-scroll.js"></script>'+hero+'</html>')
+          Path('preview/index.html').write_text('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>聖靈FM｜經文宋畫長卷 · 隔離預覽</title><link rel="stylesheet" href="daily-scroll.css"><script defer src="daily-scroll.js"></script></head><body style="margin:0;background:#e8dfc8">'+hero+'</body></html>')
           PY
+      - name: Verify preview source integrity
+        run: |
+          test -s preview/index.html
+          test -s preview/daily-scroll.js
+          test -s preview/images/festive/five-flower-corners.webp
+          grep -q 'daily-scroll-art' preview/index.html
       - uses: actions/upload-artifact@v4
         with:
           name: daily-scroll-restricted-preview
           path: preview/
+      - name: Deploy isolated preview to existing Pages project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy preview --project-name=holy-spirit-fm --branch=e03-daily-scroll --commit-hash="$(git rev-parse HEAD)"
