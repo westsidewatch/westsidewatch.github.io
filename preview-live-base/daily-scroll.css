@@ -34,3 +34,7 @@ linear-gradient(90deg,#e8e0cf 0%,#f2eddf 47%,#e9e1cf 100%)}
 @media (prefers-reduced-motion:reduce){.scroll-mast .brand::after{animation:none}}
 .scroll-mast .mast-vi-horizontal{width:170px;height:auto;display:block}
 @media(max-width:760px){.scroll-mast .mast-vi-horizontal{width:128px}}
+
+/* Gold section: texture fills whole section; nav follows same texture */
+.feature-gold{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.scroll-mast.mast-gold{--paper:#d2ad65;--ink:#47361d;--red:#903d32;--muted:#5b4630;--line:#a98c69;background-color:#d2ad65;background-image:url("https://holy-spirit-fm.pages.dev/editorial/materials/gold-r06.webp");background-size:cover;background-position:center}

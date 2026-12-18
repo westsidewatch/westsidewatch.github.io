@@ -41,3 +41,4 @@
     catch(err){if(err.name!=='AbortError')console.warn('Share unavailable',err);}
   };
 })();
+(()=>{const mast=document.querySelector('.scroll-mast'),gold=document.querySelector('.feature-gold');if(!mast||!gold)return;const io=new IntersectionObserver(es=>{es.forEach(e=>mast.classList.toggle('mast-gold',e.isIntersecting))},{rootMargin:'-90px 0px -55% 0px'});io.observe(gold);})();
