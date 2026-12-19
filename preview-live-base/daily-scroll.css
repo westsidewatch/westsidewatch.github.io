@@ -43,3 +43,8 @@ linear-gradient(90deg,#e8e0cf 0%,#f2eddf 47%,#e9e1cf 100%)}
 .daily-scroll-scene{display:block;overflow:hidden}
 .daily-scroll-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;filter:saturate(.94)}
 .daily-scroll-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(242,237,223,.72),transparent 28%,transparent 72%,rgba(242,237,223,.55)),linear-gradient(180deg,rgba(242,237,223,.35),transparent 30%,transparent 72%,rgba(242,237,223,.45))}
+
+/* Approved scroll spec: native pixels, one continuous painting, inscription, seed-window seal */
+.daily-scroll-scene img{object-fit:cover;object-position:center 28%;filter:none}
+.daily-scroll-scene::after{display:none}
+.daily-scroll-share{background:transparent;border:0;color:#903d32}
