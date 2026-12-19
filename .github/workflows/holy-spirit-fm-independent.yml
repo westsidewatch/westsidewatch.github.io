@@ -289,6 +289,9 @@ jobs:
               if fmt=='JPEG': im=im.convert('RGB')
               im.save(tmp,format=fmt,**({'quality':82} if fmt!='PNG' else {'optimize':True}))
               tmp.replace(p)
+          if os.environ.get('GITHUB_REF_NAME')=='release/holy-spirit-fm':
+              import runpy
+              runpy.run_path('products/holy-spirit-fm/editorial/gold-e29/publish.py')
           # Public metadata must not advertise the private/print source URLs.
           def clean(v):
               if isinstance(v,dict):
@@ -326,6 +329,15 @@ jobs:
           (async()=>{
             const browser=await chromium.launch({headless:true});
             try {
+              if(process.env.GITHUB_REF_NAME==='release/holy-spirit-fm'){
+                const card=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:0.75});
+                for(const lang of ['','en/']) for(const id of ['06','04','05','10']){
+                  await card.goto('http://127.0.0.1:4173/'+lang+'festive/bp-1-'+id+'/share-card.html');
+                  await card.evaluate(async()=>{await document.fonts.ready;await document.querySelector('img[src*="imprint-r02"]').decode()});
+                  await card.screenshot({path:'dist/images/festive/share-bp-1-'+id+(lang?'-en':'')+'.png'});
+                }
+                await card.close();
+              }
               for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
                 const page=await browser.newPage({viewport});
                 for(const route of ['','en/','editorial/celebrations/','editorial/faithfulness/','editorial/spring/','festive/bp-1-01/','en/festive/bp-1-08/','editorial/spring/s01/']){
@@ -443,6 +455,7 @@ jobs:
                   curl -fsSL "$origin/festive/bp-1-$item/?commit=$(git rev-parse HEAD)" -o "/tmp/bp-1-$item-live.html"
                   grep -q 'gc-r07-four-panel-art.webp' "/tmp/bp-1-$item-live.html"
                   grep -q 'shared-reverse-qr-c.svg' "/tmp/bp-1-$item-live.html"
+                  verify_live_asset "images/festive/tosa-r10/bp-1-$item-art.webp"
                   for asset in bp-1-$item-front.webp bp-1-$item-art.webp share-bp-1-$item.png; do
                     verify_live_asset "images/festive/$asset"
                   done
