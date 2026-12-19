@@ -52,6 +52,18 @@ def replace_s02_author_calligraphy(front, original):
                  'unchanged_outside_title':True,'changed_pixels':int(changed.sum()),
                  'rgb_sha256':sha(out.tobytes())}
 
+display_hashes = {
+    "s01": "b535e48909410f7800c4dafc86f3583259dff3a968107f2e45d2e4e8ecf9eb29",
+    "s02": "27129241648226461e8a8505fb48fedb7eab814248d306da212f75ef76f90ab2",
+    "s03": "3da88bb526e3c733ec1a94827c7e3ce236c23c3292cfe3614a51f0d13b9e3443",
+    "s04": "037e7ceeae62d6aec10b2d9c567741c30c869266c9cbb3d468bbaed7a0648b2b",
+    "s05": "23fc0ae9691111f7f69655957e192c3fae2ef3048f9b9f3c6e77ab0989973c84",
+    "s06": "1e126ea1cff598752681201dc5225fbbb182c5397805166290fc3ac99b6452c8",
+    "s07": "980f4fee6f265caed859328f4f919999f280cc9117879df303ef60064260aeb1",
+    "s08": "982154fc7ebdd59d59213cc9d20303fdaea7fa4f82a18c7ef86db3d7f938d782",
+    "s09": "677d020d4274b686d58091def25b5636d9cdcbae1f4cb2bda8f3203a8340247c",
+    "s10": "df0f5b63a98f0dec8c00d15441d3405c2237b1b0de4f48ab073998fbe96b68f1"
+}
 idiom_font = Zhuque(root)
 for a in items:
     i = a['id'].lower()
@@ -77,6 +89,16 @@ for a in items:
     if i == 's02':
         revised, title_proof = replace_s02_author_calligraphy(revised, im)
         a['author_calligraphy_verification'] = title_proof
+    # R2 approved fronts, trim only. Keep existing artwork and public routes.
+    display = source/'r2'/(i+'.webp')
+    assert sha(display.read_bytes()) == display_hashes[i], i
+    with Image.open(display) as proof:
+        assert proof.format == 'WEBP' and proof.size == (360,1080), i
+        revised = proof.convert('RGB')
+    a = {'id':a['id'], 'title':a['title'], 'revision':'Spring-R2',
+         'width':360, 'height':1080, 'display_sha256':display_hashes[i]}
+    items[int(i[1:])-1] = a
+    print('Spring R2 display verified:', i, display_hashes[i])
     revised.save(out)
     assert sha(Image.open(out).convert('RGB').tobytes()) == sha(revised.tobytes()), i
     shutil.copyfile(original,dest/(i+'-original.webp'))
@@ -108,7 +130,7 @@ for lang in ['zh','en']:
         i=a['id'].lower(); z=a['title']; en=names[j]; title=en if lang=='en' else z
         front=base+i+'-front.png'; original=base+i+'-original.webp'
         route='/'+prefix+'editorial/spring/'+i+'/'
-        img=f'<img loading="lazy" width="682" height="2048" src="{front}" alt="{e(z)} · {e(en)}" style="display:block;width:100%;height:auto;object-fit:contain">'
+        img=f'<img loading="lazy" width="360" height="1080" src="{front}" alt="{e(z)} · {e(en)}" style="display:block;width:100%;height:auto;object-fit:contain">'
         # Keep the homepage navigation contract: artwork itself is displayed, the existing full-edition link opens the detail directory.
         figures.append(f'<figure data-spring-id="{i}">{img}<figcaption>{e(title)}</figcaption></figure>')
         cards.append(f'<article class="spring-work" data-spring-id="{i}"><a href="{route}">{img}</a><h3 data-hs-no-translate><span lang="zh-Hant">{e(z)}</span><span lang="en">{e(en)}</span></h3><p class="ref" data-hs-no-translate>{e(zhrefs[j])} · {e(refs[j])}</p><a href="{route}">{"View artwork" if lang=="en" else "欣賞作品"}</a></article>')
