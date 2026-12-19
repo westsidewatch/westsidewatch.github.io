@@ -38,3 +38,28 @@ html[lang=en] .scroll-mast .index-en{font-size:clamp(11px,.85vw,14px);line-heigh
  html[lang=en] .scroll-mast .index-en{font-size:clamp(11px,3vw,13px);letter-spacing:0}
  html[lang=en] .scroll-mast .index-thread{bottom:8.5px}
 }
+
+/* S05.3-04 — material imprint. Preserve the canonical vector and its alpha;
+   neutral multiply lets the actual paper, lacquer, foil or silk supply the hue
+   and texture. This rule is exclusively for live website wordmarks. */
+:root{--vi-imprint-opacity:.23;--vi-imprint-active-opacity:.43}
+.scroll-mast .mast-imprint .mast-vi,
+.unit-mast .unit-vi,
+.hsfm-reading-page .hsfm-opening .hsfm-masthead .hsfm-mast-wordmark{
+  filter:brightness(0);
+  mix-blend-mode:multiply;
+  opacity:var(--vi-imprint-opacity);
+}
+.scroll-mast .title-slip:is(:hover,:focus-visible) .mast-vi,
+.unit-mast a:is(:hover,:focus-visible) .unit-vi{
+  opacity:var(--vi-imprint-active-opacity);
+}
+@media(prefers-contrast:more){
+  :root{--vi-imprint-opacity:.52;--vi-imprint-active-opacity:.70}
+}
+@media(forced-colors:active){
+  .scroll-mast .mast-imprint .mast-vi,.unit-mast .unit-vi,
+  .hsfm-reading-page .hsfm-opening .hsfm-masthead .hsfm-mast-wordmark{
+    filter:none;mix-blend-mode:normal;opacity:1;
+  }
+}
