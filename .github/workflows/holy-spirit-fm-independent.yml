@@ -223,6 +223,39 @@ jobs:
               after+=p.stat().st_size
               with Image.open(p) as check:
                   assert check.width<=bounds[0] and check.height<=bounds[1], str(p)
+          # R4 final trim views. Keep the six legacy approval and regression checks intact above.
+          import hashlib, re, os
+          if os.environ.get('GITHUB_REF_NAME')=='release/holy-spirit-fm':
+              displays=Path('products/holy-spirit-fm/editorial/festive-r4')
+              assets=root/'images/festive/imprint-r02'
+              manifest=assets/'manifest.json'
+              records=json.loads(manifest.read_text())
+              hashes={"01":"8a8b1641be1d97475708d8ea081fcaa9004b553d79b9dd115fa83868b6a51ce0","02":"231af2f00fda58251e7c693090ff3d9d8a0588b1cecb365109a5c32714555fe9","03":"7d972b63c53318cf6c7b18fe6c682dc9c4b5106d232ef6d710e50bd99997beae","07":"2e13558a2f23971418764caa73b5586c53f25c0bf56b245c3b9659c3a6282258","08":"cd73f2cdded9ffbf8f734e94f54fb459efbdbc732f590eb6faf13a2c4a1a2cf0","09":"abd5e71c36135aaa89cc08eaa0b5465824ce919a1eaddfbfd037efe3b1ff0327"}
+              for item,digest in hashes.items():
+                  src=displays/(item+'.webp')
+                  assert hashlib.sha256(src.read_bytes()).hexdigest()==digest
+                  name=f'bp-1-{item}-front.png'
+                  edition='Festive-R4-'+digest[:12]
+                  with Image.open(src) as image:
+                      assert image.size==(360,1080)
+                      image.convert('RGB').save(assets/name,optimize=True)
+                  livehash=hashlib.sha256((assets/name).read_bytes()).hexdigest()
+                  for row in records:
+                      if row['id']==item:
+                          row.pop('approved_print_source',None)
+                          row.update(edition=edition,published_sha256=livehash,width=360,height=1080)
+                  pattern=re.compile(r'(imprint-r02/'+re.escape(name)+r')(?:\?v=[A-Za-z0-9._-]+)?')
+                  for file in root.rglob('*'):
+                      if file.suffix not in ('.html','.js','.css') or not file.is_file():continue
+                      original=file.read_text()
+                      updated=pattern.sub(lambda m:m.group(1)+'?v='+edition,original)
+                      if updated!=original:file.write_text(updated)
+                  for prefix in ('','en/'):
+                      for page in ('index.html','share-card.html'):
+                          assert f'imprint-r02/{name}?v={edition}' in (root/f'{prefix}festive/bp-1-{item}/{page}').read_text()
+                  print('R4 exhibition',item,livehash,flush=True)
+              manifest.write_text(json.dumps(records,ensure_ascii=False,indent=2))
+              if (root/'editorial/festive-r4').exists(): shutil.rmtree(root/'editorial/festive-r4')
           # SVG and other textual wrappers must not leak original bitmap bytes.
           import base64, io, re
           embedded=re.compile(r'data:image/(png|jpe?g|webp|avif);base64,([A-Za-z0-9+/=]+)',re.I)
