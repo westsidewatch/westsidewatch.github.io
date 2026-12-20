@@ -162,7 +162,7 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
       await page.clock.setFixedTime(new Date('2026-12-20T05:00:00Z'));
       await page.reload({waitUntil:'load'});
       assert.equal(await promo.isVisible(),false,'expired banner: '+route);
-      if(home){assert(await page.locator('#festive-order-ended').isVisible());assert(await page.locator('.hsfm-air').isVisible());assert.equal(await page.locator('.hsfm-publication [data-e]').count(),5);}
+      if(home){assert.equal(await page.locator('#festive-order-ended,#festive-order').count(),0);assert(await page.locator('.hsfm-air').isVisible());assert.equal(await page.locator('.hsfm-publication [data-e]').count(),5);}
     }finally{await page.close();}
   }
   // Every published route has a Chinese and English HTML counterpart.
