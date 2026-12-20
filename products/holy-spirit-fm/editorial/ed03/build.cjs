@@ -19,7 +19,7 @@ module.exports=({fs,path,root,src,out,read,langPath,e,pad,writePage,directData,d
   directData[id(i)]={title:both(it.name),edition:both(names),route:url(i),src:pic(i),art:pic(i),ref:both(it.ref),reading:both([0,1].map(k=>[it.reading[k],it.verse[k]+' — '+it.ref[k],k?'Holy Spirit FM · A Grain of Wheat':'聖靈FM｜一粒麥子'].join('\n\n')))};
   writePage(url(i),...names.map((n,k)=>it.name[k]+' · '+n),lang=>{
    const k=+(lang==='en'),link=j=>'<a href="'+langPath(lang,url(j))+'">'+e(items[j].name[k])+'</a>';
-   return style+'<section class="wheat leaf-read" data-hs-no-translate>'+art(i,k)+'<div><a href="'+langPath(lang,base)+'#chapter-'+(1+Math.floor(i/3))+'">'+names[k]+' · '+chapter[Math.floor(i/3)][k]+'</a><small>'+pad(i+1)+' / 12　'+it.occasion[k]+'</small><h1>'+e(it.name[k])+'</h1>'+verse(it,k)+'<p>'+e(it.reading[k])+'</p>'+directMark(id(i))+'<nav>← '+link((i+11)%12)+' '+link((i+1)%12)+' →</nav></div></section>';
+   return style+'<section class="wheat leaf-read" data-hs-no-translate>'+art(i,k)+'<div><a href="'+langPath(lang,base)+'#chapter-'+(1+Math.floor(i/3))+'">'+names[k]+' · '+chapter[Math.floor(i/3)][k]+'</a><small>'+pad(i+1)+' / 12　'+it.occasion[k]+'</small><h1>'+e(it.name[k])+'</h1>'+verse(it,k)+'<p>'+e(it.reading[k])+'</p>'+directMark(id(i))+'<nav>'+link((i+11)%12)+' '+link((i+1)%12)+'</nav></div></section>';
   });
  });
  writePage(base,...names,lang=>{
@@ -33,7 +33,7 @@ module.exports=({fs,path,root,src,out,read,langPath,e,pad,writePage,directData,d
  return ()=>{
   for(const lang of ['zh','en']){
    const k=+(lang==='en'),to=langPath(lang,base),prefix=k?'en/':'';
-   const tile='<section id="edition-grain" data-hs-no-translate style="'+surface+'text-align:center;padding:3rem 5%"><span lang="en">HOLY SPIRIT FM　/　'+(k?'一粒麥子':'A GRAIN OF WHEAT')+'</span><h2 style="font-size:clamp(2rem,5vw,3.7rem);font-weight:400;margin:.35em 0">'+names[k]+'</h2><p>'+lead[k]+'</p><div style="display:flex;justify-content:center;gap:3%;margin:2em 0">'+[1,4,8,11].map(i=>'<img loading="lazy" width="420" height="1260" style="width:21%;max-width:124px;height:auto;box-shadow:0 6px 16px #562e1e40" src="'+pic(i)+'" alt="'+e(items[i].name[k])+'">').join('')+'</div><a class="grain-link" style="color:#70291c" href="'+to+'">'+(k?'Explore the twelve bookmarks':'進入四章十二聯')+' →</a></section>';
+   const tile='<section id="edition-grain" data-hs-no-translate style="'+surface+'text-align:center;padding:3rem 5%"><span lang="en">HOLY SPIRIT FM　/　'+(k?'一粒麥子':'A GRAIN OF WHEAT')+'</span><h2 style="font-size:clamp(2rem,5vw,3.7rem);font-weight:400;margin:.35em 0">'+names[k]+'</h2><p>'+lead[k]+'</p><div style="display:flex;justify-content:center;gap:3%;margin:2em 0">'+[1,4,8,11].map(i=>'<img loading="lazy" width="420" height="1260" style="width:21%;max-width:124px;height:auto;box-shadow:0 6px 16px #562e1e40" src="'+pic(i)+'" alt="'+e(items[i].name[k])+'">').join('')+'</div><a class="grain-link" style="color:#70291c" href="'+to+'">'+(k?'Explore the twelve bookmarks':'進入四章十二聯')+'</a></section>';
    for(const suffix of ['','editorial/']){
     const f=prefix+suffix+'index.html',html=read(path.join(root,f)),anchor=suffix?'</main>':'<p class="feature-directory">';
     if(!html.includes(anchor))throw Error('Missing editorial anchor '+f);
