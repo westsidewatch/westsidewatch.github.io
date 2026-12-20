@@ -285,6 +285,7 @@ for(const prefix of ['','en/']){
  }
 }
 
+const finishGrain=require('./ed03/build.cjs')({fs,path,root,src,out,read,langPath,e,pad,writePage,directData,directMark,appendShareAssets});
 out('editorial/direct-share-data.js','window.HSEditorialDirectData='+JSON.stringify(directData)+';\nwindow.HSEditorialFestiveBilingual='+JSON.stringify(festiveBilingual)+';\n');
 for(const lang of ['zh','en']){
  const prefix=lang==='en'?'en/':'';
@@ -499,3 +500,5 @@ for(const filename of ['index.html','en/index.html']){
  const mast=html.match(/<header class="mast scroll-mast"[\s\S]*?<\/header>/);
  assert(mast && !/hs-christmas|hs-spring-art|editorial-order/.test(mast[0]),'Share and promotion must not affect the masthead');
 }
+
+finishGrain();
