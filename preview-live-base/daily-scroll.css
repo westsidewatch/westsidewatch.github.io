@@ -48,3 +48,5 @@ linear-gradient(90deg,#e8e0cf 0%,#f2eddf 47%,#e9e1cf 100%)}
 .daily-scroll-scene img{object-fit:cover;object-position:center 28%;filter:none}
 .daily-scroll-scene::after{display:none}
 .daily-scroll-share{background:transparent;border:0;color:#903d32}
+
+.daily-scroll-scene img{object-fit:contain!important;object-position:right center!important;width:auto!important;height:100%!important;right:0;left:auto}

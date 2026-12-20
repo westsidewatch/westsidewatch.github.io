@@ -20,7 +20,7 @@
     for(const [el,lang] of [[zh,'zh'],[en,'en']]){
       el.replaceChildren(document.createTextNode(lang==='zh'?v[lang].text.replace(/\s+/g,''):v[lang].text));
       const cite=document.createElement('cite');
-      cite.textContent=(v[lang].resolvedReference||v.reference)+' · '+v[lang].translation+(demo?' · 長卷樣張 / Preview':'');
+      cite.textContent=(v[lang].resolvedReference||v.reference)+' · '+v[lang].translation;
       el.append(cite);
     }
     root.dataset.preview=demo?'sample':'daily';
@@ -36,7 +36,7 @@
     const url=new URL(location.href);
     if(root.dataset.preview==='daily')url.searchParams.set('scripture',day);
     else url.searchParams.delete('scripture');
-    const value=current.zh.text+'\n'+current.en.text+'\n'+current.reference+(root.dataset.preview==='sample'?'\n長卷樣張 / Preview':'');
+    const value=current.zh.text+'\n'+current.en.text+'\n'+current.reference;
     try{if(navigator.share)await navigator.share({title:'聖靈FM｜經文宋畫長卷',text:value,url:url.href});else if(navigator.clipboard)await navigator.clipboard.writeText(value+'\n'+url.href);}
     catch(err){if(err.name!=='AbortError')console.warn('Share unavailable',err);}
   };
