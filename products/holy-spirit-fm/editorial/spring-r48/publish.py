@@ -107,15 +107,20 @@ for a in items:
 # Genuine painted details from the approved unlettered spring originals.
 ornaments = dest/'share-ornaments'
 ornaments.mkdir(exist_ok=True)
-for filename, leaf, bounds in [
-    ('left.webp','s01',(0,0,510,690)),
-    ('right.webp','s09',(0,0,682,780)),
-    ('foot.webp','s05',(65,1190,682,2048)),
-]:
-    detail = Image.open(source/(leaf+'-original.webp')).convert('RGB').crop(bounds)
-    detail.thumbnail((540,540),Image.Resampling.LANCZOS)
-    detail.save(ornaments/filename,'WEBP',quality=94)
-    assert (ornaments/filename).stat().st_size>1000
+ornament_source = source/'share-ornaments'
+ornament_manifest = json.loads((ornament_source/'manifest.json').read_text())
+assert [r['file'] for r in ornament_manifest] == ['left.webp','right.webp','foot.webp']
+for r in ornament_manifest:
+    f=ornament_source/r['file']
+    assert sha((source/r['source']).read_bytes()) == r['source_sha256'], r['source']
+    assert sha(f.read_bytes()) == r['sha256'],r['file']
+    with Image.open(f) as im:
+        assert im.mode == 'RGBA' and im.size==(r['width'],r['height']) and max(im.size)<=420
+        alpha=im.getchannel('A')
+        assert alpha.getextrema()==(0,255) and alpha.histogram()[0]>.12*im.width*im.height
+    shutil.copyfile(f,ornaments/r['file'])
+    assert sha((ornaments/r['file']).read_bytes())==r['sha256']
+print('Transparent painted share ornaments: original source hashes and alpha verified')
 
 
 names = ['Spring Awakens','Rooted and Flourishing','Life Amid Adversity','A Path of Fragrance','A Legacy in Bloom','Free from Anxiety','A Pleasing Fragrance','Safe Under His Wings','The Prodigal Returns','The Lord Is My Shepherd']

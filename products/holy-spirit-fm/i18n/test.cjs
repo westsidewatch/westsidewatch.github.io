@@ -42,11 +42,11 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
     assert.equal(await page.locator('html').getAttribute('lang'),'en');
     assert.equal(await page.locator('.hs-language-control a[aria-current=page]').innerText(),'English');
     assert.equal(await page.locator('.hsfm-publication img').count(),1);
-    assert((await page.locator('.hsfm-publication').innerText()).includes('closes December 19'));
+      assert.equal(await page.locator('.editorial-order,#festive-order,#festive-order-ended,.hsfm-offer,[data-hs-christmas],.hs-christmas-notice').count(),0,'Retired Christmas promotion');
     assert((await page.locator('.hsfm-publication img').getAttribute('src')).includes('bp-1-01-front'));
-    await page.locator('#hs-order-quantity').fill('5');await page.waitForFunction(()=>document.querySelector('#hs-order-message').value.includes('Sets requested: 5 (50 bookmarks)'));
-    assert((await page.locator('#hs-order-message').inputValue()).includes('/en/#festive-order'));
-    await page.locator('#festive-order').screenshot({path:'festive-bilingual-order-'+width+'.png'});
+
+
+
     for(const id of Object.keys(english).filter(id=>id.startsWith('bp-1-'))){
       const e=english[id];
       await page.goto(origin+'/en/festive/'+id+'/',{waitUntil:'domcontentloaded'});
@@ -126,10 +126,10 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
       await within('.scroll-mast .scroll-index');await within('.hero h1');
       assert.equal(await page.locator('.scroll-index .index-en:visible').count(),7);
       assert.equal(await page.locator('.scroll-index .index-zh:visible').count(),0);
-      await within('.hs-language-control');await within('#hs-order-title');
-      await within('.hs-order-table');await within('#hs-order-copy');
+      await within('.hs-language-control');assert.equal(await page.locator('.editorial-order,#festive-order,#festive-order-ended,.hsfm-offer,[data-hs-christmas],.hs-christmas-notice').count(),0,'Retired Christmas promotion');
+
       await page.locator('header.scroll-mast').screenshot({path:'festive-en-mobile-mast-'+width+'.png'});
-      await page.locator('#festive-order').screenshot({path:'festive-en-mobile-order-'+width+'.png'});
+
       await page.goto(origin+'/en/festive/bp-1-07/',{waitUntil:'domcontentloaded'});
       await within('.festive-share-hero h1');await within('.festive-bookmark-spread');await within('.festive-work-poem');
       await page.locator('.cross-share-button').click();
@@ -150,24 +150,24 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
     try{await page.goto(origin+'/en/design-book/',{waitUntil:'domcontentloaded'});await verifyEnglishCover(page,width);}
     finally{await page.close();}
   }
-  // Toronto deadline: December 19 remains open through 23:59; December 20 closes.
+  // No promotion on either side of the former Toronto deadline.
   for(const route of ['/','/en/','/festive/bp-1-01/','/en/festive/bp-1-01/']){
     const page=await browser.newPage({viewport:{width:390,height:844}});
     try{
       await page.clock.setFixedTime(new Date('2026-12-20T04:59:30Z'));
       await page.goto(origin+route,{waitUntil:'load'});
       const home=route==='/'||route==='/en/';
-      const promo=page.locator(home?'.hsfm-offer':'.hs-christmas-notice').first();
-      await promo.waitFor({state:'visible'});
+      assert.equal(await page.locator('.editorial-order,#festive-order,#festive-order-ended,.hsfm-offer,[data-hs-christmas],.hs-christmas-notice').count(),0,'Retired Christmas promotion');
+
       await page.clock.setFixedTime(new Date('2026-12-20T05:00:00Z'));
       await page.reload({waitUntil:'load'});
-      assert.equal(await promo.isVisible(),false,'expired banner: '+route);
+      assert.equal(await page.locator('.editorial-order,#festive-order,#festive-order-ended,.hsfm-offer,[data-hs-christmas],.hs-christmas-notice').count(),0,'Retired Christmas promotion');
       if(home){assert.equal(await page.locator('#festive-order-ended,#festive-order').count(),0);assert(await page.locator('.hsfm-air').isVisible());assert.equal(await page.locator('.hsfm-publication [data-e]').count(),5);}
     }finally{await page.close();}
   }
   // Every published route has a Chinese and English HTML counterpart.
   const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()&&!['en','images','i18n'].includes(e.name)?walk(path.join(dir,e.name)):e.isFile()&&e.name==='index.html'?[path.join(dir,e.name)]:[]);
   for(const file of walk('dist')){const counterpart=path.join('dist','en',path.relative('dist',file));assert(fs.existsSync(counterpart),counterpart);}
-  console.log('Bilingual routes, independent readings, English share cards, order inquiry and Design Book passed');
+  console.log('Bilingual routes, independent readings, English share cards, preorder removal and Design Book passed');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

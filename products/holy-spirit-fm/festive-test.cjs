@@ -63,20 +63,20 @@ async function verifyScreenTitle(page,selector){
           assert(await feature.locator('img').evaluateAll(es=>es.every(e=>getComputedStyle(e).objectFit==='contain')));
           await feature.screenshot({path:'editorial-home-'+await feature.getAttribute('id')+'-'+width+'.png'});
         }
-        await page.locator('#hs-order-quantity').fill('20');
-        assert.equal(await page.locator('#hs-order-total').innerText(),'200 枚 · 已選 20 套');
-        await page.locator('#hs-order-quantity').fill('5');
-        assert.equal(await page.locator('#hs-order-total').innerText(),'50 枚 · 已選 5 套');
-        await page.locator('#hs-order-quantity').fill('1');
-        assert.equal(await page.locator('#hs-order-total').innerText(),'10 枚 · 已選 1 套');
-          assert(!/CAD\s*\$|\$\s*\d/.test(await page.locator('#festive-order').innerText()),'Order section must not display prices');
-          assert(!/CAD\s*\$|\$\s*\d|書籤金額/.test(await page.locator('#hs-order-message').inputValue()),'Inquiry must not include prices');
-        assert((await page.locator('#hs-order-message').inputValue()).includes('https://holy-spirit-fm.pages.dev/#festive-order'));
+        assert.equal(await page.locator('.editorial-order,#festive-order,#festive-order-ended,.hsfm-offer,[data-hs-christmas],.hs-christmas-notice').count(),0,'Retired Christmas promotion');
+
+
+
+
+
+
+
+
         assert.equal(await page.locator('.hsfm-publication img').count(),1);
         assert((await page.locator('.hsfm-publication img').getAttribute('src')).includes('bp-1-01-front'));
-        assert((await page.locator('.hsfm-publication').innerText()).includes('12 月 19 日截止'));
-        assert.equal(await page.locator('#festive-order time').getAttribute('datetime'),'2026-12-19T23:59:00-05:00');
-        assert((await page.locator('#festive-order').innerText()).includes('本次首發作品為《以馬內利》'));
+
+
+
         assert(!(await page.locator('.hsfm-publication,.hs-christmas-teaser').allTextContents()).some(s=>/CAD\s*\$|\$\s*\d/.test(s)),'Public Christmas banners must not display prices');
         assert.equal(await page.locator('.hsfm-air').count(),1);
         assert.equal(await page.locator('.hsfm-signal').count(),1);
@@ -102,17 +102,17 @@ async function verifyScreenTitle(page,selector){
           const first=await page.locator('.hsfm-work img').getAttribute('src');
           await page.locator('[data-w="1"]').click();
           assert.notEqual(await page.locator('.hsfm-work img').getAttribute('src'),first);
-          assert.equal(await page.locator('.hsfm-offer').isVisible(),i===0);
+
         }
         await page.locator('[data-e="0"]').click();
         const ref=await page.locator('.hsfm-verse small').innerText();
         await page.locator('[data-v="1"]').click();
         assert.notEqual(await page.locator('.hsfm-verse small').innerText(),ref);
         assert(await page.locator('.hsfm-air').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-        assert(!(await page.locator('.hsfm-offer,.hs-christmas-teaser a').allTextContents()).some(t=>/[←↑→↓↖↗↘↙↩↪➜➝➞➔➤❯›»⌄⌃]/u.test(t)));
+
         assert(await page.locator('.hsfm-publication').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
         await page.locator('.hsfm-publication').screenshot({path:'festive-christmas-banner-'+width+'.png',timeout:15000});
-        await page.locator('#festive-order').screenshot({path:'festive-christmas-order-'+width+'.png',timeout:15000});
+
         assert.equal(await page.locator('.scroll-index .index-leaf').nth(1).getAttribute('href'),'#festive');
         assert(await page.evaluate(()=>document.querySelector('#festive').compareDocumentPosition(document.querySelector('#volumes')) & Node.DOCUMENT_POSITION_FOLLOWING));
         assert.equal(await page.locator('#festive > .festive-pearl-exhibit').count(),1);
@@ -203,8 +203,8 @@ async function verifyScreenTitle(page,selector){
         for (const id of ['bp-1-01','bp-1-02','bp-1-03','bp-1-08','bp-1-09','bp-1-07','bp-1-06','bp-1-04','bp-1-05','bp-1-10']) {
           console.log('festive detail', width, id);
           await page.goto('http://127.0.0.1:4173/festive/'+id+'/', {waitUntil:'domcontentloaded'});
-          assert.equal(await page.locator('.hs-christmas-notice a').getAttribute('href'),'https://holy-spirit-fm.pages.dev/#festive-order');
-          assert(!/CAD\s*\$|\$\s*\d/.test(await page.locator('.hs-christmas-notice').innerText()),'Detail-page banner must not display prices');
+        assert.equal(await page.locator('.editorial-order,#festive-order,#festive-order-ended,.hsfm-offer,[data-hs-christmas],.hs-christmas-notice').count(),0,'Retired Christmas promotion');
+
           if(require('node:fs').existsSync('dist/images/festive/imprint-r02/manifest.json'))assert((await page.locator('.festive-bookmark-front').getAttribute('src')).includes('imprint-r02/'));await decodeImage(page.locator('.festive-bookmark-front'));await decodeImage(page.locator('.festive-bookmark-back'));assert.equal(await page.locator('.festive-original').count(),0);assert(!(await page.locator('.festive-essay').innerText()).includes('—— 路加福音 10:38–42'));
           assert.equal(await page.locator('.festive-share-hero .festive-corner-art span').count(),4);
           assert((await page.locator('.festive-share-hero .festive-corner-art span').first().evaluate(el=>getComputedStyle(el).backgroundImage)).includes('five-flower-corners.webp'));
