@@ -115,6 +115,7 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
   for(const width of [320,430]){
     const page=await browser.newPage({viewport:{width,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
     page.setDefaultTimeout(15000);
+    await page.clock.setFixedTime(new Date('2026-12-14T13:00:00Z'));
     const within=async selector=>{
       const el=page.locator(selector).first();await el.waitFor({state:'visible'});
       const box=await el.boundingBox();
@@ -161,7 +162,7 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
       await page.clock.setFixedTime(new Date('2026-12-20T05:00:00Z'));
       await page.reload({waitUntil:'load'});
       assert.equal(await promo.isVisible(),false,'expired banner: '+route);
-      if(home){assert(await page.locator('#festive-order-ended').isVisible());assert(await page.locator('.hsfm-air').isVisible());assert.equal(await page.locator('.hsfm-publication [data-e]').count(),4);}
+      if(home){assert(await page.locator('#festive-order-ended').isVisible());assert(await page.locator('.hsfm-air').isVisible());assert.equal(await page.locator('.hsfm-publication [data-e]').count(),5);}
     }finally{await page.close();}
   }
   // Every published route has a Chinese and English HTML counterpart.
