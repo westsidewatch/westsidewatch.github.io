@@ -46,10 +46,11 @@ async function verifyScreenTitle(page,selector){
       page.setDefaultNavigationTimeout(15000);
       try {
         await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
-        // R05: three peer-level exhibitions, never the old twenty-leaf grid.
+        // R05: four peer-level exhibitions, never the old twenty-leaf grid.
         const features=page.locator('#editorial-entry > .editorial-feature');
-        assert.equal(await features.count(),3);
-        assert.deepEqual(await features.evaluateAll(es=>es.map(e=>e.dataset.editorialUnit)),['celebrations','faithfulness','spring']);
+        assert.equal(await features.count(),4);
+        assert.deepEqual(await features.evaluateAll(es=>es.map(e=>e.dataset.editorialUnit)),['celebrations','faithfulness','spring','fruit-of-the-spirit']);
+        assert.equal(await page.locator('#edition-fruit figure').count(),9);
         assert.equal(await page.locator('#festive .festive-volume,#festive .festive-leaf,#festive .festive-type').count(),0);
         assert.deepEqual(await page.locator('#edition-celebrations figure').evaluateAll(es=>es.map(e=>e.id)),['bp-1-01','bp-1-08','bp-1-02','bp-1-03','bp-1-09','bp-1-07']);
         assert.deepEqual(await page.locator('#edition-faithfulness figure').evaluateAll(es=>es.map(e=>e.id)),['bp-1-06','bp-1-04','bp-1-05','bp-1-10']);
@@ -79,7 +80,7 @@ async function verifyScreenTitle(page,selector){
         assert(!(await page.locator('.hsfm-publication,.hs-christmas-teaser').allTextContents()).some(s=>/CAD\s*\$|\$\s*\d/.test(s)),'Public Christmas banners must not display prices');
         assert.equal(await page.locator('.hsfm-air').count(),1);
         assert.equal(await page.locator('.hsfm-signal').count(),1);
-        assert.equal(await page.locator('.hsfm-publication [data-e]').count(),4);
+        assert.equal(await page.locator('.hsfm-publication [data-e]').count(),5);
         // R02: verify actual platform fonts, original window geometry, equal 2:1 desktop panels.
         const geometry=await page.locator('.hsfm-air').evaluate(el=>{const a=el.querySelector('.hsfm-signal').getBoundingClientRect(),b=el.querySelector('.hsfm-publication').getBoundingClientRect();return {a:[a.width,a.height,a.top],b:[b.width,b.height,b.top]}});
         assert(Math.abs(geometry.a[0]-geometry.b[0])<1&&Math.abs(geometry.a[1]-geometry.b[1])<1,JSON.stringify(geometry));
@@ -92,7 +93,7 @@ async function verifyScreenTitle(page,selector){
           try{await session.send('DOM.enable');await session.send('CSS.enable');const {root}=await session.send('DOM.getDocument');const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector});const {fonts}=await session.send('CSS.getPlatformFontsForNode',{nodeId});assert(fonts.some(f=>f.isCustomFont&&(family==='Raleway'?/raleway/i:family==='Instrument Serif'?/instrument\s*serif/i:family==='Cinzel'?/cinzel/i:/zhuque|朱雀/i).test(f.familyName+' '+f.postScriptName)),selector+' '+JSON.stringify(fonts));}finally{await session.detach()}
         }
         await page.locator('[data-pause="edition"]').click();
-        for(const [i,theme] of ['不可少的只有一件','神奇妙的安排和預備','可安息的水邊','萬有本於他'].entries()){
+        for(const [i,theme] of ['不可少的只有一件','神奇妙的安排和預備','可安息的水邊','萬有本於他','順著聖靈而行'].entries()){
           await page.locator('[data-e="'+i+'"]').click();
           assert.equal(await page.locator('.hsfm-theme').innerText(),theme);
           const proof=await page.locator('.hsfm-work img').evaluate(async im=>{await im.decode();const r=im.getBoundingClientRect(),frame=im.parentElement.getBoundingClientRect(),css=getComputedStyle(im);return {src:im.getAttribute('src'),natural:[im.naturalWidth,im.naturalHeight],render:[r.width,r.height],frame:[frame.width,frame.height],fit:css.objectFit,position:css.objectPosition}});
@@ -118,7 +119,7 @@ async function verifyScreenTitle(page,selector){
         assert.equal(await page.locator('#volumes > .festive-boundary-rule').count(),1);
         assert.equal(await page.locator('#volumes > .exhibit-thread').count(),1);
         assert.equal(await page.locator('#festive .festive-prologue,#festive .festive-colophon').count(),0);
-        assert.deepEqual(await page.locator('#editorial-entry .editorial-feature .feature-enter').evaluateAll(es=>es.map(a=>new URL(a.href).pathname)),['/editorial/celebrations/','/editorial/faithfulness/','/editorial/spring/']);
+        assert.deepEqual(await page.locator('#editorial-entry .editorial-feature .feature-enter').evaluateAll(es=>es.map(a=>new URL(a.href).pathname)),['/editorial/celebrations/','/editorial/faithfulness/','/editorial/spring/','/editorial/fruit-of-the-spirit/']);
         console.log('festive navigation', width);
         await page.locator('#gallery figure').last().waitFor();
         await page.waitForFunction(()=>document.querySelectorAll('#gallery figure').length===14);
