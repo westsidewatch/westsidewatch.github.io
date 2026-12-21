@@ -288,6 +288,7 @@ for(const prefix of ['','en/']){
 const finishGrain=require('./ed03/build.cjs')({fs,path,root,src,out,read,langPath,e,pad,writePage,directData,directMark,appendShareAssets});
 const finishCats=require('./ed18/build.cjs')({fs,path,root,src,out,read,langPath,e,pad,writePage,directData,directMark,appendShareAssets});
 const finishBeatitudes=require('./ed02/build.cjs')({fs,path,root,src,out,read,langPath,e,pad,writePage,directData,directMark,appendShareAssets});
+const finishIAm=require('./ed09b/build.cjs')({fs,path,root,src,out,read,langPath,e,pad,writePage,directData,directMark,appendShareAssets});
 out('editorial/direct-share-data.js','window.HSEditorialDirectData='+JSON.stringify(directData)+';\nwindow.HSEditorialFestiveBilingual='+JSON.stringify(festiveBilingual)+';\n');
 for(const lang of ['zh','en']){
  const prefix=lang==='en'?'en/':'';
@@ -507,3 +508,4 @@ finishGrain();
 finishCats();
 
 finishBeatitudes();
+finishIAm();
