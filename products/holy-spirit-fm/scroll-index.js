@@ -5,6 +5,7 @@
   const links=[...mast.querySelectorAll('.index-leaf')];
   const sections=links.map(a=>document.getElementById(a.dataset.chapter));
   sections[0]=document.querySelector('.hero');
+  let activeSurface=null;
   let raf=0,current='',request=0;
   const syncHeight=()=>{document.documentElement.style.setProperty('--index-height',mast.offsetHeight+'px');schedule()};
   function sync(){
@@ -15,13 +16,14 @@
     const id=links[n].dataset.chapter;
     // Material is independent of chapter numbering: each visible exhibition owns its surface.
     const probe=mast.getBoundingClientRect().bottom+2;
-    const surfaces=[...document.querySelectorAll('.hsfm-frontispiece,#editorial-entry .editorial-feature,#editorial-entry .feature-directory,#festive .editorial-order,.hero,#volumes,#art,#leaves,#forms,#editions,footer')];
+    const surfaces=[...document.querySelectorAll('.hsfm-frontispiece,section[id^="edition-"],#editorial-entry .editorial-feature,#editorial-entry .feature-directory,#festive .editorial-order,.hero,#volumes,#art,#leaves,#forms,#editions,footer')];
     const surface=surfaces.find(el=>{const r=el.getBoundingClientRect();return r.top<=probe&&r.bottom>probe});
-    const surfaceId=surface&&(surface.id||surface.className.split(' ')[0]);
-    if(surfaceId&&mast.dataset.surface!==surfaceId){
+    const surfaceId=surface&&(surface.id||surface.dataset.editorialUnit||surface.className.split(' ')[0]||surface.tagName);
+    if(surface && activeSurface!==surface){
+      activeSurface=surface;
       const cs=getComputedStyle(surface);
       mast.dataset.surface=surfaceId;
-      for(const property of ['backgroundColor','backgroundImage','backgroundSize','backgroundRepeat'])mast.style[property]=cs[property];
+      for(const property of ['backgroundColor','backgroundImage','backgroundSize','backgroundRepeat','backgroundPosition','backgroundBlendMode','backgroundAttachment'])mast.style[property]=cs[property];
       const dark=surface.matches('.feature-red,.editorial-order,#leaves');
       const ink=dark?'#f3eee3':(cs.getPropertyValue('--ink').trim()||cs.color);
       const red=dark?'#e6b3a0':(cs.getPropertyValue('--red').trim()||'#903d32');
@@ -70,9 +72,9 @@
   for(const event of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(event,cancel,{passive:true});
   document.getElementById('scroll')?.addEventListener('pointerenter',cancel,{passive:true});
   window.addEventListener('scroll',schedule,{passive:true});
-  window.addEventListener('resize',syncHeight,{passive:true});
+  window.addEventListener('resize',()=>{activeSurface=null;syncHeight()},{passive:true});
   window.addEventListener('load',()=>{
-    syncHeight();
+    activeSurface=null;syncHeight();
     const id=location.hash.slice(1);
     if(['festive','forms','editions'].includes(id))navigate(id,false);
   },{once:true});

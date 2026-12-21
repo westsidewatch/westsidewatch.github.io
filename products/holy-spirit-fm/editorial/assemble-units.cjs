@@ -433,7 +433,7 @@ console.log('Editorial direct sharing: 10 existing festive readings, 10 Spring r
   const f=path.join(dir,entry.name);if(entry.isDirectory()){apply(f);continue}
   if(!/\.html$/.test(entry.name))continue;
   let html=read(f);if(!/<\/head>/i.test(html))continue;
-  html=html.replace(/<\/head>/i,link+'</head>').replace(/scroll-index\.js(?=")/g,'scroll-index.js?v=S05.3-04');
+  html=html.replace(/<\/head>/i,link+'</head>').replace(/scroll-index\.js(?=")/g,'scroll-index.js?v=S05.3-04-paper2');
   html=html.replace(/(<header class="unit-mast"><a href="[^"]+">)聖靈FM · Holy Spirit FM(<\/a>)/,'$1<img class="unit-vi" src="/design-book/wordmark-stacked.svg?v=S05.3-01" alt="聖靈FM · Holy Spirit FM" width="79" height="32">$2');
   fs.writeFileSync(f,html);count++;
  }}
