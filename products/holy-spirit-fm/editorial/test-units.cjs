@@ -29,6 +29,8 @@ assert.equal(count,132);assert.equal(preview,14);assert.equal(shareCount,34);
 await p.goto(base+prefix+'/');
 await p.mouse.move(1,1);
 assert.equal(await p.locator('.scroll-mast .mast-vi').evaluate(el=>getComputedStyle(el).opacity),'0.23');
+assert.equal(await p.locator('.scroll-mast .title-slip .seal-characters,.scroll-mast .title-slip .seal-outline').count(),0);
+assert.deepEqual(await p.locator('.scroll-mast .title-slip img.mast-symbol').evaluate(async el=>{await el.decode();const s=getComputedStyle(el);return [new URL(el.src).pathname,s.opacity,s.mixBlendMode,s.width,s.height]}),['/design-book/symbol.svg','0.23','multiply',width===390?'39px':'61px',width===390?'39px':'61px']);
 assert(await p.evaluate(()=>[...document.scripts].some(el=>el.src.includes('scroll-index.js?v=S05.3-04'))));
 assert.equal(await p.locator('#editorial-entry a[href*="/editorial/"]').count(),7);
 assert.equal(await p.locator('#edition-cats a').getAttribute('href'),prefix+'/editorial/awakening-to-grace/');
