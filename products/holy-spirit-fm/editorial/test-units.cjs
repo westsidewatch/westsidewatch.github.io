@@ -32,7 +32,8 @@ assert.equal(await p.locator('.scroll-mast .mast-vi').evaluate(el=>getComputedSt
 assert.equal(await p.locator('.scroll-mast .title-slip .seal-characters,.scroll-mast .title-slip .seal-outline').count(),0);
 assert.deepEqual(await p.locator('.scroll-mast .title-slip img.mast-symbol').evaluate(async el=>{await el.decode();const s=getComputedStyle(el);return [new URL(el.src).pathname,s.opacity,s.mixBlendMode,s.width,s.height]}),['/design-book/symbol.svg','0.23','multiply',width===390?'39px':'61px',width===390?'39px':'61px']);
 assert(await p.evaluate(()=>[...document.scripts].some(el=>el.src.includes('scroll-index.js?v=S05.3-04'))));
-assert.equal(await p.locator('#editorial-entry a[href*="/editorial/"]').count(),10);
+assert.equal(await p.locator('#editorial-entry a[href*="/editorial/"]').count(),11);
+assert.equal(await p.locator('#edition-beatitudes > a').getAttribute('href'),prefix+'/editorial/beatitudes/');
 assert.equal(await p.locator('#edition-cats > a').getAttribute('href'),prefix+'/editorial/awakening-to-grace/');
 assert(await p.locator('#edition-cats img').evaluate(async el=>{await el.decode();return el.naturalWidth===2100&&el.naturalHeight===700}));
 assert(await p.evaluate(()=>getComputedStyle(document.querySelector('#edition-cats')).backgroundImage!==getComputedStyle(document.querySelector('#edition-grain')).backgroundImage));
@@ -52,5 +53,13 @@ assert.deepEqual(await p.locator('.cat-set').evaluateAll(els=>els.map(el=>[el.id
 assert.equal(await p.locator('.cat-grid a').count(),12);
 assert.equal(await p.locator('.cat-grid small').evaluateAll(els=>new Set(els.flatMap(e=>e.textContent.split(' · '))).size),17);
 await p.locator('.cat-grid img').evaluateAll(imgs=>Promise.all(imgs.map(async i=>{i.loading='eager';await i.decode();if(i.naturalHeight!==i.naturalWidth*3)throw Error('Cat dimensions')})));
+await p.goto(base+prefix+'/editorial/beatitudes/');
+assert.equal(await p.locator('.beat #eight a').count(),8);
+assert.equal(await p.locator('.beat .pair a').first().getAttribute('href'),prefix+'/festive/bp-1-09/');
+assert.equal(await p.locator('.beat img').count(),10);
+await p.locator('.beat img').evaluateAll(imgs=>Promise.all(imgs.map(async img=>{img.loading='eager';await img.decode()})));
+assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Beatitudes overflow');
+await p.goto(base+prefix+'/editorial/beatitudes/beatitude-01/');
+assert.equal(await p.locator('[data-editorial-direct="beatitude-01"]').count(),1);
 console.log('Editorial units passed',lang,width);
 }finally{await p.close()}}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
