@@ -86,7 +86,7 @@ async function verifyScreenTitle(page,selector){
         assert(Math.abs(geometry.a[0]-geometry.b[0])<1&&Math.abs(geometry.a[1]-geometry.b[1])<1,JSON.stringify(geometry));
         if(width===1440)assert(Math.abs(geometry.a[0]/geometry.a[1]-2)<.05&&Math.abs(geometry.a[2]-geometry.b[2])<1,JSON.stringify(geometry));
         assert.equal(await page.locator('.hsfm-window-outline path').count(),2);
-        assert.equal(await page.locator('.hsfm-window-outline path').first().getAttribute('d'),await page.locator('.seed-seal .seal-outline path').first().getAttribute('d'));
+        assert.equal(await page.locator('.hsfm-window-outline path').first().getAttribute('d'),require('node:fs').readFileSync('dist/design-book/symbol.svg','utf8').match(/<path d="(M50 2 [^"]+)"/)[1]);
         for(const [selector,family] of [['.hsfm-signal h2','Zhuque Fangsong'],['.hsfm-verse p[lang=zh-Hant]','Zhuque Fangsong'],['.hsfm-verse p[lang=en]','Instrument Serif'],['.hsfm-ed-copy h2','Zhuque Fangsong'],['.hsfm-theme','Zhuque Fangsong'],['.hsfm-theme-en','Raleway']]){
           const loc=page.locator(selector);await loc.evaluate(async(e,f)=>{await document.fonts.load('400 16px "'+f+'"',e.textContent);await document.fonts.ready},family);
           const session=await page.context().newCDPSession(page);
