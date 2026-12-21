@@ -4,7 +4,7 @@ module.exports=({fs,path,root,src,out,read,langPath,e,pad,writePage,directData,d
  const chapter=[['生命的開始','The Seed'],['生命的委身','The Growth'],['生命的交託','The Season'],['生命的豐收','The Harvest']];
  const scenes=[['麥粒萌芽','Germination'],['青苗生長','Green shoots'],['麥穗成熟','Ripening ears'],['麥田收割','Harvest']];
  const lead=['從生命的初啼，到永恆的晨光','From the First Breath to the Dawn of Eternity'];
- const id=i=>'grain-'+pad(i+1),url=i=>base+id(i)+'/',pic=i=>'/images/ed03/'+id(i)+'.webp';
+ const id=i=>'grain-'+pad(i+1),url=i=>base+id(i)+'/',pic=i=>'/images/ed03/'+id(i)+'.webp'+([4,9].includes(i)?'?v=ink-r2':'');
  const silk='/editorial/materials/grain-silk.webp';
  const file=f=>fs.readFileSync(path.join(src,'ed03',f));
  out(silk.slice(1),file('silk.webp'));
@@ -15,7 +15,7 @@ module.exports=({fs,path,root,src,out,read,langPath,e,pad,writePage,directData,d
  const title=k=>'<small>HOLY SPIRIT FM　/　'+(k?'一粒麥子':'A GRAIN OF WHEAT')+'</small><h1>'+names[k]+'</h1>';
  const both=a=>({zh:a[0],en:a[1]});
  items.forEach((it,i)=>{
-  out(pic(i).slice(1),file(id(i)+'.webp'));
+  out(pic(i).slice(1).split('?')[0],file(id(i)+'.webp'));
   directData[id(i)]={title:both(it.name),edition:both(names),route:url(i),src:pic(i),art:pic(i),ref:both(it.ref),reading:both([0,1].map(k=>[it.reading[k],it.verse[k]+' — '+it.ref[k],k?'Holy Spirit FM · A Grain of Wheat':'聖靈FM｜一粒麥子'].join('\n\n')))};
   writePage(url(i),...names.map((n,k)=>it.name[k]+' · '+n),lang=>{
    const k=+(lang==='en'),link=j=>'<a href="'+langPath(lang,url(j))+'">'+e(items[j].name[k])+'</a>';
