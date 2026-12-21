@@ -32,7 +32,10 @@ assert.equal(await p.locator('.scroll-mast .mast-vi').evaluate(el=>getComputedSt
 assert.equal(await p.locator('.scroll-mast .title-slip .seal-characters,.scroll-mast .title-slip .seal-outline').count(),0);
 assert.deepEqual(await p.locator('.scroll-mast .title-slip img.mast-symbol').evaluate(async el=>{await el.decode();const s=getComputedStyle(el);return [new URL(el.src).pathname,s.opacity,s.mixBlendMode,s.width,s.height]}),['/design-book/symbol.svg','0.23','multiply',width===390?'39px':'61px',width===390?'39px':'61px']);
 assert(await p.evaluate(()=>[...document.scripts].some(el=>el.src.includes('scroll-index.js?v=S05.3-04'))));
-assert.equal(await p.locator('#editorial-entry a[href*="/editorial/"]').count(),20);
+const editorialLinks=p.locator('#editorial-entry a[href*="/editorial/"]');
+assert.equal(await editorialLinks.evaluateAll(links=>links.filter(a=>!a.closest('#edition-i-am')).length),20);
+assert.deepEqual(await p.locator('#editorial-entry #edition-i-am a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[prefix+'/editorial/i-am/',...Array.from({length:8},(_,i)=>prefix+'/editorial/i-am/i-am-0'+i+'/')]);
+assert.equal(await p.locator('#edition-i-am .cross-share-button').count(),8);
 assert.equal(await p.locator('#edition-beatitudes > a:first-child').getAttribute('href'),prefix+'/editorial/beatitudes/');
 assert.equal(await p.locator('#edition-cats > a').getAttribute('href'),prefix+'/editorial/awakening-to-grace/');
 assert(await p.locator('#edition-cats img').evaluate(async el=>{await el.decode();return el.naturalWidth===2100&&el.naturalHeight===700}));
@@ -42,7 +45,7 @@ assert.equal(await p.locator('#edition-grain a').getAttribute('href'),prefix+'/e
 await p.goto(base+prefix+'/editorial/fruit-of-the-spirit/fruit-03/');await p.locator('[data-editorial-direct="fruit-03"] .cross-share-button').click();await verifyPaintedShare(p);await p.locator('#hs-platform-share').screenshot({path:'painted-peace-'+lang+'-'+width+'.png'});
 await p.goto(base+prefix+'/');
 assert.deepEqual(await p.locator('#edition-cats .cat-jumps a').evaluateAll(els=>els.map(a=>a.getAttribute('href'))),[1,2,3].map(n=>prefix+'/editorial/awakening-to-grace/#set-'+n));
-for(const id of ['edition-fruit','edition-grain','edition-cats','edition-grain']){
+for(const id of ['edition-fruit','edition-grain','edition-cats','edition-i-am','edition-grain']){
  await p.locator('#'+id).evaluate(el=>window.scrollBy({top:el.getBoundingClientRect().top-document.querySelector('.scroll-mast').getBoundingClientRect().bottom+20,behavior:'instant'}));
  await p.waitForFunction(id=>{
   const mast=document.querySelector('.scroll-mast'),a=getComputedStyle(mast),b=getComputedStyle(document.getElementById(id));
@@ -56,6 +59,10 @@ assert.equal(await p.locator('.cat-grid small').evaluateAll(els=>new Set(els.fla
 await p.locator('.cat-grid img').evaluateAll(imgs=>Promise.all(imgs.map(async i=>{i.loading='eager';await i.decode();if(i.naturalHeight!==i.naturalWidth*3)throw Error('Cat dimensions')})));
 await p.goto(base+prefix+'/editorial/');
 assert.equal(await p.locator('#edition-beatitudes .cross-share-button').count(),8);
+await p.goto(base+prefix+'/editorial/i-am/');
+assert.equal(await p.locator('.iam-head img').getAttribute('src'),'/images/ed09b/dao.png');
+assert.equal(await p.locator('.iam-grid .cross-share-button').count(),8);
+assert(await p.evaluate(()=>['body','.unit-mast','.unit-mast nav','main'].every(sel=>getComputedStyle(document.querySelector(sel)).backgroundImage.includes('/images/ed09b/paper.webp'))));
 await p.goto(base+prefix+'/editorial/beatitudes/');
 assert.equal(await p.locator('.beat #eight a').count(),8);
 assert.equal(await p.locator('.beat .pair a').first().getAttribute('href'),prefix+'/festive/bp-1-09/');
