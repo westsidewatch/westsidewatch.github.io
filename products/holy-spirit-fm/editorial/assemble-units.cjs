@@ -509,3 +509,69 @@ finishCats();
 
 finishBeatitudes();
 finishIAm();
+
+// Gospel offering is a quiet publication footer, independent of the exhibition and masthead.
+{
+ const offeringAddress='bernardshum10@gmail.com';
+ const offeringStyles='/editorial/gospel-offering.css';
+ const offeringScript='/editorial/gospel-offering.js';
+ const zh='<div class="gospel-offering-copy" lang="zh-Hant"><h2 id="gospel-offering-title-zh">福音奉獻</h2><p>若您蒙聖靈感動，歡迎自由奉獻，支持書籤設計者的福音創作事工。</p><p>您可透過 Interac e-Transfer 電子轉帳奉獻。</p><p>感謝您對福音事工的支持。願主賜福於您！</p></div>';
+ const en='<div class="gospel-offering-copy" lang="en"><h2 id="gospel-offering-title-en">Support the Gospel Ministry</h2><p>If you are led by the Holy Spirit, you are welcome to make a voluntary offering in support of the designer of these bookmarks and their creative ministry.</p><p>Offerings may be made through Interac e-Transfer using the following email address:</p><p>Thank you for your support of these ministries. May the Lord bless you!</p></div>';
+ const css='#gospel-offering{box-sizing:border-box;max-width:none;margin:0;padding:clamp(2.6rem,7vw,5rem) max(5vw,18px);text-align:center;color:#293832;background-color:#e7e7df;background-image:var(--texture-plain-silk),radial-gradient(ellipse at 20% 10%,#fffdf24f,transparent 70%);background-size:640px 640px,100% 100%;background-repeat:repeat,no-repeat;scroll-margin-top:124px}'+
+ '#gospel-offering .gospel-offering-inner{max-width:820px;margin:auto}'+
+ '#gospel-offering .gospel-offering-rule{display:flex;width:88px;margin:0 auto 1.55rem;align-items:center;gap:8px;color:#903d32}'+
+ '#gospel-offering .gospel-offering-rule:before,#gospel-offering .gospel-offering-rule:after{content:"";flex:1;border-top:1px solid currentColor}'+
+ '#gospel-offering .gospel-offering-rule span{display:block;width:5px;height:8px;border-radius:50%;background:currentColor;transform:rotate(30deg)}'+
+ '#gospel-offering .gospel-offering-bilingual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.8rem 3rem;text-align:left;margin:auto}'+
+ '#gospel-offering .gospel-offering-copy{min-width:0;font:400 1.02rem/1.9 "Zhuque Fangsong","朱雀仿宋",serif}'+
+ '#gospel-offering .gospel-offering-copy[lang=en]{font:400 1.28rem/1.55 "Instrument Serif",Georgia,serif}'+
+ '#gospel-offering .gospel-offering-copy h2{font:inherit;font-size:1.65em;line-height:1.25;margin:0 0 .8rem;color:#903d32}'+
+ '#gospel-offering .gospel-offering-copy p{margin:.65em 0}'+
+ '#gospel-offering .gospel-offering-address{margin:1.6rem auto 0;line-height:1.4;font:400 1rem/1.55 "Raleway",sans-serif;color:#903d32;overflow-wrap:anywhere}'+
+ '#gospel-offering .gospel-offering-address small{display:block;font-size:.78em;color:#555f56;margin-bottom:.45rem}'+
+ '#gospel-offering .gospel-offering-address-value{user-select:all;font-weight:600}'+
+ '#gospel-offering .gospel-offering-copy-button{display:inline-block;background:transparent;padding:.38rem .6rem;border:1px solid #903d3280;border-radius:2px;color:#903d32;font:400 .8rem/1.25 "Zhuque Fangsong","Raleway",serif;margin:.5rem .3rem;min-height:34px;cursor:pointer}'+
+ '#gospel-offering .gospel-offering-status{display:block;min-height:1.2em;font-size:.76em;color:#555f56}'+
+ '.gospel-offering-footer-link{text-align:center;margin:1.2rem auto;padding:.35rem 1rem;line-height:1.6;font:400 .9rem/1.6 "Zhuque Fangsong","Instrument Serif",serif;color:inherit}'+
+ '.gospel-offering-footer-link a{color:inherit;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}'+
+ '@media(max-width:600px){#gospel-offering .gospel-offering-bilingual{grid-template-columns:minmax(0,1fr);gap:1.2rem}#gospel-offering{padding-inline:20px;scroll-margin-top:96px}}';
+ out(offeringStyles.slice(1),css);
+ out(offeringScript.slice(1),"'use strict';\n(()=>{const section=document.getElementById('gospel-offering');if(!section)return;\nconst button=section.querySelector('.gospel-offering-copy-button'),address=section.querySelector('.gospel-offering-address-value'),status=section.querySelector('.gospel-offering-status');\nconst english=document.documentElement.lang==='en';\nbutton.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(address.textContent.trim());status.textContent=english?'Email address copied.':'已複製奉獻電郵地址。';}catch{const range=document.createRange();range.selectNodeContents(address);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent=english?'Select and copy the highlighted address.':'請手動複製已選取的地址。';}});\n})();");
+ const addHead=(html,script=false)=>{assert(html.includes('</head>'));return html.replace('</head>','<link rel="stylesheet" href="'+offeringStyles+'">'+(script?'<script defer src="'+offeringScript+'"></script>':'')+'</head>');};
+ for(const lang of ['zh','en']){
+  const prefix=lang==='en'?'en/':'',file=prefix+'index.html',html=read(path.join(root,file));
+  assert(!html.includes('id="gospel-offering"'),file+' offering duplicated');
+  const footer=html.search(/<footer(?:\s|>)/i);
+  assert(footer>=0,file+' missing homepage footer');
+  const markup='<section id="gospel-offering" data-hs-no-translate aria-labelledby="gospel-offering-title-'+lang+'"><div class="gospel-offering-inner"><div class="gospel-offering-rule" aria-hidden="true"><span></span></div><div class="gospel-offering-bilingual">'+(lang==='en'?en+zh:zh+en)+'</div><div class="gospel-offering-address"><small>Interac e-Transfer · 電子轉帳奉獻</small><span class="gospel-offering-address-value">'+offeringAddress+'</span><button type="button" class="gospel-offering-copy-button">'+(lang==='en'?'Copy address':'複製地址')+'</button><span class="gospel-offering-status" role="status" aria-live="polite"></span></div></div></section>';
+  const updated=addHead(html.slice(0,footer)+markup+html.slice(footer),true);
+  const mastPattern=/<header class="mast scroll-mast"[\s\S]*?<\/header>/;
+  assert.equal(updated.match(mastPattern)?.[0],html.match(mastPattern)?.[0],file+' masthead changed');
+  assert.equal((updated.match(/id="gospel-offering"/g)||[]).length,1,file);
+  out(file,updated);
+  let linked=0;
+  const visit=(dir)=>{
+   for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+    const filename=path.join(dir,entry.name);
+    if(entry.isDirectory()){visit(filename);continue;}
+    if(!entry.isFile()||!entry.name.endsWith('.html'))continue;
+    const doc=read(filename);
+    if(!/<\/body>/i.test(doc)||/<meta\b[^>]*http-equiv\s*=\s*["']?refresh/i.test(doc))continue;
+    assert(!doc.includes('class="gospel-offering-footer-link"'),filename+' offering link duplicated');
+    const link='<p class="gospel-offering-footer-link" data-hs-no-translate><a href="/'+prefix+'#gospel-offering">'+(lang==='en'?'Offering · 福音奉獻':'福音奉獻 · Offering')+'</a></p>';
+    const at=doc.search(/<footer(?:\s|>)/i);
+    const linkedDoc=at>=0?doc.slice(0,at)+link+doc.slice(at):doc.replace(/<\/body>/i,link+'</body>');
+    out(path.relative(root,filename),addHead(linkedDoc));
+    linked++;
+   }
+  };
+  for(const section of ['editorial','share','festive']){
+   const dir=path.join(root,prefix,section);
+   assert(fs.statSync(dir).isDirectory(),dir+' not found');
+   visit(dir);
+  }
+  assert(linked>20,lang+' missing publication footer links');
+  console.log('Gospel offering assembled',lang,linked,'publication footer links');
+ }
+ cp.execFileSync(process.execPath,['--check',path.join(root,offeringScript.slice(1))]);
+}
