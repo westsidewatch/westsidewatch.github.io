@@ -32,8 +32,38 @@ assert.equal(await p.locator('.scroll-mast .mast-vi').evaluate(el=>getComputedSt
 assert.equal(await p.locator('.scroll-mast .title-slip .seal-characters,.scroll-mast .title-slip .seal-outline').count(),0);
 assert.deepEqual(await p.locator('.scroll-mast .title-slip img.mast-symbol').evaluate(async el=>{await el.decode();const s=getComputedStyle(el);return [new URL(el.src).pathname,s.opacity,s.mixBlendMode,s.width,s.height]}),['/design-book/symbol.svg','0.23','multiply',width===390?'39px':'61px',width===390?'39px':'61px']);
 assert(await p.evaluate(()=>[...document.scripts].some(el=>el.src.includes('scroll-index.js?v=S05.3-04'))));
+// Verify the known publication routes rather than freezing the total number of links.
+// Newly published collections must not break release solely by adding valid links.
 const editorialLinks=p.locator('#editorial-entry a[href*="/editorial/"]');
-assert.equal(await editorialLinks.evaluateAll(links=>links.filter(a=>!a.closest('#edition-i-am')).length),20);
+const homeRoutes=await editorialLinks.evaluateAll(links=>links.map(a=>a.getAttribute('href')));
+const editorialRoot=prefix+'/editorial/';
+const requiredHomeRoutes=[
+ '', 'celebrations/', 'faithfulness/', 'spring/', 'fruit-of-the-spirit/',
+ 'a-grain-of-wheat/', 'awakening-to-grace/',
+ ...[1,2,3].map(i=>'awakening-to-grace/#set-'+i),
+ 'beatitudes/', 'beatitudes/',
+ ...Array.from({length:8},(_,i)=>'beatitudes/beatitude-'+String(i+1).padStart(2,'0')+'/'),
+ 'i-am/', ...Array.from({length:8},(_,i)=>'i-am/i-am-'+String(i).padStart(2,'0')+'/')
+].map(route=>editorialRoot+route);
+const remainingHomeRoutes=homeRoutes.slice();
+for(const route of requiredHomeRoutes){
+ const at=remainingHomeRoutes.indexOf(route);
+ assert(at>=0,'Missing homepage editorial link: '+route);
+ remainingHomeRoutes.splice(at,1);
+}
+const checkedHomeRoutes=new Set();
+for(const href of homeRoutes){
+ const target=new URL(href,base);
+ assert.equal(target.origin,new URL(base).origin,'External editorial link: '+href);
+ assert(target.pathname.startsWith(editorialRoot),'Incorrect editorial locale: '+href);
+ if(checkedHomeRoutes.has(target.pathname))continue;
+ checkedHomeRoutes.add(target.pathname);
+ const response=await fetch(target,{redirect:'error',signal:AbortSignal.timeout(10000)});
+ assert(response.ok,'Broken homepage editorial link: '+href+' (HTTP '+response.status+')');
+ assert((response.headers.get('content-type')||'').includes('text/html'),'Non-HTML editorial destination: '+href);
+ await response.body?.cancel();
+}
+console.log('Verified homepage editorial links',lang,width,homeRoutes.length,checkedHomeRoutes.size);
 assert.deepEqual(await p.locator('#editorial-entry #edition-i-am a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[prefix+'/editorial/i-am/',...Array.from({length:8},(_,i)=>prefix+'/editorial/i-am/i-am-0'+i+'/')]);
 assert.equal(await p.locator('#edition-i-am .cross-share-button').count(),8);
 assert.equal(await p.locator('#edition-beatitudes > a:first-child').getAttribute('href'),prefix+'/editorial/beatitudes/');
