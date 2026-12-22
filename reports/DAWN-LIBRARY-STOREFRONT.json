@@ -1,6 +1,6 @@
 {
   "schema": "dawn.library.storefront.report.v4",
-  "generatedAt": "2026-12-21T19:20:38.383500+00:00",
+  "generatedAt": "2026-12-22T17:02:26.063791+00:00",
   "shelves": [
     {
       "id": "standard-ebooks-new",
@@ -11,6 +11,12 @@
     {
       "id": "internet-archive-原版古籍-聖經歷史與地理",
       "title": "原版古籍 · 聖經歷史與地理",
+      "books": 20,
+      "source": "Internet Archive"
+    },
+    {
+      "id": "internet-archive-原版古籍-教會歷史",
+      "title": "原版古籍 · 教會歷史",
       "books": 20,
       "source": "Internet Archive"
     },
@@ -51,19 +57,19 @@
       "source": "Project Gutenberg"
     }
   ],
-  "mappedBooks": 147,
-  "sourceCovers": 99,
+  "mappedBooks": 167,
+  "sourceCovers": 120,
   "directPublications": 15,
   "providers": {
     "Standard Ebooks": 15,
-    "Internet Archive": 20,
+    "Internet Archive": 40,
     "Project Gutenberg": 112
   },
   "identity": {
-    "queriedThisRun": 1,
+    "queriedThisRun": 0,
     "resolved": 104,
-    "coversAdded": 64,
-    "internetArchiveLinks": 48,
+    "coversAdded": 65,
+    "internetArchiveLinks": 47,
     "cacheEntries": 310
   },
   "errors": [
@@ -78,10 +84,6 @@
     {
       "source": "DOAB archaeology",
       "error": "HTTPError: HTTP Error 403: Forbidden"
-    },
-    {
-      "source": "Internet Archive church history",
-      "error": "HTTPError: HTTP Error 502: Bad Gateway"
     }
   ],
   "contentDownloaded": false
