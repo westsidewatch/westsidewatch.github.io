@@ -124,5 +124,38 @@ assert.equal(await p.locator('.parable-pair h1').innerText(),lang==='en'?'The So
 assert(await p.locator('.gospel-offering-footer-link a').count()===1);
 await p.locator('[data-editorial-direct="parable-13"] .cross-share-button').click();await verifyPaintedShare(p);
 console.log('Parables R06 collection and individual share passed',lang,width);
+// R08 planned content remains readable but never appears as published artwork.
+const catalogueCounts=[{"n":2,"total":11,"read":9,"related":1},{"n":3,"total":11,"read":10,"related":0},{"n":4,"total":8,"read":7,"related":0},{"n":5,"total":20,"read":19,"related":0},{"n":6,"total":8,"read":7,"related":0},{"n":7,"total":8,"read":5,"related":2},{"n":8,"total":19,"read":17,"related":1},{"n":9,"total":11,"read":8,"related":2},{"n":10,"total":17,"read":16,"related":0},{"n":11,"total":26,"read":21,"related":4},{"n":12,"total":13,"read":11,"related":1}];
+await p.goto(base+prefix+'/editorial/parables/');
+const actualCoverLinks=await p.locator('#twelve-covers figure > a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
+assert.deepEqual(actualCoverLinks,[prefix+'/editorial/parables/#volume-one',...catalogueCounts.map(c=>prefix+'/editorial/parables/volume-'+String(c.n).padStart(2,'0')+'/')]);
+await p.locator('#twelve-covers [data-parable-id="parable-02"] > a').click();
+await p.waitForURL('**'+prefix+'/editorial/parables/volume-02/');
+let totalEntries=0;
+for(const c of catalogueCounts){
+ const n=String(c.n).padStart(2,'0'),url=base+prefix+'/editorial/parables/volume-'+n+'/';
+ if(c.n!==2){const response=await p.goto(url);assert(response.ok(),url)}
+ const section=p.locator('.parable-catalogue');
+ assert.equal(await section.locator('[data-ed09a-entry]').count(),c.total);
+ assert.equal(await section.locator('[data-publication="cover"]').count(),1);
+ assert.equal(await section.locator('[data-publication="reading"]').count(),c.read);
+ assert.equal(await section.locator('[data-publication="related"]').count(),c.related);
+ assert.equal(await section.locator('.catalogue-entries img, .catalogue-entries .cross-share-button').count(),0,'Unpublished bookmarks must have no fake art/share controls');
+ assert.equal(await section.locator('.catalogue-cover img').getAttribute('src'),'/images/ed09a/cover-'+n+'.webp');
+ await section.locator('.catalogue-cover img').evaluate(i=>i.decode());
+ assert.equal(await section.locator('.catalogue-cover [data-editorial-direct="parable-'+n+'"] .cross-share-button').count(),1);
+ assert.equal(await section.locator('.catalogue-nav a[aria-current="page"]').count(),1);
+ assert.equal(await p.locator('.gospel-offering-footer-link a').count(),1);
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Volume catalogue overflow '+n);
+ totalEntries+=c.total;
+}
+assert.equal(totalEntries,152);
+await p.goto(base+prefix+'/editorial/parables/parable-02/');
+await p.locator('.parable-pair .parable-cta').click();
+await p.waitForURL('**'+prefix+'/editorial/parables/volume-02/');
+await p.locator('.catalogue-cover .cross-share-button').click();
+await verifyPaintedShare(p);
+console.log('Parables R08: 11 volumes, 152 reading entries and cover sharing passed',lang,width);
+
 console.log('Editorial units passed',lang,width);
 }finally{await p.close()}}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

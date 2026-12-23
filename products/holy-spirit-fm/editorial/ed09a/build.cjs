@@ -22,24 +22,25 @@ module.exports=({fs,path,root,src,out,read,langPath,e,pad,writePage,directData,d
  const intro=['耶穌用芥菜種、撒種的人、藏在田裡的寶貝，講述眼睛看不見的天國。微小的種子長成可以遮蔭的樹；麵中的酵安靜地使全團發起。讀這十個比喻，我們不只問天國是甚麼，也問主的話如何在我們心裡扎根、結果。','Jesus speaks of the unseen kingdom through a mustard seed, a sower, and treasure hidden in a field. The smallest seed grows into a shelter; leaven quietly transforms the whole lump. As we read these ten parables, we consider not only what the kingdom is, but how his Word takes root and bears fruit in us.'];
  const link=(lang,n)=>langPath(lang,route(n)),vol=n=>n<=12?n:1,kfor=l=>+(l==='en');
  const renderImage=(n,k)=>'<img src="'+pic(n)+'" alt="'+e(row(n).title[k])+'" width="360" height="1080" loading="lazy">';
+ const catalogue=require('./catalogue.cjs')({fs,path,root,source,base,volumes,colors,rows,pad,link,pic,renderImage,directMark,id,writePage,langPath,e,style});
  const heading=(k,tag)=>'<p class="parable-kicker">HOLY SPIRIT FM · PARABLES</p><'+tag+' class="parable-title">'+e(names[k])+'</'+tag+'>';
  const scroll=(lang,k)=>'<a class="parable-scroll" aria-label="'+(k?'Explore the twelve-volume scroll':'展讀十二冊長卷')+'" href="'+langPath(lang,base)+'#twelve-covers"></a>';
- const cards=(lang,list,showVol=false)=>{const k=kfor(lang);return '<div class="parable-grid'+(showVol?' parable-covers':'')+'">'+list.map(n=>'<figure data-parable-id="'+id(n)+'" style="--vol-color:'+colors[vol(n)-1]+'"><a href="'+link(lang,n)+'">'+renderImage(n,k)+'<figcaption>'+e(showVol?volumes[n-1][k]:row(n).title[k])+'<small>'+e(showVol?row(n).title[k]:row(n).ref[k])+'</small></figcaption></a>'+directMark(id(n))+'</figure>').join('')+'</div>'};
+ const cards=(lang,list,showVol=false)=>{const k=kfor(lang);return '<div class="parable-grid'+(showVol?' parable-covers':'')+'">'+list.map(n=>'<figure data-parable-id="'+id(n)+'" style="--vol-color:'+colors[vol(n)-1]+'"><a href="'+(showVol?catalogue.volLink(lang,n):link(lang,n))+'">'+renderImage(n,k)+'<figcaption>'+e(showVol?volumes[n-1][k]:row(n).title[k])+'<small>'+e(showVol?row(n).title[k]:row(n).ref[k])+'</small></figcaption></a>'+directMark(id(n))+'</figure>').join('')+'</div>'};
  rows.forEach(r=>{
   const n=r.no,v=vol(n);
   directData[id(n)]={title:both(r.title),edition:both(names),route:route(n),src:pic(n),art:pic(n),ref:both(r.ref),reading:both([0,1].map(k=>[r.share[k],r.verse[k]+' — '+r.ref[k],names[k]+' · Holy Spirit FM'].join('\n\n')))};
   writePage(route(n),r.title[0]+' · '+names[0],r.title[1]+' · '+names[1],lang=>{
    const k=kfor(lang),siblings=v===1?first:covers,i=siblings.indexOf(n),a=(j)=>'<a href="'+link(lang,siblings[(i+j+siblings.length)%siblings.length])+'">'+e(row(siblings[(i+j+siblings.length)%siblings.length]).title[k])+'</a>';
-   return style+'<section class="parable-vol" data-hs-no-translate><div class="parable-pair" style="--vol-color:'+colors[v-1]+'">'+renderImage(n,k)+'<div><a href="'+langPath(lang,base)+'">'+names[k]+'</a><p class="parable-kicker">'+pad(v)+' · '+volumes[v-1][k]+'</p><h1>'+e(r.title[k])+'</h1><blockquote>'+e(r.verse[k])+'<small>'+e(r.ref[k])+'</small></blockquote><p>'+e(r.note[k])+'</p>'+directMark(id(n))+'</div></div><nav class="parable-nav">'+a(-1)+'<a href="'+langPath(lang,base)+'#'+(v===1?'volume-one':'twelve-covers')+'">'+(k?'Back to the collection':'返回專題')+'</a>'+a(1)+'</nav></section>';
+   return style+'<section class="parable-vol" data-hs-no-translate><div class="parable-pair" style="--vol-color:'+colors[v-1]+'">'+renderImage(n,k)+'<div><a href="'+langPath(lang,base)+'">'+names[k]+'</a><p class="parable-kicker">'+pad(v)+' · '+volumes[v-1][k]+'</p><h1>'+e(r.title[k])+'</h1><blockquote>'+e(r.verse[k])+'<small>'+e(r.ref[k])+'</small></blockquote><p>'+e(r.note[k])+'</p>'+directMark(id(n))+(v>1?'<p><a class="parable-cta" href="'+catalogue.volLink(lang,v)+'">'+(k?'Read this volume':'展讀本冊')+'</a></p>':'')+'</div></div><nav class="parable-nav">'+a(-1)+'<a href="'+langPath(lang,base)+'#'+(v===1?'volume-one':'twelve-covers')+'">'+(k?'Back to the collection':'返回專題')+'</a>'+a(1)+'</nav></section>';
   });
  });
  writePage(base,...names,lang=>{
-  const k=kfor(lang);return style+'<section class="parable-vol" data-hs-no-translate>'+heading(k,'h1')+scroll(lang,k)+'<p>'+(k?'Twelve volumes · One scroll':'十二冊 · 一卷')+'</p><div class="parable-intro"><h2>'+volNames[k]+'</h2><p>'+intro[k]+'</p></div><section id="volume-one"><h2>01 · '+volNames[k]+'</h2>'+cards(lang,first)+'</section><section id="twelve-covers"><h2>'+(k?'Twelve volumes':'十二冊封面')+'</h2><p>'+(k?'Read the first volume and explore the covers of the eleven volumes to come.':'第一冊全文展讀；其餘十一冊先展卷首書籤。')+'</p>'+cards(lang,covers,true)+'</section></section>';
+  const k=kfor(lang);return style+'<section class="parable-vol" data-hs-no-translate>'+heading(k,'h1')+scroll(lang,k)+'<p>'+(k?'Twelve volumes · One scroll':'十二冊 · 一卷')+'</p><div class="parable-intro"><h2>'+volNames[k]+'</h2><p>'+intro[k]+'</p></div><section id="volume-one"><h2>01 · '+volNames[k]+'</h2>'+cards(lang,first)+'</section><section id="twelve-covers"><h2>'+(k?'Twelve volumes':'十二冊導讀')+'</h2><p>'+(k?'Read all twelve volumes. The first volume contains ten published bookmarks; the other volumes have published covers and scripture readings.':'十二冊均可逐葉展讀。第一冊十張書籤已出版；其餘十一冊可從卷首書籤進入經文及默想。')+'</p>'+cards(lang,covers,true)+'</section></section>';
  });
  return ()=>{
   for(const lang of ['zh','en']){
    const k=kfor(lang),prefix=k?'en/':'',f=prefix+base.slice(1)+'index.html';
-   for(const file of [f,...rows.map(r=>prefix+route(r.no).slice(1)+'index.html')]){
+   for(const file of [f,...rows.map(r=>prefix+route(r.no).slice(1)+'index.html'),...catalogue.paths.map(p=>prefix+p.slice(1)+'index.html')]){
     let html=read(path.join(root,file));html=appendShareAssets(html).replace(/<body(?=[\s>])/,'<body class="parable-page"');out(file,html);
    }
    const tile=style+'<section id="edition-parables" class="parable-vol" data-hs-no-translate style="background-color:'+paper+';color:#383227">'+heading(k,'h2')+scroll(lang,k)+'<h3>01 · '+volNames[k]+'</h3>'+cards(lang,first)+'<a class="parable-cta" href="'+langPath(lang,base)+'">'+(k?'Explore the twelve volumes':'展讀十二冊')+'</a></section>';
@@ -49,6 +50,6 @@ module.exports=({fs,path,root,src,out,read,langPath,e,pad,writePage,directData,d
     out(file,html.replace(anchor,()=>tile+anchor).replace('Eight editorial collections','Nine editorial collections').replace('八個專題出版單元','九個專題出版單元'));
    }
   }
-  console.log('Parables R06: 12 covers, 10 first-volume bookmarks, 21 individual bilingual sharing routes.');
+  console.log('Parables R06: 12 covers, 10 first-volume bookmarks, 21 individual bilingual sharing routes; 11 catalogue volumes and 152 reading entries.');
  };
 };

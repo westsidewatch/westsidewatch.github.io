@@ -572,9 +572,12 @@ jobs:
                   for n in $(seq -w 1 21); do
                     verify_live_asset "${prefix}editorial/parables/parable-$n/index.html" "${prefix}editorial/parables/parable-$n/"
                   done
+                  for n in $(seq -w 2 12); do
+                    verify_live_asset "${prefix}editorial/parables/volume-$n/index.html" "${prefix}editorial/parables/volume-$n/"
+                  done
                 done
                 test ! -e dist/editorial/ed09a
-                echo "Parables R06: all 22 exhibition assets and 44 bilingual pages verified live"
+                echo "Parables R06/R08: all 22 exhibition assets and 66 bilingual pages verified live"
               fi
               for private_path in images/festive/e19/bp-1-04-front.png editorial/spring-r48/s01.zlib editorial/emmanuel/title.png editorial/en-imprints/compose.py; do
                 content_type=$(curl --max-time 20 -sSL -o /tmp/hsfm-private-probe -w '%{content_type}' "$origin/$private_path?commit=$(git rev-parse HEAD)")
