@@ -116,6 +116,23 @@ assert.equal(await p.locator('#volume-one [data-parable-id]').count(),10);
 assert.equal(await p.locator('#twelve-covers [data-parable-id]').count(),12);
 assert.equal(await p.locator('.parable-vol .cross-share-button').count(),22);
 assert(await p.locator('.parable-grid img').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>{i.loading='eager';return i.decode()}));return imgs.every(i=>i.naturalWidth===360&&i.naturalHeight===1080)}));
+
+const directory=p.locator('.parable-scroll'),dirLinks=directory.locator('.parable-scroll-link');
+const expectedDir=Array.from({length:12},(_,i)=>prefix+'/editorial/parables/'+(i===0?'#volume-one':'volume-'+String(i+1).padStart(2,'0')+'/'));
+assert.deepEqual(await dirLinks.evaluateAll(es=>es.map(a=>a.getAttribute('href'))),expectedDir);
+assert.deepEqual(await directory.locator('.parable-scroll-number').allTextContents(),Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')));
+assert(await directory.locator('.parable-scroll-theme').evaluateAll(es=>es.every(e=>getComputedStyle(e).writingMode==='vertical-rl'&&e.textContent.trim().length>0&&e.scrollHeight<=e.clientHeight+1)));
+assert(await directory.evaluate(el=>{const wrap=el.parentElement;return wrap.scrollWidth>=wrap.clientWidth&&wrap.getBoundingClientRect().right<=innerWidth+1}));
+await directory.locator('[data-volume="12"]').click();
+await p.waitForURL('**'+prefix+'/editorial/parables/volume-12/');
+assert.equal(await p.locator('.parable-catalogue h1').innerText(),lang==='en'?'Light and Eternity':'光明與永恆');
+await p.goto(base+prefix+'/editorial/parables/');
+await p.locator('.parable-scroll [data-volume="01"]').click();
+assert.equal(new URL(p.url()).hash,'#volume-one');
+await p.goto(base+prefix+'/editorial/parables/');
+await p.locator('.parable-scroll-wrap').screenshot({path:'parables-scroll-directory-'+lang+'-'+width+'.png'});
+console.log('Parables scroll directory: 12 vertical titles and linked volumes passed',lang,width);
+
 assert(await p.locator('.parable-scroll').evaluate(async el=>{const url=getComputedStyle(el).backgroundImage.match(/url\("?(.*?)"?\)/)[1];const im=new Image();im.src=url;await im.decode();return im.naturalWidth===1200&&im.naturalHeight>0}));
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Parables collection overflow');
 const p13=p.locator('#volume-one [data-parable-id="parable-13"]');
