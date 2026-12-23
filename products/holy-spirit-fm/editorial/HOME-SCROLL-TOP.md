@@ -1,3 +1,16 @@
+# ARCHIVED — canonical Holy Spirit FM source has moved to the release branch
+
+**Do not edit or publish the main-branch copies of this standalone-site module.**
+
+The authoritative source shared by all collaborating editors and AI tools is
+[release/holy-spirit-fm → products/holy-spirit-fm](https://github.com/westsidewatch/westsidewatch.github.io/tree/release/holy-spirit-fm/products/holy-spirit-fm).
+The exact build entry is [assemble-units.cjs](https://github.com/westsidewatch/westsidewatch.github.io/blob/release/holy-spirit-fm/products/holy-spirit-fm/editorial/assemble-units.cjs).
+Read the [canonical maintenance instructions](https://github.com/westsidewatch/westsidewatch.github.io/blob/release/holy-spirit-fm/products/holy-spirit-fm/editorial/HOME-SCROLL-TOP.md).
+Always fetch the current release branch before modifying it. Do not reconstruct
+from old deployed HTML or directly patch the live site's overlay.
+
+## Historical record — superseded by the canonical release source
+
 # Homepage scroll+banner top (author-approved, do not overwrite)
 
 Scroll left + rolling editorial banner right filling the homepage top;
