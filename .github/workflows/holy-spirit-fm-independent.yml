@@ -515,6 +515,9 @@ jobs:
                     curl -fsSL "$origin/${lang}editorial/$unit/?commit=$(git rev-parse HEAD)" -o /tmp/editorial-unit-live.html
                     grep -q 'data-editorial-template="r03"' /tmp/editorial-unit-live.html
                     grep -q 'editorial-scripture' /tmp/editorial-unit-live.html
+                    if [[ "$unit" == lingxi-* ]]; then
+                      cmp "dist/${lang}editorial/$unit/index.html" /tmp/editorial-unit-live.html
+                    fi
                   done
                 done
               fi

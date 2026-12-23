@@ -511,6 +511,7 @@ finishCats();
 finishBeatitudes();
 finishIAm();
 finishParables();
+require('./lingxi-author-supplement/build.cjs')({fs,path,root,src,out,read,e,pad,volumes,bi,langPath});
 
 // Gospel offering is a quiet publication footer, independent of the exhibition and masthead.
 {
