@@ -107,6 +107,7 @@ await p.goto(base+prefix+'/editorial/beatitudes/beatitude-01/');
 assert.equal(await p.locator('[data-editorial-direct="beatitude-01"] .cross-share-button').count(),1);
 // ED09-A: approved twelve covers, first volume and real individual bilingual sharing.
 await p.goto(base+prefix+'/');
+assert.equal(await p.locator('#edition-parables [data-parables-prologue]').count(),1);assert.equal(await p.locator('#edition-parables [data-parables-prologue] h3').innerText(),lang==='en'?'Why does Jesus speak in parables?':'耶穌為甚麼用比喻說話？');
 assert.equal(await p.locator('#edition-parables .parable-grid figure').count(),10);
 assert.equal(await p.locator('#edition-parables .cross-share-button').count(),10);
 assert(await p.locator('#edition-parables').evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(242, 232, 213)'));
@@ -117,9 +118,11 @@ assert.equal(await p.locator('#twelve-covers [data-parable-id]').count(),12);
 assert.equal(await p.locator('.parable-vol .cross-share-button').count(),22);
 assert(await p.locator('.parable-grid img').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>{i.loading='eager';return i.decode()}));return imgs.every(i=>i.naturalWidth===360&&i.naturalHeight===1080)}));
 
+const prologue=p.locator('[data-parables-prologue]');assert.equal(await prologue.count(),1);assert.equal(await prologue.locator('h2').innerText(),lang==='en'?'Why does Jesus speak in parables?':'耶穌為甚麼用比喻說話？');assert.equal(await prologue.locator('.prologue-three dd').count(),3);assert((await prologue.innerText()).includes(lang==='en'?'Let Scripture ask its questions of us.':'讓經文向我們提問。'));
 const directory=p.locator('.parable-scroll'),dirLinks=directory.locator('.parable-scroll-link');
 const expectedDir=Array.from({length:12},(_,i)=>prefix+'/editorial/parables/'+(i===0?'#volume-one':'volume-'+String(i+1).padStart(2,'0')+'/'));
 assert.deepEqual(await dirLinks.evaluateAll(es=>es.map(a=>a.getAttribute('href'))),expectedDir);
+assert(await dirLinks.evaluateAll(es=>es[0].getBoundingClientRect().left>es[11].getBoundingClientRect().left),'Scroll must read right-to-left to correspond to original ink art');
 assert.deepEqual(await directory.locator('.parable-scroll-number').allTextContents(),Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')));
 assert(await directory.locator('.parable-scroll-theme').evaluateAll(es=>es.every(e=>getComputedStyle(e).writingMode==='vertical-rl'&&e.textContent.trim().length>0&&e.scrollHeight<=e.clientHeight+1)));
 assert(await directory.evaluate(el=>{const wrap=el.parentElement;return wrap.scrollWidth>=wrap.clientWidth&&wrap.getBoundingClientRect().right<=innerWidth+1}));
