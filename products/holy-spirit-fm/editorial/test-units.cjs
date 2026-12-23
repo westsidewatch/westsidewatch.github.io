@@ -26,6 +26,7 @@ const cdp=await p.context().newCDPSession(p);await cdp.send('DOM.enable');await 
 console.log('Editorial webfonts loaded and rendered',lang,width);
 const authorRows=require('./lingxi-author-supplement/readings.json').rows,authorNew=authorRows.filter(r=>r[1]===null).map((r,i)=>({r,no:String(133+i).padStart(3,'0')}));assert.equal(authorRows.length,28);assert.equal(authorNew.length,16);let authorExistingCount=0,authorNewCount=0;
 let count=0,preview=0,shareCount=0;for(const id of manifest.units){const url=base+prefix+'/editorial/'+id+'/';const response=await p.goto(url);assert(response.ok(),url);assert.equal(await p.locator('main[data-editorial-template="r03"]').count(),1);if(id.startsWith('lingxi-')){
+ assert.equal(await p.locator('.lingxi-author-preview .author-heading,.lingxi-author-preview > .lingxi-author-note,.lingxi-author-preview .author-edition-label,.lingxi-author-preview .status').count(),0,'Do not publish production-status prose among the reading leaves');
  const v=+id.slice(-2),orig=authorRows.filter(r=>r[0]===v&&r[1]!==null),extra=authorNew.filter(x=>x.r[0]===v);
  assert.deepEqual(await p.locator('[data-author-supplement]').evaluateAll(es=>es.map(e=>e.dataset.authorSupplement).sort()),orig.map(r=>String(r[1]).padStart(3,'0')).sort());
  assert.deepEqual(await p.locator('[data-supplement-leaf]').evaluateAll(es=>es.map(e=>e.dataset.supplementLeaf)),extra.map(x=>x.no));
