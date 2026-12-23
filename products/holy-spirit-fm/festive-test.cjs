@@ -72,45 +72,61 @@ async function verifyScreenTitle(page,selector){
 
 
 
-        assert.equal(await page.locator('.hsfm-publication img').count(),1);
-        assert((await page.locator('.hsfm-publication img').getAttribute('src')).includes('bp-1-01-front'));
-
-
-
-        assert(!(await page.locator('.hsfm-publication,.hs-christmas-teaser').allTextContents()).some(s=>/CAD\s*\$|\$\s*\d/.test(s)),'Public Christmas banners must not display prices');
+        // Author-approved scroll and three-work edition banner replace the earlier two equal broadcast panels.
+        const scroll=page.locator('#christmas-scroll img'),pub=page.locator('.hsfm-home-scroll-top .hsfm-publication');
+        await scroll.waitFor({state:'visible'});await pub.locator('.hsfm-works3 img').first().waitFor({state:'visible'});
+        await scroll.evaluate(async im=>{await im.decode();if(!im.naturalWidth||!im.naturalHeight)throw Error('Scroll artwork missing')});
+        assert.equal(await page.locator('#christmas-scroll').count(),1);
         assert.equal(await page.locator('.hsfm-air').count(),1);
-        assert.equal(await page.locator('.hsfm-signal').count(),1);
-        assert.equal(await page.locator('.hsfm-publication [data-e]').count(),5);
-        // R02: verify actual platform fonts, original window geometry, equal 2:1 desktop panels.
-        const geometry=await page.locator('.hsfm-air').evaluate(el=>{const a=el.querySelector('.hsfm-signal').getBoundingClientRect(),b=el.querySelector('.hsfm-publication').getBoundingClientRect();return {a:[a.width,a.height,a.top],b:[b.width,b.height,b.top]}});
-        assert(Math.abs(geometry.a[0]-geometry.b[0])<1&&Math.abs(geometry.a[1]-geometry.b[1])<1,JSON.stringify(geometry));
-        if(width===1440)assert(Math.abs(geometry.a[0]/geometry.a[1]-2)<.05&&Math.abs(geometry.a[2]-geometry.b[2])<1,JSON.stringify(geometry));
+        assert.equal(await page.locator('.hsfm-signal').count(),1);assert.equal(await page.locator('.hsfm-signal').isVisible(),false);
+        assert(!(await page.locator('.hsfm-publication,.hs-christmas-teaser').allTextContents()).some(s=>/CAD\s*\$|\$\s*\d/.test(s)),'Public Christmas banners must not display prices');
+        const pause=pub.locator('[data-scroll-pause]');if((await pause.getAttribute('aria-pressed'))==='false')await pause.click();
+        const tabs=pub.locator('[data-scroll-edition]');assert(await tabs.count()>=8,'All approved editorial collections must be reachable');
+        await tabs.first().click();
+        assert.equal(await pub.locator('.hsfm-works3 img').count(),3);
+        assert((await pub.locator('.hsfm-works3 img').first().getAttribute('src')).includes('bp-1-01-front'));
+        const geometry=await page.locator('.hsfm-home-scroll-top').evaluate(el=>{
+          const a=el.querySelector('#christmas-scroll img').getBoundingClientRect(),b=el.querySelector('.hsfm-publication').getBoundingClientRect();
+          return {a:[a.x,a.y,a.width,a.height],b:[b.x,b.y,b.width,b.height],viewport:innerWidth};
+        });
+        assert(geometry.a[2]>0&&geometry.a[3]>0&&geometry.b[2]>0&&geometry.b[3]>0,JSON.stringify(geometry));
+        for(const box of [geometry.a,geometry.b])assert(box[0]>=-2&&box[0]+box[2]<=geometry.viewport+2,JSON.stringify(geometry));
+        if(width===1440){assert(Math.abs(geometry.a[1]-geometry.b[1])<2&&Math.abs(geometry.a[3]-geometry.b[3])<2,JSON.stringify(geometry));assert(geometry.a[2]>geometry.b[2]&&geometry.b[0]>=geometry.a[0]+geometry.a[2]-2,JSON.stringify(geometry));}
+        else assert(geometry.b[1]>=geometry.a[1]+geometry.a[3]-2,JSON.stringify(geometry));
         assert.equal(await page.locator('.hsfm-window-outline path').count(),2);
         assert.equal(await page.locator('.hsfm-window-outline path').first().getAttribute('d'),require('node:fs').readFileSync('dist/design-book/symbol.svg','utf8').match(/<path d="(M50 2 [^"]+)"/)[1]);
-        for(const [selector,family] of [['.hsfm-signal h2','Zhuque Fangsong'],['.hsfm-verse p[lang=zh-Hant]','Zhuque Fangsong'],['.hsfm-verse p[lang=en]','Instrument Serif'],['.hsfm-ed-copy h2','Zhuque Fangsong'],['.hsfm-theme','Zhuque Fangsong'],['.hsfm-theme-en','Raleway']]){
+        for(const [selector,family] of [['.hsfm-signal h2','Zhuque Fangsong'],['.hsfm-verse p[lang=zh-Hant]','Zhuque Fangsong'],['.hsfm-verse p[lang=en]','Instrument Serif']]){
+          const actual=await page.locator(selector).evaluate(e=>getComputedStyle(e).fontFamily);assert(actual.includes(family),selector+' '+actual);
+        }
+        for(const [selector,family] of [['.hsfm-ed-copy h2','Zhuque Fangsong'],['.hsfm-theme','Zhuque Fangsong'],['.hsfm-theme-en','Raleway']]){
           const loc=page.locator(selector);await loc.evaluate(async(e,f)=>{await document.fonts.load('400 16px "'+f+'"',e.textContent);await document.fonts.ready},family);
           const session=await page.context().newCDPSession(page);
-          try{await session.send('DOM.enable');await session.send('CSS.enable');const {root}=await session.send('DOM.getDocument');const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector});const {fonts}=await session.send('CSS.getPlatformFontsForNode',{nodeId});assert(fonts.some(f=>f.isCustomFont&&(family==='Raleway'?/raleway/i:family==='Instrument Serif'?/instrument\s*serif/i:family==='Cinzel'?/cinzel/i:/zhuque|朱雀/i).test(f.familyName+' '+f.postScriptName)),selector+' '+JSON.stringify(fonts));}finally{await session.detach()}
+          try{await session.send('DOM.enable');await session.send('CSS.enable');const {root}=await session.send('DOM.getDocument');const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector});const {fonts}=await session.send('CSS.getPlatformFontsForNode',{nodeId});assert(fonts.some(f=>f.isCustomFont&&(family==='Raleway'?/raleway/i:/zhuque|朱雀/i).test(f.familyName+' '+f.postScriptName)),selector+' '+JSON.stringify(fonts));}finally{await session.detach()}
         }
-        await page.locator('[data-pause="edition"]').click();
-        for(const [i,theme] of ['不可少的只有一件','神奇妙的安排和預備','可安息的水邊','萬有本於他','順著聖靈而行'].entries()){
-          await page.locator('[data-e="'+i+'"]').click();
-          assert.equal(await page.locator('.hsfm-theme').innerText(),theme);
-          const proof=await page.locator('.hsfm-work img').evaluate(async im=>{await im.decode();const r=im.getBoundingClientRect(),frame=im.parentElement.getBoundingClientRect(),css=getComputedStyle(im);return {src:im.getAttribute('src'),natural:[im.naturalWidth,im.naturalHeight],render:[r.width,r.height],frame:[frame.width,frame.height],fit:css.objectFit,position:css.objectPosition}});
-          console.log('Broadcast bookmark proof',width,i,JSON.stringify(proof));
-          assert(proof.natural[0]>0&&proof.natural[1]>0&&proof.frame[0]>0&&Math.abs(proof.frame[1]/proof.frame[0]-3)<0.03&&Math.abs(proof.render[0]-proof.frame[0])<1&&Math.abs(proof.render[1]-proof.frame[1])<1&&proof.fit==='contain',JSON.stringify(proof));
-          const first=await page.locator('.hsfm-work img').getAttribute('src');
-          await page.locator('[data-w="1"]').click();
-          assert.notEqual(await page.locator('.hsfm-work img').getAttribute('src'),first);
-
+        const sourceEditions=await page.locator('[id^="edition-"]').evaluateAll(sections=>sections.map(sec=>({id:sec.id,works:[...sec.querySelectorAll('img')].filter(im=>im.src&&!im.src.startsWith('data:')&&!/(dao|fu)\.png/.test(im.src)).map(im=>im.src)})).filter(e=>e.works.length));
+        assert.equal(await tabs.count(),sourceEditions.length);
+        for(const [i,edition] of sourceEditions.entries()){
+          await tabs.nth(i).click();assert.equal(await pub.getAttribute('data-edition'),edition.id);
+          const images=pub.locator('.hsfm-works3 img');
+          assert.equal(await images.count(),Math.min(3,edition.works.length));
+          assert.deepEqual(await images.evaluateAll(es=>es.map(im=>im.src)),edition.works.slice(0,3));
+          for(const im of await images.all()){
+            await decodeImage(im);
+            const proof=await im.evaluate(el=>{const r=el.getBoundingClientRect();return {natural:[el.naturalWidth,el.naturalHeight],render:[r.width,r.height],fit:getComputedStyle(el).objectFit}});
+            assert(proof.natural[0]>0&&proof.natural[1]>0&&proof.render[0]>0&&proof.render[1]>0&&proof.fit==='contain',JSON.stringify(proof));
+          }
+          if(edition.works.length>3){
+            const first=await images.first().getAttribute('src');await pub.locator('[data-w="1"]').click();assert.notEqual(await images.first().getAttribute('src'),first);
+          }
         }
-        await page.locator('[data-e="0"]').click();
-        const ref=await page.locator('.hsfm-verse small').innerText();
-        await page.locator('[data-v="1"]').click();
-        assert.notEqual(await page.locator('.hsfm-verse small').innerText(),ref);
+        await tabs.first().click();
+        const ref=await page.locator('.hsfm-verse small').textContent();await page.locator('[data-v="1"]').evaluate(el=>el.click());
+        assert.notEqual(await page.locator('.hsfm-verse small').textContent(),ref);
         assert(await page.locator('.hsfm-air').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-
-        assert(await page.locator('.hsfm-publication').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        assert(await pub.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        await scroll.click();await page.locator('#hs-platform-share').waitFor({state:'visible'});await page.locator('#hs-platform-share .hs-close').click();
+        assert.equal(await page.locator('#gospel-offering').count(),1,'Gospel offering stays published');
+        console.log('Canonical homepage scroll and all editorial banner controls passed',width);
         await page.locator('.hsfm-publication').screenshot({path:'festive-christmas-banner-'+width+'.png',timeout:15000});
 
         assert.equal(await page.locator('.scroll-index .index-leaf').nth(1).getAttribute('href'),'#festive');

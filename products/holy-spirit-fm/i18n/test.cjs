@@ -28,12 +28,14 @@ async function verifyCanonicalHomeScroll(page,width){
  const scroll=page.locator('#christmas-scroll img'),pub=page.locator('.hsfm-home-scroll-top .hsfm-publication');
  await scroll.waitFor({state:'visible'});
  await pub.locator('.hsfm-works3 img').first().waitFor({state:'visible'});
+ const pause=pub.locator('[data-scroll-pause]');if(await pause.getAttribute('aria-pressed')==='false')await pause.click();
+ await pub.locator('[data-scroll-edition]').first().click();
  assert.equal(await page.locator('#christmas-scroll').count(),1);
  assert.equal(await scroll.evaluate(async i=>{await i.decode();return i.naturalWidth>0&&i.naturalHeight>0}),true);
  assert.equal(await page.locator('.hsfm-home-scroll-top .hsfm-signal').isVisible(),false);
  assert.equal(await pub.locator('.hsfm-works3 img').count(),3,'Three approved editorial works');
  assert((await pub.locator('.hsfm-works3 img').first().getAttribute('src')).includes('bp-1-01-front'));
- assert.equal(await pub.locator('[data-scroll-edition]').count(),await page.locator('[id^="edition-"]').evaluateAll(sections=>sections.filter(sec=>[...sec.querySelectorAll('img')].some(im=>im.src&&!im.src.startsWith('data:')&&!/(dao|fu)\\.png/.test(im.src))).length));
+ assert.equal(await pub.locator('[data-scroll-edition]').count(),await page.locator('[id^="edition-"]').evaluateAll(sections=>sections.filter(sec=>[...sec.querySelectorAll('img')].some(im=>im.src&&!im.src.startsWith('data:')&&!/(dao|fu)\.png/.test(im.src))).length));
  assert(await pub.locator('[data-scroll-edition]').count()>=8,'All eight approved editions must remain reachable');
  assert(await page.locator('#gospel-offering').count()===1,'Gospel offering remains published');
  assert.equal(await page.locator('header.scroll-mast a[href*="gospel-offering"]').count(),0);
