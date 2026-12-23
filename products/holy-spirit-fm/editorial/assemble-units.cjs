@@ -575,3 +575,6 @@ finishIAm();
  }
  cp.execFileSync(process.execPath,['--check',path.join(root,offeringScript.slice(1))]);
 }
+
+// Canonical author-approved homepage scroll; apply after all source modules and offering footer.
+require('./home-scroll-top.cjs')({fs,path,root,src,out,read,assert});

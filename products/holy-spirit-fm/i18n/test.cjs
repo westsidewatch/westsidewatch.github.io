@@ -23,6 +23,29 @@ async function verifyEnglishCover(page,width){
  }
  await page.locator('#thread .line-visual').screenshot({path:'design-book-en-cover-r03-'+width+'.png'});
 }
+
+async function verifyCanonicalHomeScroll(page,width){
+ const scroll=page.locator('#christmas-scroll img'),pub=page.locator('.hsfm-home-scroll-top .hsfm-publication');
+ await scroll.waitFor({state:'visible'});
+ await pub.locator('.hsfm-works3 img').first().waitFor({state:'visible'});
+ assert.equal(await page.locator('#christmas-scroll').count(),1);
+ assert.equal(await scroll.evaluate(async i=>{await i.decode();return i.naturalWidth>0&&i.naturalHeight>0}),true);
+ assert.equal(await page.locator('.hsfm-home-scroll-top .hsfm-signal').isVisible(),false);
+ assert.equal(await pub.locator('.hsfm-works3 img').count(),3,'Three approved editorial works');
+ assert((await pub.locator('.hsfm-works3 img').first().getAttribute('src')).includes('bp-1-01-front'));
+ assert.equal(await pub.locator('[data-scroll-edition]').count(),await page.locator('[id^="edition-"]').evaluateAll(sections=>sections.filter(sec=>[...sec.querySelectorAll('img')].some(im=>im.src&&!im.src.startsWith('data:')&&!/(dao|fu)\\.png/.test(im.src))).length));
+ assert(await pub.locator('[data-scroll-edition]').count()>=8,'All eight approved editions must remain reachable');
+ assert(await page.locator('#gospel-offering').count()===1,'Gospel offering remains published');
+ assert.equal(await page.locator('header.scroll-mast a[href*="gospel-offering"]').count(),0);
+ for(const item of [scroll,pub]){
+   const r=await item.boundingBox();assert(r&&r.x>=-2&&r.x+r.width<=width+2,'Homepage artwork or banner overflows viewport');
+ }
+ await scroll.click();
+ await page.locator('#hs-platform-share').waitFor({state:'visible'});
+ await page.locator('#hs-platform-share .hs-close').click();
+ console.log('Canonical scroll and editorial banner verified',await page.locator('html').getAttribute('lang'),width);
+}
+
 const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),'utf8')).items;
 (async()=>{
  const browser=await chromium.launch();
@@ -41,9 +64,9 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
     await page.goto(origin+'/en/',{waitUntil:'domcontentloaded'});
     assert.equal(await page.locator('html').getAttribute('lang'),'en');
     assert.equal(await page.locator('.hs-language-control a[aria-current=page]').innerText(),'English');
-    assert.equal(await page.locator('.hsfm-publication img').count(),1);
+    await verifyCanonicalHomeScroll(page,width);
       assert.equal(await page.locator('.editorial-order,#festive-order,#festive-order-ended,.hsfm-offer,[data-hs-christmas],.hs-christmas-notice').count(),0,'Retired Christmas promotion');
-    assert((await page.locator('.hsfm-publication img').getAttribute('src')).includes('bp-1-01-front'));
+    
 
 
 
@@ -162,7 +185,7 @@ const english=JSON.parse(fs.readFileSync(path.join(__dirname,'festive-en.json'),
       await page.clock.setFixedTime(new Date('2026-12-20T05:00:00Z'));
       await page.reload({waitUntil:'load'});
       assert.equal(await page.locator('.editorial-order,#festive-order,#festive-order-ended,.hsfm-offer,[data-hs-christmas],.hs-christmas-notice').count(),0,'Retired Christmas promotion');
-      if(home){assert.equal(await page.locator('#festive-order-ended,#festive-order').count(),0);assert(await page.locator('.hsfm-air').isVisible());assert.equal(await page.locator('.hsfm-publication [data-e]').count(),5);}
+      if(home){assert.equal(await page.locator('#festive-order-ended,#festive-order').count(),0);assert(await page.locator('.hsfm-air').isVisible());await verifyCanonicalHomeScroll(page,390);}
     }finally{await page.close();}
   }
   // Every published route has a Chinese and English HTML counterpart.
