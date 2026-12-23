@@ -564,6 +564,18 @@ jobs:
                 verify_live_asset "images/festive/shared-reverse-qr-c.svg"
                 echo "Six approved front display derivatives and unchanged shared reverse verified on production"
               fi
+              # ED09-A R06: production HTML and display derivatives, no original or print masters.
+              if [ -f dist/editorial/parables/index.html ]; then
+                for asset in dist/images/ed09a/*.webp; do verify_live_asset "${asset#dist/}"; done
+                for prefix in '' 'en/'; do
+                  verify_live_asset "${prefix}editorial/parables/index.html" "${prefix}editorial/parables/"
+                  for n in $(seq -w 1 21); do
+                    verify_live_asset "${prefix}editorial/parables/parable-$n/index.html" "${prefix}editorial/parables/parable-$n/"
+                  done
+                done
+                test ! -e dist/editorial/ed09a
+                echo "Parables R06: all 22 exhibition assets and 44 bilingual pages verified live"
+              fi
               for private_path in images/festive/e19/bp-1-04-front.png editorial/spring-r48/s01.zlib editorial/emmanuel/title.png editorial/en-imprints/compose.py; do
                 content_type=$(curl --max-time 20 -sSL -o /tmp/hsfm-private-probe -w '%{content_type}' "$origin/$private_path?commit=$(git rev-parse HEAD)")
                 case "$content_type" in image/*|application/octet-stream|application/zip|application/pdf) echo "Private asset route exposed: $private_path"; exit 1;; esac

@@ -105,5 +105,24 @@ await p.locator('.beat [data-editorial-direct="beatitude-08"] .cross-share-butto
 await verifyPaintedShare(p);
 await p.goto(base+prefix+'/editorial/beatitudes/beatitude-01/');
 assert.equal(await p.locator('[data-editorial-direct="beatitude-01"] .cross-share-button').count(),1);
+// ED09-A: approved twelve covers, first volume and real individual bilingual sharing.
+await p.goto(base+prefix+'/');
+assert.equal(await p.locator('#edition-parables .parable-grid figure').count(),10);
+assert.equal(await p.locator('#edition-parables .cross-share-button').count(),10);
+assert(await p.locator('#edition-parables').evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(242, 232, 213)'));
+await p.locator('#edition-parables .parable-cta').click();
+await p.waitForURL('**'+prefix+'/editorial/parables/');
+assert.equal(await p.locator('#volume-one [data-parable-id]').count(),10);
+assert.equal(await p.locator('#twelve-covers [data-parable-id]').count(),12);
+assert.equal(await p.locator('.parable-vol .cross-share-button').count(),22);
+assert(await p.locator('.parable-grid img').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>{i.loading='eager';return i.decode()}));return imgs.every(i=>i.naturalWidth===360&&i.naturalHeight===1080)}));
+assert(await p.locator('.parable-scroll').evaluate(async el=>{const url=getComputedStyle(el).backgroundImage.match(/url\("?(.*?)"?\)/)[1];const im=new Image();im.src=url;await im.decode();return im.naturalWidth===1200&&im.naturalHeight>0}));
+assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Parables collection overflow');
+const p13=p.locator('#volume-one [data-parable-id="parable-13"]');
+await p13.locator('a').click();await p.waitForURL('**'+prefix+'/editorial/parables/parable-13/');
+assert.equal(await p.locator('.parable-pair h1').innerText(),lang==='en'?'The Sower':'撒種');
+assert(await p.locator('.gospel-offering-footer-link a').count()===1);
+await p.locator('[data-editorial-direct="parable-13"] .cross-share-button').click();await verifyPaintedShare(p);
+console.log('Parables R06 collection and individual share passed',lang,width);
 console.log('Editorial units passed',lang,width);
 }finally{await p.close()}}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
