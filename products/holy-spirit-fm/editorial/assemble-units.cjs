@@ -579,5 +579,36 @@ require('./lingxi-author-supplement/build.cjs')({fs,path,root,src,out,read,e,pad
  cp.execFileSync(process.execPath,['--check',path.join(root,offeringScript.slice(1))]);
 }
 
+// Group-order announcement: separate from the voluntary Gospel offering, on both homepages only.
+{
+ const email='bernardshum10@gmail.com';
+ const zh='<div class="group-order-copy" lang="zh-Hant"><h2 id="group-order-title-zh">團購公告</h2><p>聖靈FM書籤目前僅接受團體訂購，尚未開放個人購買。歡迎教會、團契及其他團體來信洽詢。</p></div>';
+ const en='<div class="group-order-copy" lang="en"><h2 id="group-order-title-en">Group Orders</h2><p>Holy Spirit FM bookmarks are currently available by group order only. Individual purchases are not yet available. Churches, fellowships and other groups are welcome to contact us by email.</p></div>';
+ const css='#group-order-notice{box-sizing:border-box;width:min(94%,1180px);margin:clamp(12px,2vw,24px) auto;padding:clamp(16px,2.4vw,28px);border-block:1px solid #a38d7080;background:#f5f1e6;color:#3e382e;text-align:left}'+
+ '#group-order-notice .group-order-bilingual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px;align-items:start}'+
+ '#group-order-notice .group-order-copy{min-width:0;font:400 1rem/1.7 "Zhuque Fangsong","朱雀仿宋",serif;overflow-wrap:anywhere}'+
+ '#group-order-notice .group-order-copy[lang=en]{font:400 1.16rem/1.45 "Instrument Serif",Georgia,serif}'+
+ '#group-order-notice h2{font:inherit;font-size:1.38em;line-height:1.2;margin:0 0 .4em;color:#903d32}'+
+ '#group-order-notice p{margin:0;font:inherit}'+
+ '#group-order-notice .group-order-contact{margin:.9rem 0 0;padding-top:.7rem;border-top:1px solid #a38d7040;font:400 .9rem/1.6 "Zhuque Fangsong","Raleway",sans-serif;overflow-wrap:anywhere}'+
+ '#group-order-notice .group-order-contact a{color:#903d32;text-decoration:underline;text-underline-offset:.2em}'+
+ '@media(max-width:650px){#group-order-notice .group-order-bilingual{grid-template-columns:minmax(0,1fr);gap:13px}#group-order-notice{padding:16px}}';
+ for(const lang of ['zh','en']){
+  const file=(lang==='en'?'en/':'')+'index.html',html=read(path.join(root,file));
+  assert(!html.includes('id="group-order-notice"'),file+' announcement duplicated');
+  // Use precisely the same pre-scroll broadcast region as the final scroll assembly.
+  const air=html.match(/<section class="hsfm-air"[^>]*>[\s\S]*?<\/section><\/section>/)?.[0];
+  assert(air&&air.includes('class="hsfm-signal"')&&air.includes('class="hsfm-publication"'),file+' missing home broadcast mount');
+  const markup='<aside id="group-order-notice" data-hs-no-translate aria-labelledby="group-order-title-'+lang+'"><div class="group-order-bilingual">'+(lang==='en'?en+zh:zh+en)+'</div><p class="group-order-contact">'+(lang==='en'?'Group-order enquiries · 團購洽詢':'團購洽詢 · Group-order enquiries')+'：<a href="mailto:'+email+'">'+email+'</a></p></aside>';
+  const updated=html.replace(air,()=>air+markup).replace('</head>','<style id="group-order-style">'+css+'</style></head>');
+  assert.equal((updated.match(/id="group-order-notice"/g)||[]).length,1,file);
+  for(const pattern of [/<header class="mast scroll-mast"[\s\S]*?<\/header>/,/<section id="gospel-offering"[\s\S]*?<\/section>/]){
+   assert(html.match(pattern)?.[0]&&html.match(pattern)[0]===updated.match(pattern)?.[0],file+' protected markup changed');
+  }
+  out(file,updated);
+ }
+ console.log('Home group-order announcement assembled (zh+en)');
+}
+
 // Canonical author-approved homepage scroll; apply after all source modules and offering footer.
 require('./home-scroll-top.cjs')({fs,path,root,src,out,read,assert});
