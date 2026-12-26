@@ -1,6 +1,6 @@
 {
   "schema": "dawn.library.storefront.v3",
-  "generatedAt": "2026-12-25T16:47:20.366709+00:00",
+  "generatedAt": "2026-12-26T15:56:03.259453+00:00",
   "title": "黎明書局",
   "storagePolicy": "index-only",
   "principle": "映射 ≠ 導入。閱讀 ≠ 收藏。收藏 ≠ 下載。",
@@ -677,18 +677,18 @@
       "source": "Internet Archive",
       "items": [
         {
-          "id": "internet-archive-halleysbiblehand0000hall_t4u3",
-          "title": "Halley's Bible handbook : an abbreviated Bible commentary",
-          "author": "Halley, Henry H. (Henry Hampton), 1874-1965",
+          "id": "internet-archive-literacybiblerea0000watk",
+          "title": "Literacy, Bible reading, and church growth through the ages",
+          "author": "Watkins, Morris G",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/halleysbiblehand0000hall_t4u3",
+            "url": "https://archive.org/details/literacybiblerea0000watk",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/halleysbiblehand0000hall_t4u3",
+            "url": "https://archive.org/services/img/literacybiblerea0000watk",
             "mode": "source"
           },
           "rights": {
@@ -700,18 +700,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-2nd-ed-the-history-of-the-spanish-bible",
-          "title": "The History Of The Spanish Bible",
-          "author": "Rafael Alberto Serrano",
+          "id": "internet-archive-heavenlyjourneyf0000alph",
+          "title": "A heavenly journey : a fictional story based on historical and biblical facts",
+          "author": "Alpha, Veralyn R",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/2nd-ed-the-history-of-the-spanish-bible",
+            "url": "https://archive.org/details/heavenlyjourneyf0000alph",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/2nd-ed-the-history-of-the-spanish-bible",
+            "url": "https://archive.org/services/img/heavenlyjourneyf0000alph",
             "mode": "source"
           },
           "rights": {
@@ -723,18 +723,225 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-2lesoriginesdelhi02lenouoft",
-          "title": "Les origines de l'histoire d'après la Bible et les traditions des peuples orientaux",
-          "author": "Lenormant, François, 1837-1883",
+          "id": "internet-archive-romeinbibleearly0000unse",
+          "title": "Rome in the Bible and the early church",
+          "author": "",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/romeinbibleearly0000unse",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/romeinbibleearly0000unse",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-jackdawpeacockbi0000opel",
+          "title": "The jackdaw and the peacock : biblical mistranslations and Christian traditions",
+          "author": "Opel, William A., author",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/jackdawpeacockbi0000opel",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/jackdawpeacockbi0000opel",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-journeyofbiblere0000jens",
+          "title": "Journey of the Bible : the remarkable story of how the Bible came from God to you",
+          "author": "Jensen, Irving L. (Irving Lester), 1920-",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/journeyofbiblere0000jens",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/journeyofbiblere0000jens",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-isbn_268002673",
+          "title": "The study of the Bible in the Middle Ages",
+          "author": "Smalley, Beryl",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/isbn_268002673",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/isbn_268002673",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-horacebushnellon0000duke",
+          "title": "Horace Bushnell on the vitality of biblical language",
+          "author": "Duke, James O",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/horacebushnellon0000duke",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/horacebushnellon0000duke",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-greatpoemsofbibl00jame",
+          "title": "The great poems of the Bible : a reader's companion with new translations",
+          "author": "Kugel, James L",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/greatpoemsofbibl00jame",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/greatpoemsofbibl00jame",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-handbookofbiblel0000duff",
+          "title": "Handbook of Bible lands",
+          "author": "Duffield, Guy P., 1909-",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/handbookofbiblel0000duff",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/handbookofbiblel0000duff",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-hebrewlawinbibli0000falk",
+          "title": "Hebrew law in Biblical times",
+          "author": "Falk, Zeʹev W. (Zeʹev Wilhelm), 1923-1999",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/hebrewlawinbibli0000falk",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/hebrewlawinbibli0000falk",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-howcamebible0000good_w4t0",
+          "title": "How came the Bible?",
+          "author": "Goodspeed, Edgar J. (Edgar Johnson), 1871-1962",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/howcamebible0000good_w4t0",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/howcamebible0000good_w4t0",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-gri_33125008626323",
+          "title": "Physique sacrée, ou, Histoire-naturelle de la Bible",
+          "author": "Scheuchzer, Johann Jakob, 1672-1733",
           "language": "fre",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/2lesoriginesdelhi02lenouoft",
+            "url": "https://archive.org/details/gri_33125008626323",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/2lesoriginesdelhi02lenouoft",
+            "url": "https://archive.org/services/img/gri_33125008626323",
             "mode": "source"
           },
           "rights": {
@@ -746,18 +953,64 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-godsscribeshowbi0003isbe",
-          "title": "God's scribes : how the Bible became the Bible",
-          "author": "Isbell, Charles D. (Charles David)",
+          "id": "internet-archive-gri_33125008626554",
+          "title": "Physique sacrée, ou, Histoire-naturelle de la Bible",
+          "author": "Scheuchzer, Johann Jakob, 1672-1733",
+          "language": "fre",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/gri_33125008626554",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/gri_33125008626554",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-gri_33125008626612",
+          "title": "Physique sacrée, ou, Histoire-naturelle de la Bible",
+          "author": "Scheuchzer, Johann Jakob, 1672-1733",
+          "language": "fre",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/gri_33125008626612",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/gri_33125008626612",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-isbn_9780964748804",
+          "title": "Surprised by faith : a scientist shares his personal, life- changing discoveries about God, the Bible and personal fulfillment",
+          "author": "Bierle, Donald A",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/godsscribeshowbi0003isbe",
+            "url": "https://archive.org/details/isbn_9780964748804",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/godsscribeshowbi0003isbe",
+            "url": "https://archive.org/services/img/isbn_9780964748804",
             "mode": "source"
           },
           "rights": {
@@ -769,18 +1022,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-fortwaynebible192829fort",
-          "title": "Fort Wayne Bible Training School Catalog",
-          "author": "Fort Wayne Bible Training School",
+          "id": "internet-archive-gutenbergbible0000davi",
+          "title": "The Gutenberg Bible",
+          "author": "Davies, Martin",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/fortwaynebible192829fort",
+            "url": "https://archive.org/details/gutenbergbible0000davi",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/fortwaynebible192829fort",
+            "url": "https://archive.org/services/img/gutenbergbible0000davi",
             "mode": "source"
           },
           "rights": {
@@ -792,18 +1045,41 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-fortwaynebible1951159fort",
-          "title": "Fort Wayne Bible College The Bible Vision",
-          "author": "Fort Wayne Bible College",
+          "id": "internet-archive-hos.-vol.-2-no.-3-serial.-5pp.-41-48",
+          "title": "Gular Gasimova NEW TENDENCIES OF FORMATION OF NEOLOGISMS IN MODERN HEBREW 41 NEW TENDENCIES OF FORMATION OF NEOLOGISMS IN MODERN HEBREW Gular Gasimova1 UDC 811; 811.411.21. LBC 81.1 Keywords: Linguistic factors Vocabulary of the language Calques in translation Semantic derivations Lexical suffixes ABSTRACT The development of any language occurs due to the expansion of its morphological, syntactic, stylistic possibilities and an increase in vocabulary, and this process manifests itself at all levels of the language. The enrichment of the vocabulary at the expense of the internal resources of the language occurs through the use of the language of the people, dialects in the literary language, the addition of word-forming suffixes, word combinations, words created by tracing paper and new words (neologisms). The process of enriching the vocabulary of the language at the expense of neologisms, their entry into the object language and the process of assimilation depends on extralinguistic and intralinguistic factors. Creations of neologisms are observed in all world languages. However, the concept of neologism in Hebrew has different and characteristic features. Thus, in some cases, concepts that are common in most spoken languages may differ from Hebrew. In fact, the presence of neologisms for the Hebrew language is perhaps more characteristic than for other languages, because most of this language is in some sense composed of such neologisms. Thus, after two thousand years, this language was returned to the status of an everyday spoken language at the beginning of the 20th century. However, it is clear that the language that was the language of communication two thousand years ago could not fully satisfy the needs of today's spoken language with such a vocabulary. Many Hebrew neologisms were coined in the post-biblical period to express new concepts or to replace existing words as needed.",
+          "author": "History of Science",
+          "language": "aze",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/hos.-vol.-2-no.-3-serial.-5pp.-41-48",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/hos.-vol.-2-no.-3-serial.-5pp.-41-48",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-howcamebibleinto00maso_0",
+          "title": "How came the Bible into the Garo language?",
+          "author": "Mason, Marcus C. (Marcus Clark), 1844-1934",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/fortwaynebible1951159fort",
+            "url": "https://archive.org/details/howcamebibleinto00maso_0",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/fortwaynebible1951159fort",
+            "url": "https://archive.org/services/img/howcamebibleinto00maso_0",
             "mode": "source"
           },
           "rights": {
@@ -815,18 +1091,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-fortwaynebibleco1969fort",
-          "title": "Fort Wayne Bible College Light Tower Yearbook",
-          "author": "Fort Wayne Bible College",
+          "id": "internet-archive-mormonsbibleplac0000barl",
+          "title": "Mormons and the Bible : the place of the Latter-Day Saints in American religion",
+          "author": "Barlow, Philip L",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/fortwaynebibleco1969fort",
+            "url": "https://archive.org/details/mormonsbibleplac0000barl",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/fortwaynebibleco1969fort",
+            "url": "https://archive.org/services/img/mormonsbibleplac0000barl",
             "mode": "source"
           },
           "rights": {
@@ -838,294 +1114,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-fortwaynebiblein19454fort",
-          "title": "Fort Wayne Bible Institute The Bible Vision",
-          "author": "Fort Wayne Bible Institute",
+          "id": "internet-archive-historicalgeogra00calk",
+          "title": "Historical geography of Bible lands",
+          "author": "Calkin, John B. (John Burgess), 1829-1918",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/fortwaynebiblein19454fort",
+            "url": "https://archive.org/details/historicalgeogra00calk",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/fortwaynebiblein19454fort",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-historicalbackgr0000lewi",
-          "title": "Historical backgrounds of Bible history",
-          "author": "Lewis, Jack P. (Jack Pearl), 1919-2018",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/historicalbackgr0000lewi",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/historicalbackgr0000lewi",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-complete-bible-history-new-te-unknown",
-          "title": "Complete Bible History - New Testament",
-          "author": "",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/complete-bible-history-new-te-unknown",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/complete-bible-history-new-te-unknown",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-ftwaynebiblein193938fort",
-          "title": "Fort Wayne Bible Institute The Bible Vision",
-          "author": "Fort Wayne Bible Institute",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/ftwaynebiblein193938fort",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/ftwaynebiblein193938fort",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-ftwaynebiblein194265fort",
-          "title": "Fort Wayne Bible Institute The Bible Vision",
-          "author": "Fort Wayne Bible Institute",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/ftwaynebiblein194265fort",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/ftwaynebiblein194265fort",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-formationsignifi0000boke",
-          "title": "The formation and significance of the Christian biblical canon : a study in text, ritual and interpretation",
-          "author": "Bokedal, Tomas, 1966- author",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/formationsignifi0000boke",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/formationsignifi0000boke",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-everlastinggospe0000newg",
-          "title": "The everlasting gospel : a panorama of the English Bible",
-          "author": "Newgass, Edgar",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/everlastinggospe0000newg",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/everlastinggospe0000newg",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-32882018328008-biblicalresearc",
-          "title": "Biblical researches in Palestine, and in the adjacent regions : a journal of travels in the year 1838",
-          "author": "Robinson, Edward, 1794-1863.",
-          "language": "English",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/32882018328008-biblicalresearc",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/32882018328008-biblicalresearc",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-AlfredEdersheimBibleHistoryOldTestamentVol.4IsraelUnderSamuelSaulAndDavidToTheBirthOfSolomonTo",
-          "title": "Alfred Edersheim Bible History Old Testament Vol. 4 Israel Under Samuel, Saul, And David To The Birth Of Solomon To",
-          "author": "",
-          "language": "English",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/AlfredEdersheimBibleHistoryOldTestamentVol.4IsraelUnderSamuelSaulAndDavidToTheBirthOfSolomonTo",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/AlfredEdersheimBibleHistoryOldTestamentVol.4IsraelUnderSamuelSaulAndDavidToTheBirthOfSolomonTo",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-extrabiblicalsou00mercuoft",
-          "title": "Extra-Biblical sources for Hebrew and Jewish history",
-          "author": "Mercer, Samuel A. B. (Samuel Alfred Browne), b. 1880",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/extrabiblicalsou00mercuoft",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/extrabiblicalsou00mercuoft",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-editingbibleasse0000unse",
-          "title": "Editing the Bible : assessing the task past and present",
-          "author": "",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/editingbibleasse0000unse",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/editingbibleasse0000unse",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-eerdmansatlasofb0000wmbe",
-          "title": "Eerdmans' Atlas of the Bible : with a-z guide to places",
-          "author": "Wm. B. Eerdmans Publishing Co",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/eerdmansatlasofb0000wmbe",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/eerdmansatlasofb0000wmbe",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-generalviewofhis0000west",
-          "title": "A general view of the history of the English Bible",
-          "author": "Westcott, Brooke Foss, 1825-1901",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/generalviewofhis0000west",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/generalviewofhis0000west",
+            "url": "https://archive.org/services/img/historicalgeogra00calk",
             "mode": "source"
           },
           "rights": {
@@ -1145,18 +1145,18 @@
       "source": "Internet Archive",
       "items": [
         {
-          "id": "internet-archive-tapas-io-257495-balkan-church",
-          "title": "Balkan Church",
-          "author": "alvrineom",
+          "id": "internet-archive-bwb_UE-111-623",
+          "title": "The small town and country church",
+          "author": "Edwin Alfred Hunter",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/tapas-io-257495-balkan-church",
+            "url": "https://archive.org/details/bwb_UE-111-623",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/tapas-io-257495-balkan-church",
+            "url": "https://archive.org/services/img/bwb_UE-111-623",
             "mode": "source"
           },
           "rights": {
@@ -1168,18 +1168,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-handbookofchurch0000jone",
-          "title": "Handbook of church correspondence",
-          "author": "Jones, G. Curtis (George Curtis), 1911-",
-          "language": "eng",
+          "id": "internet-archive-littleparishchur0000alph",
+          "title": "The little parish church",
+          "author": "Alphonse daudet",
+          "language": "Unknown",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/handbookofchurch0000jone",
+            "url": "https://archive.org/details/littleparishchur0000alph",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/handbookofchurch0000jone",
+            "url": "https://archive.org/services/img/littleparishchur0000alph",
             "mode": "source"
           },
           "rights": {
@@ -1191,18 +1191,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-heavenhelpourchu0000thor",
-          "title": "Heaven help our church! : a step by step survival guide for Christians in troubled churches",
-          "author": "Thorstad, Brian A",
+          "id": "internet-archive-establishingconv0000arth",
+          "title": "Establishing the converts;: What pastors and church members can do to conserve the results of their evangelistic efforts",
+          "author": "Arthur C Archibald",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/heavenhelpourchu0000thor",
+            "url": "https://archive.org/details/establishingconv0000arth",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/heavenhelpourchu0000thor",
+            "url": "https://archive.org/services/img/establishingconv0000arth",
             "mode": "source"
           },
           "rights": {
@@ -1214,18 +1214,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-healthychurchavo0000cpet",
-          "title": "The Healthy Church: Avoiding and Curing the Nine Diseases That Can Afflict a Church",
-          "author": "C. Peter Wagner",
+          "id": "internet-archive-emphasizingmissi0000bobp",
+          "title": "Emphasizing Missions In the Local Church",
+          "author": "Bob Pierce",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/healthychurchavo0000cpet",
+            "url": "https://archive.org/details/emphasizingmissi0000bobp",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/healthychurchavo0000cpet",
+            "url": "https://archive.org/services/img/emphasizingmissi0000bobp",
             "mode": "source"
           },
           "rights": {
@@ -1237,41 +1237,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-herstory366devot0000seve",
-          "title": "HER-STORY : 366 devotions from 21 centuries of the christian church",
-          "author": "SEVERANCE, DIANA LYNN",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/herstory366devot0000seve",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/herstory366devot0000seve",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-gov.uscourts.paed.528528",
-          "title": "CHURCH MUTUAL INSURANCE COMPANY v. AMERICAN CHURCH GROUP OF NEW YORK LLC",
+          "id": "internet-archive-willennar-2018.01.04.B.449",
+          "title": "Church Night Advertisement",
           "author": "",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/gov.uscourts.paed.528528",
+            "url": "https://archive.org/details/willennar-2018.01.04.B.449",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/gov.uscourts.paed.528528",
+            "url": "https://archive.org/services/img/willennar-2018.01.04.B.449",
             "mode": "source"
           },
           "rights": {
@@ -1283,18 +1260,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-handbookforchurc0000wild",
-          "title": "Handbook For The Church Pianist",
-          "author": "Wilda Jackson Auld",
-          "language": "eng",
+          "id": "internet-archive-BaptismCertificate_Immaculate_Conception_Church",
+          "title": "Baptism_Certificate_Immaculate_Conception_Church",
+          "author": "Immaculate Conception Church, Astoria, New York",
+          "language": "English",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/handbookforchurc0000wild",
+            "url": "https://archive.org/details/BaptismCertificate_Immaculate_Conception_Church",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/handbookforchurc0000wild",
+            "url": "https://archive.org/services/img/BaptismCertificate_Immaculate_Conception_Church",
             "mode": "source"
           },
           "rights": {
@@ -1306,41 +1283,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-guidetogermanpar0001cern",
-          "title": "A guide to German parish registers : in the family history library of the Church of Jesus Christ of Latter-day Saints",
-          "author": "Cerny, Johni",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/guidetogermanpar0001cern",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/guidetogermanpar0001cern",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-gov.uscourts.tnmd.51531",
-          "title": "Carvin v. General Board of Discipleship of The United Methodist Church",
+          "id": "internet-archive-gov.uscourts.canb.582718",
+          "title": "Weinstein v. Church",
           "author": "",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/gov.uscourts.tnmd.51531",
+            "url": "https://archive.org/details/gov.uscourts.canb.582718",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/gov.uscourts.tnmd.51531",
+            "url": "https://archive.org/services/img/gov.uscourts.canb.582718",
             "mode": "source"
           },
           "rights": {
@@ -1352,156 +1306,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-467323379.3917.emory.edu",
-          "title": "Minutes of the Lower Canoochee Association : in session with the church at Upper Black Creek, Bulloch County, Georgia, from the 11th to the 13th of October, 1862",
-          "author": "Lower Canoochie Association",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/467323379.3917.emory.edu",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/467323379.3917.emory.edu",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-45ALibraryOfFathersOfTheHolyCatholicV45",
-          "title": "Library of fathers of the Holy Catholic Church, Anterior to the Division of the East and West Volume 45: The letters of S. Ambrose, Bishop of Milan, translated, with notes and indices.",
-          "author": "Pusey, E. B. (Edward Bouverie), 1800-1882, Keble, John, 1792-1866, Newman, John Henry, 1801-1890, Ambrose, Saint, Bishop of Milan, -397",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/45ALibraryOfFathersOfTheHolyCatholicV45",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/45ALibraryOfFathersOfTheHolyCatholicV45",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-4146526",
-          "title": "Female Deacons in the Byzantine Church",
-          "author": "Valerie A. Karras",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/4146526",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/4146526",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-53967438.4214.emory.edu",
-          "title": "The Westminster shorter catechism : ratified by the General Assembly of the Presbyterian Church in the United States, at Augusta, Georgia, December 4, 1861",
-          "author": "Westminster Assembly (1643-1652), Whittet & Shepperson, printer, Presbyterian Committee of Publication",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/53967438.4214.emory.edu",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/53967438.4214.emory.edu",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-541_SWODA",
-          "title": "Saint Mary's Memorial Church (Anglican) Walkerville",
-          "author": "Ladore & Co. Limited",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/541_SWODA",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/541_SWODA",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-52liesheardinchu0000mcve",
-          "title": "52 lies heard in church every Sunday",
-          "author": "McVey, Steve, 1954-",
-          "language": "eng",
-          "source": {
-            "provider": "Internet Archive",
-            "url": "https://archive.org/details/52liesheardinchu0000mcve",
-            "kind": "remote-scan",
-            "reader": "Internet Archive BookReader"
-          },
-          "cover": {
-            "url": "https://archive.org/services/img/52liesheardinchu0000mcve",
-            "mode": "source"
-          },
-          "rights": {
-            "status": "source-rights-check",
-            "declaredBy": "Internet Archive",
-            "provenanceRequired": true
-          },
-          "quality": "original-scan",
-          "contentDownloaded": false
-        },
-        {
-          "id": "internet-archive-499_SWODA",
-          "title": "Church, Northwest Side",
+          "id": "internet-archive-gov.uscourts.canb.541647",
+          "title": "First Korean Christian Church of San Jose v. Kim",
           "author": "",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/499_SWODA",
+            "url": "https://archive.org/details/gov.uscourts.canb.541647",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/499_SWODA",
+            "url": "https://archive.org/services/img/gov.uscourts.canb.541647",
             "mode": "source"
           },
           "rights": {
@@ -1513,18 +1329,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-50thanniversarym00menn_0",
-          "title": "50th anniversary, Mennonite Brethren Church, Sawyer, North Dakota",
-          "author": "Mennonite Brethren Church (Sawyer, N.D.)",
+          "id": "internet-archive-gov.uscourts.cacd.752328",
+          "title": "Charles Murata v. The Congregational Church of Chatsworth",
+          "author": "",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/50thanniversarym00menn_0",
+            "url": "https://archive.org/details/gov.uscourts.cacd.752328",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/50thanniversarym00menn_0",
+            "url": "https://archive.org/services/img/gov.uscourts.cacd.752328",
             "mode": "source"
           },
           "rights": {
@@ -1536,18 +1352,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-2434_SWODA",
-          "title": "View From St. Anne's Church Steeple, 1920.",
-          "author": "Tecumseh Area Historical Society",
+          "id": "internet-archive-itstimeforreviva0000unse",
+          "title": "It's time for revival : the church that is revived will evangelize",
+          "author": "Mitropoulos, Angelo",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/2434_SWODA",
+            "url": "https://archive.org/details/itstimeforreviva0000unse",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/2434_SWODA",
+            "url": "https://archive.org/services/img/itstimeforreviva0000unse",
             "mode": "source"
           },
           "rights": {
@@ -1559,18 +1375,18 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-2456_SWODA",
-          "title": "United Church, Harrow, Ontario, Canada.",
-          "author": "Photogelatine Engraving Co. Ltd.",
-          "language": "eng",
+          "id": "internet-archive-isbn_9781572752276_x7b1",
+          "title": "Right now the Mission of the Church Matters",
+          "author": "Francis Chan, Matt Chandler, Mark Batterson, Tim Ross, Alan Danielson, George Barna",
+          "language": "English",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/2456_SWODA",
+            "url": "https://archive.org/details/isbn_9781572752276_x7b1",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/2456_SWODA",
+            "url": "https://archive.org/services/img/isbn_9781572752276_x7b1",
             "mode": "source"
           },
           "rights": {
@@ -1582,18 +1398,179 @@
           "contentDownloaded": false
         },
         {
-          "id": "internet-archive-heritagepromisep0000unse",
-          "title": "Heritage and promise;: Perspectives on the Church of the Brethren",
-          "author": "emmert f. bittinger",
+          "id": "internet-archive-isbn_9789988850104",
+          "title": "The Mega Church",
+          "author": "Dag Heward-Mills",
           "language": "eng",
           "source": {
             "provider": "Internet Archive",
-            "url": "https://archive.org/details/heritagepromisep0000unse",
+            "url": "https://archive.org/details/isbn_9789988850104",
             "kind": "remote-scan",
             "reader": "Internet Archive BookReader"
           },
           "cover": {
-            "url": "https://archive.org/services/img/heritagepromisep0000unse",
+            "url": "https://archive.org/services/img/isbn_9789988850104",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-isbn_9781608442201",
+          "title": "Return of the First Church",
+          "author": "John Fenn",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/isbn_9781608442201",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/isbn_9781608442201",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-isbn_9781616367596",
+          "title": "Catholic update guide to the Catholic Church",
+          "author": "",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/isbn_9781616367596",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/isbn_9781616367596",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-gov.uscourts.ctb.291033",
+          "title": "Diane M. Church",
+          "author": "",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/gov.uscourts.ctb.291033",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/gov.uscourts.ctb.291033",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-isbn_9780615986296",
+          "title": "Church: Helping or Hurting?",
+          "author": "Michael Dye",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/isbn_9780615986296",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/isbn_9780615986296",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-gov.uscourts.flsd.367568",
+          "title": "Church v. Commercial Energy Specialists, Inc.",
+          "author": "",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/gov.uscourts.flsd.367568",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/gov.uscourts.flsd.367568",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-isbn_9781845839123",
+          "title": "Church of wire",
+          "author": "Hook, Andrew, author",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/isbn_9781845839123",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/isbn_9781845839123",
+            "mode": "source"
+          },
+          "rights": {
+            "status": "source-rights-check",
+            "declaredBy": "Internet Archive",
+            "provenanceRequired": true
+          },
+          "quality": "original-scan",
+          "contentDownloaded": false
+        },
+        {
+          "id": "internet-archive-atheistinchurcho0000rile",
+          "title": "Atheist in church : on heaven and other mysteries",
+          "author": "Riley, Pjo., author",
+          "language": "eng",
+          "source": {
+            "provider": "Internet Archive",
+            "url": "https://archive.org/details/atheistinchurcho0000rile",
+            "kind": "remote-scan",
+            "reader": "Internet Archive BookReader"
+          },
+          "cover": {
+            "url": "https://archive.org/services/img/atheistinchurcho0000rile",
             "mode": "source"
           },
           "rights": {
@@ -2117,6 +2094,40 @@
           }
         },
         {
+          "id": "gutenberg-7351",
+          "title": "Expositions of Holy Scripture : St. Matthew Chaps. IX to XXVIII",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Project Gutenberg",
+            "url": "https://www.gutenberg.org/ebooks/7351",
+            "kind": "remote-public"
+          },
+          "cover": {
+            "mode": "one-fallback"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Project Gutenberg"
+          },
+          "quality": "source-edition",
+          "contentDownloaded": false,
+          "identity": {
+            "provider": "Open Library",
+            "workId": "/works/OL3372262W",
+            "editionId": "OL8539240M",
+            "isbn": "1428059296",
+            "coverId": null,
+            "internetArchiveId": null,
+            "resolvedAt": "2026-12-12T02:43:32.318258+00:00"
+          },
+          "identifiers": {
+            "openLibraryWork": "/works/OL3372262W",
+            "openLibraryEdition": "OL8539240M",
+            "isbn": "1428059296"
+          }
+        },
+        {
           "id": "gutenberg-15836",
           "title": "Expositions of Holy Scripture",
           "author": "",
@@ -2162,40 +2173,6 @@
           ]
         },
         {
-          "id": "gutenberg-7351",
-          "title": "Expositions of Holy Scripture : St. Matthew Chaps. IX to XXVIII",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/7351",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "mode": "one-fallback"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false,
-          "identity": {
-            "provider": "Open Library",
-            "workId": "/works/OL3372262W",
-            "editionId": "OL8539240M",
-            "isbn": "1428059296",
-            "coverId": null,
-            "internetArchiveId": null,
-            "resolvedAt": "2026-12-12T02:43:32.318258+00:00"
-          },
-          "identifiers": {
-            "openLibraryWork": "/works/OL3372262W",
-            "openLibraryEdition": "OL8539240M",
-            "isbn": "1428059296"
-          }
-        },
-        {
           "id": "gutenberg-8070",
           "title": "Expositions of Holy Scripture: St. John Chapters I to XIV",
           "author": "",
@@ -2227,6 +2204,40 @@
             "openLibraryWork": "/works/OL34142616W",
             "openLibraryEdition": "OL46278637M",
             "isbn": "1016645309"
+          }
+        },
+        {
+          "id": "gutenberg-272",
+          "title": "An Open Letter on Translating",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Project Gutenberg",
+            "url": "https://www.gutenberg.org/ebooks/272",
+            "kind": "remote-public"
+          },
+          "cover": {
+            "mode": "one-fallback"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Project Gutenberg"
+          },
+          "quality": "source-edition",
+          "contentDownloaded": false,
+          "identity": {
+            "provider": "Open Library",
+            "workId": "/works/OL42469293W",
+            "editionId": "OL57632104M",
+            "isbn": "0585017956",
+            "coverId": null,
+            "internetArchiveId": null,
+            "resolvedAt": "2026-09-13T13:50:14.294927+00:00"
+          },
+          "identifiers": {
+            "openLibraryWork": "/works/OL42469293W",
+            "openLibraryEdition": "OL57632104M",
+            "isbn": "0585017956"
           }
         },
         {
@@ -2262,6 +2273,51 @@
             "openLibraryEdition": "OL54821070M",
             "isbn": "1512172022"
           }
+        },
+        {
+          "id": "gutenberg-64858",
+          "title": "Toleration and other essays",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Project Gutenberg",
+            "url": "https://www.gutenberg.org/ebooks/64858",
+            "kind": "remote-public"
+          },
+          "cover": {
+            "url": "https://covers.openlibrary.org/b/id/676013-L.jpg?default=false",
+            "mode": "edition-identity",
+            "provider": "Open Library"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Project Gutenberg"
+          },
+          "quality": "source-edition",
+          "contentDownloaded": false,
+          "identity": {
+            "provider": "Open Library",
+            "workId": "/works/OL15228411W",
+            "editionId": "OL1080401M",
+            "isbn": "0879758813",
+            "coverId": 676013,
+            "internetArchiveId": "treatiseontolera00volt",
+            "resolvedAt": "2026-09-11T13:39:01.086946+00:00"
+          },
+          "identifiers": {
+            "openLibraryWork": "/works/OL15228411W",
+            "openLibraryEdition": "OL1080401M",
+            "isbn": "0879758813"
+          },
+          "alternateSources": [
+            {
+              "provider": "Internet Archive",
+              "url": "https://archive.org/details/treatiseontolera00volt",
+              "kind": "remote-scan",
+              "reader": "Internet Archive BookReader",
+              "rightsStatus": "source-rights-check"
+            }
+          ]
         },
         {
           "id": "gutenberg-7883",
@@ -2309,76 +2365,6 @@
           ]
         },
         {
-          "id": "gutenberg-8069",
-          "title": "Expositions of Holy Scripture: Isaiah and Jeremiah",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/8069",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "url": "https://covers.openlibrary.org/b/id/5151476-L.jpg?default=false",
-            "mode": "edition-identity",
-            "provider": "Open Library"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false,
-          "identity": {
-            "provider": "Open Library",
-            "workId": "/works/OL8336009W",
-            "editionId": "OL11728362M",
-            "isbn": "1414219059",
-            "coverId": 5151476,
-            "internetArchiveId": null,
-            "resolvedAt": "2026-12-11T02:51:40.105054+00:00"
-          },
-          "identifiers": {
-            "openLibraryWork": "/works/OL8336009W",
-            "openLibraryEdition": "OL11728362M",
-            "isbn": "1414219059"
-          }
-        },
-        {
-          "id": "gutenberg-272",
-          "title": "An Open Letter on Translating",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/272",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "mode": "one-fallback"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false,
-          "identity": {
-            "provider": "Open Library",
-            "workId": "/works/OL42469293W",
-            "editionId": "OL57632104M",
-            "isbn": "0585017956",
-            "coverId": null,
-            "internetArchiveId": null,
-            "resolvedAt": "2026-09-13T13:50:14.294927+00:00"
-          },
-          "identifiers": {
-            "openLibraryWork": "/works/OL42469293W",
-            "openLibraryEdition": "OL57632104M",
-            "isbn": "0585017956"
-          }
-        },
-        {
           "id": "gutenberg-13166",
           "title": "The Psalms of David",
           "author": "",
@@ -2423,17 +2409,17 @@
           ]
         },
         {
-          "id": "gutenberg-64858",
-          "title": "Toleration and other essays",
+          "id": "gutenberg-8069",
+          "title": "Expositions of Holy Scripture: Isaiah and Jeremiah",
           "author": "",
           "language": "en",
           "source": {
             "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/64858",
+            "url": "https://www.gutenberg.org/ebooks/8069",
             "kind": "remote-public"
           },
           "cover": {
-            "url": "https://covers.openlibrary.org/b/id/676013-L.jpg?default=false",
+            "url": "https://covers.openlibrary.org/b/id/5151476-L.jpg?default=false",
             "mode": "edition-identity",
             "provider": "Open Library"
           },
@@ -2445,27 +2431,18 @@
           "contentDownloaded": false,
           "identity": {
             "provider": "Open Library",
-            "workId": "/works/OL15228411W",
-            "editionId": "OL1080401M",
-            "isbn": "0879758813",
-            "coverId": 676013,
-            "internetArchiveId": "treatiseontolera00volt",
-            "resolvedAt": "2026-09-11T13:39:01.086946+00:00"
+            "workId": "/works/OL8336009W",
+            "editionId": "OL11728362M",
+            "isbn": "1414219059",
+            "coverId": 5151476,
+            "internetArchiveId": null,
+            "resolvedAt": "2026-12-11T02:51:40.105054+00:00"
           },
           "identifiers": {
-            "openLibraryWork": "/works/OL15228411W",
-            "openLibraryEdition": "OL1080401M",
-            "isbn": "0879758813"
-          },
-          "alternateSources": [
-            {
-              "provider": "Internet Archive",
-              "url": "https://archive.org/details/treatiseontolera00volt",
-              "kind": "remote-scan",
-              "reader": "Internet Archive BookReader",
-              "rightsStatus": "source-rights-check"
-            }
-          ]
+            "openLibraryWork": "/works/OL8336009W",
+            "openLibraryEdition": "OL11728362M",
+            "isbn": "1414219059"
+          }
         },
         {
           "id": "gutenberg-21190",
@@ -2706,6 +2683,42 @@
           ]
         },
         {
+          "id": "gutenberg-61779",
+          "title": "Crises in the History of the Papacy",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Project Gutenberg",
+            "url": "https://www.gutenberg.org/ebooks/61779",
+            "kind": "remote-public"
+          },
+          "cover": {
+            "url": "https://covers.openlibrary.org/b/id/1451644-L.jpg?default=false",
+            "mode": "edition-identity",
+            "provider": "Open Library"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Project Gutenberg"
+          },
+          "quality": "source-edition",
+          "contentDownloaded": false,
+          "identity": {
+            "provider": "Open Library",
+            "workId": "/works/OL8061494M",
+            "editionId": "OL8061494M",
+            "isbn": "9780766179042",
+            "coverId": 1451644,
+            "internetArchiveId": null,
+            "resolvedAt": "2026-09-11T13:39:01.086946+00:00"
+          },
+          "identifiers": {
+            "openLibraryWork": "/works/OL8061494M",
+            "openLibraryEdition": "OL8061494M",
+            "isbn": "9780766179042"
+          }
+        },
+        {
           "id": "gutenberg-55240",
           "title": "More Italian Yesterdays",
           "author": "",
@@ -2748,42 +2761,6 @@
               "rightsStatus": "source-rights-check"
             }
           ]
-        },
-        {
-          "id": "gutenberg-61779",
-          "title": "Crises in the History of the Papacy",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/61779",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "url": "https://covers.openlibrary.org/b/id/1451644-L.jpg?default=false",
-            "mode": "edition-identity",
-            "provider": "Open Library"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false,
-          "identity": {
-            "provider": "Open Library",
-            "workId": "/works/OL8061494M",
-            "editionId": "OL8061494M",
-            "isbn": "9780766179042",
-            "coverId": 1451644,
-            "internetArchiveId": null,
-            "resolvedAt": "2026-09-11T13:39:01.086946+00:00"
-          },
-          "identifiers": {
-            "openLibraryWork": "/works/OL8061494M",
-            "openLibraryEdition": "OL8061494M",
-            "isbn": "9780766179042"
-          }
         },
         {
           "id": "gutenberg-39744",
@@ -3240,26 +3217,6 @@
           ]
         },
         {
-          "id": "gutenberg-19153",
-          "title": "A New System; or, an Analysis of Antient Mythology. Volume 1 (of 6)",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/19153",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "mode": "one-fallback"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false
-        },
-        {
           "id": "gutenberg-42715",
           "title": "Pompeii, Its Life and Art",
           "author": "",
@@ -3305,40 +3262,24 @@
           ]
         },
         {
-          "id": "gutenberg-20758",
-          "title": "The Religion of Babylonia and Assyria",
+          "id": "gutenberg-19153",
+          "title": "A New System; or, an Analysis of Antient Mythology. Volume 1 (of 6)",
           "author": "",
           "language": "en",
           "source": {
             "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/20758",
+            "url": "https://www.gutenberg.org/ebooks/19153",
             "kind": "remote-public"
           },
           "cover": {
-            "url": "https://covers.openlibrary.org/b/id/1759153-L.jpg?default=false",
-            "mode": "edition-identity",
-            "provider": "Open Library"
+            "mode": "one-fallback"
           },
           "rights": {
             "status": "public-domain-us",
             "declaredBy": "Project Gutenberg"
           },
           "quality": "source-edition",
-          "contentDownloaded": false,
-          "identity": {
-            "provider": "Open Library",
-            "workId": "/works/OL247590W",
-            "editionId": "OL11727863M",
-            "isbn": "1412129206",
-            "coverId": 1759153,
-            "internetArchiveId": null,
-            "resolvedAt": "2026-09-12T07:49:10.645811+00:00"
-          },
-          "identifiers": {
-            "openLibraryWork": "/works/OL247590W",
-            "openLibraryEdition": "OL11727863M",
-            "isbn": "1412129206"
-          }
+          "contentDownloaded": false
         },
         {
           "id": "gutenberg-57336",
@@ -3386,24 +3327,40 @@
           ]
         },
         {
-          "id": "gutenberg-48785",
-          "title": "The travels of Pedro de Cieza de Léon; part 2",
+          "id": "gutenberg-20758",
+          "title": "The Religion of Babylonia and Assyria",
           "author": "",
           "language": "en",
           "source": {
             "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/48785",
+            "url": "https://www.gutenberg.org/ebooks/20758",
             "kind": "remote-public"
           },
           "cover": {
-            "mode": "one-fallback"
+            "url": "https://covers.openlibrary.org/b/id/1759153-L.jpg?default=false",
+            "mode": "edition-identity",
+            "provider": "Open Library"
           },
           "rights": {
             "status": "public-domain-us",
             "declaredBy": "Project Gutenberg"
           },
           "quality": "source-edition",
-          "contentDownloaded": false
+          "contentDownloaded": false,
+          "identity": {
+            "provider": "Open Library",
+            "workId": "/works/OL247590W",
+            "editionId": "OL11727863M",
+            "isbn": "1412129206",
+            "coverId": 1759153,
+            "internetArchiveId": null,
+            "resolvedAt": "2026-09-12T07:49:10.645811+00:00"
+          },
+          "identifiers": {
+            "openLibraryWork": "/works/OL247590W",
+            "openLibraryEdition": "OL11727863M",
+            "isbn": "1412129206"
+          }
         },
         {
           "id": "gutenberg-48155",
@@ -3442,17 +3399,37 @@
           }
         },
         {
-          "id": "gutenberg-7960",
-          "title": "Early European History",
+          "id": "gutenberg-48785",
+          "title": "The travels of Pedro de Cieza de Léon; part 2",
           "author": "",
           "language": "en",
           "source": {
             "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/7960",
+            "url": "https://www.gutenberg.org/ebooks/48785",
             "kind": "remote-public"
           },
           "cover": {
-            "url": "https://covers.openlibrary.org/b/id/2783670-L.jpg?default=false",
+            "mode": "one-fallback"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Project Gutenberg"
+          },
+          "quality": "source-edition",
+          "contentDownloaded": false
+        },
+        {
+          "id": "gutenberg-2124",
+          "title": "A Record of Buddhistic Kingdoms",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Project Gutenberg",
+            "url": "https://www.gutenberg.org/ebooks/2124",
+            "kind": "remote-public"
+          },
+          "cover": {
+            "url": "https://covers.openlibrary.org/b/id/1755307-L.jpg?default=false",
             "mode": "edition-identity",
             "provider": "Open Library"
           },
@@ -3464,17 +3441,17 @@
           "contentDownloaded": false,
           "identity": {
             "provider": "Open Library",
-            "workId": "/works/OL8035344W",
-            "editionId": "OL8470641M",
-            "isbn": "1016886969",
-            "coverId": 2783670,
+            "workId": "/works/OL8720314W",
+            "editionId": "OL42364938M",
+            "isbn": "9781694920485",
+            "coverId": 1755307,
             "internetArchiveId": null,
-            "resolvedAt": "2026-12-16T19:39:14.292212+00:00"
+            "resolvedAt": "2026-10-11T15:48:40.970250+00:00"
           },
           "identifiers": {
-            "openLibraryWork": "/works/OL8035344W",
-            "openLibraryEdition": "OL8470641M",
-            "isbn": "1016886969"
+            "openLibraryWork": "/works/OL8720314W",
+            "openLibraryEdition": "OL42364938M",
+            "isbn": "9781694920485"
           }
         },
         {
@@ -3534,17 +3511,17 @@
           }
         },
         {
-          "id": "gutenberg-2124",
-          "title": "A Record of Buddhistic Kingdoms",
+          "id": "gutenberg-7960",
+          "title": "Early European History",
           "author": "",
           "language": "en",
           "source": {
             "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/2124",
+            "url": "https://www.gutenberg.org/ebooks/7960",
             "kind": "remote-public"
           },
           "cover": {
-            "url": "https://covers.openlibrary.org/b/id/1755307-L.jpg?default=false",
+            "url": "https://covers.openlibrary.org/b/id/2783670-L.jpg?default=false",
             "mode": "edition-identity",
             "provider": "Open Library"
           },
@@ -3556,17 +3533,17 @@
           "contentDownloaded": false,
           "identity": {
             "provider": "Open Library",
-            "workId": "/works/OL8720314W",
-            "editionId": "OL42364938M",
-            "isbn": "9781694920485",
-            "coverId": 1755307,
+            "workId": "/works/OL8035344W",
+            "editionId": "OL8470641M",
+            "isbn": "1016886969",
+            "coverId": 2783670,
             "internetArchiveId": null,
-            "resolvedAt": "2026-10-11T15:48:40.970250+00:00"
+            "resolvedAt": "2026-12-16T19:39:14.292212+00:00"
           },
           "identifiers": {
-            "openLibraryWork": "/works/OL8720314W",
-            "openLibraryEdition": "OL42364938M",
-            "isbn": "9781694920485"
+            "openLibraryWork": "/works/OL8035344W",
+            "openLibraryEdition": "OL8470641M",
+            "isbn": "1016886969"
           }
         },
         {
@@ -3612,6 +3589,26 @@
               "rightsStatus": "source-rights-check"
             }
           ]
+        },
+        {
+          "id": "gutenberg-71398",
+          "title": "The excavations at Babylon",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Project Gutenberg",
+            "url": "https://www.gutenberg.org/ebooks/71398",
+            "kind": "remote-public"
+          },
+          "cover": {
+            "mode": "one-fallback"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Project Gutenberg"
+          },
+          "quality": "source-edition",
+          "contentDownloaded": false
         },
         {
           "id": "gutenberg-43662",
@@ -3768,37 +3765,17 @@
           ]
         },
         {
-          "id": "gutenberg-71398",
-          "title": "The excavations at Babylon",
+          "id": "gutenberg-45229",
+          "title": "Mesopotamian Archaeology",
           "author": "",
           "language": "en",
           "source": {
             "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/71398",
+            "url": "https://www.gutenberg.org/ebooks/45229",
             "kind": "remote-public"
           },
           "cover": {
-            "mode": "one-fallback"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false
-        },
-        {
-          "id": "gutenberg-47532",
-          "title": "The Catacombs of Rome, and Their Testimony Relative to Primitive Christianity",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/47532",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "url": "https://covers.openlibrary.org/b/id/5610300-L.jpg?default=false",
+            "url": "https://covers.openlibrary.org/b/id/5676790-L.jpg?default=false",
             "mode": "edition-identity",
             "provider": "Open Library"
           },
@@ -3810,22 +3787,22 @@
           "contentDownloaded": false,
           "identity": {
             "provider": "Open Library",
-            "workId": "/works/OL206994W",
-            "editionId": "OL7089472M",
-            "isbn": "066542373X",
-            "coverId": 5610300,
-            "internetArchiveId": "catacombsofromet00withuoft",
-            "resolvedAt": "2026-09-11T13:39:01.086946+00:00"
+            "workId": "/works/OL247507W",
+            "editionId": "OL7201677M",
+            "isbn": "137786118X",
+            "coverId": 5676790,
+            "internetArchiveId": "mesopotamianarch00handuoft",
+            "resolvedAt": "2026-09-12T12:55:18.645035+00:00"
           },
           "identifiers": {
-            "openLibraryWork": "/works/OL206994W",
-            "openLibraryEdition": "OL7089472M",
-            "isbn": "066542373X"
+            "openLibraryWork": "/works/OL247507W",
+            "openLibraryEdition": "OL7201677M",
+            "isbn": "137786118X"
           },
           "alternateSources": [
             {
               "provider": "Internet Archive",
-              "url": "https://archive.org/details/catacombsofromet00withuoft",
+              "url": "https://archive.org/details/mesopotamianarch00handuoft",
               "kind": "remote-scan",
               "reader": "Internet Archive BookReader",
               "rightsStatus": "source-rights-check"
@@ -4239,26 +4216,6 @@
           }
         },
         {
-          "id": "gutenberg-56463",
-          "title": "Bacon's Essays, and Wisdom of the Ancients",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/56463",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "mode": "one-fallback"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false
-        },
-        {
           "id": "gutenberg-18269",
           "title": "Pascal's Pensées",
           "author": "",
@@ -4291,6 +4248,26 @@
             "openLibraryEdition": "OL20822574M",
             "isbn": "9782718116822"
           }
+        },
+        {
+          "id": "gutenberg-56463",
+          "title": "Bacon's Essays, and Wisdom of the Ancients",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Project Gutenberg",
+            "url": "https://www.gutenberg.org/ebooks/56463",
+            "kind": "remote-public"
+          },
+          "cover": {
+            "mode": "one-fallback"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Project Gutenberg"
+          },
+          "quality": "source-edition",
+          "contentDownloaded": false
         },
         {
           "id": "gutenberg-2944",
@@ -4462,6 +4439,42 @@
           }
         },
         {
+          "id": "gutenberg-10661",
+          "title": "A Selection from the Discourses of Epictetus with the Encheiridion",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Project Gutenberg",
+            "url": "https://www.gutenberg.org/ebooks/10661",
+            "kind": "remote-public"
+          },
+          "cover": {
+            "url": "https://covers.openlibrary.org/b/id/767749-L.jpg?default=false",
+            "mode": "edition-identity",
+            "provider": "Open Library"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Project Gutenberg"
+          },
+          "quality": "source-edition",
+          "contentDownloaded": false,
+          "identity": {
+            "provider": "Open Library",
+            "workId": "/works/OL13568W",
+            "editionId": "OL9662548M",
+            "isbn": "1428004947",
+            "coverId": 767749,
+            "internetArchiveId": null,
+            "resolvedAt": "2026-10-19T16:33:19.413849+00:00"
+          },
+          "identifiers": {
+            "openLibraryWork": "/works/OL13568W",
+            "openLibraryEdition": "OL9662548M",
+            "isbn": "1428004947"
+          }
+        },
+        {
           "id": "gutenberg-9662",
           "title": "An Enquiry Concerning Human Understanding",
           "author": "",
@@ -4498,19 +4511,17 @@
           }
         },
         {
-          "id": "gutenberg-10661",
-          "title": "A Selection from the Discourses of Epictetus with the Encheiridion",
+          "id": "gutenberg-3330",
+          "title": "The Analects of Confucius (from the Chinese Classics)",
           "author": "",
           "language": "en",
           "source": {
             "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/10661",
+            "url": "https://www.gutenberg.org/ebooks/3330",
             "kind": "remote-public"
           },
           "cover": {
-            "url": "https://covers.openlibrary.org/b/id/767749-L.jpg?default=false",
-            "mode": "edition-identity",
-            "provider": "Open Library"
+            "mode": "one-fallback"
           },
           "rights": {
             "status": "public-domain-us",
@@ -4520,17 +4531,17 @@
           "contentDownloaded": false,
           "identity": {
             "provider": "Open Library",
-            "workId": "/works/OL13568W",
-            "editionId": "OL9662548M",
-            "isbn": "1428004947",
-            "coverId": 767749,
+            "workId": "/works/OL28711984W",
+            "editionId": "OL39405021M",
+            "isbn": "9798526473781",
+            "coverId": null,
             "internetArchiveId": null,
-            "resolvedAt": "2026-10-19T16:33:19.413849+00:00"
+            "resolvedAt": "2026-10-16T14:02:15.068386+00:00"
           },
           "identifiers": {
-            "openLibraryWork": "/works/OL13568W",
-            "openLibraryEdition": "OL9662548M",
-            "isbn": "1428004947"
+            "openLibraryWork": "/works/OL28711984W",
+            "openLibraryEdition": "OL39405021M",
+            "isbn": "9798526473781"
           }
         },
         {
@@ -4577,40 +4588,6 @@
               "rightsStatus": "source-rights-check"
             }
           ]
-        },
-        {
-          "id": "gutenberg-3330",
-          "title": "The Analects of Confucius (from the Chinese Classics)",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/3330",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "mode": "one-fallback"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false,
-          "identity": {
-            "provider": "Open Library",
-            "workId": "/works/OL28711984W",
-            "editionId": "OL39405021M",
-            "isbn": "9798526473781",
-            "coverId": null,
-            "internetArchiveId": null,
-            "resolvedAt": "2026-10-16T14:02:15.068386+00:00"
-          },
-          "identifiers": {
-            "openLibraryWork": "/works/OL28711984W",
-            "openLibraryEdition": "OL39405021M",
-            "isbn": "9798526473781"
-          }
         },
         {
           "id": "gutenberg-1600",
@@ -5113,6 +5090,40 @@
           "contentDownloaded": false
         },
         {
+          "id": "gutenberg-3567",
+          "title": "Memoirs of Napoleon Bonaparte — Complete",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Project Gutenberg",
+            "url": "https://www.gutenberg.org/ebooks/3567",
+            "kind": "remote-public"
+          },
+          "cover": {
+            "mode": "one-fallback"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Project Gutenberg"
+          },
+          "quality": "source-edition",
+          "contentDownloaded": false,
+          "identity": {
+            "provider": "Open Library",
+            "workId": "/works/OL39817905W",
+            "editionId": "OL54235644M",
+            "isbn": "1523944978",
+            "coverId": null,
+            "internetArchiveId": null,
+            "resolvedAt": "2026-09-12T07:49:10.645811+00:00"
+          },
+          "identifiers": {
+            "openLibraryWork": "/works/OL39817905W",
+            "openLibraryEdition": "OL54235644M",
+            "isbn": "1523944978"
+          }
+        },
+        {
           "id": "gutenberg-3740",
           "title": "Complete Project Gutenberg Collection of Memoirs of Napoleon",
           "author": "",
@@ -5148,40 +5159,6 @@
           }
         },
         {
-          "id": "gutenberg-3567",
-          "title": "Memoirs of Napoleon Bonaparte — Complete",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/3567",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "mode": "one-fallback"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false,
-          "identity": {
-            "provider": "Open Library",
-            "workId": "/works/OL39817905W",
-            "editionId": "OL54235644M",
-            "isbn": "1523944978",
-            "coverId": null,
-            "internetArchiveId": null,
-            "resolvedAt": "2026-09-12T07:49:10.645811+00:00"
-          },
-          "identifiers": {
-            "openLibraryWork": "/works/OL39817905W",
-            "openLibraryEdition": "OL54235644M",
-            "isbn": "1523944978"
-          }
-        },
-        {
           "id": "gutenberg-55070",
           "title": "The Memoirs of François René Vicomte de Chateaubriand sometime Ambassador to England. volume 5 (of 6)",
           "author": "",
@@ -5209,116 +5186,6 @@
           "source": {
             "provider": "Project Gutenberg",
             "url": "https://www.gutenberg.org/ebooks/38418",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "mode": "one-fallback"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false
-        },
-        {
-          "id": "gutenberg-3875",
-          "title": "Memoirs of Louis XIV and His Court and of the Regency — Complete",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/3875",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "mode": "one-fallback"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false,
-          "identity": {
-            "provider": "Open Library",
-            "workId": "/works/OL36069497W",
-            "editionId": "OL48723412M",
-            "isbn": "9783842453470",
-            "coverId": null,
-            "internetArchiveId": null,
-            "resolvedAt": "2026-09-12T07:49:10.645811+00:00"
-          },
-          "identifiers": {
-            "openLibraryWork": "/works/OL36069497W",
-            "openLibraryEdition": "OL48723412M",
-            "isbn": "9783842453470"
-          }
-        },
-        {
-          "id": "gutenberg-53649",
-          "title": "Horace Walpole: A memoir",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/53649",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "url": "https://covers.openlibrary.org/b/id/1452843-L.jpg?default=false",
-            "mode": "edition-identity",
-            "provider": "Open Library"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false,
-          "identity": {
-            "provider": "Open Library",
-            "workId": "/works/OL8607485W",
-            "editionId": "OL9697401M",
-            "isbn": "0766193861",
-            "coverId": 1452843,
-            "internetArchiveId": null,
-            "resolvedAt": "2026-12-15T06:55:06.922468+00:00"
-          },
-          "identifiers": {
-            "openLibraryWork": "/works/OL8607485W",
-            "openLibraryEdition": "OL9697401M",
-            "isbn": "0766193861"
-          }
-        },
-        {
-          "id": "gutenberg-46407",
-          "title": "Memoirs of the Empress Catherine II.",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/46407",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "mode": "one-fallback"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false
-        },
-        {
-          "id": "gutenberg-57383",
-          "title": "Project Gutenberg Edition of The Memoirs of Four Civil War Generals",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/57383",
             "kind": "remote-public"
           },
           "cover": {
@@ -5377,6 +5244,116 @@
           ]
         },
         {
+          "id": "gutenberg-3875",
+          "title": "Memoirs of Louis XIV and His Court and of the Regency — Complete",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Project Gutenberg",
+            "url": "https://www.gutenberg.org/ebooks/3875",
+            "kind": "remote-public"
+          },
+          "cover": {
+            "mode": "one-fallback"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Project Gutenberg"
+          },
+          "quality": "source-edition",
+          "contentDownloaded": false,
+          "identity": {
+            "provider": "Open Library",
+            "workId": "/works/OL36069497W",
+            "editionId": "OL48723412M",
+            "isbn": "9783842453470",
+            "coverId": null,
+            "internetArchiveId": null,
+            "resolvedAt": "2026-09-12T07:49:10.645811+00:00"
+          },
+          "identifiers": {
+            "openLibraryWork": "/works/OL36069497W",
+            "openLibraryEdition": "OL48723412M",
+            "isbn": "9783842453470"
+          }
+        },
+        {
+          "id": "gutenberg-46407",
+          "title": "Memoirs of the Empress Catherine II.",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Project Gutenberg",
+            "url": "https://www.gutenberg.org/ebooks/46407",
+            "kind": "remote-public"
+          },
+          "cover": {
+            "mode": "one-fallback"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Project Gutenberg"
+          },
+          "quality": "source-edition",
+          "contentDownloaded": false
+        },
+        {
+          "id": "gutenberg-53649",
+          "title": "Horace Walpole: A memoir",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Project Gutenberg",
+            "url": "https://www.gutenberg.org/ebooks/53649",
+            "kind": "remote-public"
+          },
+          "cover": {
+            "url": "https://covers.openlibrary.org/b/id/1452843-L.jpg?default=false",
+            "mode": "edition-identity",
+            "provider": "Open Library"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Project Gutenberg"
+          },
+          "quality": "source-edition",
+          "contentDownloaded": false,
+          "identity": {
+            "provider": "Open Library",
+            "workId": "/works/OL8607485W",
+            "editionId": "OL9697401M",
+            "isbn": "0766193861",
+            "coverId": 1452843,
+            "internetArchiveId": null,
+            "resolvedAt": "2026-12-15T06:55:06.922468+00:00"
+          },
+          "identifiers": {
+            "openLibraryWork": "/works/OL8607485W",
+            "openLibraryEdition": "OL9697401M",
+            "isbn": "0766193861"
+          }
+        },
+        {
+          "id": "gutenberg-57383",
+          "title": "Project Gutenberg Edition of The Memoirs of Four Civil War Generals",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Project Gutenberg",
+            "url": "https://www.gutenberg.org/ebooks/57383",
+            "kind": "remote-public"
+          },
+          "cover": {
+            "mode": "one-fallback"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Project Gutenberg"
+          },
+          "quality": "source-edition",
+          "contentDownloaded": false
+        },
+        {
           "id": "gutenberg-54879",
           "title": "The Memoirs of François René Vicomte de Chateaubriand sometime Ambassador to England, Volume 4 (of 6)",
           "author": "",
@@ -5431,40 +5408,6 @@
           }
         },
         {
-          "id": "gutenberg-16784",
-          "title": "Memoir, Correspondence, and Miscellanies, From the Papers of Thomas Jefferson, Volume 4",
-          "author": "",
-          "language": "en",
-          "source": {
-            "provider": "Project Gutenberg",
-            "url": "https://www.gutenberg.org/ebooks/16784",
-            "kind": "remote-public"
-          },
-          "cover": {
-            "mode": "one-fallback"
-          },
-          "rights": {
-            "status": "public-domain-us",
-            "declaredBy": "Project Gutenberg"
-          },
-          "quality": "source-edition",
-          "contentDownloaded": false,
-          "identity": {
-            "provider": "Open Library",
-            "workId": "/works/OL28509661W",
-            "editionId": "OL39086654M",
-            "isbn": "9781376800593",
-            "coverId": null,
-            "internetArchiveId": null,
-            "resolvedAt": "2026-11-13T17:17:14.568683+00:00"
-          },
-          "identifiers": {
-            "openLibraryWork": "/works/OL28509661W",
-            "openLibraryEdition": "OL39086654M",
-            "isbn": "9781376800593"
-          }
-        },
-        {
           "id": "gutenberg-17797",
           "title": "Memoir of Jane Austen",
           "author": "",
@@ -5508,6 +5451,40 @@
               "rightsStatus": "source-rights-check"
             }
           ]
+        },
+        {
+          "id": "gutenberg-16784",
+          "title": "Memoir, Correspondence, and Miscellanies, From the Papers of Thomas Jefferson, Volume 4",
+          "author": "",
+          "language": "en",
+          "source": {
+            "provider": "Project Gutenberg",
+            "url": "https://www.gutenberg.org/ebooks/16784",
+            "kind": "remote-public"
+          },
+          "cover": {
+            "mode": "one-fallback"
+          },
+          "rights": {
+            "status": "public-domain-us",
+            "declaredBy": "Project Gutenberg"
+          },
+          "quality": "source-edition",
+          "contentDownloaded": false,
+          "identity": {
+            "provider": "Open Library",
+            "workId": "/works/OL28509661W",
+            "editionId": "OL39086654M",
+            "isbn": "9781376800593",
+            "coverId": null,
+            "internetArchiveId": null,
+            "resolvedAt": "2026-11-13T17:17:14.568683+00:00"
+          },
+          "identifiers": {
+            "openLibraryWork": "/works/OL28509661W",
+            "openLibraryEdition": "OL39086654M",
+            "isbn": "9781376800593"
+          }
         },
         {
           "id": "gutenberg-32475",
@@ -5595,12 +5572,12 @@
   ],
   "metrics": {
     "shelves": 9,
-    "mappedBooks": 167,
-    "sourceCovers": 119,
+    "mappedBooks": 166,
+    "sourceCovers": 118,
     "directPublications": 15,
     "providers": {
       "Standard Ebooks": 15,
-      "Internet Archive": 40,
+      "Internet Archive": 39,
       "Project Gutenberg": 112
     },
     "identity": {
