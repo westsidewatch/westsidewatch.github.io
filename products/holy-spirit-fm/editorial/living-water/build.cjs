@@ -42,7 +42,7 @@ module.exports=({fs,path,root,src,out,read,langPath,e,writePage,directData,direc
    const volume=pre+'editorial/lingxi-09/index.html',oldVolume=read(path.join(root,volume));
    const afterHeader='</header><section class="unit-group">';
    assert.equal(oldVolume.split(afterHeader).length,2,volume+' header hook');
-   const newVolume=oldVolume.replace('</head>',style+tileStyle+'</head>').replace(afterHeader,()=>'</header>'+tile(lang,'volume')+'<section class="unit-group">').replace(/<section class="unit-group"><h3>逐葉再讀[\s\S]*?<\/section>/,block=>'<details class="lw-earlier-readings"><summary>'+ (k(lang)?'Earlier readings':'原有研讀')+'</summary>'+block+'</details>');
+   const newVolume=oldVolume.replace('</head>',style+tileStyle+'</head>').replace(afterHeader,()=>'</header>'+tile(lang,'volume')+'<section class="unit-group">').replace('<h3>逐葉再讀<span lang="en">Reading the Leaves Anew</span></h3>','<h3>原有研讀<span lang="en">Earlier Readings</span></h3>');
    assert.equal((newVolume.match(/id="edition-living-water"/g)||[]).length,1,volume);
    for(const x of data)assert(newVolume.includes(link(lang,x)),volume+' missing '+x.title);
    out(volume,newVolume);
