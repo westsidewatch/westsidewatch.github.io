@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const base=(process.env.RELEASE_TEST_BASE||'http://127.0.0.1:4173').replace(/\/$/,'');
 (async()=>{const browser=await chromium.launch({headless:true});try{
  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
-  const page=await browser.newPage({viewport,reducedMotion:'reduce'});
+  const page=await browser.newPage({viewport,reducedMotion:'reduce'});console.log('Checking viewport',viewport.width);
   await page.goto(base+'/p2/realm.html?section=06',{waitUntil:'domcontentloaded'});
   const cal=page.locator('[data-hsfm-calendar]');await cal.waitFor();await page.waitForFunction(()=>document.querySelector('[data-hsfm-calendar]')?.dataset.calendarReady==='true',{},{timeout:45000});
   const month=await cal.getAttribute('data-month'),year=Number(month.slice(0,4)),m=Number(month.slice(5));
