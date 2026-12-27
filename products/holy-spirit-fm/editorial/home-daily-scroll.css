@@ -1,0 +1,11 @@
+#christmas-scroll{position:relative;align-self:flex-start}
+#christmas-scroll .daily-scroll-share{position:absolute;left:34%;top:80.5556%;transform:translate(-50%,-50%);width:max(44px,5%);height:max(44px,16%);margin:0;padding:0;background:transparent;border:0;border-radius:50%;cursor:pointer}
+#christmas-scroll .daily-scroll-share:focus-visible{outline:2px solid #903d32;outline-offset:2px}
+#christmas-scroll .daily-scroll-share[disabled]{cursor:wait}
+.daily-scroll-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.home-cross-share-notice{flex:1 0 100%;width:100%;box-sizing:border-box;margin:0;padding:.36rem 1rem .45rem;text-align:center;color:#903d32;font:400 .86rem/1.5 "Zhuque Fangsong",serif;letter-spacing:.06em}
+.home-cross-share-notice span[lang=en]{font:400 1rem/1.4 "Instrument Serif",Georgia,serif;letter-spacing:0;margin-inline-start:.65em}
+.lingxi-cross-share{display:block;margin:0 auto;padding:0;border:0;background:none;color:inherit;cursor:pointer;min-width:44px;min-height:44px}
+.lingxi-cross-share .faith-cross{display:block;margin:0 auto}
+.lingxi-cross-share:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:740px){.home-cross-share-notice span[lang=en]{display:block;margin-inline-start:0}.home-cross-share-notice{padding:.5rem .65rem}}

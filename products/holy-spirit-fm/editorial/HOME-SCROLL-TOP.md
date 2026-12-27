@@ -30,7 +30,10 @@ Do not rebuild the standalone site from main or the live site's HTML as a base.
 Imported the author-approved homepage artwork byte-for-byte from main,
 where the initial source was documented after overlays were overwritten on
 2026-12-22 (22:53Z, 23:59Z). This integration makes the approved scroll
-part of the same GitHub build as all other edits. The original scripture
-broadcast is retained in source but hidden under the owner's scroll layout.
+part of the same GitHub build as all other edits. The original scripture broadcast remains the calendar source; its visible daily Scripture scroll is connected through home-daily-scroll.js. Never hide or replace this live publication with a fixed artwork. The approved S01 background is a web-sized derivative recovered from the earlier E03 design. Christmas uses the approved Christmas artwork only when the date/verse matches. Shared links pin the date and verse, and the homepage prologue Cross opens HSShare.
 
 Site: https://holy-spirit-fm.pages.dev/
+
+## 2026-12-27 daily Scripture repair
+- Keep both Chinese and English homepages connected to the existing product scripture calendar v1 (Toronto time, fixed/movable holidays). The currently available v1 is the existing 23-verse editorial pool, not the separate historical seven-year annual lectionary export. Preserve verse IDs and strings for previously shared links; do not recalculate a pinned verse. Restore the annual source separately if the authoritative export is located.
+- Daily publication updates only its image and date, never the homepage masthead or editorial banner. Date-specific image sharing and the Lingxi prologue Cross must open the existing HSShare dialog. The homepage carries the bilingual notice. Regression-test the dates, share file, pinned URL and language on desktop and mobile.
