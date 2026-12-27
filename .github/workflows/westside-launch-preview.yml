@@ -42,7 +42,7 @@ jobs:
           import hashlib,json
           from pathlib import Path
           p=Path('public/data/church/current-sunday.json')
-          Path('release-scope.json').write_text(json.dumps({'commit':'preview','scopes':['sunday'],'sunday_sha256':hashlib.sha256(p.read_bytes()).hexdigest()}))
+          Path('release-scope.json').write_text(json.dumps({'commit':'preview','scopes':['sunday','church','emmaus','one','olive','dawn','cinema','fond'],'changed_routes':['/'],'changed_paths':[],'sunday_sha256':hashlib.sha256(p.read_bytes()).hexdigest()}))
           PY
           node tests/incremental-release.cjs
       - uses: actions/upload-artifact@v4
