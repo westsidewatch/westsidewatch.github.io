@@ -1,4 +1,12 @@
-#christmas-scroll{position:relative;align-self:flex-start}
+/* Explicit grid keeps the approved 1.7:1 homepage composition; a wrapping
+   full-width notice must not collapse either artwork column. */
+.hsfm-home-scroll-top{display:grid!important;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:stretch}
+.hsfm-home-scroll-top #christmas-scroll{position:relative;width:100%;min-width:0;aspect-ratio:10/3;align-self:stretch}
+.hsfm-home-scroll-top #christmas-scroll>img{display:block!important;width:100%!important;height:100%!important;object-fit:contain}
+.hsfm-home-scroll-top .hsfm-air{min-width:0;width:100%;align-self:stretch}
+.hsfm-home-scroll-top .hsfm-air .hsfm-publication{min-height:0!important}
+.home-cross-share-notice{grid-column:1/-1}
+@media(max-width:740px){.hsfm-home-scroll-top{grid-template-columns:minmax(0,1fr)}.hsfm-home-scroll-top #christmas-scroll{height:auto}.hsfm-home-scroll-top .hsfm-air{min-height:255px}}
 #christmas-scroll .daily-scroll-share{position:absolute;left:34%;top:80.5556%;transform:translate(-50%,-50%);width:max(44px,5%);height:max(44px,16%);margin:0;padding:0;background:transparent;border:0;border-radius:50%;cursor:pointer}
 #christmas-scroll .daily-scroll-share:focus-visible{outline:2px solid #903d32;outline-offset:2px}
 #christmas-scroll .daily-scroll-share[disabled]{cursor:wait}
@@ -9,3 +17,5 @@
 .lingxi-cross-share .faith-cross{display:block;margin:0 auto}
 .lingxi-cross-share:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media(max-width:740px){.home-cross-share-notice span[lang=en]{display:block;margin-inline-start:0}.home-cross-share-notice{padding:.5rem .65rem}}
+
+.home-calendar-source{color:inherit;text-decoration:none;font-size:.75em;vertical-align:super}

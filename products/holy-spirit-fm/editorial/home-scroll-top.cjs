@@ -10,7 +10,18 @@ module.exports=function({fs,path,root,src,out,read,assert}){
   out('editorial/home-daily-scroll.js',read(path.join(src,'home-daily-scroll.js')));
   out('editorial/home-daily-scroll.css',read(path.join(src,'home-daily-scroll.css')));
   out('editorial/daily-scroll-s01.webp',fs.readFileSync(path.join(src,'daily-scroll-s01.webp')));
-  const notice='<p class="home-cross-share-notice" data-hs-no-translate><span lang="zh-Hant">讓福音廣傳，請點十架分享</span><span lang="en">Share the Gospel. Click the Cross to share.</span></p>';
+  const centralPath='editorial/daily-calendar-r09';
+  const centralManifest=JSON.parse(read(path.join(src,'daily-calendar-r09/manifest.json')));
+  assert.equal(centralManifest.count,2557,'Missing original central calendar coverage');
+  for(const year of centralManifest.years){
+    const relative='daily-calendar-r09/'+year+'.json',raw=read(path.join(src,relative)),days=JSON.parse(raw).days;
+    const expected=(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000;
+    assert.equal(Object.keys(days).length,expected,'Missing daily calendar days in '+year);
+    assert(Object.values(days).every(d=>d.source==='central-r09'&&d.zh&&d.en&&d.reading),'Missing qualified daily reading or translation');
+    out('editorial/'+relative,raw);
+  }
+  out(centralPath+'/manifest.json',JSON.stringify(centralManifest,null,2)+'\n');
+  const notice='<p class="home-cross-share-notice" data-hs-no-translate><span lang="zh-Hant">讓福音廣傳，請點十架分享</span><span lang="en">Share the Gospel. Click the Cross to share.</span> <a class="home-calendar-source" href="/editorial/daily-calendar-r09/manifest.json" aria-label="經文資料來源 / Scripture sources">†</a></p>';
   // The approved scroll banner owns edition rotation; leave the archived verse broadcast intact.
   const broadcastPath='editorial/broadcast.js';
   let broadcast=read(path.join(root,broadcastPath));

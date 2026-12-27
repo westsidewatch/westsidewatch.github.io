@@ -6,7 +6,7 @@
  const en=document.documentElement.lang==='en',img=root.querySelector('img'),original=img.src,query=new URL(location.href).searchParams;
  const pinned=query.get('scripture'),requested=query.get('verse');
  const valid=k=>/^\d{4}-\d{2}-\d{2}$/.test(k||'')&&!Number.isNaN(Date.parse(k+'T00:00:00Z'))&&new Date(k+'T00:00:00Z').toISOString().slice(0,10)===k;
- let current=null,job=0,loading=false;
+ let current=null,job=0,loading=false;const annual=new Map();
  img.removeAttribute('onclick');img.removeAttribute('role');img.removeAttribute('tabindex');img.style.cursor='pointer';
  const share=document.createElement('button');share.type='button';share.className='daily-scroll-share';share.dataset.dailyScrollShare='';
  share.setAttribute('aria-label',en?'Share today’s Scripture':'分享今日經文');share.setAttribute('aria-haspopup','dialog');
@@ -55,19 +55,36 @@
    try{const r=await fetch(original);const b=await r.blob();if(k!==job)return;current={day,v,file:new File([b],'Holy-Spirit-FM-'+day+'-Christmas.jpg',{type:b.type}),png:null}}catch(e){current={day,v,file,png:blob}}
   }else{img.src=c.toDataURL('image/png');current={day,v,file,png:blob}}
   if(k!==job)return;img.alt=v.zh+' — '+v.zhRef+' / '+v.en+' — '+v.enRef;
-  root.dataset.scriptureDate=day;root.dataset.scriptureId=v.id;root.dataset.scriptureSource='calendar-v1';root.dataset.scriptureReady='true';
+  root.dataset.scriptureDate=day;root.dataset.scriptureId=v.id;root.dataset.scriptureSource=v.source==='central-r09'?'central-r09':'calendar-v1';root.dataset.scriptureReady='true';
   loading=false;share.disabled=false;
  }
- function show(){
-  const day=valid(pinned)?pinned:calendar.today(),v=calendar.pick(day,valid(pinned)?requested:null);
-  if(!v||loading||(current?.day===day&&current?.v.id===v.id))return;
-  draw(day,v).catch(()=>{loading=false;share.disabled=false});
+ async function select(day,request){
+  // Preserve already-shared seed-pool IDs and the approved Christmas image.
+  if(request&&d.verses.some(v=>v.id===request))return calendar.pick(day,request);
+  if(day.slice(5)==='12-25')return calendar.pick(day,'lk211');
+  const year=Number(day.slice(0,4));
+  if(year>=2024&&year<=2030){
+   try{
+    if(!annual.has(year)){const r=await fetch('/editorial/daily-calendar-r09/'+year+'.json');if(!r.ok)throw Error('calendar unavailable');annual.set(year,await r.json())}
+    const v=annual.get(year)?.days?.[day];
+    if(v?.zh&&v?.en&&(!request||request===v.id))return v;
+   }catch(e){console.warn('Annual calendar unavailable; use existing approved local calendar',e)}
+  }
+  return calendar.pick(day,request);
+ }
+ async function show(){
+  if(loading)return;loading=true;
+  try{
+   const day=valid(pinned)?pinned:calendar.today(),v=await select(day,valid(pinned)?requested:null);
+   if(!v||(current?.day===day&&current?.v.id===v.id)){loading=false;return}
+   await draw(day,v);
+  }catch(e){loading=false;share.disabled=false;console.warn('Daily scroll render failed',e)}
  }
  function shareDaily(){
    if(!current||loading||!window.HSShare)return;
    const {day,v,file,png}=current,url=new URL(en?'/en/':'/',location.origin);
    url.searchParams.set('scripture',day);url.searchParams.set('verse',v.id);url.hash='christmas-scroll';
-   HSShare.open({title:(en?'Daily Scripture Scroll':'每日經文宋畫長卷')+' · '+day,link:url.href,file,png,text:v.zh+'\n'+v.zhRef+'\n'+v.en+'\n'+v.enRef+' (KJV)\n'+captions.zh+' / '+captions.en});
+   HSShare.open({title:(en?'Daily Scripture Scroll':'每日經文宋畫長卷')+' · '+day,link:url.href,file,png,text:v.zh+'\n'+v.zhRef+'\n'+v.en+'\n'+v.enRef+' (KJV)'+(v.reading?'\n今日經課 / Daily reading: '+v.reading:'')+'\n'+captions.zh+' / '+captions.en});
  }
  share.addEventListener('click',shareDaily);img.addEventListener('click',shareDaily);
  show();if(!valid(pinned))setInterval(show,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)show()});
