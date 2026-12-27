@@ -1,0 +1,6 @@
+/* Permanent Gospel confession: independent of weekly sermon data. */
+.church-permanent-gospel{border-block:1px solid currentColor;text-align:center;padding-block:clamp(2.2rem,6vw,5rem)}
+.church-permanent-gospel blockquote{margin:auto;max-width:58rem}
+.church-permanent-gospel blockquote p[lang=zh-Hant]{font-size:clamp(1.3rem,3vw,2.4rem);line-height:1.65;max-width:26em;margin:0 auto .8rem}
+.church-permanent-gospel blockquote p[lang=en]{font-family:Georgia,serif;font-size:clamp(.95rem,1.7vw,1.2rem);line-height:1.6;max-width:36em;margin:1.6rem auto .4rem}
+.church-permanent-gospel cite{font-style:normal;font-size:.85rem;letter-spacing:.04em}

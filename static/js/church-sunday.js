@@ -46,13 +46,13 @@
     if(team){const p=team.querySelector('p');if(p){
       p.replaceChildren();
       ['主任牧師：'+(data.pastor||'待確認'),'司會主席：'+(data.chair||'待確認')+'　敬拜主領：'+(data.worshipLeader||'待確認'),
-        '證道：'+(data.speaker||'待確認')].forEach((x,i)=>{if(i)p.append(document.createElement('br'));p.append(document.createTextNode(x));});
+        ...(data.pianist?['司琴：'+data.pianist]:[]),'證道：'+(data.speaker||'待確認')].forEach((x,i)=>{if(i)p.append(document.createElement('br'));p.append(document.createTextNode(x));});
     }}
     const rows=$('.worship-program',folio);if(rows)rows.replaceChildren(...data.schedule.map((r,i)=>makeRow(r,'p2',i)));
     const next=$('.church-folio__meeting-meta .worship-next',root);
     if(next){const n=data.nextSunday;const span=next.querySelector('span'),p=next.querySelector('p');
       if(span)span.textContent=n&&n.date?'NEXT SUNDAY / '+n.date:'NEXT SUNDAY';
-      if(p)p.textContent=n&&n.date?('證道：'+(n.speaker||'待定')+'　主席：'+(n.chair||'待定')+'　敬拜：'+(n.worshipLeader||'待定')):'下週事奉安排請向教會查詢';
+      if(p)p.textContent=n&&n.date?('證道：'+(n.speaker||'待定')+'　主席：'+(n.chair||'待定')+'　敬拜：'+(n.worshipLeader||'待定')+(n.communion?'　聖餐：'+n.communion:'')):'下週事奉安排請向教會查詢';
     }
     const place=$('.sunday-schedule__place p',root);if(place)place.textContent=address(data);
     const grid=$('.church-folio__scripture-grid',root);
@@ -61,7 +61,7 @@
       data.scriptures.forEach((s,i)=>{
         const p=make('p',i===0?'schedule-theme-scripture__lead':'', '「'+s.text+'」');
         p.append(make('span','schedule-theme-scripture__ref',' '+s.reference));
-        (i<2?first:second).append(p);
+        (i<(data.scriptures.length===2?1:2)?first:second).append(p);
       });
       grid.replaceChildren(first,second);
     }
@@ -91,7 +91,7 @@
     if(introVerses.childElementCount)root.append(introVerses);
     const ministry=make('div','ws-church-sunday-rows');
     ministry.append(make('h3','','今日事奉'));
-    [['主任牧師',data.pastor],['司會主席',data.chair],['敬拜主領',data.worshipLeader],['今日證道',data.speaker]].forEach(([role,name])=>{if(name)ministry.append(make('p','',role+'：'+name));});
+    [['主任牧師',data.pastor],['司會主席',data.chair],['敬拜主領',data.worshipLeader],['司琴',data.pianist],['今日證道',data.speaker]].forEach(([role,name])=>{if(name)ministry.append(make('p','',role+'：'+name));});
     root.append(ministry);
     const list=make('div','ws-church-sunday-rows');
     data.schedule.forEach(r=>{
@@ -104,7 +104,7 @@
     data.scriptures.forEach(s=>{const p=make('p','',s.text);p.append(make('small','',s.reference));verses.append(p);});
     root.append(make('h3','','主題經文'),verses);
     const n=data.nextSunday;
-    if(n&&n.date){const next=make('div','ws-church-sunday-rows');next.append(make('h3','','下一主日 · '+n.date));[['證道',n.speaker],['主席',n.chair],['敬拜',n.worshipLeader]].forEach(([role,name])=>{if(name)next.append(make('p','',role+'：'+name));});root.append(next);}
+    if(n&&n.date){const next=make('div','ws-church-sunday-rows');next.append(make('h3','','下一主日 · '+n.date));[['證道',n.speaker],['主席',n.chair],['敬拜',n.worshipLeader],['聖餐',n.communion]].forEach(([role,name])=>{if(name)next.append(make('p','',role+'：'+name));});root.append(next);}
   }
   const fail=target=>{if(target){const p=make('p','ws-sunday-source-status','日程暫時無法更新，請直接向教會確認本週聚會。');target.prepend(p);}};
   function mountTour(root){ready.then(data=>updateTour(data,root)).catch(()=>fail($('.ws-ministry-story__sunday',root)));}
