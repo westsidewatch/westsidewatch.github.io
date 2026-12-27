@@ -355,6 +355,40 @@ jobs:
             }finally{await browser.close();}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
+      - name: Validate Living Water R14 natural aspect ratios on desktop and mobile
+        run: |
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory dist >/tmp/lw-r14.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4174/editorial/living-water/ -o /dev/null
+          node <<'JS'
+          const {chromium}=require('playwright'),assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            try{
+              for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
+                const page=await browser.newPage({viewport});
+                for(const lang of ['', 'en/']){
+                  const route=lang+'editorial/living-water/';
+                  const res=await page.goto('http://127.0.0.1:4174/'+route,{waitUntil:'domcontentloaded'});assert(res.ok(),route);
+                  const info=await page.evaluate(async()=>{
+                    await document.fonts.ready;
+                    const imgs=[...document.querySelectorAll('.lw img')];
+                    await Promise.all(imgs.map(i=>i.decode()));
+                    return {imgs:imgs.map(i=>{const b=i.getBoundingClientRect();return {src:i.getAttribute('src'),w:b.width,h:b.height,nw:i.naturalWidth,nh:i.naturalHeight}}),roll:document.querySelector('.lw-head img').getAttribute('src'),links:document.querySelectorAll('[data-lw-leaf]').length,overflow:document.documentElement.scrollWidth-innerWidth,scroll:document.querySelector('.lw-scroll').scrollWidth>document.querySelector('.lw-scroll').clientWidth};
+                  });
+                  assert(info.roll.endsWith('/roll.webp'));const shares=await page.evaluate(()=>{const d=window.HSEditorialDirectData;return Object.fromEntries(Object.entries(d).filter(([id])=>id.startsWith('living-water-')))});assert.equal(Object.keys(shares).length,9);for(const x of Object.values(shares)){assert(x.reading.zh.length>60&&x.reading.en.length>100);assert(!/時宜|Bernard Shum/.test(x.reading.zh+x.reading.en));}const shareButton=page.locator('[data-editorial-direct="living-water-scroll"] button');await shareButton.waitFor();await shareButton.click();const shareURL=await page.locator('[data-platform="whatsapp"]').getAttribute('href');assert(decodeURIComponent(shareURL).includes(shares['living-water-scroll'].reading[lang?'en':'zh']),'Whole-roll share copy missing');await page.keyboard.press('Escape');assert.equal(info.links,8);assert(info.scroll);assert(info.overflow<=1,'horizontal page overflow '+info.overflow);
+                  for(const img of info.imgs){assert(img.nw&&img.nh&&img.w>0&&img.h>0,JSON.stringify(img));assert(Math.abs(img.h-img.w*img.nh/img.nw)<1.5,'distorted '+JSON.stringify(img));}
+                  console.log(route,viewport.width,JSON.stringify(info));
+                  await page.screenshot({path:'living-water-r14-'+viewport.width+'-'+(lang?'en':'zh')+'.png',fullPage:true});
+                  const first=await page.goto('http://127.0.0.1:4174/'+route+'leaf-01/');assert(first.ok());
+                  const last=await page.goto('http://127.0.0.1:4174/'+route+'leaf-08/');assert(last.ok());
+                }
+                await page.close();
+              }
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
       - uses: actions/upload-artifact@v4
         if: success()
         with:
@@ -589,6 +623,23 @@ jobs:
                 content_type=$(curl --max-time 20 -sSL -o /tmp/hsfm-private-probe -w '%{content_type}' "$origin/$private_path?commit=$(git rev-parse HEAD)")
                 case "$content_type" in image/*|application/octet-stream|application/zip|application/pdf) echo "Private asset route exposed: $private_path"; exit 1;; esac
               done
+              # Living Water: only approved exhibition WebP assets and exact bilingual routes.
+              if [ -f dist/editorial/living-water/index.html ]; then
+                for prefix in '' 'en/'; do
+                  verify_live_asset "${prefix}editorial/living-water/index.html" "${prefix}editorial/living-water/"
+                  verify_live_asset "${prefix}editorial/index.html" "${prefix}editorial/"
+                  for n in {01..08}; do
+                    verify_live_asset "${prefix}editorial/living-water/leaf-$n/index.html" "${prefix}editorial/living-water/leaf-$n/"
+                  done
+                done
+                for name in roll song-kesi-mount leaf-{01..08}; do
+                  verify_live_asset "images/living-water/$name.webp"
+                done
+                verify_live_asset "editorial/direct-share-data.js"
+                test ! -e dist/editorial/living-water/web
+                test ! -e dist/editorial/living-water/share-copy.json
+                echo "Living Water: complete mounted roll, eight bilingual leaf routes, native share copy and display-only assets verified live"
+              fi
               echo "Verified live preview: $origin/design-book/?commit=$(git rev-parse HEAD)"
               exit 0
             fi
