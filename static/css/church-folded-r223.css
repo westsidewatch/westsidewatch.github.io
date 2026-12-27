@@ -222,3 +222,22 @@
 @media(max-width:900px){.art225 .r218-hinge>.church-visit__scripture-translation{width:88%;justify-self:end}}
 
 /* R234: preserve approved folded-full water composition. */
+
+/* R235: the sermon, gospel declaration and three study passages are different editorial roles. */
+.art225 body.church-visit #sunday .r218-inner .ws-church-sermon-verse{
+ margin:clamp(.85rem,2vw,1.8rem) 0 0;padding:clamp(.8rem,1.5vw,1.5rem) 0 0;
+ border:0;border-top:1px solid color-mix(in srgb,var(--ws-water) 65%,transparent);text-align:start;width:100%;max-width:100%;min-width:0
+}
+.art225 body.church-visit #sunday .r218-inner .ws-church-sermon-verse p{margin:0;font:400 var(--ws-type-scale-reading-lg)/1.8 var(--ws-type-reading-zh);color:var(--ws-ink);background:transparent}
+.art225 body.church-visit #sunday .r218-inner .ws-church-sermon-verse cite{display:block;margin-top:.65em;text-align:end;font:400 var(--ws-type-scale-ui)/1.5 var(--ws-type-display-zh);font-style:normal}
+.art225 body.church-visit #sunday .r218-extension .ws-church-gospel-verse{margin:clamp(1.5rem,4vw,3.5rem) 0;padding:clamp(1.25rem,3vw,2.5rem) clamp(.8rem,3vw,2.8rem);border-block:1px solid var(--ws-water);text-align:center}
+.art225 body.church-visit #sunday .r218-extension .ws-church-gospel-verse p{margin:0 auto;max-width:34em;font:400 var(--ws-type-scale-reading-lg)/1.9 var(--ws-type-reading-zh)}
+.art225 body.church-visit #sunday .r218-extension .ws-church-gospel-verse cite{display:block;margin-top:1em;font:400 var(--ws-type-scale-ui)/1.5 var(--ws-type-display-zh);font-style:normal}
+.art225 body.church-visit #sunday .r218-extension .ws-church-scriptures{display:block;margin:clamp(2rem,5vw,4rem) 0}
+.art225 body.church-visit #sunday .r218-extension .ws-church-theme-scripture-heading{font:var(--ws-weight-zh-anchor,600) var(--ws-type-scale-title-sm)/1.3 var(--ws-type-display-zh);margin:0 0 1.2em;color:var(--ws-first-light)}
+.art225 body.church-visit #sunday .r218-extension .ws-church-scriptures p.ws-church-theme-passage{margin:0;max-width:100%;padding:clamp(1.4rem,3vw,2.6rem) 0;font:400 var(--ws-type-scale-reading)/1.95 var(--ws-type-reading-zh);text-align:start}
+.art225 body.church-visit #sunday .r218-extension .ws-church-scriptures p.ws-church-theme-passage small{display:block;margin:1em 0 0;text-align:end;font:400 var(--ws-type-scale-ui)/1.5 var(--ws-type-display-zh)}
+#sunday .ws-sunday-verse-paragraph{display:block;overflow-wrap:break-word}
+#sunday .ws-sunday-verse-paragraph+.ws-sunday-verse-paragraph{margin-top:.85em}
+#sunday .ws-sunday-verse-number{font:italic 400 .8em var(--ws-type-display-en);color:var(--ws-first-light);font-synthesis:none}
+#sunday .ws-sunday-verse-reference .ws-scripture-reference{font-style:italic;font-family:var(--ws-type-display-en);font-weight:400;font-synthesis:none}

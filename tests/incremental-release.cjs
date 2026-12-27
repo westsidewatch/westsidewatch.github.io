@@ -85,7 +85,7 @@ const report=[];
       assert.equal(await links.count(),8);
       const initial=page.url();
       const expected=await links.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
-      assert.deepEqual(expected,['#first-look-church','#first-look-magazine','/emmaus/','#first-look-sermon','/dawn-library/','#first-look-cinema','#first-look-life','/dore/search/']);
+      assert.deepEqual(expected,['#first-look-church','/p2/realm.html?section=02','/emmaus/','/p2/realm.html?section=04','/dawn-library/?passage=1','/p2/realm.html?section=06','/cinema/?passage=1','/dore/search/']);
       for(const link of await links.all()){
         if(device==='desktop')await link.hover({timeout:15000});
         await link.focus();
@@ -97,10 +97,7 @@ const report=[];
       report.push({device,homeMenuClickOnly:true,entries:expected.length,noPreviewIframe:true});
     }
     const host=page.locator('.ws-p2-sevenfold-host');
-    const dawn=page.frameLocator('.ws-p2-sevenfold-host>iframe');
-    const olive=dawn.frameLocator('#p205-prior');
-    const release=olive.frameLocator('#p2-0103-original');
-    const living=release.frameLocator('#proof-original');
+    const living=page.frameLocator('.ws-p2-sevenfold-host>iframe');
     if(church||sunday){
     await navigate(page,'/');
     await host.waitFor({state:'attached'});
@@ -112,10 +109,7 @@ const report=[];
     // Homepage scroll clock maps 4.25vh to the fully open Church (3.25
     // on the inner clock), before Magazine starts at inner 3.36.
     await page.waitForFunction(()=>{
-      const dawn=document.querySelector('.ws-p2-sevenfold-host>iframe')?.contentDocument;
-      const olive=dawn?.getElementById('p205-prior')?.contentDocument;
-      const release=olive?.getElementById('p2-0103-original')?.contentDocument;
-      const stage=release?.getElementById('proof-original')?.contentDocument?.querySelector('.showcase');
+      const stage=document.querySelector('.ws-p2-sevenfold-host>iframe')?.contentDocument?.querySelector('.showcase');
       return stage?.dataset.p2Phase==='church'&&Number(stage.dataset.p2Progress)>=2.37;
     },null,{timeout:60000});
     await living.locator('.church-folio__identity-link').waitFor({state:'visible',timeout:60000});
@@ -180,14 +174,10 @@ const report=[];
     if(emmaus){
     // Enter the actual live P2 Emmaus link rather than proving only a direct URL.
     await page.goto(base+'/',{waitUntil:'domcontentloaded',timeout:60000});
-    await host.waitFor({state:'attached'});
-    await release.locator('#em-reader-open').waitFor({state:'attached',timeout:60000});
-    await page.evaluate(()=>{
-      const h=document.querySelector('.ws-p2-sevenfold-host');
-      scrollTo({top:h.getBoundingClientRect().top+scrollY+innerHeight*9.30,behavior:'instant'});
-    });
-    await release.locator('#em-reader-open').waitFor({state:'visible',timeout:60000});
-    await Promise.all([page.waitForURL(u=>u.pathname==='/emmaus/',{timeout:60000}),release.locator('#em-reader-open').click({timeout:45000})]);
+    const menu=page.locator('.sites-home-nav--floating .sites-home-nav__details');
+    await menu.locator('summary').click();
+    const link=menu.locator('a[data-realm="03"]');
+    await Promise.all([page.waitForURL(u=>u.pathname==='/emmaus/',{timeout:60000}),link.click({timeout:45000})]);
     await page.waitForFunction(()=>window.EMMAUS_CANON_READER?.selected.join(',')==='42,24'&&document.querySelectorAll('.chapter-verse').length===53&&window.EMMAUS_NOTES?.ready===true,null,{timeout:60000});
     assert.equal(await page.locator('.controls').isVisible(),false);
     assert.equal(await page.locator('.workhead,.proof-title').count(),0,'obsolete external proof masthead must not render');

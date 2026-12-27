@@ -1,0 +1,5 @@
+# R12 · Inner-page OS authority
+
+Every visible surface is covered: all layers, detail folios, menus, lists, forms, input controls, player affordances, metadata, toolbars, errors and loading states. Preserve editorial distinction; never use a separate palette or unapproved icon language for utilitarian content. No synthetic Small Caps or English 200 weight. Chinese reading copy is Noto Serif TC 400; functional Chinese is Chiron standard, ample display may use air, short structural anchors use OS anchor. Genuine Bodoni SC 400 for English navigation/editorial labels, Bodoni Roman 400 for running English prose. Language runs must be semantic and independently styled.
+
+Concrete R12 corrections: Olive inline lecture index mixed-language labels, programme titles, reading and return controls; Dawn detail-folio text, source links, collection labels, captions and catalogue controls. Existing layouts and artworks are preserved. Browser evidence is still required. The last user screenshot was not exposed as a retrievable attachment in this turn; these corrections are source-grounded, not a claim that the exact pictured element was located.
