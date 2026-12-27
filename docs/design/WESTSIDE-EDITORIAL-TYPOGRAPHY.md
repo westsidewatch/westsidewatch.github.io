@@ -1,7 +1,7 @@
 # Westside Editorial Typography Authority
 
 ## Fonts
-- English display, headings, navigation and folios: Bodoni Moda, regular 400. Never synthesize bold.
+- English display, headings and folios: Bodoni Moda, regular 400. English navigation: genuine Bodoni Moda SC, regular 400 (2026-12-06 user preference; preview candidate). Never synthesize bold.
 - English editorial small-cap labels: authentic Bodoni Moda SC, regular 400. No browser-synthesized small caps.
 - Chinese realm and UI: Chiron Hei HK WS. Realm headings use the strongest approved weight 600; airy editorial typography uses 200 across all surfaces; structural hierarchy uses 600.
 - Chinese long-form reading: Noto Serif TC, 400 / 600.
@@ -15,7 +15,7 @@
 | Editorial label | clamp(11px, .85vw, 14px) | Bodoni Moda SC 400 | Small Caps | .1em |
 
 ## English case authority
-- Realm identity and navigation: preserve the official Title Case (e.g. Olive Mountain, Journal).
+- Realm identity and navigation: preserve the official Title Case in source text; navigation uses actual Small Caps glyphs, not uppercase conversion. Preserve the official Title Case (e.g. Olive Mountain, Journal).
 - Editorial metadata, folio labels, issue identifiers: true Small Caps when intentionally assigned to the editorial-label role.
 - UPPERCASE only for explicit abbreviations, established acronyms and original brand spellings; no global text-transform uppercase.
 - Article titles: retain the editorially approved capitalization; running prose uses sentence case.

@@ -43,7 +43,7 @@
  function watch(owner,ready,apply){const bind=()=>{if(owner.dataset.r218Ready||!ready())return;owner.dataset.r218Ready='1';apply();observer.disconnect()};const observer=new MutationObserver(bind);observer.observe(owner,{childList:true,subtree:true});bind()}
  const sunday=parts.sunday,live=$('#church-sunday-live',sunday.extension);
  watch(live,()=>live.querySelectorAll('.ws-church-sunday-row').length===7,()=>{
-  const status=$('.ws-sunday-source-status',live),theme=$('h3',live),lead=$('.ws-church-lead',live);sunday.inner.append(status,theme,lead);
+  const status=$('.ws-sunday-source-status',live),theme=$('h3',live),lead=$('.ws-church-lead',live);sunday.inner.append(status,theme,lead);const sermonVerse=$('.ws-church-sermon-verse',live);if(sermonVerse)sunday.inner.append(sermonVerse);
   const rows=[...live.querySelectorAll('.ws-church-sunday-row')];const ranges=rows.map(r=>[...$('time',r).textContent.matchAll(/(\d{1,2}):(\d{2})/g)].map(m=>Number(m[1])*60+Number(m[2])));const all=ranges.flat(),start=Math.min(...all),end=Math.max(...all);
   rows.forEach((row,i)=>{const number=make('span','r218-row-no',String(i+1).padStart(2,'0'));number.setAttribute('aria-hidden','true');row.prepend(number);if(end>start&&ranges[i].length){const bar=make('span','r218-time-bar');bar.setAttribute('aria-hidden','true');bar.style.setProperty('--time-start',((ranges[i][0]-start)/(end-start)*100)+'%');bar.style.setProperty('--time-length',Math.max(.5,((ranges[i].at(-1)-ranges[i][0])/(end-start)*100))+'%');row.append(bar)}});
   crest($('.ws-church-muted',live));

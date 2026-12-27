@@ -14,3 +14,9 @@ body[data-ws-scope="p2"] .church-editorial__copy .church-p2-visit:focus-visible{
 
 body[data-ws-scope="p2"] .church-editorial__copy > .church-folio__identity > .church-p2-index{grid-column:1;grid-row:1;align-self:start;justify-self:stretch;min-width:0;margin:0;font:400 var(--ws-type-scale-meta)/var(--ws-type-leading-ui) var(--ws-type-display-en-sc);letter-spacing:.1em}
 body[data-ws-scope="p2"] .church-editorial__copy .sunday-schedule__place > .church-p2-visit{grid-column:1/-1;grid-row:auto;justify-self:start;min-height:24px}
+
+/* R18: the issue marker joins the actual masthead in normal flow during church phase.
+   A shared baseline and padding keep the water rule below every glyph. */
+body[data-ws-scope="p2"] .church-editorial__copy > .church-folio__identity > .church-p2-index{align-items:flex-end;padding-bottom:clamp(3px,.45svh,6px);flex-wrap:wrap;column-gap:.5rem;row-gap:.2rem}
+body[data-ws-scope="p2"] .showcase[data-p2-phase="church"] .church-p2-index>.index{position:static;inset:auto;max-width:none;min-width:0;margin:0 0 0 auto;padding:0;display:flex;align-items:baseline;align-self:flex-end;flex:0 0 auto;gap:clamp(8px,1.1vw,17px);font:400 var(--ws-type-scale-meta)/var(--ws-type-leading-ui) var(--ws-type-display-en-sc);letter-spacing:.08em;white-space:nowrap}
+@media(max-width:700px){body[data-ws-scope="p2"] .showcase[data-p2-phase="church"] .church-p2-index>.index{flex-basis:100%;justify-content:flex-end;font-size:9px;gap:7px}}

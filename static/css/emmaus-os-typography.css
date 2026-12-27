@@ -15,3 +15,9 @@ body[data-ws-scope="one"] .verse b{font-family:var(--ws-type-display-en);font-st
 body[data-ws-scope="one"] .verse-gap{font-family:var(--ws-type-display-zh);font-style:normal}
 body[data-ws-scope="one"] .booklist button[aria-current]{font-weight:var(--ws-weight-section)}
 body[data-ws-scope="one"] :is(.summary-note-editor,.verse-note-editor){font-family:var(--ws-type-display-zh);font-weight:var(--ws-weight-standard);font-synthesis:none}
+
+/* R211: chapter content has an editorial display hierarchy; functional labels stay readable. */
+body[data-ws-scope="one"] .canon-controls .emmaus-home-link [lang="en"]{font-family:var(--ws-type-display-en-sc);font-weight:400;font-synthesis:none;font-variant-caps:normal;text-transform:none}
+body[data-ws-scope="one"] .canon-controls :is(label,select){font-size:var(--ws-type-scale-ui);font-weight:var(--ws-weight-zh-standard,400)}
+body[data-ws-scope="one"] .unit figcaption{font-weight:var(--ws-weight-zh-standard,400)}
+body[data-ws-scope="one"] .verse b{font-weight:400}

@@ -335,3 +335,11 @@ body.church-visit{font-size:var(--ws-type-scale-reading);line-height:1.85}.churc
  .art215 .court-south{grid-row:5;display:flex;flex-direction:column;gap:1rem}
  .art215 #history .folio-history-spread .church-visit__about-grid{grid-template-columns:1fr}
 }
+
+/* Non-folded church reader: identical scripture hierarchy. */
+#church-sunday-live .ws-church-sermon-verse,#church-sunday-live .ws-church-gospel-verse{margin:1.5rem 0;padding:1.1rem 0;border-block:1px solid var(--ws-water)}
+#church-sunday-live :is(.ws-church-sermon-verse,.ws-church-gospel-verse) p{font:400 var(--ws-type-scale-reading-lg)/1.8 var(--ws-type-reading-zh);margin:0}
+#church-sunday-live :is(.ws-church-sermon-verse,.ws-church-gospel-verse) cite{display:block;text-align:end;margin-top:.8em;font:400 var(--ws-type-scale-ui)/1.5 var(--ws-type-display-zh)}
+#church-sunday-live .ws-church-theme-scripture-heading{margin:1.5rem 0 .5rem;font:var(--ws-weight-zh-anchor,600) var(--ws-type-scale-title-sm)/1.3 var(--ws-type-display-zh);color:var(--ws-first-light)}
+#church-sunday-live .ws-church-theme-passage{font:400 var(--ws-type-scale-reading)/1.9 var(--ws-type-reading-zh);padding-block:1.5rem;margin:0}
+#church-sunday-live .ws-sunday-verse-paragraph{display:block}#church-sunday-live .ws-sunday-verse-paragraph+.ws-sunday-verse-paragraph{margin-top:.85em}
