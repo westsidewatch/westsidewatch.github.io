@@ -367,7 +367,7 @@ jobs:
           import subprocess, sys
           source, latest = sys.argv[1:]
           raw = subprocess.check_output(["git","diff","--name-only","--no-renames","-z",source,latest])
-          changed = set(raw.decode("utf-8").strip("\\0").split("\\0")) if raw else set()
+          changed = set(raw.decode("utf-8").strip(chr(0)).split(chr(0))) if raw else set()
           non_published_evidence = {"reports/DORÉ-CORPUS-READING-REPORT.json"}
           if not changed or not changed.issubset(non_published_evidence):
               raise SystemExit(f"Refusing superseded production artifact: {source} -> {latest}; changed={sorted(changed)}")
