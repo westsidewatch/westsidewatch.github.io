@@ -433,3 +433,10 @@ body[data-ws-r05-realm="04"][data-realm="04"]{
 body[data-ws-r05-realm="04"][data-realm="04"]>.ws-r05-masthead{background:transparent!important;}
 /* Keep the full-width Olive exhibition's solid pigment under the rail. */
 body[data-ws-r05-realm="04"][data-realm="04"]{background-color:var(--ws-olive)!important;}
+
+/* R13.3: Olive's artwork follows the shared rail; the surrounding green is full-bleed, not the artwork. */
+body[data-ws-r05-realm="04"][data-realm="04"]>.field {
+ width:var(--ws-r13-rail)!important;max-width:none!important;margin-inline:auto!important;padding:0!important;
+}
+/* Sticky Dawn masthead is the same continuous glass as its parent. */
+body[data-ws-r05-realm="05"] #dawn-second .ws-r05-masthead.ws-r12-dawn-inner{background:inherit!important;}
