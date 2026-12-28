@@ -359,8 +359,20 @@ jobs:
           test "$(python3 -c 'import json; print(json.load(open("release-verification/release-proof.json"))["commit"])')" = "$SOURCE_SHA"
           latest="$(git ls-remote https://github.com/${GITHUB_REPOSITORY}.git refs/heads/main | cut -f1)"
           if [ "$latest" != "$SOURCE_SHA" ]; then
-            echo "::error::Refusing superseded production artifact: source=$SOURCE_SHA main=$latest"
-            exit 1
+            # Doré's own foundation evidence commits [skip ci] after the build.
+            # Only this exact non-mounted diagnostic report may advance during
+            # the immutable deployment; all other paths still fail closed.
+            git fetch --no-tags --depth=1 origin "$latest"
+            python3 - "$SOURCE_SHA" "$latest" <<'PY'
+          import subprocess, sys
+          source, latest = sys.argv[1:]
+          raw = subprocess.check_output(["git","diff","--name-only","--no-renames","-z",source,latest])
+          changed = set(raw.decode("utf-8").strip("\\0").split("\\0")) if raw else set()
+          non_published_evidence = {"reports/DORÉ-CORPUS-READING-REPORT.json"}
+          if not changed or not changed.issubset(non_published_evidence):
+              raise SystemExit(f"Refusing superseded production artifact: {source} -> {latest}; changed={sorted(changed)}")
+          print(f"Only non-published Doré evidence advanced; deploying exact tested source {source}.")
+          PY
           fi
       - name: Deploy to GitHub Pages
         id: deployment
