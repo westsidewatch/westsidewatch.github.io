@@ -53,6 +53,8 @@ jobs:
           git add static/images/passage-curation-r04/*.webp static/images/passage-curation-r04/manifest.json
           if ! git diff --cached --quiet; then
             git commit -m "Archive verified R04 public web display derivatives [skip ci]"
+            git fetch --no-tags --depth=30 origin design/passage-curation-r04-20261227
+            git rebase FETCH_HEAD
             git push origin HEAD:design/passage-curation-r04-20261227
           fi
       - name: Deploy verified isolated preview
