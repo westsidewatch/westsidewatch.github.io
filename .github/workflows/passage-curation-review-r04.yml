@@ -1,0 +1,70 @@
+name: Passage curatorial review R04 (isolated only)
+on:
+  push:
+    branches: ['design/passage-curation-r04-20261227']
+    paths-ignore: ['static/images/passage-curation-r04/*.webp','static/images/passage-curation-r04/manifest.json']
+permissions:
+  contents: write
+concurrency:
+  group: passage-curation-r04
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.167.0'
+          extended: true
+      - name: Rights-locked web derivatives
+        run: |
+          python -m pip install --quiet "Pillow==13.0.0"
+          python scripts/acquire_passage_review_r04.py
+      - name: Build exact isolated main-based website
+        run: |
+          python scripts/normalize_hugo_frontmatter.py
+          hugo --gc --minify --baseURL "https://passage-curation-review.westsidewatch-github-io.pages.dev/"
+          test -s public/experiments/passage-curation-r04/index.html
+      - name: Browser gate
+        run: |
+          npm install --no-save --no-package-lock playwright@1.55.0
+          npx playwright install --with-deps chromium
+          python3 -m http.server 4173 --directory public >/tmp/passage-review.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 25); do curl -fsS http://127.0.0.1:4173/ -o /dev/null && break; sleep 1; done
+          node tests/passage-review-r04.cjs
+          node tests/passage-pilot-r03.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: passage-curation-r04-browser-evidence
+          path: artifacts/
+          if-no-files-found: warn
+      - name: Archive display derivatives to isolated branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add static/images/passage-curation-r04/*.webp static/images/passage-curation-r04/manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive verified R04 public web display derivatives [skip ci]"
+            git push origin HEAD:design/passage-curation-r04-20261227
+          fi
+      - name: Deploy verified isolated preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=passage-curation-review --commit-hash="$(git rev-parse HEAD)"
+          url=https://passage-curation-review.westsidewatch-github-io.pages.dev
+          for i in $(seq 1 25); do
+            curl -fsSL "$url/js/ws-passage-review-r04.js" -o /tmp/r04.js && cmp -s /tmp/r04.js public/js/ws-passage-review-r04.js && exit 0
+            sleep 3
+          done
+          exit 1

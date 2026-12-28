@@ -1,0 +1,12 @@
+/* Review-only composition, no effect on the two approved R03 pilots. */
+.ws-passage[data-review=r04].ws-passage-four .ws-passage-wing img{object-position:var(--r04-desk,50% 50%)!important}
+.ws-passage[data-review=r04][data-realm=church]{--passage-accent:#585e55}
+.ws-passage[data-review=r04][data-realm=church] .ws-passage-seal{background:#f4f5f1;color:#343b34}
+.ws-passage[data-review=r04][data-realm=magazine]{--passage-accent:#8a735a}
+.ws-passage[data-review=r04][data-realm=magazine] .ws-passage-seal{background:#f4eddf;color:#493c2e}
+.ws-passage[data-review=r04][data-realm=emmaus]{--passage-accent:#9a7b4e}
+.ws-passage[data-review=r04][data-realm=emmaus] .ws-passage-seal{background:#f8f2e7;color:#4c3b2b}
+.ws-passage[data-review=r04][data-realm=olive]{--passage-accent:#667455}
+.ws-passage[data-review=r04][data-realm=olive] .ws-passage-seal{background:#f2f3e9;color:#3f4939}
+.ws-passage[data-review=r04] .ws-passage-stack{color:var(--passage-accent)}
+@media(max-width:650px){.ws-passage[data-review=r04].ws-passage-four .ws-passage-wing img{object-position:var(--r04-mobile,var(--r04-desk,50% 50%))!important}}
