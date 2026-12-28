@@ -1,0 +1,51 @@
+/* Common folio, not a redesign of each reader. All typography comes from the Westside OS. */
+.ws-r05-masthead{--r05-rule:color-mix(in srgb,var(--r05-accent) 65%,var(--ws-paper));box-sizing:border-box;position:relative;z-index:90;display:grid!important;grid-template-columns:minmax(120px,1fr) minmax(210px,1fr) minmax(100px,1fr);align-items:center;gap:clamp(12px,2.4vw,44px);height:auto;min-height:96px;padding:12px clamp(18px,4vw,72px);background:var(--ws-paper,#faf9f5);color:var(--ws-ink,#252525);border-bottom:1px solid var(--r05-rule);box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--r05-accent) 10%,transparent);font-family:var(--ws-type-display-zh);font-synthesis:none}
+.ws-r05-masthead *{box-sizing:border-box}.ws-r05-masthead a{text-decoration:none!important;color:inherit}.ws-r05-logo{display:block;width:min(100%,248px);line-height:0}.ws-r05-logo img{width:100%;height:auto;display:block;object-fit:contain}
+.ws-r05-identity{display:flex;align-items:center;gap:clamp(10px,1.7vw,24px);padding-inline-start:clamp(12px,2vw,32px);border-inline-start:1px solid var(--r05-rule);min-width:0}
+.ws-r05-icon{display:block;width:clamp(36px,4.5vw,64px);height:auto;aspect-ratio:100/86;color:var(--r05-accent);flex:none}
+.ws-r05-identity p{font:400 var(--ws-type-scale-micro)/1.2 var(--ws-type-display-en-sc);letter-spacing:.12em;color:var(--r05-accent);margin:0 0 4px}
+.ws-r05-identity strong{font:600 var(--ws-type-scale-title-sm)/1.12 var(--ws-type-display-zh);display:block;white-space:normal;word-break:keep-all}
+.ws-r05-identity small{display:block;font:400 var(--ws-type-scale-meta)/1.2 var(--ws-type-display-en-sc);margin-top:5px}
+.ws-r05-wall{display:inline-block;width:28px;height:auto;aspect-ratio:3.2/1;flex:none;color:var(--r05-accent,var(--ws-first-light));vertical-align:middle;margin-inline-start:.45em}
+.ws-r05-menu{justify-self:end;position:relative;min-width:0}
+.ws-r05-menu summary{cursor:pointer;list-style:none;display:flex;align-items:center;padding:.7rem 0 .7rem .8rem;gap:.65rem;border-bottom:1px solid var(--r05-rule);font-size:var(--ws-type-scale-ui);white-space:nowrap}
+.ws-r05-menu summary::-webkit-details-marker{display:none}.ws-r05-menu summary .ws-r05-wall{margin:0;width:38px}.ws-r05-menu summary span[lang=en]{font-family:var(--ws-type-display-en-sc)}
+.ws-r05-menu nav{position:absolute;z-index:100;right:0;top:calc(100% + 8px);width:min(330px,90vw);padding:10px 18px;background:var(--ws-paper);border:1px solid var(--r05-rule);box-shadow:0 14px 36px #25252518}
+.ws-r05-menu nav a{display:grid;grid-template-columns:36px 1fr 32px;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--r05-rule) 45%,transparent)}
+.ws-r05-menu nav a:last-child{border:0}.ws-r05-menu nav a:hover,.ws-r05-menu nav a[aria-current=page]{color:var(--r05-link)}.ws-r05-menu nav .ws-r05-icon{width:32px;color:var(--r05-link)}.ws-r05-menu nav .ws-r05-wall{color:var(--r05-link);width:30px;margin:0}
+.ws-r05-menu nav b{display:block;font:600 var(--ws-type-scale-ui)/1.25 var(--ws-type-display-zh)}.ws-r05-menu nav small{display:block;font:400 var(--ws-type-scale-meta)/1.3 var(--ws-type-display-en-sc)}.ws-r05-masthead :is(a,summary):focus-visible{outline:2px solid var(--r05-accent);outline-offset:4px}
+body[data-ws-r05-realm] .ws-global-nav,body[data-ws-r05-realm="07"] .sites-return{display:none!important}
+body[data-ws-r05-realm="01"] .church-visit__top .church-visit__back{visibility:hidden}.church-visit__top{border-bottom:1px solid color-mix(in srgb,var(--ws-water) 35%,transparent)}
+body[data-ws-r05-realm="02"],body[data-ws-r05-realm="04"],body[data-ws-r05-realm="06"]{--bar:var(--r05-height,96px)}
+body[data-ws-r05-realm="02"] .field>iframe,body[data-ws-r05-realm="04"] .field>iframe{height:calc(100svh - var(--r05-height,96px))!important}
+body[data-ws-r05-realm="05"] .ws-r05-masthead{position:fixed;inset:0 0 auto;z-index:15;pointer-events:auto;min-height:70px;padding-block:5px}
+body[data-ws-r05-realm="05"] .ws-r05-logo{max-width:190px}
+html.ws-passage-active .ws-r05-masthead{visibility:hidden;pointer-events:none}
+body[data-ws-r05-realm="07"] .sites-cinema-hall{min-height:calc(100svh - var(--r05-height,96px))}
+body[data-ws-r05-realm="07"] .sites-cinema-brand h1{font-family:var(--ws-type-display-en);font-size:var(--ws-type-scale-display-lg);line-height:.96}
+body[data-ws-r05-realm="07"] .sites-cinema-brand h1 span{font-size:var(--ws-type-scale-title-md);line-height:1.1}
+body[data-ws-r05-realm="07"] .sites-cinema-reason>header,body[data-ws-r05-realm="07"] .sites-cinema-week>header,body[data-ws-r05-realm="07"] .sites-cinema-archive>header{border-top:1px solid var(--ws-crimson)}
+body[data-ws-r05-realm="03"] main.workspace{border-top:1px solid var(--r05-accent);margin-top:clamp(12px,2vw,36px)}
+/* Daylight: a journal spread, not a blank utility grid. The date source remains canonical. */
+body[data-ws-r05-realm="06"] .cafe{min-height:calc(100svh - var(--r05-height,96px));background:var(--ws-paper)}
+body[data-ws-r05-realm="06"] .calendar-page{padding:clamp(20px,3vw,54px)!important;background:color-mix(in oklab,var(--ws-daylight-mauve) 8%,var(--ws-paper));border-inline-end:1px solid color-mix(in srgb,var(--ws-daylight-mauve) 50%,transparent)}
+body[data-ws-r05-realm="06"] .poster-page{position:relative;top:auto;padding:clamp(20px,3vw,54px)!important;background:color-mix(in oklab,var(--ws-daylight-mauve) 13%,var(--ws-paper));align-self:stretch}
+.ws-r05-cafe-kicker{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid var(--ws-daylight-mauve);padding-bottom:15px;margin-bottom:20px}.ws-r05-cafe-kicker h1{font:600 var(--ws-type-scale-title-lg)/1.12 var(--ws-type-display-zh);margin:.15em 0}.ws-r05-cafe-kicker p{margin:.2em 0;font-size:var(--ws-type-scale-ui)}.ws-r05-cafe-kicker p[lang=en]{font:400 var(--ws-type-scale-title-sm)/1.15 var(--ws-type-display-en-sc);color:var(--ws-daylight-mauve)}.ws-r05-cafe-art{width:100%;max-width:540px;margin:0 auto 18px;display:block}.ws-r05-cafe-art img{display:block;width:100%;height:clamp(160px,27vw,340px);object-fit:cover;object-position:center 45%}.ws-r05-cafe-art figcaption{display:flex;justify-content:space-between;gap:12px;padding:.55em 0;font-size:var(--ws-type-scale-micro);border-bottom:1px solid var(--ws-daylight-mauve)}.ws-r05-cafe-art figcaption span{font-family:var(--ws-type-display-en)}
+body[data-ws-r05-realm="06"] .poster-page .poster{max-width:min(100%,330px);margin:0 auto}
+body[data-ws-r05-realm="06"] .hsfm-cal-grid{background:color-mix(in srgb,var(--ws-daylight-mauve) 45%,var(--ws-paper));gap:1px}
+body[data-ws-r05-realm="06"] .hsfm-cal-grid>*{background:color-mix(in srgb,var(--ws-daylight-mauve) 4%,var(--ws-paper))}
+body[data-ws-r05-realm="06"] .hsfm-cal-month{font:400 var(--ws-type-scale-title-md)/1.15 var(--ws-type-display-zh)}
+body[data-ws-r05-realm="06"] .hsfm-cal-en{font:400 var(--ws-type-scale-reading)/1.55 var(--ws-type-display-en)}
+body[data-ws-r05-realm="06"] .hsfm-cal-day time{font-family:var(--ws-type-display-en);font-size:var(--ws-type-scale-reading)}
+body[data-ws-r05-realm="06"] .hsfm-cal-link{width:fit-content;text-decoration:none;border-bottom:1px solid var(--ws-daylight-mauve);padding-block:4px}
+body[data-ws-r05-realm="06"] .hsfm-cal-link .ws-r05-wall{margin-inline-start:12px;color:var(--ws-daylight-mauve)}
+/* Folio eight apertures: preserve approved artwork, 4x2/2x4 and native two-stage opening. */
+body.home #first-look-gallery.ws-r05-gallery .ws-gallery-head{display:flex;justify-content:space-between;align-items:flex-end;border-block:1px solid color-mix(in srgb,var(--ws-first-light) 48%,transparent);padding-block:clamp(14px,2.6vw,36px);margin-bottom:clamp(16px,3vw,48px)}
+.ws-r05-folio{display:flex;flex-direction:column;align-items:flex-end;gap:.6rem;max-width:230px;flex:none}
+.ws-r05-folio img{display:block;width:100%;height:auto}.ws-r05-folio span{font:400 var(--ws-type-scale-meta)/1.2 var(--ws-type-display-en-sc);color:var(--ws-first-light)}.ws-r05-folio .ws-r05-wall{width:60px;align-self:flex-end}
+body.home #first-look-gallery.ws-r05-gallery .ws-gallery-work figcaption{padding-top:.7rem;border-bottom:1px solid color-mix(in srgb,var(--r05-accent) 50%,transparent);padding-bottom:clamp(8px,1.3vw,18px);row-gap:.55rem}
+.ws-r05-caption-index{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:var(--r05-accent);font:400 var(--ws-type-scale-meta)/1.25 var(--ws-type-display-en-sc);letter-spacing:.05em}
+.ws-r05-caption-index .ws-r05-wall{width:34px}.ws-r05-gallery .ws-gallery-work .ws-gallery-square{overflow:hidden;aspect-ratio:1}
+.ws-r05-gallery .ws-gallery-work .ws-gallery-square img{width:100%!important;height:100%!important;object-fit:cover!important}
+body.home #first-look-gallery.ws-r05-gallery .ws-gallery-work:focus-visible{outline:2px solid var(--r05-accent);outline-offset:5px}
+@media(max-width:700px){.ws-r05-masthead{grid-template-columns:minmax(85px,1fr) minmax(110px,1.15fr) auto;min-height:75px;gap:9px;padding:10px 12px}.ws-r05-logo{width:100%}.ws-r05-identity{padding-inline-start:8px;gap:6px}.ws-r05-identity strong{font-size:clamp(.88rem,3.5vw,1.18rem)}.ws-r05-identity small{font-size:.65rem}.ws-r05-identity p{font-size:.58rem;letter-spacing:0}.ws-r05-identity .ws-r05-icon{width:28px}.ws-r05-menu summary{font-size:.75rem;padding:.65rem 0;gap:3px}.ws-r05-menu summary .ws-r05-wall{width:22px}.ws-r05-menu summary span[lang=en]{display:none}.ws-r05-menu nav{width:min(320px,90vw)}.ws-r05-folio{max-width:106px}.ws-r05-folio span{font-size:.64rem}.ws-r05-folio .ws-r05-wall{width:36px}body[data-ws-r05-realm="06"] .calendar-page{border-inline-end:0;border-bottom:1px solid var(--ws-daylight-mauve)}.ws-r05-cafe-art img{height:230px}.ws-r05-caption-index{font-size:.66rem}.ws-r05-caption-index .ws-r05-wall{width:22px}}

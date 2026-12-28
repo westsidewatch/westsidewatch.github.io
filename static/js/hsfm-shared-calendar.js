@@ -28,7 +28,7 @@ function mount(root){
  const initial=toronto();let [y,m]=initial.split('-').map(Number);m--;let selected=initial,token=0,pinned=false;
  root.classList.add('hsfm-calendar');
  const header=make('header','hsfm-cal-header'),heading=make('h2','hsfm-cal-month'),controls=make('div','hsfm-cal-controls');
- const prev=make('button','','‹'),next=make('button','','›'),today=make('button','','今天 / Today');prev.type=next.type=today.type='button';prev.setAttribute('aria-label','上一月 / Previous month');next.setAttribute('aria-label','下一月 / Next month');controls.append(prev,today,next);header.append(heading,controls);
+ const prev=make('button','','上月'),next=make('button','','下月'),today=make('button','','今天 / Today');prev.type=next.type=today.type='button';prev.setAttribute('aria-label','上一月 / Previous month');next.setAttribute('aria-label','下一月 / Next month');controls.append(prev,today,next);header.append(heading,controls);
  const grid=make('div','hsfm-cal-grid');grid.setAttribute('aria-label','本月經文日曆 / Monthly Scripture calendar');
  const detail=make('article','hsfm-cal-detail');detail.setAttribute('aria-live','polite');
  const status=make('p','hsfm-cal-status');status.setAttribute('role','status');
