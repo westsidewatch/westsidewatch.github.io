@@ -1,0 +1,26 @@
+const {chromium}=require('playwright');
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const base=process.env.WS_BASE||'http://127.0.0.1:4173', label=process.env.WS_LABEL||'candidate', before=label==='baseline';
+const dir='artifacts/r06/'+label;fs.mkdirSync(dir,{recursive:true});
+const routes=[['home','/'],['church','/church/visit/'],['journal','/p2/realm.html?section=02'],['emmaus','/emmaus/'],['olive','/p2/realm.html?section=04'],['dawn','/dawn-library/'],['cafe','/p2/realm.html?section=06'],['cinema','/cinema/']];
+const selectors='.ws-r05-masthead,.ws-r05-logo,.ws-r05-identity,.ws-r05-menu,h1,h2,h3,.ws-gallery-head,.ws-gallery-name,.ws-gallery-square,.poster,.poster-page,.calendar-page,.hsfm-cal-month,.hsfm-cal-en,.sites-cinema-brand,.hsfm-cafe-home-link,.ws-r06-scroll-window,.ws-r05-cafe-kicker,.ws-r05-cafe-art,.ws-r06-portal-head';
+async function metrics(frame){return frame.evaluate(async s=>{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,4000))]);const rect=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {tag:e.tagName,cls:typeof e.className==='string'?e.className:'',text:e.textContent.trim().slice(0,96),x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),font:s.fontFamily,size:s.fontSize,weight:s.fontWeight,line:s.lineHeight,tracking:s.letterSpacing,fg:s.color,bg:s.backgroundColor,overflowX:e.scrollWidth>e.clientWidth+2}};return {url:location.href,title:document.title,viewport:[innerWidth,innerHeight],horizontalOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),wallCount:document.querySelectorAll('.ws-r05-wall').length,iconCount:document.querySelectorAll('.ws-r05-icon').length,menuWalls:document.querySelectorAll('.ws-r05-menu .ws-r05-wall').length,fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>({family:f.family,weight:f.weight,style:f.style})),boxes:[...document.querySelectorAll(s)].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0}).slice(0,60).map(rect)}},selectors)}
+(async()=>{const browser=await chromium.launch({headless:true});const report=[];try{
+for(const [device,width,height] of [['desktop',1440,900],['tablet',768,1024],['mobile',390,844]]){const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});page.setDefaultTimeout(20000);
+for(const [name,path] of routes){await page.goto(base+path,{waitUntil:'domcontentloaded'});await page.waitForTimeout(300);
+if(name==='cafe')await page.locator('.hsfm-cal-day').first().waitFor({state:'visible',timeout:45000});
+if(name==='home')await page.locator('#first-look-gallery').scrollIntoViewIfNeeded();
+const doc=await metrics(page.mainFrame());doc.device=device;doc.route=name;doc.frames=[];
+for(const f of page.frames().slice(1,4))try{if(f.url().startsWith(base)&&f.url()!=='about:blank')doc.frames.push(await metrics(f))}catch(e){doc.frames.push({url:f.url(),error:String(e)})}
+report.push(doc);await page.screenshot({path:dir+'/'+device+'-'+name+'.png',animations:'disabled'});
+if(!before){
+if(name==='cafe'){const portal=page.locator('.ws-r06-portal');assert.equal(await portal.count(),1);assert.equal(await page.locator('.poster-name').count(),0);assert.equal(await portal.locator('a').getAttribute('href'),'https://holy-spirit-fm.pages.dev/');await portal.locator('img').first().waitFor({state:'visible'});assert(await portal.locator('.ws-r05-cafe-art img').evaluate(i=>i.complete&&i.naturalWidth===1600));assert.equal(doc.horizontalOverflow,0);const fonts=await page.locator('.ws-r05-cafe-kicker h1').evaluate(e=>getComputedStyle(e).fontFamily);assert(fonts.includes('Chiron'));assert((await page.locator('.hsfm-cal-detail .hsfm-cal-en').evaluate(e=>getComputedStyle(e).fontFamily)).includes('Bodoni'));assert.equal(await page.locator('.ws-r06-cafe-merci').count(),0);if(device==='desktop')await portal.screenshot({path:dir+'/portal-detail.png'});}
+if(name==='cinema'){const en=page.locator('.ws-r06-cinema-en'),zh=page.locator('.ws-r06-cinema-zh');assert.equal(await en.count(),1);assert.equal(await zh.count(),1);assert((await en.evaluate(e=>getComputedStyle(e).fontFamily)).includes('Bodoni'));assert((await zh.evaluate(e=>getComputedStyle(e).fontFamily)).includes('Chiron'));const r=await en.boundingBox();assert(r.x>=0&&r.x+r.width<=width+2);}
+if(name==='home'){assert.equal(await page.locator('.ws-r05-caption-index .ws-r05-wall').count(),0);await page.locator('#first-look-gallery').screenshot({path:dir+'/'+device+'-eight-windows.png',animations:'disabled'});}
+else assert.equal(doc.menuWalls,0);
+}
+console.log(label,device,name,'overflow',doc.horizontalOverflow,'walls',doc.wallCount);
+}await page.close();}
+if(!before){const p=await browser.newPage({viewport:{width:1440,height:900}});await p.addInitScript(()=>sessionStorage.removeItem('ws-r06-cafe-merci'));await p.goto(base+'/p2/realm.html?section=06',{waitUntil:'domcontentloaded'});await p.locator('.ws-r06-portal').waitFor();await p.waitForTimeout(1200);assert.equal(await p.locator('.ws-r06-cafe-merci').count(),0);await p.close();}
+}finally{fs.writeFileSync(dir+'/geometry.json',JSON.stringify(report,null,2));await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});

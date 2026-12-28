@@ -34,6 +34,8 @@ jobs:
           for i in $(seq 1 25); do curl -fsS http://127.0.0.1:4173/ -o /dev/null && break; sleep 1; done
           node tests/ws-realm-editorial-r05.cjs
           node tests/hsfm-cafe-release.cjs
+          WS_LABEL=baseline WS_BASE=https://e90edd0a.westsidewatch-github-io.pages.dev node tests/ws-editorial-pixel-audit-r06.cjs
+          WS_LABEL=candidate node tests/ws-editorial-pixel-audit-r06.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
