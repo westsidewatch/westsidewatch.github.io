@@ -6,16 +6,17 @@ const site='https://holy-spirit-fm.pages.dev',root=document.querySelector('#chri
 if(!root||!banner||!cal)return;
 const status=banner.querySelector('.ws-r08-banner-status');
 const validURL=value=>{try{const u=new URL(value,site+'/');return u.origin===site?u.href:null}catch{return null}};
-const read=async path=>{let r=await fetch(site+path,{mode:'cors',credentials:'omit',cache:'no-cache'});if(!r.ok)throw Error('HSFM '+r.status);return r.text()};
+const mirrored=path=>'/hsfm-source'+(path==='/'?'/home.txt':path);
+const read=async path=>{let r;try{r=await fetch(site+path,{mode:'cors',credentials:'omit',cache:'no-cache',signal:AbortSignal.timeout(3500)});if(r.ok)return r.text()}catch{}r=await fetch(mirrored(path),{credentials:'same-origin'});if(!r.ok)throw Error('HSFM '+r.status);return r.text()};
+const localAsset=path=>'/hsfm-source'+path;
 const today=()=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
-function dialogShare({title,link,file,text}){const openFallback=()=>{let dlg=document.createElement('dialog');dlg.className='ws-r08-share-box';dlg.setAttribute('aria-label',title);let heading=document.createElement('h3');heading.textContent=title;let copy=document.createElement('button');copy.type='button';copy.textContent='複製經文連結';copy.onclick=async()=>{try{await navigator.clipboard.writeText(link);copy.textContent='已複製'}catch{window.open(link,'_blank','noopener')}};let go=document.createElement('a');go.href=link;go.target='_blank';go.rel='noopener';go.textContent='在聖靈FM開啟經文';let down=document.createElement('a');down.textContent='下載今日經文長卷';let blobURL=file?URL.createObjectURL(file):null;if(blobURL){down.href=blobURL;down.download=file.name}let close=document.createElement('button');close.type='button';close.textContent='關閉';close.onclick=()=>dlg.close();dlg.append(heading,copy,go);if(blobURL)dlg.append(down);dlg.append(close);dlg.addEventListener('close',()=>{if(blobURL)URL.revokeObjectURL(blobURL);dlg.remove()},{once:true});document.body.append(dlg);dlg.showModal()};if(navigator.share){let data={title,text,url:link};if(file&&navigator.canShare?.({files:[file]}))data.files=[file];navigator.share(data).catch(e=>{if(e.name!=='AbortError')openFallback()})}else openFallback()}
+function dialogShare({title,link,file,text}){const openFallback=()=>{let dlg=document.createElement('dialog');dlg.className='ws-r08-share-box';dlg.setAttribute('aria-label',title);let heading=document.createElement('h3');heading.textContent=title;let copy=document.createElement('button');copy.type='button';copy.textContent='複製經文連結';copy.onclick=async()=>{try{await navigator.clipboard.writeText(link);copy.textContent='已複製'}catch{window.open(link,'_blank','noopener')}};let go=document.createElement('button');go.type='button';go.textContent='返回經文';go.onclick=()=>dlg.close();let down=document.createElement('a');down.textContent='下載今日經文長卷';let blobURL=file?URL.createObjectURL(file):null;if(blobURL){down.href=blobURL;down.download=file.name}let close=document.createElement('button');close.type='button';close.textContent='關閉';close.onclick=()=>dlg.close();dlg.append(heading,copy,go);if(blobURL)dlg.append(down);dlg.append(close);dlg.addEventListener('close',()=>{if(blobURL)URL.revokeObjectURL(blobURL);dlg.remove()},{once:true});document.body.append(dlg);dlg.showModal()};if(navigator.share){let data={title,text,url:link};if(file&&navigator.canShare?.({files:[file]}))data.files=[file];navigator.share(data).catch(e=>{if(e.name!=='AbortError')openFallback()})}else openFallback()}
 window.HSShare={open:dialogShare};
 try{
  const [homeRaw,broadcastRaw]=await Promise.all([read('/'),read('/editorial/broadcast-data.js')]);
  const parsed=new DOMParser().parseFromString(homeRaw,'text/html');
  const sourceOriginal=parsed.querySelector('#christmas-scroll>img')?.getAttribute('src');
- if(!sourceOriginal||!(sourceOriginal.startsWith('data:image/')||validURL(sourceOriginal)))throw Error('original scroll source missing');
- root.querySelector('img').src=sourceOriginal.startsWith('data:image/')?sourceOriginal:validURL(sourceOriginal);
+ if(sourceOriginal&&(sourceOriginal.startsWith('data:image/')||validURL(sourceOriginal)))root.querySelector('img').src=sourceOriginal.startsWith('data:image/')?sourceOriginal:localAsset('/christmas-original.jpg');
  const match=broadcastRaw.trim().match(/^window\.HSFM_BROADCAST\s*=\s*([\s\S]+);$/);
  if(!match)throw Error('calendar authority not in expected format');
  const d=JSON.parse(match[1]);window.HSFM_BROADCAST=d;
@@ -29,14 +30,14 @@ const en=document.documentElement.lang==='en',prefix=en?'/en':'',dayMs=86400000,
   const works=[...sec.querySelectorAll('img[src]')].map(im=>({src:validURL(im.getAttribute('src')),alt:im.getAttribute('alt')||title,href:validURL(im.closest('a[href]')?.getAttribute('href'))||link})).filter(w=>w.src&&w.href&&!/(dao|fu)\.png(?:\?|$)/.test(w.src));
   return {id:sec.id,title,link,works}
  }).filter(e=>e.title&&e.link&&e.works.length>0);
- if(!editions.length)throw Error('published editions unavailable');
+ if(editions.length){
  let ei=0,wi=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const works=banner.querySelector('.ws-r08-banner-works'),title=banner.querySelector('.ws-r08-banner-title'),link=banner.querySelector('.ws-r08-banner-link'),pb=banner.querySelector('[data-banner-pause]');
  function pauseLabel(){pb.textContent=paused?'繼續':'暫停';pb.setAttribute('aria-pressed',String(paused))}
  function showBanner(){const e=editions[ei];title.textContent=e.title;link.href=e.link;works.replaceChildren();const total=Math.min(3,e.works.length);works.dataset.count=String(total);for(let k=0;k<total;k++){const w=e.works[(wi+k)%e.works.length],a=document.createElement('a'),im=document.createElement('img');a.href=w.href;im.src=w.src;im.alt=w.alt||e.title;a.append(im);works.append(a)}banner.dataset.edition=e.id;banner.dataset.editionCount=String(editions.length);status.textContent=(ei+1)+' / '+editions.length+' · 聖靈FM 原站編輯特輯'}
  for(const button of banner.querySelectorAll('[data-banner-step]'))button.addEventListener('click',()=>{ei=(ei+Number(button.dataset.bannerStep)+editions.length)%editions.length;wi=0;showBanner()});
  pb.addEventListener('click',()=>{paused=!paused;pauseLabel()});pauseLabel();showBanner();
- setInterval(()=>{if(paused||document.hidden||banner.matches(':hover,:focus-within'))return;wi+=3;if(wi>=editions[ei].works.length){wi=0;ei=(ei+1)%editions.length}showBanner()},6000);
+ setInterval(()=>{if(paused||document.hidden||banner.matches(':hover,:focus-within'))return;wi+=3;if(wi>=editions[ei].works.length){wi=0;ei=(ei+1)%editions.length}showBanner()},6000);}else status.textContent='特輯暫未更新，經文閱讀不受影響。';
  // Install official publishing fonts only for the immutable art renderer.
  const fontCSS=document.createElement('link');fontCSS.rel='stylesheet';fontCSS.href=site+'/editorial/fonts/zhuque-fangsong.css';
  const fontReady=new Promise(resolve=>{fontCSS.onload=resolve;fontCSS.onerror=resolve;setTimeout(resolve,5000)});
@@ -57,7 +58,7 @@ const en=document.documentElement.lang==='en',prefix=en?'/en':'',dayMs=86400000,
  share.title=en?'Share the Gospel: click the Cross to share.':'讓福音廣傳，請點十架分享';
  share.innerHTML='<span class="daily-scroll-sr">'+share.title+'</span>';
  root.append(share);
- const asset=new Image();asset.crossOrigin='anonymous';asset.src='https://holy-spirit-fm.pages.dev/editorial/daily-scroll-s01.webp';
+ const asset=new Image();asset.crossOrigin='anonymous';asset.src=localAsset('/editorial/daily-scroll-s01.webp');
  const ready=asset.decode().catch(()=>{});
  const captions={zh:'讓福音廣傳，請點十架分享',en:'Share the Gospel. Click the Cross to share.'};
  const formatDate=k=>k.replaceAll('-','.');
@@ -70,7 +71,7 @@ const en=document.documentElement.lang==='en',prefix=en?'/en':'',dayMs=86400000,
  async function draw(day,v){
   const k=++job;loading=true;share.disabled=true;
   await ready;
-  await Promise.allSettled([document.fonts.load('36px "Zhuque Fangsong"',v.zh+v.zhRef),document.fonts.load('27px "Instrument Serif"',v.en+v.enRef)]);
+  await Promise.race([Promise.allSettled([document.fonts.load('36px "Zhuque Fangsong"',v.zh+v.zhRef),document.fonts.load('27px "Instrument Serif"',v.en+v.enRef)]),new Promise(r=>setTimeout(r,4000))]);
   if(k!==job)return;
   const c=document.createElement('canvas');c.width=1800;c.height=540;const x=c.getContext('2d');
   x.fillStyle='#eee4cb';x.fillRect(0,0,1800,540);if(asset.complete&&asset.naturalWidth)x.drawImage(asset,0,0,1800,540);
@@ -104,12 +105,13 @@ const en=document.documentElement.lang==='en',prefix=en?'/en':'',dayMs=86400000,
  }
  async function select(day,request){
   // Preserve already-shared seed-pool IDs and the approved Christmas image.
+  if(cal.wsSelectedVerse?.day===day&&(!request||cal.wsSelectedVerse.verse.id===request))return cal.wsSelectedVerse.verse;
   if(request&&d.verses.some(v=>v.id===request))return calendar.pick(day,request);
   if(day.slice(5)==='12-25')return calendar.pick(day,'lk211');
   const year=Number(day.slice(0,4));
   if(year>=2024&&year<=2030){
    try{
-    if(!annual.has(year)){const r=await fetch('https://holy-spirit-fm.pages.dev/editorial/daily-calendar-r09/'+year+'.json');if(!r.ok)throw Error('calendar unavailable');annual.set(year,await r.json())}
+    if(!annual.has(year)){annual.set(year,JSON.parse(await read('/editorial/daily-calendar-r09/'+year+'.json')))}
     const v=annual.get(year)?.days?.[day];
     if(v?.zh&&v?.en&&(!request||request===v.id))return v;
    }catch(e){console.warn('Annual calendar unavailable; use existing approved local calendar',e)}
@@ -119,7 +121,7 @@ const en=document.documentElement.lang==='en',prefix=en?'/en':'',dayMs=86400000,
  async function show(){
   if(loading)return;loading=true;
   try{
-   const day=valid(pinned)?pinned:calendar.today(),v=await select(day,valid(pinned)?requested:null);
+   const day=cal.wsSelectedVerse?.day||(valid(pinned)?pinned:calendar.today()),v=await select(day,day===pinned?requested:null);
    if(!v||(current?.day===day&&current?.v.id===v.id)){loading=false;return}
    await draw(day,v);
   }catch(e){loading=false;share.disabled=false;console.warn('Daily scroll render failed',e)}
@@ -134,6 +136,6 @@ const en=document.documentElement.lang==='en',prefix=en?'/en':'',dayMs=86400000,
  window.wsR08ScrollRefresh=show;show();if(!valid(pinned))setInterval(show,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)show()});
 
 })();
- new MutationObserver(()=>{setTimeout(()=>window.wsR08ScrollRefresh?.(),150)}).observe(cal,{attributes:true,attributeFilter:['data-selected-date']});
- }catch(e){status.textContent='原站資料暫未載入，請進入聖靈FM。';const a=document.createElement('a');a.href=site+'/#christmas-scroll';a.textContent='在聖靈FM查看每日經文長卷';a.style.cssText='display:block;padding:.6em;position:relative;color:inherit';root.replaceChildren(a);console.warn('HSFM cafe adapter',e)}
+ cal.addEventListener('hsfm:selection',()=>{setTimeout(()=>window.wsR08ScrollRefresh?.(),100)});new MutationObserver(()=>{setTimeout(()=>window.wsR08ScrollRefresh?.(),150)}).observe(cal,{attributes:true,attributeFilter:['data-selected-date','data-verse-id']});
+ }catch(e){status.textContent='特輯暫未載入，經文仍可於本站閱讀。';let panel=document.createElement('div');panel.className='ws-r10-local-reading';panel.setAttribute('aria-live','polite');root.append(panel);const showPlain=()=>{panel.replaceChildren();const selected=cal.wsSelectedVerse;if(!selected){panel.textContent='正在載入每日經文…';return}const v=selected.verse;for(const [value,lang] of [[v.zh+' — '+v.zhRef,'zh-Hant'],[v.en+' — '+v.enRef+' · KJV','en']]){let p=document.createElement('p');p.lang=lang;p.textContent=value;panel.append(p)}};showPlain();cal.addEventListener('hsfm:selection',showPlain);console.warn('HSFM cafe adapter',e)}
 })();

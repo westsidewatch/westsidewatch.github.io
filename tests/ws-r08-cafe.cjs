@@ -10,7 +10,7 @@ assert.equal(await p.locator('.ws-r05-masthead:visible').count(),0);assert.equal
 let cal=p.locator('[data-hsfm-calendar]');await p.locator('.hsfm-cal-day').first().waitFor({state:'visible'});
 assert.equal(await daily.getAttribute('data-scripture-date'),await cal.getAttribute('data-selected-date'));
 assert.equal(await daily.getAttribute('data-scripture-id'),await cal.getAttribute('data-verse-id'));
-assert.equal(await p.locator('.ws-r08-hsfm-wordmark').getAttribute('src'),'https://holy-spirit-fm.pages.dev/design-book/wordmark-stacked.svg?v=S05.3-01');
+assert.equal(await p.locator('.ws-r08-hsfm-wordmark').getAttribute('src'),'/hsfm-source/design-book/wordmark-stacked.svg');
 assert(Number(await banner.getAttribute('data-edition-count'))>=9,'all current official sections');
 const geom=await p.evaluate(()=>{let r=e=>{let b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height}};return {daily:r(document.querySelector('#christmas-scroll')),right:r(document.querySelector('.ws-r08-paired-scroll>img')),cal:r(document.querySelector('.ws-r08-calendar-panel')),bg:getComputedStyle(document.querySelector('.ws-r08-hsfm-panel')).backgroundImage,overflow:document.documentElement.scrollWidth-innerWidth,imgs:[...document.querySelectorAll('.ws-r08-hsfm-brand img,.ws-r08-paired-scroll>img,#christmas-scroll>img')].map(i=>({ready:i.complete&&i.naturalWidth>0,width:i.naturalWidth,height:i.naturalHeight}))}});
 assert(geom.overflow<=2,'horizontal overflow');

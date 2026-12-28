@@ -12,7 +12,7 @@ assert.equal(await head.locator('.ws-r05-identity').count(),0,'no duplicate chap
 assert.equal((await head.locator('summary').innerText()).trim(),'','navigation square only');
 assert.equal(await head.locator('summary .ws-r08-index rect').count(),2);
 assert.equal(await head.locator('summary').getAttribute('aria-label'),'開啟全站導航');
-if(num==='01'){await page.locator('.r218-mast-register .r218-seal').waitFor({state:'visible'});assert.equal(await page.locator('.r218-mast-register .r218-seal').count(),1);assert((await page.locator('.r218-mast-register .r218-seal').evaluate(e=>getComputedStyle(e,'::before').maskImage)).includes('water-small.svg'));}
+if(num==='01'){await page.locator('.r218-mast-register .r218-seal').waitFor({state:'visible'});assert.equal(await page.locator('.r218-mast-register .r218-seal').count(),1);assert((await page.locator('.r218-mast-register .r218-seal').evaluate(e=>getComputedStyle(e,'::before').maskImage)).includes('square-mother-v1/church.svg'));}
 
 assert.equal(await head.locator('.ws-r05-menu nav a').count(),7);
 assert.equal(await head.locator('[aria-current="page"]').count(),1);

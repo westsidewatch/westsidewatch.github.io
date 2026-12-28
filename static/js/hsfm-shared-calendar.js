@@ -4,7 +4,7 @@
 const site='https://holy-spirit-fm.pages.dev';
 const endpoint=site+'/editorial/daily-calendar-r09/';
 const cache=new Map();
-const get=async url=>{const r=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);return r;};
+const get=async url=>{const path=new URL(url).pathname;let r;try{r=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-cache',signal:AbortSignal.timeout(3500)});if(r.ok)return r}catch{}r=await fetch('/hsfm-source'+path,{credentials:'same-origin'});if(!r.ok)throw Error('HTTP '+r.status);return r;};
 const toronto=()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
 const key=(y,m,d)=>[y,String(m+1).padStart(2,'0'),String(d).padStart(2,'0')].join('-');
 const valid=v=>v&&typeof v.id==='string'&&typeof v.zh==='string'&&typeof v.en==='string'&&typeof v.zhRef==='string'&&typeof v.enRef==='string';
@@ -25,7 +25,7 @@ async function annual(y){
 const make=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!=null)e.textContent=value;return e};
 function mount(root){
  if(root.dataset.calendarMounted)return;root.dataset.calendarMounted='true';
- const initial=toronto();let [y,m]=initial.split('-').map(Number);m--;let selected=initial,token=0,pinned=false;
+ const requested=new URLSearchParams(location.search).get('scripture');const initial=/^20(24|25|26|27|28|29|30)-\d\d-\d\d$/.test(requested||'')&&!Number.isNaN(Date.parse(requested+'T00:00:00Z'))?requested:toronto();let [y,m]=initial.split('-').map(Number);m--;let selected=initial,token=0,pinned=initial!==toronto();
  root.classList.add('hsfm-calendar');
  const header=make('header','hsfm-cal-header'),heading=make('h2','hsfm-cal-month'),controls=make('div','hsfm-cal-controls');
  const prev=make('button','','上月'),next=make('button','','下月'),today=make('button','','今天 / Today');prev.type=next.type=today.type='button';prev.setAttribute('aria-label','上一月 / Previous month');next.setAttribute('aria-label','下一月 / Next month');controls.append(prev,today,next);header.append(heading,controls);
@@ -38,10 +38,10 @@ function mount(root){
  let days={};const scrollLink=(date,v)=>site+'/?scripture='+encodeURIComponent(date)+'&verse='+encodeURIComponent(v.id)+'#christmas-scroll';
  function copy(v,date,container,full=true){
    if(!valid(v))return;const title=make('h3','',date+' · '+v.zhRef);const zh=make('p','',v.zh);zh.lang='zh-Hant';const en=make('p','hsfm-cal-en',v.en);en.lang='en';const ref=make('small','',v.enRef+' · KJV');
-   const link=make('a','hsfm-cal-link','查看／分享經文長卷 · View / Share');link.href=scrollLink(date,v);
+   const link=make('a','hsfm-cal-link','查看經文長卷 · Read the Scroll');link.href='#christmas-scroll';link.onclick=e=>{const top=document.getElementById('christmas-scroll');if(!top){link.href=scrollLink(date,v);return}e.preventDefault();pinned=true;choose(date);top.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});window.wsR08ScrollRefresh?.()};
    container.append(title,zh,en,ref,link);
  }
- function choose(date){selected=date;root.dataset.selectedDate=date;const v=days[date];detail.replaceChildren();if(valid(v)){copy(v,date,detail);root.dataset.verseId=v.id}else{delete root.dataset.verseId;detail.append(make('p','','此日經文暫不可用 / Scripture unavailable'))}
+ function choose(date){selected=date;root.dataset.selectedDate=date;const v=days[date];detail.replaceChildren();if(valid(v)){copy(v,date,detail);root.dataset.verseId=v.id;root.wsSelectedVerse={day:date,verse:v};root.dispatchEvent(new CustomEvent('hsfm:selection',{detail:root.wsSelectedVerse,bubbles:true}))}else{delete root.dataset.verseId;delete root.wsSelectedVerse;detail.append(make('p','','此日經文暫不可用 / Scripture unavailable'))}
    grid.querySelectorAll('button[data-date]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.date===date)));
  }
  function layout(){
@@ -64,7 +64,7 @@ function mount(root){
      const data=await annual(y);if(n!==token)return;days={...data};
      if(m===11){const date=key(y,11,25);const v=await christmas();if(n!==token)return;days[date]={...v,reading:data[date]?.reading,source:'christmas-override'}}
      layout();root.dataset.calendarReady='true';status.textContent='與聖靈FM每日長卷同步 · 和合本 / KJV';
-   }catch(e){if(n!==token)return;status.textContent='經文資料暫未載入，請稍後重試或前往聖靈FM。';root.dataset.calendarReady='error';const retry=make('button','','重新載入 / Retry');retry.type='button';retry.onclick=render;status.append(' ',retry)}
+   }catch(e){if(n!==token)return;status.textContent='經文資料暫未載入，請於本站重新載入。';root.dataset.calendarReady='error';const retry=make('button','','重新載入 / Retry');retry.type='button';retry.onclick=render;status.append(' ',retry)}
  }
  function move(delta){pinned=true;const date=new Date(Date.UTC(y,m+delta,1));y=date.getUTCFullYear();m=date.getUTCMonth();selected=key(y,m,1);render()}
  prev.onclick=()=>move(-1);next.onclick=()=>move(1);today.onclick=()=>{pinned=false;selected=toronto();[y,m]=selected.split('-').map(Number);m--;render()};

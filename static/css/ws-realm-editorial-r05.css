@@ -43,7 +43,7 @@ body[data-ws-r05-realm="06"]{background:radial-gradient(ellipse at 8% 6%,color-m
 .ws-r08-twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;align-items:start;border-bottom:1px solid var(--r08-rule)}
 .ws-r08-daily,.ws-r08-paired-scroll{min-width:0;margin:0;display:block;color:inherit;text-decoration:none}
 .ws-r08-daily-scroll,.ws-r08-paired-scroll>img{width:100%;aspect-ratio:10/3;height:auto;position:relative;background:#eee4cb}
-.ws-r08-daily-scroll{background: url('https://holy-spirit-fm.pages.dev/editorial/daily-scroll-s01.webp') center/contain no-repeat}
+.ws-r08-daily-scroll{background: url('/hsfm-source/editorial/daily-scroll-s01.webp') center/contain no-repeat}
 .ws-r08-daily-scroll>img{display:block;width:100%;height:100%;object-fit:contain;visibility:hidden}
 .ws-r08-daily-scroll[data-scripture-ready="true"]>img{visibility:visible}
 .ws-r08-paired-scroll>img{display:block;object-fit:contain}
@@ -55,7 +55,7 @@ body[data-ws-r05-realm="06"]{background:radial-gradient(ellipse at 8% 6%,color-m
 .ws-r08-reading-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
 .ws-r08-calendar-panel,.ws-r08-hsfm-panel{min-width:0;padding:clamp(16px,3vw,40px)}
 .ws-r08-calendar-panel{border-inline-end:1px solid var(--r08-rule);background:color-mix(in oklab,var(--r08-accent) 4%,var(--ws-paper))}
-.ws-r08-hsfm-panel{background:var(--ws-paper) url('https://holy-spirit-fm.pages.dev/editorial/ed09b/paper.webp') repeat;background-size:360px}
+.ws-r08-hsfm-panel{background:var(--ws-paper) url('/hsfm-source/editorial/ed09b/paper.webp') repeat;background-size:360px}
 .ws-r08-reading-head{padding-bottom:18px;border-bottom:1px solid var(--r08-rule);margin-bottom:20px}
 .ws-r08-reading-head h2{font:400 var(--ws-type-scale-title-md)/1.15 var(--ws-type-display-en-sc);margin:0}
 .ws-r08-reading-head h3{font:600 var(--ws-type-scale-title-md)/1.25 var(--ws-type-display-zh);margin:6px 0 0}
@@ -198,3 +198,29 @@ body[data-ws-r05-realm="07"] .sites-cinema-brand .ws-r09-seal{display:block;marg
 .ws-r09-youtube__brand{display:flex;align-items:center;gap:12px;max-width:260px}.ws-r09-youtube__brand img:first-child{width:50px;height:60px;object-fit:contain}.ws-r09-youtube__brand img:last-child{width:min(75%,200px);height:auto}
 .ws-r09-youtube a{display:inline-flex;align-items:center;min-height:44px;padding:0 0 2px;border-bottom:1px solid var(--ws-crimson);font:600 var(--ws-type-scale-ui)/1.4 var(--ws-type-display-zh);text-decoration:none}
 @media(max-width:700px){.ws-r09-youtube__spread{grid-template-columns:1fr}.ws-r09-wrapper-register .ws-r05-logo{width:95px}.ws-r09-register-identity{gap:5px}.ws-r09-register-identity small{display:none}body[data-ws-r05-realm="03"] .canon-controls{flex-wrap:wrap}body[data-ws-r05-realm="03"] .canon-controls .canon-selection{flex-wrap:wrap;margin-inline-start:auto}body[data-ws-r05-realm="03"] .ws-r09-integrated .ws-r05-menu nav{width:min(320px,80vw)}}
+
+/* R10 approved simple-square identity across index, page chapter and native heading. Previous seals are preserved as material/construction references, not identity. */
+.ws-r09-seal{background:none!important;aspect-ratio:100/86;display:block}.ws-r09-seal:before{display:none!important}
+.ws-r05-menu nav .ws-r09-seal{color:var(--r05-link)!important;width:32px}
+body[data-ws-r05-realm="07"] .sites-cinema-brand .ws-r09-seal{color:var(--ws-paper)!important}
+body[data-ws-r05-realm="01"] .r218-mast-register .r218-seal:before{mask:url('/images/sevenfold/square-mother-v1/church.svg') center/contain no-repeat!important}
+.ws-r08-daylight-seal:before{mask:url('/images/sevenfold/square-mother-v1/life.svg') center/contain no-repeat!important}
+body[data-ws-r05-realm="03"] .core .title .chapter-head .seal:before{mask:url('/images/sevenfold/square-mother-v1/emmaus.svg') center/contain no-repeat!important}
+body[data-ws-r05-realm="03"] .ws-r09-integrated .ws-r05-logo{display:block;width:clamp(85px,10vw,155px);margin:0 10px 0 0;flex:none}
+body[data-ws-r05-realm="03"] .ws-r09-integrated .ws-r05-menu nav{left:auto;right:0;transform:none}
+body[data-ws-r05-realm="03"] .canon-controls .emmaus-home-link{display:none!important}
+.ws-r10-film-collection{max-width:1100px;margin:26px auto 0;display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:clamp(16px,3vw,38px);align-items:start}
+.ws-r10-film-card{display:block!important;min-width:0;border:0!important;padding:0!important;text-decoration:none!important;color:inherit;align-items:initial!important}
+.ws-r10-film-card figure{margin:0;overflow:hidden;background:var(--ws-ink);aspect-ratio:16/9}
+.ws-r10-film-card picture,.ws-r10-film-card img{display:block;width:100%;height:100%;object-fit:contain}
+.ws-r10-film-card figcaption{padding:10px 0;border-bottom:1px solid var(--ws-crimson)}
+.ws-r10-film-card strong{display:block;font:600 var(--ws-type-scale-title-sm)/1.35 var(--ws-type-display-zh)}
+.ws-r10-film-card small{display:block;font:400 var(--ws-type-scale-meta)/1.35 var(--ws-type-display-en-sc);margin:4px 0}
+.ws-r10-film-card[data-format=short] figure{aspect-ratio:16/9}
+.ws-r10-film-card[data-format=short] img{object-fit:contain}
+.ws-r10-film-card:hover img{opacity:.88}.ws-r10-film-card:focus-visible{outline:2px solid var(--ws-crimson);outline-offset:5px}
+.ws-r10-film-label{display:block;font:400 var(--ws-type-scale-meta)/1.4 var(--ws-type-display-en-sc);color:var(--ws-crimson);margin:10px 0 2px}
+.ws-r09-youtube__spread{grid-template-columns:1fr!important;max-width:1100px}
+.ws-r10-local-reading{position:absolute;inset:0;display:grid;align-content:center;gap:8px;padding:4%;font:400 clamp(11px,1.4vw,20px)/1.5 var(--ws-type-reading-zh);color:#40392c;background:#eee4cb}
+.ws-r10-local-reading[hidden]{display:none}.ws-r10-local-reading p{margin:0}.ws-r10-local-reading [lang=en]{font:400 clamp(11px,1.25vw,17px)/1.35 var(--ws-type-display-en)}
+@media(max-width:700px){.ws-r10-film-collection{grid-template-columns:1fr}.ws-r10-film-card[data-format=short]{max-width:none}.ws-r09-integrated .ws-r05-menu nav{left:0!important;right:auto!important;width:min(310px,80vw)!important}}
