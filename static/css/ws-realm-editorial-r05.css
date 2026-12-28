@@ -49,3 +49,14 @@ body.home #first-look-gallery.ws-r05-gallery .ws-gallery-work figcaption{padding
 .ws-r05-gallery .ws-gallery-work .ws-gallery-square img{width:100%!important;height:100%!important;object-fit:cover!important}
 body.home #first-look-gallery.ws-r05-gallery .ws-gallery-work:focus-visible{outline:2px solid var(--r05-accent);outline-offset:5px}
 @media(max-width:700px){.ws-r05-masthead{grid-template-columns:minmax(85px,1fr) minmax(110px,1.15fr) auto;min-height:75px;gap:9px;padding:10px 12px}.ws-r05-logo{width:100%}.ws-r05-identity{padding-inline-start:8px;gap:6px}.ws-r05-identity strong{font-size:clamp(.88rem,3.5vw,1.18rem)}.ws-r05-identity small{font-size:.65rem}.ws-r05-identity p{font-size:.58rem;letter-spacing:0}.ws-r05-identity .ws-r05-icon{width:28px}.ws-r05-menu summary{font-size:.75rem;padding:.65rem 0;gap:3px}.ws-r05-menu summary .ws-r05-wall{width:22px}.ws-r05-menu summary span[lang=en]{display:none}.ws-r05-menu nav{width:min(320px,90vw)}.ws-r05-folio{max-width:106px}.ws-r05-folio span{font-size:.64rem}.ws-r05-folio .ws-r05-wall{width:36px}body[data-ws-r05-realm="06"] .calendar-page{border-inline-end:0;border-bottom:1px solid var(--ws-daylight-mauve)}.ws-r05-cafe-art img{height:230px}.ws-r05-caption-index{font-size:.66rem}.ws-r05-caption-index .ws-r05-wall{width:22px}}
+
+/* R05 visual review: print-like book plates, clean cinematic aperture.
+   Smaller secondary plate titles remain readable without mid-word split. */
+body[data-ws-r05-realm="05"] #dawn-second .dawn-feature__art>.dawn-feature__plate:not(:first-child){padding:clamp(7px,.8vw,14px)!important}
+body[data-ws-r05-realm="05"] #dawn-second .dawn-feature__art>.dawn-feature__plate:not(:first-child) .dawn-feature__plate-title{font:400 clamp(10px,1vw,15px)/1.3 var(--ws-type-display-en-sc)!important;overflow-wrap:normal;word-break:normal;hyphens:auto}
+body[data-ws-r05-realm="05"] #dawn-second .dawn-feature__open .ws-r05-wall{width:24px;color:var(--ws-ink);margin-inline-start:8px}
+body.sites-cinema[data-ws-r05-realm="07"] .sites-cinema-hall{border-radius:0!important}
+body.sites-cinema[data-ws-r05-realm="07"] .sites-cinema-hall .sites-cinema-brand{bottom:clamp(120px,18vh,210px)}
+body.sites-cinema[data-ws-r05-realm="07"] .sites-cinema-hall .sites-cinema-brand h1{font-size:var(--ws-type-scale-display-lg);line-height:.86}
+body.sites-cinema[data-ws-r05-realm="07"] .sites-cinema-hall .sites-cinema-brand h1 em{line-height:.92}
+@media(max-width:700px){body.sites-cinema[data-ws-r05-realm="07"] .sites-cinema-hall .sites-cinema-brand{bottom:clamp(115px,19vh,170px)}body.sites-cinema[data-ws-r05-realm="07"] .sites-cinema-hall .sites-cinema-brand h1{font-size:clamp(3rem,12vw,5rem)}body[data-ws-r05-realm="05"] #dawn-second .dawn-feature__art>.dawn-feature__plate:not(:first-child) .dawn-feature__plate-title{font-size:clamp(10px,2.6vw,14px)!important}}

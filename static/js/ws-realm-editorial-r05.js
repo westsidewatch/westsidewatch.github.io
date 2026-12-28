@@ -56,6 +56,7 @@ function gallery(){
  });
 }
 function navigation(){
+ if(r?.[0]==='05')document.querySelectorAll('.dawn-feature__open').forEach(el=>{if(!el.querySelector('.ws-r05-wall'))el.insertAdjacentHTML('beforeend',wall(r))});
  // Remove decorative arrow text from navigation links only. Preserve functional media controls, diagrams and direction-bearing text.
  document.querySelectorAll('a[href]:not(.ws-r05-logo):not(.ws-gallery-work):not(.ws-r05-menu a)').forEach(a=>{
  if(a.dataset.r05Nav||a.closest('video,audio,svg,[role=tablist],.ws-passage,.ws-gallery-preview')||a.classList.contains('church-skip')||a.classList.contains('skip-link'))return;
