@@ -36,6 +36,7 @@ jobs:
           node tests/hsfm-cafe-release.cjs
           WS_LABEL=baseline WS_BASE=https://e90edd0a.westsidewatch-github-io.pages.dev node tests/ws-editorial-pixel-audit-r06.cjs
           WS_LABEL=candidate node tests/ws-editorial-pixel-audit-r06.cjs
+          node tests/ws-square-motherform-r07.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
