@@ -424,3 +424,12 @@ body[data-ws-r05-realm] {--ws-r13-rail:min(calc(100vw - 2 * var(--ws-r13-gutter)
 body[data-ws-r05-realm="03"] .canon-controls .ws-r09-integrated{
   width:var(--ws-r13-rail)!important;max-width:none!important;justify-self:center!important;margin-inline:0!important;padding-inline:0!important;
 }
+
+/* R13.2: actual Church R224 folded width (1100px desktop), not an approximation. */
+:root{--ws-r13-gutter:clamp(22px,6vw,112px);--ws-r13-folio:min(calc(100vw - 2 * var(--ws-r13-gutter)),1100px);}
+body[data-ws-r05-realm="04"][data-realm="04"]{
+ background:linear-gradient(133deg,color-mix(in srgb,var(--ws-paper) 12%,transparent),transparent 49%),var(--ws-olive) fixed!important;
+}
+body[data-ws-r05-realm="04"][data-realm="04"]>.ws-r05-masthead{background:transparent!important;}
+/* Keep the full-width Olive exhibition's solid pigment under the rail. */
+body[data-ws-r05-realm="04"][data-realm="04"]{background-color:var(--ws-olive)!important;}
