@@ -2294,3 +2294,5 @@ html.p2-main-embedded .p2-olive-stage{
 #olive-second-layer .olive-second-layer__series-card p[lang="en"]{font:400 var(--ws-type-scale-ui)/1.55 var(--ws-type-display-en)}
 #olive-second-layer .olive-second-layer__episode{font:var(--ws-weight-zh-standard,400) var(--ws-type-scale-ui)/1.55 var(--ws-type-display-zh);font-synthesis:none;min-height:44px;text-align:start;white-space:normal;overflow-wrap:break-word}
 #olive-second-layer .olive-second-layer__sermon-preview-hint{font:var(--ws-weight-zh-standard,400) var(--ws-type-scale-ui)/1.65 var(--ws-type-display-zh)}
+
+.olive-twin-entry__register{display:flex;align-items:center;gap:7px;min-width:0}.olive-twin-entry__mark{width:clamp(18px,2.4svh,26px);height:auto;color:var(--ws-paper);flex:none;display:block}

@@ -24,7 +24,7 @@ await page.locator('.hsfm-cal-day').first().waitFor({state:'visible'});await pag
 }
 if(num==='01')assert(await page.locator('#gospel').count());
 }
-await page.goto(base+'/',{waitUntil:'domcontentloaded'});const gallery=page.locator('#first-look-gallery');await gallery.scrollIntoViewIfNeeded();await gallery.locator('.ws-r05-folio').waitFor({state:'visible'});
+await page.goto(base+'/',{waitUntil:'domcontentloaded'});const gallery=page.locator('#first-look-gallery');await gallery.scrollIntoViewIfNeeded();assert.equal(await gallery.locator('.ws-r05-folio').count(),0);await gallery.locator('.ws-gallery-grid').waitFor({state:'visible'});
 assert.equal(await gallery.locator('.ws-gallery-work').count(),8);
 assert.equal(await gallery.locator('.ws-r05-caption-index').count(),8);
 for(const el of await gallery.locator('.ws-gallery-square').all()){const b=await el.boundingBox();assert(Math.abs(b.width-b.height)<2,'eight squares retain aspect ratio')}
