@@ -329,3 +329,92 @@ body[data-ws-r05-realm="04"]>.field,body[data-ws-r05-realm="02"]>.field{width:mi
 body[data-ws-r05-realm="04"]>.field>iframe,body[data-ws-r05-realm="02"]>.field>iframe{width:100%!important;display:block;max-width:none}
 body.home #first-look-gallery.ws-r05-gallery .ws-gallery-head{position:relative;border-bottom:0!important}
 body.home #first-look-gallery.ws-r05-gallery .ws-gallery-head:after{content:"";position:absolute;bottom:0;inset-inline:clamp(16px,2.7vw,40px);height:1px;background:color-mix(in srgb,var(--ws-first-light) 48%,transparent)}
+
+/* R13 | Church R224 is the single optical and spatial mother.
+   The page is a continuous light-well. The native artworks, controls and
+   publication geometry remain content planes, never a second site shell. */
+:root {
+  --ws-r13-gutter:clamp(16px,6vw,112px);
+  --ws-r13-folio:min(calc(100% - 2 * var(--ws-r13-gutter)),1000px);
+  --ws-r13-rail:min(calc(100% - 2 * var(--ws-r13-gutter)),1360px);
+}
+body[data-ws-r05-realm]{
+  --ws-r13-glass:linear-gradient(133deg,rgba(255,255,255,.73) 0%,rgba(255,255,255,.32) 22%,transparent 49%),
+    linear-gradient(158deg,color-mix(in srgb,var(--r13-pigment) 23%,transparent),color-mix(in srgb,var(--r13-pigment) 8%,var(--ws-paper)) 49%,rgba(249,245,231,.68) 100%),
+    radial-gradient(ellipse 85% 70% at 0% 25%,color-mix(in srgb,var(--r13-pigment) 45%,transparent),transparent 78%),
+    radial-gradient(ellipse 80% 60% at 100% 85%,color-mix(in srgb,var(--ws-first-light) 22%,transparent),transparent 80%),var(--ws-paper);
+}
+body[data-ws-r05-realm="02"]{--r13-pigment:var(--ws-first-light)}
+body[data-ws-r05-realm="03"]{--r13-pigment:var(--ws-pale-gold)}
+body[data-ws-r05-realm="04"]{--r13-pigment:var(--ws-olive)}
+body[data-ws-r05-realm="05"]{--r13-pigment:var(--ws-harvest)}
+body[data-ws-r05-realm="06"]{--r13-pigment:var(--ws-daylight-mauve)}
+body[data-ws-r05-realm="07"]{--r13-pigment:var(--ws-crimson)}
+body[data-ws-r05-realm]:not([data-ws-r05-realm="01"]){
+  min-height:100svh!important;max-width:none!important;margin:0!important;
+  background:var(--ws-r13-glass) fixed!important;
+  box-shadow:inset 0 2px 0 color-mix(in srgb,var(--ws-first-light) 45%,transparent),inset 1px 0 0 rgba(255,255,255,.72);
+}
+body[data-ws-r05-realm] .ws-r05-masthead:not(.ws-r09-integrated){
+ width:var(--ws-r13-rail)!important;max-width:none!important;min-height:76px!important;
+ padding:10px 0!important;margin-inline:auto!important;background:transparent!important;border:0!important;
+}
+body[data-ws-r05-realm] .ws-r05-masthead .ws-r05-menu nav{
+ background:color-mix(in srgb,var(--r05-accent) 13%,var(--ws-paper))!important;
+ backdrop-filter:blur(22px) saturate(1.35);
+}
+body[data-ws-r05-realm="03"] main.workspace{
+ width:var(--ws-r13-folio)!important;max-width:none!important;margin-inline:auto!important;background:transparent!important;
+}
+body[data-ws-r05-realm="03"] .canon-controls{background:transparent!important}
+body[data-ws-r05-realm="06"] .ws-r08-folio,
+body.sites-cinema[data-ws-r05-realm="07"] .ws-r11-cinema-folio{
+ width:var(--ws-r13-folio)!important;max-width:none!important;margin:0 auto!important;padding-inline:0!important;
+ background:transparent!important;border:0!important;
+}
+body[data-ws-r05-realm="05"] #dawn-second{background:transparent!important}
+body[data-ws-r05-realm="05"] #dawn-second .dawn-second__global-nav.ws-r12-chapter-register,
+body[data-ws-r05-realm="05"] #dawn-second .dawn-reading-room,
+body[data-ws-r05-realm="05"] #dawn-second .dawn-wall__grid--curated{
+ width:var(--ws-r13-folio)!important;max-width:none!important;margin-inline:auto!important;padding-inline:0!important;box-sizing:border-box;
+}
+body[data-ws-r05-realm="05"] #dawn-second .dawn-reading-room .dawn-wall__grid--curated{width:100%!important}
+body[data-ws-r05-realm="05"] #dawn-second .ws-r05-masthead.ws-r12-dawn-inner{
+ background:transparent!important; backdrop-filter:blur(22px) saturate(1.35);
+}
+/* The journal and Olive exhibition are immersive full-bleed content fields.
+   Their native page geometry is not squeezed inside another padded iframe. */
+body:is([data-ws-r05-realm="02"],[data-ws-r05-realm="04"])>.field{
+ width:100%!important;max-width:none!important;padding:0!important;margin:0!important;background:transparent!important;
+}
+body:is([data-ws-r05-realm="02"],[data-ws-r05-realm="04"])>.field>iframe{
+ width:100%!important;max-width:none!important;display:block;border:0!important;background:transparent!important;
+}
+/* Olive's exhibition is the original green material; use it as a continuous
+   tone in the header as well, with the same glass diagonal instead of white. */
+body[data-ws-r05-realm="04"]{
+ background:linear-gradient(133deg,color-mix(in srgb,var(--ws-paper) 22%,transparent),transparent 49%),
+ linear-gradient(158deg,color-mix(in srgb,var(--ws-olive) 88%,var(--ws-paper)),var(--ws-olive) 72%) fixed!important;
+}
+body[data-ws-r05-realm="04"] .ws-r05-masthead{color:var(--ws-ink)!important}
+body.home #first-look-gallery.ws-r05-gallery{
+ width:100%!important;max-width:none!important;margin-inline:0!important;
+ background:var(--ws-night,#102a43)!important;color:var(--ws-paper)!important;
+}
+body.home #first-look-gallery.ws-r05-gallery :is(.ws-gallery-head,.ws-gallery-grid,.ws-gallery-colophon){
+ width:var(--ws-r13-folio)!important;max-width:none!important;padding-inline:0!important;
+}
+body.home #first-look-gallery.ws-r05-gallery :is(.ws-gallery-head,.ws-gallery-colophon,.ws-gallery-work,.ws-gallery-work figcaption,.ws-gallery-name,.ws-gallery-caption,.ws-gallery-name small){color:var(--ws-paper)!important;background-color:transparent!important}
+body.home #first-look-gallery.ws-r05-gallery .ws-gallery-head:after{inset-inline:0;background:color-mix(in srgb,var(--ws-morning-gold) 70%,transparent)}
+body.home #first-look-gallery.ws-r05-gallery .ws-r05-caption-index{color:var(--ws-morning-gold)!important}
+body.home #first-look-gallery.ws-r05-gallery .ws-gallery-work:focus-visible{outline-color:var(--ws-morning-gold)!important}
+/* The original church tour is a cinematic space; do not cover its imagery
+   with a second opaque global masthead. The native exit remains available. */
+body[data-ws-r12-tour="true"]>.ws-r05-masthead{display:none!important}
+@media(max-width:700px){:root{--ws-r13-gutter:16px}}
+
+/* The entire Dawn reading room, not just its catalogue, shares the same folio. */
+body[data-ws-r05-realm="05"] #dawn-second[data-ws-scope="dawn-library"] :is(.dawn-second__press--motherform,.dawn-reading-room,.dawn-catalogue){
+ width:var(--ws-r13-folio)!important;max-width:none!important;margin-inline:auto!important;padding-inline:0!important;background:transparent!important;
+}
+body[data-ws-r05-realm="05"] #dawn-second{background:var(--ws-r13-glass) fixed!important}

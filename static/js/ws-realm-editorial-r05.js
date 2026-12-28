@@ -27,6 +27,7 @@ return '<svg class="ws-r05-wall" aria-hidden="true" focusable="false" viewBox="0
 function link(x){return '<a href="'+esc(x[5])+'" style="--r05-link:var(--ws-'+x[4]+')"'+(r===x?' aria-current="page"':'')+'>'+icon(x)+'<span><b>'+x[1]+'</b><small lang="en">'+x[2]+'</small></span></a>'}
 let globalHead;
 function addHeader(){
+ if(path.startsWith('/p2/church-tour')){document.body.dataset.wsR12Tour='true';return;}
  if(!r||window.top!==window||document.querySelector('.ws-r05-masthead'))return;
  if(realmWrapper&&!['02','04','06'].includes(r[0]))return;
  document.body.dataset.wsR05Realm=r[0];if(path.startsWith('/p2/church-tour'))document.body.dataset.wsR12Tour='true';
