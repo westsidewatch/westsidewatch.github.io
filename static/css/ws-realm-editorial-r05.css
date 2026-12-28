@@ -145,3 +145,8 @@ body[data-ws-r05-realm="05"] #dawn-second .dawn-reading-room .dawn-wall__grid--c
 body[data-ws-r05-realm="05"] #dawn-second .dawn-reading-room .dawn-wall__grid--curated>.dawn-feature .dawn-feature__editorial{background:var(--ws-paper)!important}
 body[data-ws-r05-realm="05"] #dawn-second .dawn-reading-room .dawn-feature__titles em{font:400 var(--ws-type-scale-title-md)/1.12 var(--ws-type-display-en-sc)!important}
 body[data-ws-r05-realm="05"] #dawn-second .dawn-reading-room .dawn-feature__titles strong{font:600 var(--ws-type-scale-ui)/1.4 var(--ws-type-display-zh)!important}
+
+/* Playback action belongs in the lower control region, not over the actor's eyes. */
+body[data-ws-r05-realm="07"] .cinema-feature__curtain{place-items:end end;padding:0 clamp(18px,5vw,80px) 82px}
+body[data-ws-r05-realm="07"] .cinema-feature__curtain .ws-r06-play-label{min-height:48px;padding:8px 20px}
+@media(max-width:700px){body.sites-cinema[data-ws-r05-realm="07"] .sites-cinema-hall .sites-cinema-brand{bottom:114px}body[data-ws-r05-realm="07"] .cinema-feature__curtain{place-items:end start;padding:0 18px 18px}}
