@@ -51,7 +51,7 @@ function gallery(){
  const x=pick(a.dataset.galleryRealm)||realms[1];a.style.setProperty('--r05-accent','var(--ws-'+x[4]+')');
  const cap=a.querySelector('figcaption');if(!cap||cap.querySelector('.ws-r05-caption-index'))return;
  const kicker=document.createElement('span');kicker.className='ws-r05-caption-index';
- kicker.innerHTML='<span lang="en">'+(a.dataset.galleryRealm||'08')+' / '+(a.dataset.galleryRealm?'Sevenfold':'Curation')+'</span>'+(a.dataset.galleryRealm?icon(x):'');
+ kicker.innerHTML='<span lang="en">'+(a.dataset.galleryRealm||'08')+' / '+(a.dataset.galleryRealm?'Sevenfold':'Curation')+'</span>';
  cap.prepend(kicker);
  });
 }
@@ -74,7 +74,7 @@ function polishCafe(){
  const poster=document.querySelector('.poster-page, .hsfm-portal-right');
  if(calendar&&!calendar.querySelector('.ws-r05-cafe-kicker'))calendar.insertAdjacentHTML('afterbegin','<header class="ws-r05-cafe-kicker"><p lang="en">The Daily Reading</p><h1>每日經文</h1><p>一日一節，與聖言同行</p></header>');
  if(poster&&!poster.querySelector('.ws-r05-cafe-art')){
- poster.innerHTML='<article class="ws-r06-portal"><header class="ws-r06-portal-head"><img class="ws-r06-hsfm-symbol" src="https://holy-spirit-fm.pages.dev/design-book/symbol.svg?v=S05.3-04" alt="" width="42" height="54"><div><p lang="en">Holy Spirit FM</p><h2>聖靈FM</h2></div></header><figure class="ws-r05-cafe-art"><div class="ws-r06-scroll-window"><img src="/images/holy-spirit-fm/scroll.webp" alt="宋畫風格山水長卷" width="1600" height="480"></div><figcaption><span>一路行走，一路讀經</span><span lang="en">A journey through Scripture</span></figcaption></figure><div class="ws-r06-portal-copy"><p>讓聖言走進生活，讓花鳥山水承載福音。</p><p lang="en">Scripture, art and Gospel ministry.</p><a class="hsfm-cafe-home-link ws-r05-portal-cta" href="https://holy-spirit-fm.pages.dev/">進入聖靈FM <span lang="en">Visit Holy Spirit FM</span></a></div></article>';
+ poster.innerHTML='<article class="ws-r06-portal"><header class="ws-r06-portal-head"><img class="ws-r06-hsfm-symbol" src="https://holy-spirit-fm.pages.dev/design-book/symbol.svg?v=S05.3-04" alt="" width="42" height="54"><div><p lang="en">Holy Spirit FM</p><h2>聖靈FM</h2></div></header><figure class="ws-r05-cafe-art"><div class="ws-r06-scroll-window"><img src="/images/holy-spirit-fm/scroll.webp" alt="宋畫風格山水長卷" width="1600" height="480"></div><figcaption><span>一路行走，一路讀經</span><span lang="en">A journey through Scripture</span></figcaption></figure><div class="ws-r06-portal-copy"><p>讓聖言走進生活，讓花鳥山水承載福音。</p><p lang="en">Scripture, art and Gospel ministry.</p><a class="hsfm-cafe-home-link ws-r05-portal-cta" href="https://holy-spirit-fm.pages.dev/">進入聖靈FM <span lang="en">Visit Holy Spirit FM</span></a></div><figure class="ws-r06-portal-volumes"><figcaption><span lang="en">A Living Scroll</span><strong>靈溪山澗</strong><span>山水間，聖言常新。</span></figcaption><div class="ws-r06-cover-triptych"><img src="/images/holy-spirit-fm/cover-01.webp" alt="松樹與溪流" width="400" height="1200" loading="lazy"><img src="/images/holy-spirit-fm/cover-02.webp" alt="水岸與遠山" width="400" height="1200" loading="lazy"><img src="/images/holy-spirit-fm/cover-03.webp" alt="墨竹與溪山" width="400" height="1200" loading="lazy"></div></figure></article>';
  const field=poster.closest('.field, .hsfm-cafe-portal');
  if(field&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('ws-r06-cafe-merci')){
  const veil=document.createElement('div');veil.className='ws-r06-cafe-merci';veil.setAttribute('aria-hidden','true');veil.innerHTML='<div class="ws-r06-merci-leaf left"></div><div class="ws-r06-merci-leaf right"></div>';

@@ -137,7 +137,7 @@
       groups.map((g,i)=>'<button type="button" data-p2-cereal-jump="'+i+'" aria-label="跳到 '+escape(g.key)+'"><span>'+escape(g.roman)+'</span><small>'+escape(g.key)+'</small></button>').join("")+'</nav>'+
     '<div class="p2x-cereal-stack" tabindex="0" role="region" aria-label="可捲動的十二個欄目完整文章目錄">'+
      groupList("p2x-cereal-movement",{entryStyle:"standard"})+'</div>'+
-    '<footer class="p2x-cereal-footer"><span>01—12 / CONTENTS</span><span class="p2x-cereal-progress" aria-live="off">SCROLL TO EXPLORE ↓</span><button class="p2x-cereal-expand" type="button" aria-label="完整目錄閱讀模式">FULL INDEX ↗</button></footer>'+
+    '<footer class="p2x-cereal-footer"><span>01—12 / CONTENTS</span><span class="p2x-cereal-progress" aria-live="off">SCROLL TO EXPLORE</span><button class="p2x-cereal-expand" type="button" aria-label="完整目錄閱讀模式">FULL INDEX <svg aria-hidden="true" viewBox="0 0 26 8" width="22" height="7" fill="currentColor" style="vertical-align:middle;margin-inline-start:4px"><path d="M0 3H5V8H0ZM5 1H9V8H5ZM9 5H13V8H9ZM13 1H18V8H13ZM18 3H22V8H18ZM22 5H26V8H22Z"/></svg></button></footer>'+
    '</div>',
  "11":()=>'<div class="p2x-w-upper"><span>WESTSIDE WATCH / JOURNAL</span>'+
    '<h2>Contents</h2><strong>00</strong></div>'+

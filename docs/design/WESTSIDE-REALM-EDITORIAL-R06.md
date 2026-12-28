@@ -24,3 +24,19 @@ Evidence: user screenshots 2026-12-27. Coordinates below are measured approximat
 
 ## Evidence gates
 Use existing R05 isolated workflow with R06 visual evidence. `tests/ws-editorial-pixel-audit-r06.cjs` captures before (immutable R05), after (local candidate), and 1440/768/390 real page measurements including iframe headings, computed font family/size/weight/line/track, color, rectangle, overflow and loaded faces; screenshot each route. It validates new café portal, actual 1600px art, calendar/font roles, no fake poster, cinema title type roles, single icon hierarchy and reduced motion. Existing native browser and shared calendar tests still apply. Metrics are measurements, not award equivalence; compare actual captures before promoting. 
+
+## First visual review, 1440 CSS px (native browser, run 52200056415)
+48 measured route/viewport records across immutable baseline and candidate, with desktop/tablet/mobile photographs. First candidate passed functional tests, but this is not the design approval: actual images disclosed two regressions invisible to the tests (duplicate icons on home captions and black idle player). Both are corrected in the second visual-proof iteration, with explicit test gates.
+
+| Surface | Before → first candidate: wall marks in DOM (desktop) | Measured issue / visual correction |
+|---|---:|---|
+| Home | 13 → 4 | Existing original icon already carried identity; remove second icon entirely. |
+| Church | 9 → 1 | Shared header 96 → 88px; actual image showed church legacy strong rule forced thin masthead; correct header weight only. |
+| Journal | 8 → 0 | 96 → 88px; iframe Full Index still contained arrow; correct original button, preserve behaviour. |
+| Emmaus | 8 → 0 | 96 → 88px; preserve W and study arrangement; unchanged approved engraved plates. |
+| Olive | 8 → 0 | 96 → 88px; preserve adopted olive material/portrait gallery and actual native routes. |
+| Dawn | 11 → 3 | Masthead 78px before/after; heavy harvest block visually outweighs artwork; keep Harvest binding and use paper for reading text. |
+| Café | 41 → 2 | Header 96 → 88px; month weight 400 → 600, removed square faux identity; after first review, add actual three folio-cover artworks below naturally proportioned scroll to balance the two pages. |
+| Cinema | 9 → 1 | Title 91.2 → 62.24px and title field 282 → 122px; section title 100.8 → 47.84px. Actual idle video was black; use the same verified official JESUS still as the home window, with explicit play, mounting original player only at request. Remove rounded redundant one-item rail; preserve timed source and archive. |
+
+No horizontal overflow was measured on the eight routes at desktop in either first pass. Loaded font, family, size, weights, line-height, tracking, color and boxes are in the paired JSON files in workflow artifacts. Actual visual QA identified above issues and overrules green CI. The outstanding requirement is to verify the refined candidate on deployed Cloudflare and continue subjective visual review; no claim that matching individual measurements is proof of award parity.
