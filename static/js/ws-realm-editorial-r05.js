@@ -12,7 +12,9 @@ const realms=[
  ['07','天堂電影院','Paradise Cinema','cinema','crimson','/cinema/?passage=1','▇▇▆▅▅']
 ];
 const path=location.pathname, params=new URLSearchParams(location.search);
-const inferred=path.startsWith('/church/')?'01':path.startsWith('/emmaus/')||path.startsWith('/one/')?'03':path.startsWith('/journal/')||path.startsWith('/vol-00/')?'02':path.startsWith('/olive/')?'04':path.startsWith('/dawn-library/')||path.includes('p2-0105-dawn-preview')?'05':path.startsWith('/daylight-cafe/')?'06':path.startsWith('/cinema/')?'07':path==='/p2/realm.html'?params.get('section'):null;
+// Cloudflare Pages canonicalizes /p2/realm.html to /p2/realm.
+const realmWrapper=/^\/p2\/realm(?:\.html)?\/?$/.test(path);
+const inferred=path.startsWith('/church/')?'01':path.startsWith('/emmaus/')||path.startsWith('/one/')?'03':path.startsWith('/journal/')||path.startsWith('/vol-00/')?'02':path.startsWith('/olive/')?'04':path.startsWith('/dawn-library/')||path.includes('p2-0105-dawn-preview')?'05':path.startsWith('/daylight-cafe/')?'06':path.startsWith('/cinema/')?'07':realmWrapper?params.get('section'):null;
 const pick=id=>realms.find(x=>x[0]===id);
 const r=pick(inferred);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -24,7 +26,7 @@ return '<svg class="ws-r05-wall" aria-hidden="true" focusable="false" viewBox="0
 function link(x){return '<a href="'+esc(x[5])+'" style="--r05-link:var(--ws-'+x[4]+')"'+(r===x?' aria-current="page"':'')+'>'+icon(x)+'<span><b>'+x[1]+'</b><small lang="en">'+x[2]+'</small></span>'+wall(x)+'</a>'}
 function addHeader(){
  if(!r||window.top!==window||document.querySelector('.ws-r05-masthead'))return;
- if(path==='/p2/realm.html'&&!['02','04','06'].includes(r[0]))return;
+ if(realmWrapper&&!['02','04','06'].includes(r[0]))return;
  document.body.dataset.wsR05Realm=r[0];
  document.body.style.setProperty('--r05-accent','var(--ws-'+r[4]+')');
  const head=document.createElement('header');head.className='ws-r05-masthead';

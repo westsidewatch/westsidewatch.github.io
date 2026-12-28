@@ -49,7 +49,7 @@ jobs:
           npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=westside-realm-editorial-r05 --commit-hash="$GITHUB_SHA"
           url=https://westside-realm-editorial-r05.westsidewatch-github-io.pages.dev
           for i in $(seq 1 25); do
-            curl -fsSL "$url/js/ws-realm-editorial-r05.js" -o /tmp/r05.js && cmp -s /tmp/r05.js public/js/ws-realm-editorial-r05.js && exit 0
+            curl -fsSL "$url/js/ws-realm-editorial-r05.js" -o /tmp/r05.js && cmp -s /tmp/r05.js public/js/ws-realm-editorial-r05.js && { WS_BASE="$url" node tests/ws-realm-editorial-r05.cjs; exit $?; }
             sleep 3
           done
           exit 1
