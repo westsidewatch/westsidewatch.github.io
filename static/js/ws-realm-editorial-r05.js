@@ -86,6 +86,7 @@ let dawnPlaceholder=null;
 function integrateNative(){
  if(!r)return;
  const head=document.querySelector('.ws-r05-masthead')||globalHead;
+ if(r[0]==='01'&&head&&window.top===window)document.querySelector('.r218-mast-register > a[href="/"]')?.remove();
  if(r[0]==='03'&&head&&params.get('nav')!=='separate'){
    const controls=document.querySelector('.canon-controls');
    if(controls&&head.parentNode!==controls){head.classList.add('ws-r09-integrated');head.classList.remove('ws-r09-await-integrated');controls.prepend(head);}

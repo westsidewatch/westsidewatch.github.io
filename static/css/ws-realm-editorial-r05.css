@@ -320,3 +320,12 @@ body.home #first-look-gallery.ws-r05-gallery .ws-gallery-caption{font-weight:var
 #dawn-second .ws-r12-chapter-register{--r05-accent:var(--ws-harvest)}#dawn-second .ws-r12-dawn-mark{background:var(--ws-harvest)}
 
 #dawn-second .dawn-second__global-nav.ws-r12-chapter-register:after{content:none!important;display:none!important}
+
+/* R12.1 independent visual review: the rail is paper-continuous; wrapped exhibition uses the common folio. */
+body[data-ws-r05-realm="05"] .ws-r05-masthead.ws-r12-dawn-inner{background:inherit!important}
+body[data-ws-r05-realm="04"]{background:color-mix(in srgb,var(--ws-olive) 8%,var(--ws-paper))!important}
+body[data-ws-r05-realm="02"]{background:color-mix(in srgb,var(--ws-first-light) 7%,var(--ws-paper))!important}
+body[data-ws-r05-realm="04"]>.field,body[data-ws-r05-realm="02"]>.field{width:min(94vw,1360px);padding-inline:clamp(16px,2.7vw,40px);margin:0 auto;box-sizing:border-box;isolation:isolate}
+body[data-ws-r05-realm="04"]>.field>iframe,body[data-ws-r05-realm="02"]>.field>iframe{width:100%!important;display:block;max-width:none}
+body.home #first-look-gallery.ws-r05-gallery .ws-gallery-head{position:relative;border-bottom:0!important}
+body.home #first-look-gallery.ws-r05-gallery .ws-gallery-head:after{content:"";position:absolute;bottom:0;inset-inline:clamp(16px,2.7vw,40px);height:1px;background:color-mix(in srgb,var(--ws-first-light) 48%,transparent)}
