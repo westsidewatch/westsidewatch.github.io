@@ -35,7 +35,7 @@ body[data-ws-r05-realm="06"]{background:radial-gradient(ellipse at 8% 6%,color-m
 .ws-r08-register{display:flex;align-items:end;gap:.7em;border-bottom:1px solid var(--r08-accent);margin:0 0 clamp(22px,3.4vw,46px);font:400 var(--ws-type-scale-meta)/1.5 var(--ws-type-display-en-sc)}
 .ws-r08-register>a{margin-left:auto;text-decoration:none}
 .ws-r08-daylight-seal{position:relative;display:block;flex:none;width:clamp(32px,4vw,54px);aspect-ratio:1;background:var(--r08-accent)}
-.ws-r08-daylight-seal:before{content:"";position:absolute;inset:8%;background:var(--ws-paper);mask:url('/experiments/square-folio-r08/daylight-small.svg') center/contain no-repeat}
+.ws-r08-daylight-seal:before{content:"";position:absolute;inset:8%;background:var(--ws-paper);mask:url('/experiments/square-folio-r09/daylight-small.svg') center/contain no-repeat}
 .ws-r08-cafe-identity{text-align:center;margin:0 auto clamp(22px,3.4vw,46px)}
 .ws-r08-cafe-identity h1{font:600 var(--ws-type-scale-title-lg)/1.15 var(--ws-type-display-zh);letter-spacing:.05em;margin:0;color:var(--r08-accent)}
 .ws-r08-cafe-identity p{font:400 var(--ws-type-scale-title-md)/1.15 var(--ws-type-display-en);margin:8px 0 0}
@@ -166,3 +166,35 @@ body[data-ws-r05-realm="05"] #dawn-second .dawn-reading-room .dawn-feature__titl
 body[data-ws-r05-realm="07"] .cinema-feature__curtain{place-items:end end;padding:0 clamp(18px,5vw,80px) 82px}
 body[data-ws-r05-realm="07"] .cinema-feature__curtain .ws-r06-play-label{min-height:48px;padding:8px 20px}
 @media(max-width:700px){body.sites-cinema[data-ws-r05-realm="07"] .sites-cinema-hall .sites-cinema-brand{bottom:114px}body[data-ws-r05-realm="07"] .cinema-feature__curtain{place-items:end start;padding:0 18px 18px}}
+
+/* R09 candidate: one source for realm geometry; navigation is functional, not a new mark. */
+.ws-r09-seal{display:inline-block;position:relative;flex:none;width:clamp(32px,4vw,54px);height:auto;aspect-ratio:1;background:var(--ws-r09-color,var(--r05-accent));}
+.ws-r09-seal:before{content:"";position:absolute;inset:8%;background:var(--ws-paper);mask:var(--ws-r09-mark) center/contain no-repeat}
+.ws-r05-menu nav .ws-r09-seal{width:32px}
+.ws-r09-wrapper-register{max-width:1440px;margin-inline:auto}
+.ws-r09-wrapper-register .ws-r05-logo{margin-inline-start:auto}
+.ws-r09-register-identity{display:flex;align-items:center;gap:10px;font:600 var(--ws-type-scale-ui)/1.2 var(--ws-type-display-zh);color:var(--r05-accent)}
+.ws-r09-register-identity small{display:block;font:400 var(--ws-type-scale-meta)/1.2 var(--ws-type-display-en-sc)}
+.ws-r09-await-integrated{display:none!important}
+body[data-ws-r05-realm="03"] .ws-r09-integrated{position:relative;display:flex!important;width:auto;min-height:0;height:auto;padding:0;margin:0;gap:0;flex:none;z-index:80;border:0}
+body[data-ws-r05-realm="03"] .ws-r09-integrated .ws-r05-logo{display:none}
+body[data-ws-r05-realm="03"] .ws-r09-integrated .ws-r05-menu nav{left:0;right:auto}
+body[data-ws-r05-realm="03"] main.workspace{border-top:0;margin-top:0}
+body[data-ws-r05-realm="03"] .core .title .chapter-head .seal{position:relative;background:var(--ws-pale-gold)!important;border:0!important;mask:none!important}
+body[data-ws-r05-realm="03"] .core .title .chapter-head .seal:before{content:"";position:absolute;inset:8%;background:var(--ws-paper);mask:url('/experiments/square-folio-r09/emmaus-small.svg') center/contain no-repeat}
+body[data-ws-r05-realm="05"] .ws-r05-masthead{position:relative;inset:auto;z-index:45}
+body[data-ws-r05-realm="05"] #dawn-second[data-ws-scope="dawn-library"] .dawn-second__global-nav{position:relative!important;top:auto!important;left:auto!important;right:auto!important;width:auto!important;max-width:none!important;margin:0 clamp(12px,3vw,54px)!important;display:flex!important;align-items:center!important;gap:12px!important;border-bottom:1px solid var(--ws-harvest)!important;padding:0 0 8px!important}
+body[data-ws-r05-realm="05"] #dawn-second .dawn-second__global-nav .ws-r09-seal{width:clamp(32px,3.4vw,48px)}
+body[data-ws-r05-realm="07"] .sites-cinema-brand .ws-r09-seal{display:block;margin:0 0 14px;width:clamp(38px,3.5vw,54px)}
+/* These only receive focus when the transition programmatically transfers focus to a static landmark. All actual controls preserve focus indication. */
+[data-ws-passage-focus="true"]:focus{outline:none!important;box-shadow:none!important}
+.ws-r09-youtube-cafe{display:block;width:fit-content;margin-top:12px;font:400 var(--ws-type-scale-ui)/1.4 var(--ws-type-display-zh);color:var(--ws-ink);text-decoration:underline;text-underline-offset:4px}
+.ws-r09-youtube{padding:clamp(28px,6vw,78px) clamp(18px,5vw,80px);border-top:1px solid var(--ws-crimson);background:var(--ws-paper);color:var(--ws-ink)}
+.ws-r09-youtube__spread{max-width:1100px;margin:auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.ws-r09-youtube__art{position:relative;min-height:160px;width:100%;aspect-ratio:10/3;object-fit:cover;display:block}
+.ws-r09-youtube__legend{font:400 var(--ws-type-scale-meta)/1.5 var(--ws-type-display-zh);margin:14px 0 0}
+.ws-r09-youtube h2{font:600 var(--ws-type-scale-title-md)/1.25 var(--ws-type-display-zh);margin:12px 0}
+.ws-r09-youtube p{font:400 var(--ws-type-scale-reading)/1.65 var(--ws-type-reading-zh)}
+.ws-r09-youtube__brand{display:flex;align-items:center;gap:12px;max-width:260px}.ws-r09-youtube__brand img:first-child{width:50px;height:60px;object-fit:contain}.ws-r09-youtube__brand img:last-child{width:min(75%,200px);height:auto}
+.ws-r09-youtube a{display:inline-flex;align-items:center;min-height:44px;padding:0 0 2px;border-bottom:1px solid var(--ws-crimson);font:600 var(--ws-type-scale-ui)/1.4 var(--ws-type-display-zh);text-decoration:none}
+@media(max-width:700px){.ws-r09-youtube__spread{grid-template-columns:1fr}.ws-r09-wrapper-register .ws-r05-logo{width:95px}.ws-r09-register-identity{gap:5px}.ws-r09-register-identity small{display:none}body[data-ws-r05-realm="03"] .canon-controls{flex-wrap:wrap}body[data-ws-r05-realm="03"] .canon-controls .canon-selection{flex-wrap:wrap;margin-inline-start:auto}body[data-ws-r05-realm="03"] .ws-r09-integrated .ws-r05-menu nav{width:min(320px,80vw)}}
