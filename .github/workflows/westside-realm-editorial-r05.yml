@@ -39,6 +39,7 @@ jobs:
           node tests/ws-r08-cafe.cjs
           node tests/ws-r09-navigation.cjs
           node tests/ws-r10-local-reading.cjs
+          node tests/ws-r11-type-folio.cjs
           node tests/ws-square-motherform-r07.cjs
       - uses: actions/upload-artifact@v4
         if: always()
@@ -55,7 +56,7 @@ jobs:
           npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=westside-realm-editorial-r05 --commit-hash="$GITHUB_SHA"
           url=https://westside-realm-editorial-r05.westsidewatch-github-io.pages.dev
           for i in $(seq 1 25); do
-            curl -fsSL "$url/js/ws-realm-editorial-r05.js" -o /tmp/r05.js && cmp -s /tmp/r05.js public/js/ws-realm-editorial-r05.js && { WS_BASE="$url" node tests/ws-realm-editorial-r05.cjs && WS_BASE="$url" node tests/ws-r08-cafe.cjs && WS_BASE="$url" node tests/ws-r09-navigation.cjs && WS_BASE="$url" node tests/ws-r10-local-reading.cjs; exit $?; }
+            curl -fsSL "$url/js/ws-realm-editorial-r05.js" -o /tmp/r05.js && cmp -s /tmp/r05.js public/js/ws-realm-editorial-r05.js && { WS_BASE="$url" node tests/ws-realm-editorial-r05.cjs && WS_BASE="$url" node tests/ws-r08-cafe.cjs && WS_BASE="$url" node tests/ws-r09-navigation.cjs && WS_BASE="$url" node tests/ws-r10-local-reading.cjs && WS_BASE="$url" node tests/ws-r11-type-folio.cjs; exit $?; }
             sleep 3
           done
           exit 1
