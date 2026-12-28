@@ -440,3 +440,15 @@ body[data-ws-r05-realm="04"][data-realm="04"]>.field {
 }
 /* Sticky Dawn masthead is the same continuous glass as its parent. */
 body[data-ws-r05-realm="05"] #dawn-second .ws-r05-masthead.ws-r12-dawn-inner{background:inherit!important;}
+
+/* R13.4 visual proof refinement: align visible content edges, not only containers. */
+body[data-ws-r05-realm="03"] main.workspace{padding-inline:0!important;}
+body[data-ws-r05-realm="05"] #dawn-second[data-ws-scope="dawn-library"] .dawn-second__global-nav.ws-r12-chapter-register{
+ width:var(--ws-r13-folio)!important;padding-inline:0!important;margin-inline:auto!important;
+}
+/* Opaque final gradient layer, transparent computed color; the sticky nav looks through to the same material. */
+body[data-ws-r05-realm="05"] #dawn-second{
+ background:linear-gradient(133deg,rgba(255,255,255,.73) 0%,rgba(255,255,255,.32) 22%,transparent 49%),linear-gradient(158deg,color-mix(in srgb,var(--r13-pigment) 23%,transparent),color-mix(in srgb,var(--r13-pigment) 8%,var(--ws-paper)) 49%,rgba(249,245,231,.68) 100%),radial-gradient(ellipse 85% 70% at 0% 25%,color-mix(in srgb,var(--r13-pigment) 45%,transparent),transparent 78%),radial-gradient(ellipse 80% 60% at 100% 85%,color-mix(in srgb,var(--ws-first-light) 22%,transparent),transparent 80%),linear-gradient(var(--ws-paper),var(--ws-paper)) fixed!important;
+ background-color:transparent!important;
+}
+body[data-ws-r05-realm="05"] #dawn-second .ws-r05-masthead.ws-r12-dawn-inner{background:transparent!important;backdrop-filter:blur(22px) saturate(1.35);}
