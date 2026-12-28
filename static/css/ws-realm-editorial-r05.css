@@ -418,3 +418,9 @@ body[data-ws-r05-realm="05"] #dawn-second[data-ws-scope="dawn-library"] :is(.daw
  width:var(--ws-r13-folio)!important;max-width:none!important;margin-inline:auto!important;padding-inline:0!important;background:transparent!important;
 }
 body[data-ws-r05-realm="05"] #dawn-second{background:var(--ws-r13-glass) fixed!important}
+
+/* R13.1: one viewport-based rail, including the integrated Emmaus controls. */
+body[data-ws-r05-realm] {--ws-r13-rail:min(calc(100vw - 2 * var(--ws-r13-gutter)),1360px);}
+body[data-ws-r05-realm="03"] .canon-controls .ws-r09-integrated{
+  width:var(--ws-r13-rail)!important;max-width:none!important;justify-self:center!important;margin-inline:0!important;padding-inline:0!important;
+}
