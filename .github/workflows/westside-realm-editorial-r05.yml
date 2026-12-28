@@ -1,0 +1,63 @@
+name: Westside seven-realm editorial R05 review
+on:
+  push:
+    branches: ['design/westside-realm-editorial-r05']
+permissions:
+  contents: read
+concurrency:
+  group: westside-realm-editorial-r05
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.167.0'
+          extended: true
+      - name: Build real site on isolated branch
+        run: |
+          python3 scripts/normalize_hugo_frontmatter.py
+          hugo --gc --minify --baseURL "https://westside-realm-editorial-r05.westsidewatch-github-io.pages.dev/"
+          python3 scripts/sync_hsfm_publication.py public/hsfm-source
+      - name: Native browser acceptance
+        run: |
+          npm install --no-save --no-package-lock playwright@1.55.0
+          npx playwright install --with-deps chromium
+          python3 -m http.server 4173 --directory public >/tmp/westside-r05.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 25); do curl -fsS http://127.0.0.1:4173/ -o /dev/null && break; sleep 1; done
+          node tests/ws-realm-editorial-r05.cjs
+          node tests/hsfm-cafe-release.cjs
+          WS_LABEL=baseline WS_BASE=https://e90edd0a.westsidewatch-github-io.pages.dev node tests/ws-editorial-pixel-audit-r06.cjs
+          node tests/ws-r08-cafe.cjs
+          node tests/ws-r09-navigation.cjs
+          node tests/ws-r10-local-reading.cjs
+          node tests/ws-r11-type-folio.cjs
+          node tests/ws-r12-native-entry.cjs
+          node tests/ws-square-motherform-r07.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: westside-r05-desktop-mobile-proofs
+          path: artifacts/
+          if-no-files-found: warn
+      - name: Deploy isolated Cloudflare review
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=westside-realm-editorial-r05 --commit-hash="$GITHUB_SHA"
+          url=https://westside-realm-editorial-r05.westsidewatch-github-io.pages.dev
+          for i in $(seq 1 25); do
+            curl -fsSL "$url/js/ws-realm-editorial-r05.js" -o /tmp/r05.js && cmp -s /tmp/r05.js public/js/ws-realm-editorial-r05.js && { WS_BASE="$url" node tests/ws-realm-editorial-r05.cjs && WS_BASE="$url" node tests/ws-r08-cafe.cjs && WS_BASE="$url" node tests/ws-r09-navigation.cjs && WS_BASE="$url" node tests/ws-r10-local-reading.cjs && WS_BASE="$url" node tests/ws-r11-type-folio.cjs && WS_BASE="$url" node tests/ws-r12-native-entry.cjs; exit $?; }
+            sleep 3
+          done
+          exit 1

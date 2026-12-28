@@ -1,7 +1,7 @@
 /* R218: a continuous strip of actual nested-square invitation leaves.
    Geometry is local; all colour and type roles belong to Westside Design OS.
    Long readings unfold outside the square instead of being clipped. */
-.art218 body.church-visit{--fold-width:min(calc(100vw - 2 * var(--gutter)),1000px);--fold-inset:18%;--fold-core:64%;--fold-pad:clamp(16px,3vw,44px);--fold-water:var(--ws-water);--fold-texture:url('/experiments/assets/living-water-contour-engraving-v10.svg');--fold-seal:url('/images/section-identity/water-small.svg');--fold-crest:url('/images/section-identity/water-crest.svg');--fold-rule:color-mix(in srgb,var(--ws-water) 70%,var(--ws-ink));background:var(--ws-paper);color:var(--ws-ink)}
+.art218 body.church-visit{--fold-width:min(calc(100vw - 2 * var(--gutter)),1000px);--fold-inset:18%;--fold-core:64%;--fold-pad:clamp(16px,3vw,44px);--fold-water:var(--ws-water);--fold-texture:url('/experiments/assets/living-water-contour-engraving-v10.svg');--fold-seal:url('/images/sevenfold/square-mother-v1/church.svg');--fold-crest:url('/images/section-identity/water-crest.svg');--fold-rule:color-mix(in srgb,var(--ws-water) 70%,var(--ws-ink));background:var(--ws-paper);color:var(--ws-ink)}
 .art218 main{position:relative;padding-bottom:var(--fold-pad)}
 .art218 .r218-mast{width:100%;margin:0 auto clamp(24px,4vw,56px)}
 .art218 .r218-mast-register{display:flex;align-items:end;gap:.7em;border-bottom:1px solid var(--ws-water);padding-bottom:0;margin:0 0 clamp(24px,5vw,64px);font:400 var(--ws-type-scale-meta)/1.5 var(--ws-type-display-en-sc)}

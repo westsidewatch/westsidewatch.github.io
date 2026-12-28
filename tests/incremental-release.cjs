@@ -202,13 +202,16 @@ const report=[];
       assert.equal(new URL(page.url()).pathname,'/emmaus/');
       assert.ok(await page.locator('.chapter-verse:visible').count()>0);
     }
-    const homeSeal=page.locator('main.workspace .canon-controls a.emmaus-home-link');
+    // R13.4 explicit approval: the native black W is replaced by the common site rail.
+    // The original homepage-return and right-side book/chapter controls must still work.
+    const homeSeal=page.locator('main.workspace .canon-controls .ws-r09-integrated a.ws-r05-logo');
+    await homeSeal.waitFor({state:'visible'});
     assert.equal(await homeSeal.count(),1);
+    assert.equal(await page.locator('.emmaus-home-link:visible').count(),0,'obsolete black W must not compete with common rail');
     assert.equal(await page.locator('.composition .chapter-head a.seal').count(),0);
-    const homeGeometry=await homeSeal.evaluate(e=>{const row=e.parentElement.getBoundingClientRect(),icon=e.getBoundingClientRect(),selection=e.parentElement.querySelector('.canon-selection').getBoundingClientRect();return {left:icon.left,book:selection.left,leftGap:Math.abs(icon.left-row.left),rightGap:Math.abs(row.right-selection.right),centerDelta:Math.abs((icon.top+icon.bottom-selection.top-selection.bottom)/2),fill:getComputedStyle(e.querySelector('svg path')).fill,bg:getComputedStyle(e).backgroundColor}});
-    assert.ok(homeGeometry.left<homeGeometry.book&&homeGeometry.leftGap<=2&&homeGeometry.rightGap<=2&&homeGeometry.centerDelta<=2,'Home icon left, book/chapter controls right, same row');
-    assert.equal(homeGeometry.fill,'rgb(250, 249, 245)');
-    assert.equal(homeGeometry.bg,'rgb(37, 37, 37)');
+    const homeGeometry=await homeSeal.evaluate(e=>{const row=e.closest('.ws-r09-integrated').getBoundingClientRect(),logo=e.getBoundingClientRect(),nav=e.closest('.ws-r09-integrated').querySelector('summary').getBoundingClientRect(),sel=e.closest('.canon-controls').querySelector('.canon-selection').getBoundingClientRect();return {leftGap:Math.abs(logo.left-row.left),rightGap:Math.abs(row.right-nav.right),navRight:nav.right,logoRight:logo.right,selectionTop:sel.top,railBottom:row.bottom,selectionRight:sel.right,viewport:innerWidth}});
+    assert.ok(homeGeometry.leftGap<=2&&homeGeometry.rightGap<=2&&homeGeometry.navRight>homeGeometry.viewport*.80&&homeGeometry.logoRight<homeGeometry.navRight,'shared rail logo left and square navigation right');
+    assert.ok(homeGeometry.selectionTop>=homeGeometry.railBottom-2,'native book/chapter controls retain their own row below the rail');
     assert.equal(await homeSeal.getAttribute('href'),'/');
     await Promise.all([page.waitForURL(u=>u.origin===new URL(base).origin&&u.pathname==='/',{waitUntil:'commit',timeout:60000}),homeSeal.click({timeout:30000,noWaitAfter:true})]);
     await page.locator('.ws-p2-sevenfold-host').waitFor({state:'attached',timeout:60000});

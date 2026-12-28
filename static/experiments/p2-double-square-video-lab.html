@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/css/p2-vol00-editorial.css?v=vol00-editorial-20261029g">
 <link rel="stylesheet" href="/css/p2-contents-twelve.css?v=20261028k">
 <link rel="stylesheet" href="/css/p2-vol00-poster.css?v=20261104-contents-header-register-v8">
-</head>
+<style>.ws-r12-mag-native-mark{display:inline-flex;align-items:center;gap:9px}.ws-r12-mag-native-mark svg{width:28px;height:auto;flex:none;color:currentColor}</style></head>
 <body data-ws-scope="journal">
 <header class="dual-ui">
  <span class="dual-ui__name">WESTSIDE WATCH · VOL.00</span>
@@ -126,7 +126,7 @@
     <svg id="dual-contents-relief" class="dual-contents__relief" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"></svg>
     <div class="dual-contents__star-zone" id="dual-contents-star-zone" aria-hidden="true"><span class="dual-contents__folio-caption">GUSTAVE DORÉ · CITIES &amp; WALLS / 西望</span></div>
     <header class="dual-contents__head">
-     <div class="dual-contents__kicker"><span>WESTSIDE WATCH / EDITORIAL INDEX</span><span>VOL.00 · 2026</span></div>
+     <div class="dual-contents__kicker"><span class="ws-r12-mag-native-mark"><svg aria-hidden="true" focusable="false" viewBox="0 0 100 86"><use href="/images/sevenfold/square-mother-v1/symbols.svg#magazine"></use></svg>WESTSIDE WATCH / EDITORIAL INDEX</span><span>VOL.00 · 2026</span></div>
      <h2 id="dual-contents-title" lang="en">Contents.</h2>
      <div class="dual-contents__subline"><span lang="zh-Hant">目錄</span><span lang="en">TWELVE DESKS · FOUR MOVEMENTS</span></div>
     </header>
@@ -392,7 +392,8 @@
   let coverW,coverH,contentsW,contentsH,coverX,coverY,contentsX,contentsY,railX,railY,railW;
   const coverOnLeft=coverLeft;
   if(!mobile){
-    const mx=Math.max(16,W*.06),my=Math.max(18,H*.053);
+    const directRealm=new URLSearchParams(location.search).get("realm")==="1";
+    const mx=directRealm?0:Math.max(16,W*.06),my=directRealm?0:Math.max(18,H*.053);
     const side=Math.max(0,Math.min((W-2*mx)/(1.625+.035),H-2*my));
     const edge=(posterLayout?Math.max(14,Math.min(24,side*.026)):
      Math.max(18,Math.min(28,side*.035)))*fold;
@@ -646,7 +647,7 @@
    ?(reduce?(progress>=.925?1:0):ease((progress-.86)/.065))
    :stage.dataset.p2Poster
     ?(reduce?(progress>=1?1:0):ease((progress-.945)/.055)):0;
-  const finalScale=1-.15*pullBack;
+  const finalScale=new URLSearchParams(location.search).get("realm")==="1"?1:1-.15*pullBack;
   if(posterSpread){
    posterSpread.style.transform='scale('+finalScale.toFixed(4)+')';
    posterSpread.style.transformOrigin='50% 50%';
@@ -724,6 +725,6 @@
  setProgress(Number(qs.get('p')??100)/100);
 })();
 </script>
-<script src="/experiments/p2-contents-twelve.js?v=20261104-contents-grid-v2"></script>
+<script src="/experiments/p2-contents-twelve.js?v=r06-editorial"></script>
 </body>
 </html>

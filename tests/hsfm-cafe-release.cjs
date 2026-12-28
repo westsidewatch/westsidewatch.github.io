@@ -14,8 +14,8 @@ const base=(process.env.RELEASE_TEST_BASE||'http://127.0.0.1:4173').replace(/\/$
   await cal.getByRole('button',{name:'上一月 / Previous month'}).click();await page.waitForFunction(()=>document.querySelector('[data-hsfm-calendar]')?.dataset.calendarReady==='true',{},{timeout:45000});
   if(month.endsWith('-12')){await cal.locator('button[data-date="'+year+'-12-25"]').click();assert.equal(await cal.getAttribute('data-verse-id'),'lk211');assert((await cal.locator('.hsfm-cal-detail').innerText()).includes('路加福音 2:11'));}
   await cal.locator('details summary').click();assert(await cal.locator('.hsfm-cal-list-content article').count()>=28);
-  assert.equal(await page.locator('.poster-page a').first().getAttribute('href'),'https://holy-spirit-fm.pages.dev/');
-  assert(await page.locator('.hsfm-cal-detail a').getAttribute('href').then(x=>x.startsWith('https://holy-spirit-fm.pages.dev/?scripture=')));
+  assert.equal(await page.locator('.ws-r08-hsfm-brand a').first().getAttribute('href'),'https://holy-spirit-fm.pages.dev/');
+  assert(await page.locator('.hsfm-cal-detail a').getAttribute('href').then(x=>x==='#christmas-scroll'));
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);assert(!overflow,'horizontal overflow');
   await page.goto(base+'/daylight-cafe/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>document.querySelector('[data-hsfm-calendar]')?.dataset.calendarReady==='true',{},{timeout:45000});
   assert.equal(await page.locator('[data-hsfm-calendar]').getAttribute('data-verse-id'),date.endsWith('-12-25')?'lk211':data.days[date].id);

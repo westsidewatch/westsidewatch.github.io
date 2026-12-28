@@ -109,6 +109,8 @@ jobs:
           HUGO_ENVIRONMENT: production
           HUGO_ENV: production
         run: hugo --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
+      - name: Stage Holy Spirit FM public reading source
+        run: python3 scripts/sync_hsfm_publication.py public/hsfm-source
       - name: Stage Olive JavaScript and composition data
         shell: bash
         run: |
@@ -288,6 +290,13 @@ jobs:
           for i in $(seq 1 20); do curl -fsS "$RELEASE_TEST_BASE/release-proof.json" >/dev/null && break; sleep 1; done
           curl -fsS "$RELEASE_TEST_BASE/release-proof.json" >/dev/null
           time node tests/incremental-release.cjs
+          if python3 -c 'import json; p=json.load(open("release-scope.json")); exit(0 if any(x in p["changed_paths"] for x in ["static/css/ws-realm-editorial-r05.css","static/js/ws-realm-editorial-r05.js","static/p2/realm.html"]) else 1)'; then
+            WS_BASE="$RELEASE_TEST_BASE" node tests/ws-realm-editorial-r05.cjs
+            WS_BASE="$RELEASE_TEST_BASE" node tests/ws-r08-cafe.cjs
+            WS_BASE="$RELEASE_TEST_BASE" node tests/ws-r10-local-reading.cjs
+            WS_BASE="$RELEASE_TEST_BASE" node tests/ws-r11-type-folio.cjs
+            WS_BASE="$RELEASE_TEST_BASE" node tests/ws-r12-native-entry.cjs
+          fi
       - name: Preserve staged acceptance evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -296,6 +305,10 @@ jobs:
           path: |
             release-scope.json
             artifacts/incremental-release/
+            artifacts/r05/
+            artifacts/r08/
+            artifacts/r11/
+            artifacts/r12/
           if-no-files-found: warn
       - name: Upload immutable acceptance plan and test
         uses: actions/upload-artifact@v4
@@ -476,6 +489,13 @@ jobs:
           if [ "${{ steps.scope.outputs.browser }}" = true ]; then
             time node tests/incremental-release.cjs
           fi
+          if python3 -c 'import json; p=json.load(open("release-scope.json")); exit(0 if any(x in p["changed_paths"] for x in ["static/css/ws-realm-editorial-r05.css","static/js/ws-realm-editorial-r05.js","static/p2/realm.html"]) else 1)'; then
+            WS_BASE="$RELEASE_TEST_BASE" node tests/ws-realm-editorial-r05.cjs
+            WS_BASE="$RELEASE_TEST_BASE" node tests/ws-r08-cafe.cjs
+            WS_BASE="$RELEASE_TEST_BASE" node tests/ws-r10-local-reading.cjs
+            WS_BASE="$RELEASE_TEST_BASE" node tests/ws-r11-type-folio.cjs
+            WS_BASE="$RELEASE_TEST_BASE" node tests/ws-r12-native-entry.cjs
+          fi
           python3 scripts/verify_production_release.py live --manifest release-verification/release-proof.json --base "$RELEASE_TEST_BASE"
       - name: Record published Sunday schedule
         run: |
@@ -500,4 +520,8 @@ jobs:
           path: |
             release-scope.json
             artifacts/incremental-release/
+            artifacts/r05/
+            artifacts/r08/
+            artifacts/r11/
+            artifacts/r12/
           if-no-files-found: warn
