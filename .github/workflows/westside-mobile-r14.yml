@@ -1,0 +1,52 @@
+name: Westside R14 mobile review
+on:
+  push:
+    branches: ['design/westside-mobile-r14']
+permissions:
+  contents: read
+concurrency:
+  group: westside-mobile-r14
+  cancel-in-progress: true
+jobs:
+  mobile-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.167.0'
+          extended: true
+      - name: Build isolated candidate
+        run: |
+          python3 scripts/normalize_hugo_frontmatter.py
+          hugo --gc --minify --baseURL "https://westside-mobile-r14.westsidewatch-github-io.pages.dev/"
+          python3 scripts/sync_hsfm_publication.py public/hsfm-source
+      - name: Install real browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Actual official baseline and candidate mobile acceptance
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory public >/tmp/ws-r14.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 25); do curl -fsS http://127.0.0.1:4173/ -o /dev/null && break; sleep 1; done
+          WS_BASE=https://westsidewatch.github.io WS_LABEL=baseline WS_AUDIT_ONLY=1 node tests/ws-r14-mobile.cjs
+          WS_LABEL=candidate node tests/ws-r14-mobile.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: westside-r14-mobile-proof
+          path: artifacts/r14/
+          if-no-files-found: error
+      - name: Deploy isolated Cloudflare review
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 pages deploy public --project-name=westsidewatch-github-io --branch=westside-mobile-r14 --commit-hash="$GITHUB_SHA"

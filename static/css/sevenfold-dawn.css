@@ -390,3 +390,8 @@ html.ws-home-menu-open body.home .sites-home-nav__panel-links{overscroll-behavio
 /* R05: locally served genuine Bodoni Moda SC; preserve OS quote size and geometry. */
 @font-face{font-family:"Bodoni Moda SC";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/bodoni-moda-sc-latin-400.woff2") format("woff2")}
 body.home .ws-dawn-scripture p.sites-home-scripture{font-family:"Bodoni Moda SC",serif!important;font-style:normal!important;font-weight:400!important;font-synthesis:none!important;font-variant:normal!important}
+
+@media(max-width:760px),(max-height:570px){
+ body.home .sites-home-nav--floating .sites-home-nav__panel-links{max-height:calc(100dvh - 22dvh - 18px - env(safe-area-inset-bottom))!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;padding-bottom:32px!important;scrollbar-width:thin;}
+ body.home .sites-home-nav--floating .sites-home-nav__panel-links>a{min-height:44px!important;min-width:0;white-space:normal!important}
+}
