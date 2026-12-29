@@ -499,3 +499,15 @@ body[data-ws-r05-realm="05"] #dawn-second .ws-r05-masthead.ws-r12-dawn-inner{bac
 .ws-r14-entry-wait .ws-r14-entry-fallback{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .ws-r14-entry-wait .ws-r14-entry-fallback[hidden]{display:none}
 .ws-r14-entry-fallback button,.ws-r14-entry-fallback a{min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;background:transparent;border:1px solid currentColor;color:inherit;font:400 14px/1.3 var(--ws-type-display-zh);text-decoration:none}
+
+/* R14.1: second visual inspection at 320px caught real ink outside the
+   legacy magazine title box even though root scrollWidth was correct. */
+@media(max-width:760px){
+ body.sites-section-journal[data-ws-r05-realm="02"] .sites-magazine{width:calc(100vw - 32px)!important;max-width:calc(100vw - 32px)!important;padding:24px 16px!important;margin-inline:auto!important;box-sizing:border-box;min-width:0}
+ body.sites-section-journal[data-ws-r05-realm="02"] .sites-journal-head{padding:20px 0!important;margin:0!important;min-width:0;max-width:100%;height:auto!important}
+ body.sites-section-journal[data-ws-r05-realm="02"] .sites-journal-head>img{display:none!important}
+ body.sites-section-journal[data-ws-r05-realm="02"] #magazine-title{display:block;min-width:0;max-width:100%;margin:16px 0!important;overflow-wrap:anywhere}
+ body.sites-section-journal[data-ws-r05-realm="02"] #magazine-title .ws-bilingual-heading__en{font-size:clamp(32px,12vw,54px)!important;line-height:1.05!important;white-space:normal!important;max-width:100%;overflow-wrap:anywhere}
+ body.sites-section-journal[data-ws-r05-realm="02"] #magazine-title .ws-bilingual-heading__zh{font-size:20px!important;font-weight:var(--ws-weight-zh-anchor,600)!important;line-height:1.4}
+ body.sites-section-journal[data-ws-r05-realm="02"] .sites-journal-current{min-width:0;max-width:100%;overflow-wrap:anywhere}
+}

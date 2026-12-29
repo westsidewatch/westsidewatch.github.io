@@ -2310,3 +2310,19 @@ html.p2-main-embedded .p2-olive-stage{
  html.ws-olive-direct .olive-second-layer__back,html.ws-olive-direct .olive-second-layer__return-first{min-height:44px}
  html.ws-olive-direct #olive-second-layer{scrollbar-color:color-mix(in srgb,var(--ws-olive) 85%,var(--ws-paper)) transparent;scrollbar-width:thin}
 }
+
+/* R14.1: direct-phone Olive's editorial text uses a deep ink rather
+   than low-contrast gold. Metallic gold remains the border/engraving. */
+@media(max-width:760px){
+ html.ws-olive-direct #olive-second-layer :is(.olive-second-layer__return-first,.olive-second-layer__back,.olive-second-layer__label,.olive-second-layer__speaker-heading h2,.olive-second-layer__speaker-heading p,.olive-second-layer__speaker-scripture blockquote,.olive-second-layer__speaker-scripture cite,.olive-second-layer__series h3,.olive-second-layer__series-empty,.olive-second-layer__sermon-preview-label,.olive-second-layer__sermon-preview-title,.olive-second-layer__sermon-preview-hint,.olive-second-layer__biography-link){color:#182a1c!important}
+ html.ws-olive-direct #olive-second-layer .olive-second-layer__speaker-scripture blockquote{font-weight:400!important}
+ html.ws-olive-direct #olive-second-layer .olive-second-layer__label,html.ws-olive-direct #olive-second-layer .olive-second-layer__speaker-scripture cite{font-size:13px!important;line-height:1.4}
+}
+@media(max-width:350px){
+ /* Direct realm only; the homepage's original embedded scroll clock is unchanged.
+    Preserve both square title plates and 3:4 portraits; more height lets
+    a short phone scroll naturally rather than shrinking its twelve targets. */
+ html.ws-olive-direct.p2-main-embedded,html.ws-olive-direct.p2-main-embedded body{height:auto!important;min-height:100%;overflow-y:auto!important;overflow-x:hidden!important}
+ html.ws-olive-direct.p2-main-embedded #p2-olive-track{height:max(100svh,760px)!important;overflow:visible!important}
+ html.ws-olive-direct.p2-main-embedded .p2-olive-stage{height:max(100svh,760px)!important}
+}

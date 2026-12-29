@@ -69,7 +69,7 @@ async function run(){
       const child=p.frameLocator('.field iframe');const entry=child.locator('#olive-twin-entry');await entry.waitFor({state:'visible',timeout:45000});
       await entry.evaluate(e=>e.ownerDocument.fonts.ready);
       if(!baseline)await p.locator('.ws-r14-entry-wait').waitFor({state:'hidden',timeout:45000});
-      await shot(p,width+'-04-olive-entry');
+      const overview=child.locator('#olive-overview');const targetWidths=await overview.locator('a').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().width));details.oliveTargets=targetWidths;if(!baseline)assert(targetWidths.length===12&&Math.min(...targetWidths)>=44,'tiny clickable portrait targets '+JSON.stringify(targetWidths));await shot(p,width+'-04-olive-entry');
       await entry.click();await child.locator('#olive-second-index .olive-second-layer__person').first().waitFor({state:'visible',timeout:30000});
       const people=child.locator('#olive-second-index .olive-second-layer__person');assert.equal(await people.count(),12);
       await people.filter({hasText:'黃淑華'}).click();await child.locator('a[href="/olive/huang-shuhua/"]').waitFor({state:'visible'});
@@ -88,7 +88,12 @@ async function run(){
       details.verse=await p.locator('.fl-scripture .ws-scripture-scroll__group').first().evaluate(e=>{const r=e.getBoundingClientRect(),range=e.ownerDocument.createRange();range.selectNodeContents(e);const b=range.getBoundingClientRect();return{group:r.width,rendered:b.width,left:b.left,right:b.right,viewport:innerWidth}});
       if(!baseline)assert(details.verse.left>=-2&&details.verse.right<=width+2,'cinema verse clipped '+JSON.stringify(details.verse))
     }
-    if(name==='09-huang')assert(await p.getByRole('heading',{name:'宣教與建造教會'}).count());
+    if(name==='09-huang'){assert(await p.getByRole('heading',{name:'宣教與建造教會'}).count());await p.waitForFunction(()=>{const i=document.querySelector('.olive-editorial__portrait img');return i?.complete&&i.naturalWidth>0},null,{timeout:30000});}
+    if(name==='11-magazine-archive'){
+     const head=p.locator('#magazine-title .ws-bilingual-heading__en');await head.waitFor();
+     const ink=await head.evaluate(e=>{const r=e.ownerDocument.createRange();r.selectNodeContents(e);const b=r.getBoundingClientRect();return{left:b.left,right:b.right,viewport:e.ownerDocument.defaultView.innerWidth}});
+     details.magazineTitle=ink;if(!baseline)assert(ink.left>=-2&&ink.right<=ink.viewport+2,'archive headline ink cropped '+JSON.stringify(ink));
+    }
     const g=await geom(p);if(!baseline){assert(g.viewport<=width+2&&g.root<=width+2&&Math.abs(g.visualScale-1)<.02,'horizontal expansion '+JSON.stringify(g));assert(g.visibleHeaders.length<=1,'duplicated global masthead '+JSON.stringify(g))}
     await shot(p,width+'-'+name);
     return{geometry:g,...details};
