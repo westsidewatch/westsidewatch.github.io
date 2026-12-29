@@ -248,6 +248,14 @@
    reference.textContent=(passage?.referenceZh||'')+' / '+(passage?.referenceEn||'')+' · KJV';
    const hero=document.createElement('header');hero.className='olive-second-layer__speaker-heading';
    hero.append(label,h,zh);
+   if(speaker[0]==='huang-shuhua'){
+    const biography=document.createElement('a');
+    biography.href='/olive/huang-shuhua/';
+    biography.target='_top';
+    biography.textContent='人物介紹 · Biography';
+    biography.className='olive-second-layer__biography-link';
+    hero.append(biography);
+   }
    const verses=document.createElement('div');verses.className='olive-second-layer__speaker-scripture';
    verses.append(verseZh,verseEn,reference);
    const head=document.createElement('div');head.className='olive-second-layer__speaker-hero';

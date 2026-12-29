@@ -2296,3 +2296,6 @@ html.p2-main-embedded .p2-olive-stage{
 #olive-second-layer .olive-second-layer__sermon-preview-hint{font:var(--ws-weight-zh-standard,400) var(--ws-type-scale-ui)/1.65 var(--ws-type-display-zh)}
 
 .olive-twin-entry__register{display:flex;align-items:center;gap:7px;min-width:0}.olive-twin-entry__mark{width:clamp(18px,2.4svh,26px);height:auto;color:var(--ws-paper);flex:none;display:block}
+
+/* Huang Shuhua: direct access to the canonical editorial biography. */
+#olive-second-layer .olive-second-layer__biography-link{display:inline-block;margin-top:.55rem;color:inherit;text-decoration:underline;text-underline-offset:.22em;font:400 var(--ws-type-scale-ui,14px)/1.6 var(--ws-type-body-zh,var(--ws-type-display-zh));}
