@@ -225,6 +225,36 @@ const report=[];
       assert.ok((await page.locator('body').innerText()).trim().length>0,path+' empty page');
       report.push({device,scope,path,smoke:true});
     }
+    if(scopes.has('olive')){
+      const profiles=['huang-shuhua','david-pawson','derek-prince','jerry-lai','jiang-xiuqin','kang-lai-chang','kou-shao-en','rick-warren','stephen-tong','tong-liu','watchman-nee','yu-hong-jie'];
+      // Test every shared folio. The mobile browser uses iPhone-like viewport and touch.
+      const folioContext=device==='mobile'?await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3,reducedMotion:'reduce',serviceWorkers:'block'}):context;
+      const folioPage=await folioContext.newPage();
+      try{
+       for(const slug of profiles){
+        await navigate(folioPage,'/olive/'+slug+'/');
+        await folioPage.locator('.ws-r05-masthead').waitFor({state:'visible',timeout:30000});
+        await folioPage.evaluate(()=>document.fonts.ready);
+        assert.equal(await folioPage.locator('.ws-r05-masthead:visible').count(),1,slug+' single visible masthead');
+        assert.equal(await folioPage.locator('.sites-layer-header').count(),0,slug+' no legacy header at first paint');
+        const geometry=await folioPage.evaluate(()=>{
+         const box=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom}};
+         const bounds=[...document.querySelectorAll('.olive-editorial__folio,.olive-editorial__portrait,.olive-editorial__type,.olive-editorial__library,.ws-r05-logo,.ws-r05-menu summary')].map(box);
+         for(const e of document.querySelectorAll('.olive-editorial h1 span')){const range=document.createRange();range.selectNodeContents(e);bounds.push(box(range));}
+         return {viewport:innerWidth,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,scale:window.visualViewport?.scale||1,bounds,logo:box(document.querySelector('.ws-r05-logo')),menu:box(document.querySelector('.ws-r05-menu summary'))};
+        });
+        assert.ok(geometry.viewport<=width+2&&geometry.scroll<=geometry.viewport+2&&Math.abs(geometry.scale-1)<0.02,slug+' no horizontal expansion '+JSON.stringify(geometry));
+        assert.ok(geometry.bounds.every(r=>r.left>=-2&&r.right<=geometry.viewport+2),slug+' full content visible '+JSON.stringify(geometry));
+        assert.ok(geometry.menu.left>geometry.logo.right,slug+' navigation is right of masthead');
+        if(slug==='huang-shuhua'){
+         await folioPage.locator('.olive-editorial__biography').getByRole('heading',{name:'宣教與建造教會'}).waitFor();
+         await folioPage.waitForFunction(()=>{const i=document.querySelector('.olive-editorial__portrait img');return i?.complete&&i.naturalWidth>0;},null,{timeout:30000});
+         await capture(folioPage,out+'/'+device+'-olive-huang-profile.png');
+        }
+        report.push({device,scope:'olive',profile:slug,viewport:geometry.viewport,scrollWidth:geometry.scroll,scale:geometry.scale,headerCount:1,geometryPassed:true});
+       }
+      }finally{await folioPage.close();if(folioContext!==context)await folioContext.close();}
+    }
    }catch(e){await page.screenshot({path:out+'/'+device+'-failure.png',timeout:5000}).catch(()=>{});report.push({device,error:String(e),errors});throw e}
    finally{
     await context.close();

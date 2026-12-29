@@ -1,6 +1,6 @@
 {{ define "main" }}
 <article class="olive-editorial" data-surface="OliveMountain" aria-labelledby="olive-editorial-title">
-  <header class="olive-editorial__folio"><span lang="en">WESTSIDE WATCH / OLIVE MOUNTAIN</span></header>
+  <header class="olive-editorial__folio"><span lang="en">OLIVE MOUNTAIN / 橄欖山</span></header>
   <div class="olive-editorial__spread">
     <figure class="olive-editorial__portrait">
       {{ with (.Params.portrait_profile_image | default .Params.portrait_image) }}<img src="{{ . | relURL }}" alt="{{ $.Params.portrait_alt | default "David Pawson editorial portrait" }}" loading="eager">{{ else }}<div class="olive-editorial__asset-pending" role="status">Portrait artwork pending repository asset</div>{{ end }}
@@ -72,19 +72,7 @@
 .olive-editorial__portrait img{display:block;width:100%;height:100%;object-fit:contain;object-position:center center;mix-blend-mode:normal}
 /* Transparent profile artwork reveals the article paper; no branch-colored rectangular backing. */
 .olive-editorial__portrait{background:transparent;isolation:isolate}
-/* Olive person pages: English navigation must not inherit the Chinese UI override. */
-body:has(.olive-editorial) .sites-layer-nav,
-body:has(.olive-editorial) .sites-layer-nav a,
-body:has(.olive-editorial) .sites-layer-wordmark,
-body:has(.olive-editorial) .sites-layer-primary,
-body:has(.olive-editorial) .sites-layer-section-nav,
-body:has(.olive-editorial) .sites-layer-section-nav a,
-body:has(.olive-editorial) .sites-layer-footer,
-body:has(.olive-editorial) .sites-layer-footer a{
- font-family:var(--ws-type-display-en,"Bodoni Moda",serif)!important;
- font-weight:400!important;
- font-synthesis:none;
-}
+/* Shared R13 navigation is the only masthead on the speaker folio. */
 .olive-editorial__asset-pending{display:grid;place-items:center;width:100%;height:100%;border:1px dashed var(--olive);font-size:12px;letter-spacing:.08em}
 .olive-editorial__type{position:relative;z-index:2;min-width:0;margin-left:clamp(-100px,-7vw,-32px);padding:clamp(24px,3vw,54px) 0;pointer-events:none}
 .olive-editorial__eyebrow,.olive-editorial__sub{font-size:11px;letter-spacing:.22em;color:var(--accent)}
@@ -113,6 +101,34 @@ body:has(.olive-editorial) .sites-layer-footer a{
 .olive-editorial__goodtv-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .olive-editorial__player-close{position:absolute;right:0;top:0;z-index:2;font:inherit;background:var(--paper);color:var(--olive);border:1px solid currentColor;padding:8px 12px;cursor:pointer}
 .olive-editorial__goodtv-play[hidden]{display:none!important}
+/* R13.5: all twelve person pages share the one approved masthead and fit
+   the actual mobile viewport. Keep the approved unaltered portrait art. */
+html:has(body.olive-profile-page){width:100%;min-width:0;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body.olive-profile-page{width:100%;min-width:0;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body.olive-profile-page[data-ws-r05-realm="04"]{background:linear-gradient(133deg,#ffffffb3,transparent 55%),color-mix(in srgb,var(--ws-olive) 10%,#F5F1E8)!important}
+body.olive-profile-page>main,body.olive-profile-page>.sites-layer-footer{width:100%;max-width:100%;min-width:0;background:transparent!important}
+body.olive-profile-page>.ws-r05-masthead{background:transparent!important}
+body.olive-profile-page .olive-editorial{--paper:#F5F1E8;width:min(100%,var(--ws-r13-rail,1360px));max-width:100%;min-width:0;margin:0 auto;background:transparent;padding-inline:clamp(16px,2.5vw,40px);overflow:visible}
+.olive-profile-page .olive-editorial__folio,.olive-profile-page .olive-editorial__foot{min-width:0;max-width:100%;flex-wrap:wrap;overflow-wrap:anywhere;font-size:clamp(9px,1.1vw,12px);line-height:1.5}
+.olive-profile-page .olive-editorial__spread{width:min(100%,1100px);max-width:100%;min-width:0;grid-template-columns:minmax(0,56fr) minmax(0,44fr);min-height:clamp(480px,59vw,700px)}
+.olive-profile-page .olive-editorial__portrait{width:100%;min-width:0;max-width:100%;height:clamp(420px,54vw,650px)}
+.olive-profile-page .olive-editorial__portrait img{width:100%;max-width:100%;height:100%;object-fit:contain}
+.olive-profile-page .olive-editorial__type{width:auto;min-width:0;margin-left:0}
+.olive-profile-page .olive-editorial h1{font-size:clamp(38px,6.2vw,105px);overflow-wrap:anywhere;line-height:.95;letter-spacing:-.065em;max-width:100%}
+.olive-profile-page .olive-editorial h1 span{max-width:100%;overflow-wrap:anywhere}
+.olive-profile-page .olive-editorial__library{width:min(100%,1100px);max-width:100%;min-width:0;overflow-wrap:anywhere}
+.olive-profile-page .olive-editorial__biography{width:min(100%,72ch);max-width:100%}
+@media(max-width:760px){
+  body.olive-profile-page .olive-editorial{width:100%;padding:0 16px 24px}
+  .olive-profile-page .olive-editorial__spread{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-height:0}
+  .olive-profile-page .olive-editorial__portrait{height:clamp(240px,84vw,420px);margin:14px 0 0;align-self:stretch}
+  .olive-profile-page .olive-editorial__type{margin:0 0 12px;padding:0;align-self:stretch}
+  .olive-profile-page .olive-editorial h1{font-size:clamp(32px,10.8vw,75px);margin:14px 0 16px}
+  .olive-profile-page .olive-editorial__zh{margin:0 0 14px;font-size:20px}
+  .olive-profile-page .olive-editorial__eyebrow,.olive-profile-page .olive-editorial__sub{font-size:10px;letter-spacing:.12em}
+  .olive-profile-page .olive-editorial__library{margin:30px 0;padding-top:24px}
+  .olive-profile-page .olive-editorial__biography{font-size:16px;line-height:1.8}
+}
 </style>
 <script>
 
