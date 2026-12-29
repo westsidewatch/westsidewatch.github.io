@@ -36,7 +36,7 @@ async function run(){
     const panel=menu.locator('.sites-home-nav__panel-links');await panel.locator('a').last().waitFor({state:'visible'});
     const links=panel.locator(':scope > a');const count=await links.count();assert(count>=8,'all primary destinations present');await links.last().scrollIntoViewIfNeeded();
     const nav=await panel.evaluate(e=>{const r=e.getBoundingClientRect(),l=e.querySelector('a:last-of-type').getBoundingClientRect();return {client:e.clientHeight,scroll:e.scrollHeight,overflow:getComputedStyle(e).overflowY,completelyVisible:l.top>=r.top-2&&l.bottom<=r.bottom+2&&l.bottom<=innerHeight+2}});
-    if(!baseline)assert(nav.completelyVisible,'last home menu entry clipped '+JSON.stringify(nav));
+    if(!baseline){assert(nav.completelyVisible,'last home menu entry clipped '+JSON.stringify(nav));const logos=await p.locator('.ws-dawn-brand-plane .sites-home-masthead,.ws-dawn-large-logo').evaluateAll(es=>es.filter(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.visibility!=='hidden'&&Number(s.opacity)>.02&&r.width>0&&r.height>0}).length);assert.equal(logos,0,'large masthead overlaps mobile menu');}
     await shot(p,width+'-00-home-menu');await p.keyboard.press('Escape');
     const gallery=p.locator('#first-look-gallery');await gallery.scrollIntoViewIfNeeded();const squares=gallery.locator('.ws-gallery-square');await squares.first().waitFor();
     assert.equal(await squares.count(),8);
@@ -73,6 +73,7 @@ async function run(){
       await entry.click();await child.locator('#olive-second-index .olive-second-layer__person').first().waitFor({state:'visible',timeout:30000});
       const people=child.locator('#olive-second-index .olive-second-layer__person');assert.equal(await people.count(),12);
       await people.filter({hasText:'黃淑華'}).click();await child.locator('a[href="/olive/huang-shuhua/"]').waitFor({state:'visible'});
+      if(!baseline){const detail=child.locator('#olive-second-detail');await detail.waitFor({state:'visible'});let begins=false;for(let n=0;n<12;n++){begins=await detail.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=-2&&r.top<e.ownerDocument.defaultView.innerHeight});if(begins)break;await p.waitForTimeout(100)}assert(begins,'selected speaker opens mid-folio instead of at the beginning');}
       details.speakers=12;
     }
     if(name==='06-cafe'){

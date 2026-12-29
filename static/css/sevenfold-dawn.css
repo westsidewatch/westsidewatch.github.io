@@ -405,3 +405,12 @@ body.home .ws-dawn-scripture p.sites-home-scripture{font-family:"Bodoni Moda SC"
  html.ws-dawn-active body.home .sites-home-nav--floating .sites-home-nav__panel-links>a.ws-dawn-color-selected .ws-realm-label{text-decoration:underline;text-underline-offset:4px}
  html.ws-dawn-active body.home .sites-home-nav--floating .sites-home-nav__panel-links>.ws-dawn-scripture :is(.sites-home-slogan-zh,.sites-home-scripture,cite){color:var(--ws-ink,#252525)!important;text-shadow:none!important}
 }
+
+/* R14.2: the official large masthead remains part of the closed-film
+   experience. While the phone index is open, never layer it over destinations. */
+@media(max-width:760px){
+ html.ws-dawn-active body.home .ws-dawn-brand-plane .sites-home-masthead,
+ html.ws-dawn-active body.home .ws-dawn-large-logo,
+ html.ws-home-menu-open body.home .ws-dawn-brand-plane .sites-home-masthead,
+ html.ws-home-menu-open body.home .ws-dawn-large-logo{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+}
