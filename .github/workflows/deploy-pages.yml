@@ -297,6 +297,9 @@ jobs:
             WS_BASE="$RELEASE_TEST_BASE" node tests/ws-r11-type-folio.cjs
             WS_BASE="$RELEASE_TEST_BASE" node tests/ws-r12-native-entry.cjs
           fi
+          if python3 -c 'import json; p=json.load(open("release-scope.json")); exit(0 if any(x in p["changed_paths"] for x in ["static/css/ws-realm-editorial-r05.css","static/js/ws-realm-editorial-r05.js","static/p2/realm.html","static/css/sevenfold-dawn.css","static/css/church-folded-r223.css","static/css/p2-0104-olive-continuation.css","static/js/p2-0104-olive-continuation.js","static/experiments/p2-double-square-video-lab.html","tests/ws-r14-mobile.cjs"]) else 1)'; then
+            WS_BASE="$RELEASE_TEST_BASE" WS_LABEL=staged node tests/ws-r14-mobile.cjs
+          fi
       - name: Preserve staged acceptance evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -309,6 +312,7 @@ jobs:
             artifacts/r08/
             artifacts/r11/
             artifacts/r12/
+            artifacts/r14/
           if-no-files-found: warn
       - name: Upload immutable acceptance plan and test
         uses: actions/upload-artifact@v4
@@ -317,6 +321,7 @@ jobs:
           path: |
             release-scope.json
             tests/incremental-release.cjs
+            tests/ws-r14-mobile.cjs
           if-no-files-found: error
       - name: Upload release fingerprint for post-deploy verification
         uses: actions/upload-artifact@v4
@@ -508,6 +513,9 @@ jobs:
             WS_BASE="$RELEASE_TEST_BASE" node tests/ws-r11-type-folio.cjs
             WS_BASE="$RELEASE_TEST_BASE" node tests/ws-r12-native-entry.cjs
           fi
+          if python3 -c 'import json; p=json.load(open("release-scope.json")); exit(0 if any(x in p["changed_paths"] for x in ["static/css/ws-realm-editorial-r05.css","static/js/ws-realm-editorial-r05.js","static/p2/realm.html","static/css/sevenfold-dawn.css","static/css/church-folded-r223.css","static/css/p2-0104-olive-continuation.css","static/js/p2-0104-olive-continuation.js","static/experiments/p2-double-square-video-lab.html","tests/ws-r14-mobile.cjs"]) else 1)'; then
+            WS_BASE="$RELEASE_TEST_BASE" WS_LABEL=live node tests/ws-r14-mobile.cjs
+          fi
           python3 scripts/verify_production_release.py live --manifest release-verification/release-proof.json --base "$RELEASE_TEST_BASE"
       - name: Record published Sunday schedule
         run: |
@@ -536,4 +544,5 @@ jobs:
             artifacts/r08/
             artifacts/r11/
             artifacts/r12/
+            artifacts/r14/
           if-no-files-found: warn

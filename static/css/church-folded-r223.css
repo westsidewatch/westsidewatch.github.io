@@ -241,3 +241,18 @@
 #sunday .ws-sunday-verse-paragraph+.ws-sunday-verse-paragraph{margin-top:.85em}
 #sunday .ws-sunday-verse-number{font:italic 400 .8em var(--ws-type-display-en);color:var(--ws-first-light);font-synthesis:none}
 #sunday .ws-sunday-verse-reference .ws-scripture-reference{font-style:italic;font-family:var(--ws-type-display-en);font-weight:400;font-synthesis:none}
+
+/* On a phone the index is a reading folio, rather than a fixed-height square
+   that pushes the introductory note across its engraved edge. */
+@media(max-width:540px){
+ .art225 body.church-visit .r218-board:has(.r218-index){aspect-ratio:auto!important;height:auto!important;min-height:var(--fold-width);padding:18px 0!important}
+ .art225 body.church-visit .r218-board:has(.r218-index) .r218-inner{width:88%!important;min-height:0!important;height:auto!important;aspect-ratio:auto!important;padding:14px!important}
+ .art225 body.church-visit .r218-index nav{grid-template-columns:minmax(0,1fr)!important;gap:0}
+ .art225 body.church-visit .r218-index-link{min-height:44px;padding:6px 0!important}
+ .art225 body.church-visit .r218-index-text b{font-size:14px!important;line-height:1.3}
+ .art225 body.church-visit .r218-index-text small{font-size:12px!important;line-height:1.4}
+ .art225 body.church-visit .r218-inner>.r218-opening-note{padding-top:10px!important;gap:8px!important}
+ .art225 body.church-visit .r218-inner>.r218-opening-note .church-visit__intro{font-size:14px!important;line-height:1.55}
+ .art225 body.church-visit .r218-inner>.r218-opening-note .church-visit__hero-links a{min-height:44px;display:inline-flex;align-items:center}
+ .art225 body.church-visit .r218-hinge{min-width:0;max-width:100%;overflow:hidden}
+}

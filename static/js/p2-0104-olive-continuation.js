@@ -333,7 +333,7 @@
    detail.replaceChildren(back,head,series);
    placeInlinePreview(index);
    detail.hidden=false;detail.dataset.speaker=speaker[0];second.dataset.view='speaker';
-   if(!instant)requestAnimationFrame(()=>detail.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'nearest'}));
+   if(!instant)requestAnimationFrame(()=>detail.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:directRealm&&innerWidth<=760?'start':'nearest'}));
    // Full folio opens in place, keeping the first-page Scripture as
    // the leading structure and reserving genuine room for lecture series.
    if(!instant&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
