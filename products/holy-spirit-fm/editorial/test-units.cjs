@@ -23,6 +23,20 @@ async function verifyPaper(page,selector,name){if(name==='banlan-red-paper')retu
 await p.goto(base+prefix+'/?scripture=2026-12-27',{waitUntil:'domcontentloaded'});const daily=p.locator('#christmas-scroll[data-scripture-ready="true"]');await daily.waitFor({timeout:20000});assert.equal(await daily.getAttribute('data-scripture-date'),'2026-12-27');assert.equal(await daily.getAttribute('data-scripture-id'),'r09-JHN-13-34');assert.equal(await daily.getAttribute('data-scripture-source'),'central-r09');assert((await daily.locator('img').getAttribute('alt')).includes('John 13:34'));assert((await p.locator('.home-cross-share-notice').innerText()).includes('讓福音廣傳，請點十架分享'));
 const dailyId=await daily.getAttribute('data-scripture-id');await daily.locator('[data-daily-scroll-share]').click();const dailyDialog=p.locator('#hs-platform-share');await dailyDialog.waitFor({state:'visible'});const pinnedURL=await dailyDialog.locator('.hs-url').inputValue();assert(pinnedURL.includes('scripture=2026-12-27')&&pinnedURL.includes('verse='+dailyId));await p.waitForFunction(()=>document.querySelector('#hs-platform-share [data-hs-save]').getAttribute('href')?.startsWith('blob:'));await dailyDialog.locator('.hs-close').click();
 await p.locator('.hero-title [data-lingxi-cross-share]').click();await dailyDialog.waitFor({state:'visible'});assert((await dailyDialog.locator('.hs-url').inputValue()).includes('#scroll'));await p.waitForFunction(()=>document.querySelector('#hs-platform-share [data-hs-save]').getAttribute('href')?.startsWith('blob:'));await dailyDialog.locator('.hs-close').click();
+// Media entry uses the actual first film and independently authored Facebook, not external embeds.
+const media=p.locator('#hsfm-media');assert.equal(await media.count(),1);
+assert.equal(await media.getByRole('heading').innerText(),lang==='en'?'Scripture in Motion':'福音影像');
+assert.deepEqual(await media.locator('a').evaluateAll(as=>as.map(a=>[a.dataset.media,a.getAttribute('href'),a.target,a.rel])),[
+ ['youtube','https://www.youtube.com/@HolySpiritFM3927','_blank','noopener'],
+ ['film','https://youtu.be/QkJh0PTcHkY','_blank','noopener'],
+ ['youtube','https://www.youtube.com/@HolySpiritFM3927','_blank','noopener'],
+ ['instagram','https://www.instagram.com/holyspiritfm3927/','_blank','noopener'],
+ ['facebook','https://www.facebook.com/profile.php?id=61589348082399','_blank','noopener']]);
+assert.equal(await media.locator('iframe,script').count(),0);
+assert(await media.locator('img').evaluate(async i=>{i.loading='eager';await i.decode();const b=i.getBoundingClientRect();return i.naturalWidth===768&&i.naturalHeight===432&&Math.abs(b.height-b.width*9/16)<1;}));
+assert(await media.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&[...el.querySelectorAll('a')].every(a=>a.getBoundingClientRect().height>=43)}));
+await media.screenshot({path:'editorial-home-media-'+lang+'-'+width+'.png'});
+console.log('Official YouTube, author Facebook and Instagram media links verified',lang,width);
 await p.goto(base+prefix+'/?scripture=2026-12-25',{waitUntil:'domcontentloaded'});await p.locator('#christmas-scroll[data-scripture-ready="true"]').waitFor({timeout:20000});assert.equal(await p.locator('#christmas-scroll').getAttribute('data-scripture-id'),'lk211');console.log('Daily calendar scroll, holiday, pinned URL and Lingxi Cross passed',lang,width);
 await p.goto(base+prefix+'/editorial/');assert.equal(await p.locator('.topic-grid a,.cover-grid a').count(),13);await verifyGold(p,'.topic-grid a.gold');await verifyPaper(p,'.topic-grid a.red','banlan-red-paper');await verifyPaper(p,'.topic-grid a.spring','spring-paper');
 const fonts=await p.evaluate(async()=>{const required=[['Zhuque Fangsong','春日聖言'],['Cinzel','Holy Spirit FM'],['Raleway','Editorial'],['Instrument Serif','Scripture and art']];return await Promise.all(required.map(async ([family,sample])=>{const faces=await document.fonts.load('400 20px "'+family+'"',sample);return {family,loaded:faces.length>0&&faces.every(f=>f.status==='loaded')};}));});assert(fonts.every(f=>f.loaded),JSON.stringify(fonts));

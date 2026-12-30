@@ -424,7 +424,7 @@ jobs:
             local asset="$1" route="${2:-$1}" attempt tmp
             tmp=$(mktemp)
             for attempt in $(seq 1 12); do
-              if curl --retry 2 --max-time 30 -fsSL -H 'Cache-Control: no-cache, no-store, max-age=0' -H 'Pragma: no-cache' "$origin/$route?commit=$(git rev-parse HEAD)&verify=$attempt-$(date +%s%N)" -o "$tmp" && cmp -s "dist/$asset" "$tmp"; then
+              if curl --retry 2 --max-time 30 -fsSL -H 'Cache-Control: no-cache, no-store, max-age=0' -H 'Pragma: no-cache' "$origin/$route?commit=$(git rev-parse HEAD)&verify=$attempt-$(date +%s%N)" -o "$tmp" && { cmp -s "dist/$asset" "$tmp" || { [[ "$asset" == *.html ]] && python3 products/holy-spirit-fm/editorial/verify-live-html.py "dist/$asset" "$tmp"; }; }; then
                 echo "Verified live asset: $asset"
                 rm -f "$tmp"
                 return 0
@@ -447,6 +447,11 @@ jobs:
               grep -q 'id="cover-jacket-mask"' /tmp/design-book-live.html
               grep -q 'Raleway ExtraBold 800' /tmp/design-book-live.html
               for vi in design-book/wordmark-s05-3-01.svg design-book/wordmark-stacked.svg design-book/lockup-horizontal.svg design-book/lockup-vertical.svg design-book/identity-board.svg editorial/brand-type-s05.css editorial/fonts/Raleway-Variable.woff2 editorial/fonts/InstrumentSerif-Regular.woff2; do verify_live_asset "$vi"; done
+              # Only the provider-injected Web Analytics beacon may differ from the assembled homepage.
+              verify_live_asset index.html ./
+              verify_live_asset en/index.html en/
+              verify_live_asset editorial/home-media.css
+              verify_live_asset images/youtube/kingdom-01.webp
               grep -q 'cover-10.png' /tmp/design-book-live.html
               curl -fsSL "$origin/images/cover-10.png?commit=$(git rev-parse HEAD)" -o /tmp/cover-10-live.png
               cmp dist/images/cover-10.png /tmp/cover-10-live.png

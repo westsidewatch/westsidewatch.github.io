@@ -613,5 +613,8 @@ finishLivingWater();
  console.log('Home group-order announcement assembled (zh+en)');
 }
 
+// Official media channels use their own scoped homepage section before the immutable scroll assembly.
+require('./home-media.cjs')({fs,path,root,src,out,read,assert});
+
 // Canonical author-approved homepage scroll; apply after all source modules and offering footer.
 require('./home-scroll-top.cjs')({fs,path,root,src,out,read,assert});

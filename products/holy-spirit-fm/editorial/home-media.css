@@ -1,0 +1,29 @@
+/* A compact editorial film spread, with the same paper, red seed and type family. */
+#hsfm-media{box-sizing:border-box;width:min(94%,1180px);margin:clamp(16px,3vw,34px) auto clamp(24px,4vw,48px);padding:clamp(18px,3vw,36px);color:#342f26;background:#f5f1e6;background-image:var(--texture-plain-silk,none);background-size:640px 640px;border-block:1px solid #a38d706e;text-align:left}
+#hsfm-media .hsfm-media-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:clamp(22px,4vw,58px)}
+#hsfm-media .hsfm-media-copy{min-width:0}
+#hsfm-media .hsfm-media-kicker{font:500 .71rem/1.5 "Raleway",sans-serif;letter-spacing:.10em;display:block;margin:0 0 .6rem;color:#855b48}
+#hsfm-media h2{font:400 clamp(1.7rem,3.2vw,2.8rem)/1.14 "Zhuque Fangsong","朱雀仿宋",serif;letter-spacing:.045em;color:#903d32;margin:0 0 .65rem}
+#hsfm-media p{font:400 1.02rem/1.7 "Zhuque Fangsong","朱雀仿宋",serif;margin:0 0 .6rem}
+#hsfm-media .hsfm-media-credit{color:#5f5c50;font-size:.84rem}
+#hsfm-media a{color:inherit}
+#hsfm-media .hsfm-media-cta{display:inline-flex;align-items:center;gap:.65rem;min-height:44px;max-width:100%;margin-top:.45rem;padding:.4rem .75rem;border:1px solid #903d32;color:#903d32;text-decoration:none;font:400 .94rem/1.3 "Zhuque Fangsong","Raleway",serif;transition:background-color .18s,color .18s}
+#hsfm-media .hsfm-media-cta:hover{background:#903d32;color:#fffdf3}
+#hsfm-media .hsfm-media-seal{display:inline-grid;place-items:center;width:18px;height:18px;border:1px solid currentColor;border-radius:100%;font-size:7px;flex:none}
+#hsfm-media .hsfm-media-film{display:grid;min-width:0;grid-template-columns:minmax(0,1fr);text-decoration:none;border:1px solid #a38d706e}
+#hsfm-media .hsfm-media-film img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#bba37e}
+#hsfm-media .hsfm-media-caption{display:block;min-width:0;padding:12px 14px;background:#fffbf340}
+#hsfm-media .hsfm-media-caption .hsfm-media-kicker{font-size:.62rem;margin:0 0 .3rem}
+#hsfm-media .hsfm-media-caption strong{display:block;font:400 1.03rem/1.5 "Zhuque Fangsong","朱雀仿宋",serif}
+#hsfm-media .hsfm-media-watch{display:block;margin-top:.2rem;color:#903d32;font:400 .82rem/1.35 "Zhuque Fangsong","Raleway",serif}
+#hsfm-media .hsfm-media-film:hover .hsfm-media-watch{text-decoration:underline;text-underline-offset:3px}
+#hsfm-media .hsfm-media-channels{display:flex;align-items:center;gap:10px clamp(16px,3vw,36px);flex-wrap:wrap;border-top:1px solid #a38d7055;margin-top:clamp(18px,2.4vw,28px);padding-top:12px;line-height:1.35}
+#hsfm-media .hsfm-media-follow{color:#5f5c50;font:400 .83rem/1.5 "Zhuque Fangsong","Raleway",serif}
+#hsfm-media .hsfm-media-link{display:inline-flex;align-items:center;min-height:44px;font:500 .85rem/1.3 "Raleway","Zhuque Fangsong",sans-serif;color:#903d32;text-decoration:underline;text-underline-offset:.25em;white-space:normal}
+#hsfm-media a:focus-visible{outline:2px solid #903d32;outline-offset:3px}
+html[lang=en] #hsfm-media h2,html[lang=en] #hsfm-media p:not(.hsfm-media-kicker),html[lang=en] #hsfm-media .hsfm-media-caption strong,html[lang=en] #hsfm-media .hsfm-media-follow{font-family:"Instrument Serif",Georgia,serif}
+html[lang=en] #hsfm-media p:not(.hsfm-media-kicker){font-size:1.16rem;line-height:1.48}
+html[lang=en] #hsfm-media .hsfm-media-credit{font-size:.96rem}
+html[lang=en] #hsfm-media .hsfm-media-caption strong{font-size:1.25rem}
+@media(max-width:650px){#hsfm-media{padding:18px}#hsfm-media .hsfm-media-spread{grid-template-columns:minmax(0,1fr);gap:18px}#hsfm-media .hsfm-media-channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;align-items:start}#hsfm-media .hsfm-media-follow{grid-column:1/-1}#hsfm-media .hsfm-media-link{font-size:.78rem;overflow-wrap:anywhere}}
+@media(max-width:360px){#hsfm-media .hsfm-media-channels{grid-template-columns:repeat(2,minmax(0,1fr))}}
