@@ -7,10 +7,10 @@ import sys
 # its documented comments. Restrict this exception to its recognized script
 # with data-cf-beacon, and require the rest of the HTML to be byte-identical.
 beacon = re.compile(
-    rb'(?:<!-- Cloudflare Web Analytics -->[\t\r\n ]*)?'
+    rb'(?:<!-- Cloudflare (?:Web|Pages) Analytics -->[\t\r\n ]*)?'
     rb'<script\b(?=[^>]*\bsrc=["\']https://static\.cloudflareinsights\.com/beacon\.min\.js(?:/[A-Za-z0-9._-]+)?["\'])'
     rb'(?=[^>]*\bdata-cf-beacon=["\'])[^>]*></script>'
-    rb'(?:[\t\r\n ]*<!-- End Cloudflare Web Analytics -->)?',
+    rb'(?:[\t\r\n ]*<!-- (?:End Cloudflare Web Analytics|Cloudflare Pages Analytics) -->)?',
     re.I,
 )
 
