@@ -1,5 +1,6 @@
 name: Holy Spirit FM independent product preview
 on:
+  workflow_dispatch:
   push:
     branches: ['release/holy-spirit-fm']
     paths: ['products/holy-spirit-fm/**','products/holy-spirit-fm-test.cjs','.github/workflows/holy-spirit-fm-independent.yml']
@@ -451,6 +452,7 @@ jobs:
               verify_live_asset index.html ./
               verify_live_asset en/index.html en/
               verify_live_asset editorial/home-media.css
+              verify_live_asset editorial/youtube-public/videos.json
               verify_live_asset images/youtube/kingdom-01.webp
               grep -q 'cover-10.png' /tmp/design-book-live.html
               curl -fsSL "$origin/images/cover-10.png?commit=$(git rev-parse HEAD)" -o /tmp/cover-10-live.png

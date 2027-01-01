@@ -27,3 +27,9 @@ html[lang=en] #hsfm-media .hsfm-media-credit{font-size:.96rem}
 html[lang=en] #hsfm-media .hsfm-media-caption strong{font-size:1.25rem}
 @media(max-width:650px){#hsfm-media{padding:18px}#hsfm-media .hsfm-media-spread{grid-template-columns:minmax(0,1fr);gap:18px}#hsfm-media .hsfm-media-channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;align-items:start}#hsfm-media .hsfm-media-follow{grid-column:1/-1}#hsfm-media .hsfm-media-link{font-size:.78rem;overflow-wrap:anywhere}}
 @media(max-width:360px){#hsfm-media .hsfm-media-channels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Public-video shelves, subordinate to the existing main film spread. */
+#hsfm-media .hsfm-media-recent{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);margin-top:clamp(18px,3vw,32px)}
+#hsfm-media .hsfm-media-small .hsfm-media-caption{padding:9px 10px}
+#hsfm-media .hsfm-media-small .hsfm-media-caption strong{font-size:.93rem;overflow-wrap:anywhere}
+html[lang=en] #hsfm-media .hsfm-media-small .hsfm-media-caption strong{font-size:1.08rem}
+@media(max-width:650px){#hsfm-media .hsfm-media-recent{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
