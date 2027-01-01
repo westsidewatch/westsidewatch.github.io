@@ -1,0 +1,44 @@
+name: Holy Spirit FM public YouTube sync
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: hsfm-youtube-public-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: release/holy-spirit-fm
+      - name: Refresh only verified public YouTube releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch=release/holy-spirit-fm
+          active=$(gh run list --workflow holy-spirit-fm-independent.yml --branch "$branch" --limit 10 --json status --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$active" != 0 ]; then echo 'Website deployment in progress; retry next schedule'; exit 0; fi
+          PYTHONDONTWRITEBYTECODE=1 python3 products/holy-spirit-fm/editorial/youtube-public/test_sync.py
+          python3 products/holy-spirit-fm/editorial/youtube-public/sync.py
+          git add -- products/holy-spirit-fm/editorial/youtube-public/*.jpg products/holy-spirit-fm/editorial/youtube-public/videos.json
+          git add -u -- products/holy-spirit-fm/editorial/youtube-public
+          if ! git diff --cached --quiet; then
+            git config user.name 'Holy Spirit FM video sync'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Sync verified public YouTube releases'
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          # Retry a failed deployment if the verified public manifest differs from the live one.
+          manifest=products/holy-spirit-fm/editorial/youtube-public/videos.json
+          if curl --max-time 20 -fsSL "https://holy-spirit-fm.pages.dev/editorial/youtube-public/videos.json?sync=$(date +%s)" -o /tmp/live-videos.json && cmp -s "$manifest" /tmp/live-videos.json; then
+            echo 'Public video manifest already current; no deployment needed.'
+          else
+            gh workflow run holy-spirit-fm-independent.yml --ref "$branch"
+          fi

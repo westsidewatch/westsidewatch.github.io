@@ -1,5 +1,6 @@
 name: Holy Spirit FM independent product preview
 on:
+  workflow_dispatch:
   push:
     branches: ['release/holy-spirit-fm']
     paths: ['products/holy-spirit-fm/**','products/holy-spirit-fm-test.cjs','.github/workflows/holy-spirit-fm-independent.yml']
