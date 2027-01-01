@@ -618,5 +618,8 @@ finishBibleWindows();
 // Official media channels use their own scoped homepage section before the immutable scroll assembly.
 require('./home-media.cjs')({fs,path,root,src,out,read,assert});
 
+// Author twelve-volume reading series: only the full approved chapter as trial; remaining covers only.
+require('./author-books-notice.cjs')({fs,path,root,src,out,read,assert});
+
 // Canonical author-approved homepage scroll; apply after all source modules and offering footer.
 require('./home-scroll-top.cjs')({fs,path,root,src,out,read,assert});
