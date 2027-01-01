@@ -291,6 +291,7 @@ const finishBeatitudes=require('./ed02/build.cjs')({fs,path,root,src,out,read,la
 const finishIAm=require('./ed09b/build.cjs')({fs,path,root,src,out,read,langPath,e,pad,writePage,directData,directMark,appendShareAssets});
 const finishParables=require('./ed09a/build.cjs')({fs,path,root,src,out,read,langPath,e,pad,writePage,directData,directMark,appendShareAssets});
 const finishLivingWater=require('./living-water/build.cjs')({fs,path,root,src,out,read,langPath,e,pad,writePage,directData,directMark,appendShareAssets});
+const finishBibleWindows=require('./bible-windows/build.cjs')({fs,path,root,src,out,read,langPath,e,writePage,directData,directMark,appendShareAssets});
 out('editorial/direct-share-data.js','window.HSEditorialDirectData='+JSON.stringify(directData)+';\nwindow.HSEditorialFestiveBilingual='+JSON.stringify(festiveBilingual)+';\n');
 for(const lang of ['zh','en']){
  const prefix=lang==='en'?'en/':'';
@@ -515,6 +516,7 @@ finishParables();
 require('./lingxi-author-supplement/build.cjs')({fs,path,root,src,out,read,e,pad,volumes,bi,langPath});
 
 finishLivingWater();
+finishBibleWindows();
 
 // Gospel offering is a quiet publication footer, independent of the exhibition and masthead.
 {

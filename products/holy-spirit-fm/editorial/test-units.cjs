@@ -206,6 +206,26 @@ await p.locator('.catalogue-cover .cross-share-button').click();
 await verifyPaintedShare(p);
 console.log('Parables R08: 11 volumes, 152 reading entries and cover sharing passed',lang,width);
 
+// R26: actual bilingual window collection, exact three chapters, click-through and prayer sharing.
+await p.goto(base+prefix+'/');
+const windowHome=p.locator('#edition-bible-windows');
+assert.equal(await windowHome.count(),1);
+assert.deepEqual(await windowHome.locator('[data-window-chapter]').evaluateAll(es=>es.map(e=>e.dataset.windowChapter)),['faith','hope','love']);
+assert.deepEqual(await windowHome.locator('[data-window-leaf]').evaluateAll(es=>es.map(e=>e.dataset.windowLeaf)),['W01','W04','W09','W02','W05','W07','W03','W06','W08']);
+assert.equal(await windowHome.locator('.cross-share-button').count(),9);
+await windowHome.locator('h2 a').click();await p.waitForURL('**'+prefix+'/editorial/bible-windows/');
+const windowCollection=p.locator('.bw-full');assert.equal(await windowCollection.count(),1);
+assert.equal(await windowCollection.locator('[data-window-leaf]').count(),9);
+assert(await windowCollection.locator('[data-window-leaf] img').evaluateAll(async es=>{await Promise.all(es.map(e=>e.decode()));return es.every(e=>e.naturalWidth===360&&e.naturalHeight===1080&&Math.abs(e.getBoundingClientRect().height/e.getBoundingClientRect().width-3)<.05)}));
+assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Nine Windows collection overflow');
+await windowCollection.locator('[data-window-leaf="W05"] a').click();await p.waitForURL('**'+prefix+'/editorial/bible-windows/leaf-05/');
+assert.equal(await p.locator('.bw-detail h1').innerText(),lang==='en'?'From Defeat to Victory':'反敗為勝');
+assert.equal(await p.locator('.bw-poem cite a').count(),1);
+assert.equal(await p.locator('.gospel-offering-footer-link a').count(),1);
+await p.locator('[data-editorial-direct="window-05"] .cross-share-button').click();await verifyPaintedShare(p);
+assert((await p.locator('.editorial-reading').innerText()).includes(lang==='en'?'Dear Heavenly Father':'親愛的天父'));
+console.log('R26 Dawn at the Window: nine leaves, group order, art ratio, share prayer',lang,width);
+
 assert.equal(authorExistingCount,12);assert.equal(authorNewCount,16);console.log('Lingxi author supplement: 12 original leaf readings and 16 text-only supplements verified',lang,width);
 console.log('Editorial units passed',lang,width);
 }finally{await p.close()}}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
