@@ -1,16 +1,17 @@
 {
   "schema": "dawn.library.chinese-resolver.report.v1",
-  "generatedAt": "2027-01-01T17:42:08.683855+00:00",
-  "qualifiedInput": 11,
+  "generatedAt": "2027-01-02T16:33:26.803320+00:00",
+  "qualifiedInput": 14,
   "results": {
-    "verified": 3,
+    "verified": 4,
     "needs-review": 0,
-    "blocked": 8
+    "blocked": 10
   },
   "verifiedTitles": [
     "聖經 (和合本)",
     "聖經 (文理和合)",
-    "重繙官話舊約聖經序"
+    "重繙官話舊約聖經序",
+    "新約全書 (淺文理和合)"
   ],
   "invariant": "Verification reads metadata and root-page rights evidence only; no book full text is stored."
 }
